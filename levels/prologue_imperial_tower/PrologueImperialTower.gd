@@ -1,62 +1,66 @@
 extends Node3D
-## Master assembly script for the Opening Prologue — Stepped Alley to Imperial Tower.
-## Assembles all 9 architectural GLBs and 2 character rigs along the 6-segment SCENE_SPEC.md
-## coordinate contract, generates trimesh collisions for all walkable architecture and street
-## walls, configures the peacock-blue sky, volumetric golden mist sea, soft glow, and 4 warm
-## amber point-light pools (#FFB854), animates the hero & distant airships, exposes Cam1–Cam6
-## debug preview switching, mounts 6 narrative beat Area3D triggers + 4 soft-slowdown
-## MemoryFadeBoundaryZone side-street triggers, and binds MemoryFadeBoundary.gdshader to every
-## node prefixed with "MemoryFade_".
+## Master assembly script for the Chongqing V2.1 10-Segment Opening Prologue.
+##
+## Integrates all modular Chongqing V2.1 systems:
+##   1. PrologueChongqingManifest: 13 primary historical GLBs + 10 hillside context
+##      buildings + procedural S10 ceremonial forecourt + 11-point 3D-SDF MemoryFade.
+##   2. ProloguePropScatterManifest: 106 curated botanical & 1900s street props in
+##      12 MultiMeshInstance3D batches from UrbanBotanicalPropsKit.glb.
+##   3. PrologueEnvironmentPreset: 16:30 Golden-Hour Ligne Claire + Retro Gouache
+##      environment with dynamic T0->T4 altitude mood adaptation in _process().
+##   4. PrologueAirshipFlightController + WingedAirshipAudioController: strictly
+##      forward-only 4-state FSM from P0 (-2.5, 21.5, -42.0) with first-look-up
+##      trigger wired to 3D steam whistle + Que'er airship lookup dialogue beat.
+##   5. PrologueBgmController: 3-stem phase-locked equal-power adaptive BGM across S1..S10.
+##   6. PrologueQueerBeats: 10-segment companion spine waypoints & story beat triggers.
 
 signal prologue_beat_reached(beat_id: String)
 signal memory_boundary_approached(zone_id: String, intensity: float)
+signal queer_dialogue_triggered(beat: Dictionary)
 
 const StagedCast := preload("res://gameplay/crossing/ProductionCast.gd")
+const ChongqingManifest := preload("res://levels/prologue_imperial_tower/PrologueChongqingManifest.gd")
+const PropScatterManifest := preload("res://levels/prologue_imperial_tower/ProloguePropScatterManifest.gd")
+const EnvironmentPreset := preload("res://levels/prologue_imperial_tower/PrologueEnvironmentPreset.gd")
+const AirshipFlightController := preload("res://levels/prologue_imperial_tower/PrologueAirshipFlightController.gd")
+const AirshipAudioController := preload("res://levels/prologue_imperial_tower/WingedAirshipAudioController.gd")
+const BgmController := preload("res://levels/prologue_imperial_tower/PrologueBgmController.gd")
+const QueerBeats := preload("res://levels/prologue_imperial_tower/PrologueQueerBeats.gd")
+
 # ShoulderPlayer3D uses physics layer 2. World props/default geometry use layer 1.
 const PLAYER_COLLISION_MASK := 1 << 1
 
 const MEMORY_FADE_SHADER_PATH := "res://levels/prologue_imperial_tower/MemoryFadeBoundary.gdshader"
-const STREET_SKY_SHADER_PATH := "res://framework/rendering/surfaces/StreetSky.gdshader"
 const ARCH_DIR := "res://assets/architecture/prologue/"
 const CHAR_DIR := "res://assets/characters/scholar/"
+const URBAN_PROPS_KIT_PATH := ARCH_DIR + "UrbanBotanicalPropsKit.glb"
 
 const MEMORY_FADE_PREFIX := "MemoryFade_"
-const AVENUE_SPINE_Z := -44.0
+const AVENUE_SPINE_Z := -36.0
 const MEMORY_FADE_Z_MIN_OFFSET := 10.0
 const MEMORY_FADE_Z_MAX_OFFSET := 22.0
 
-const DETECTIVE_START_POS := Vector3(0.2, 0.0, -2.5)
+# S1 spawn cleanly at (0, 0.1, -2.5) facing -Z toward the stepped alley & upward airship P0
+const DETECTIVE_START_POS := Vector3(0.0, 0.1, -2.5)
 const DETECTIVE_START_ROT_DEG := Vector3(0.0, 0.0, 0.0)
-const DETECTIVE_LEDGE_POS := Vector3(0.65, 2.4, -18.35)
+const DETECTIVE_LEDGE_POS := Vector3(0.65, 1.80, -15.48)
 const DETECTIVE_LEDGE_ROT_DEG := Vector3(0.0, -42.0, 0.0)
 
 const WARM_POOL_COLOR := Color(1.0, 0.722, 0.329) # #FFB854
 
-## 4 core warm amber point-light pools (#FFB854) synchronized with tools/prologue_modeling/render_audit.py.
+## Warm amber point-light pools (#FFB854) anchored to key Chongqing S1..S10 landmarks.
 const WARM_POINT_LIGHT_POOLS: Array[Dictionary] = [
-	{"name": "WarmPool_QueerWindow", "pos": Vector3(-2.6, 3.9, -20.0), "energy": 2.4, "range": 7.5, "attenuation": 1.6},
-	{"name": "WarmPool_ArchwayLantern", "pos": Vector3(2.2, 8.0, -44.0), "energy": 3.0, "range": 10.0, "attenuation": 1.5},
-	{"name": "WarmPool_PavilionChandelier_W", "pos": Vector3(64.0, 9.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_PavilionChandelier_E", "pos": Vector3(72.0, 9.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_TowerBrazier_N", "pos": Vector3(146.0, 10.5, -49.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
-	{"name": "WarmPool_TowerBrazier_S", "pos": Vector3(146.0, 10.5, -39.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
+	{"name": "WarmPool_S1_QueerWindow", "pos": Vector3(-1.8, 3.2, -15.48), "energy": 2.4, "range": 8.0, "attenuation": 1.6},
+	{"name": "WarmPool_S3_OverpassBridge", "pos": Vector3(1.0, 9.2, -8.0), "energy": 2.8, "range": 11.0, "attenuation": 1.5},
+	{"name": "WarmPool_S4_CliffPlatform1", "pos": Vector3(15.5, 11.2, -18.8), "energy": 2.6, "range": 10.0, "attenuation": 1.5},
+	{"name": "WarmPool_S5_KuixingHall", "pos": Vector3(24.0, 15.2, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
+	{"name": "WarmPool_S7_ArchwayLantern", "pos": Vector3(82.0, 20.6, -44.0), "energy": 3.0, "range": 11.0, "attenuation": 1.5},
+	{"name": "WarmPool_S8_PressPavilion", "pos": Vector3(101.0, 21.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
+	{"name": "WarmPool_S10_TowerPortico_N", "pos": Vector3(215.0, 24.5, -41.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
+	{"name": "WarmPool_S10_TowerPortico_S", "pos": Vector3(215.0, 24.5, -31.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
 ]
 
-## Root architecture instances eligible for automatic trimesh physics collisions.
-const COLLIDABLE_ARCHITECTURE_ROOTS: PackedStringArray = [
-	"SteppedAlleyKit",
-	"TimberInn_Lower",
-	"TimberInn_Upper",
-	"RedBrickTealBuilding_Lower",
-	"RedBrickTealBuilding_Upper",
-	"ArchwayGate",
-	"ImperialAvenueKit",
-	"PressPavilion",
-	"CeremonialBridge",
-	"ImperialTower",
-]
-
-## Non-solid decorative / emissive / transparent sub-mesh name fragments skipped during collision generation.
+## Non-solid decorative / emissive / transparent sub-mesh name fragments skipped if fallback trimesh is ever needed.
 const NON_COLLIDABLE_MESH_KEYWORDS: PackedStringArray = [
 	"airship",
 	"lantern",
@@ -85,271 +89,195 @@ const NON_COLLIDABLE_MESH_KEYWORDS: PackedStringArray = [
 		if is_inside_tree():
 			switch_audit_camera(active_audit_camera_index)
 
-@export var detective_start_at_ledge: bool = true
+@export var detective_start_at_ledge: bool = false
 @export var animate_airships: bool = true
 
-## Declarative 6-segment architecture assembly table (Godot coordinates: +X right, +Y up, -Z forward).
-## Kept strictly synchronized with tools/prologue_modeling/render_audit.py.
-const ARCHITECTURE_MANIFEST: Array[Dictionary] = [
-	# Segment 1 — Stepped Alley (Z = 0 -> -42m, Y = 0 -> +5.4m)
-	{
-		"name": "SteppedAlleyKit",
-		"file": ARCH_DIR + "SteppedAlleyKit.glb",
-		"pos": Vector3(0.0, 0.0, 0.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	{
-		"name": "TimberInn_Lower",
-		"file": ARCH_DIR + "TimberInn.glb",
-		"pos": Vector3(-7.4, 0.0, -12.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	{
-		"name": "TimberInn_Upper",
-		"file": ARCH_DIR + "TimberInn.glb",
-		"pos": Vector3(-7.4, 2.4, -28.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	{
-		"name": "RedBrickTealBuilding_Lower",
-		"file": ARCH_DIR + "RedBrickTealBuilding.glb",
-		"pos": Vector3(7.4, 0.0, -14.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	{
-		"name": "RedBrickTealBuilding_Upper",
-		"file": ARCH_DIR + "RedBrickTealBuilding.glb",
-		"pos": Vector3(7.4, 2.4, -30.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Segment 2 — Low Brick Arch & 90° Right Turn aligned to Imperial Avenue Z = -44m
-	{
-		"name": "ArchwayGate",
-		"file": ARCH_DIR + "ArchwayGate.glb",
-		"pos": Vector3(0.0, 5.4, -44.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Segment 3 — Imperial Avenue Front (west-end local origin at X = 0 -> spans X = +4..+59m)
-	{
-		"name": "ImperialAvenueKit",
-		"file": ARCH_DIR + "ImperialAvenueKit.glb",
-		"pos": Vector3(4.0, 5.4, -44.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Segment 4 — Street-Side Press Pavilion (west-end local origin at X = 0 -> spans X = +59..+77m)
-	{
-		"name": "PressPavilion",
-		"file": ARCH_DIR + "PressPavilion.glb",
-		"pos": Vector3(59.0, 6.0, -44.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Segment 5 — Mist-Sea Ceremonial Bridge (west-end local origin at X = 0 -> spans X = +77..+127m)
-	{
-		"name": "CeremonialBridge",
-		"file": ARCH_DIR + "CeremonialBridge.glb",
-		"pos": Vector3(77.0, 6.0, -44.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Segment 6 — Imperial Tower & Forecourt (tower centered X = +175m, forecourt meets bridge at X = +127m)
-	{
-		"name": "ImperialTower",
-		"file": ARCH_DIR + "ImperialTower.glb",
-		"pos": Vector3(175.0, 8.0, -44.0),
-		"rot_deg": Vector3.ZERO,
-		"scale": Vector3.ONE,
-	},
-	# Hero Airborne Landmark — Winged Steam Airship centered in Cam1 sky canyon
+## Airborne landmarks: Hero Winged Steam Airship at P0 (-2.5, 21.5, -42.0) + distant horizon patrol.
+const AIRSHIP_MANIFEST: Array[Dictionary] = [
 	{
 		"name": "WingedAirship_Hero",
 		"file": ARCH_DIR + "WingedAirship.glb",
-		"pos": Vector3(-2.0, 27.5, -32.0),
-		"rot_deg": Vector3(5.0, -24.0, -4.0),
+		"pos": Vector3(-2.5, 21.5, -42.0),
+		"rot_deg": Vector3(0.0, -52.0, 0.0),
 		"scale": Vector3.ONE,
 	},
-	# Distant Horizon Airship near Imperial Tower (framed cleanly away from Cam4 top-left edge)
 	{
 		"name": "MemoryFade_WingedAirship_Distant",
 		"file": ARCH_DIR + "WingedAirship.glb",
-		"pos": Vector3(148.0, 68.0, -86.0),
+		"pos": Vector3(132.0, 72.0, -94.0),
 		"rot_deg": Vector3(2.0, 35.0, 0.0),
-		"scale": Vector3(1.45, 1.45, 1.45),
+		"scale": Vector3(1.35, 1.35, 1.35),
 	},
 ]
 
-## Duo staging synchronized with render_audit.py for duo_key.png dialogue framing.
+## Duo staging for Detective & Que'er along S1.
 const CHARACTER_MANIFEST: Array[Dictionary] = [
 	{
 		"name": "DetectiveRig",
 		"file": CHAR_DIR + "DetectiveRig.glb",
-		"pos": DETECTIVE_LEDGE_POS,
-		"rot_deg": DETECTIVE_LEDGE_ROT_DEG,
+		"pos": DETECTIVE_START_POS,
+		"rot_deg": DETECTIVE_START_ROT_DEG,
 		"scale": Vector3.ONE,
 	},
 	{
 		"name": "QuerRig",
 		"file": CHAR_DIR + "QuerRig.glb",
-		"pos": Vector3(-1.25, 2.4, -19.15),
+		"pos": Vector3(-1.25, 1.80, -15.48),
 		"rot_deg": Vector3(0.0, 110.0, 0.0),
 		"scale": Vector3.ONE,
 	},
 ]
 
-## 6 Narrative beat Area3D triggers along the prologue spine.
-const PROLOGUE_BEAT_TRIGGERS: Array[Dictionary] = [
-	{"id": "beat_01_alley_airship", "pos": Vector3(0.0, 1.5, -4.5), "size": Vector3(4.2, 4.0, 5.0)},
-	{"id": "beat_02_queer_window_ledge", "pos": Vector3(0.0, 3.8, -19.5), "size": Vector3(4.6, 4.0, 6.5)},
-	{"id": "beat_03_archway_reveal", "pos": Vector3(2.2, 6.8, -44.0), "size": Vector3(5.0, 4.5, 5.5)},
-	{"id": "beat_04_press_pavilion", "pos": Vector3(68.0, 7.6, -44.0), "size": Vector3(16.0, 5.0, 10.0)},
-	{"id": "beat_05_ceremonial_bridge", "pos": Vector3(102.0, 8.2, -44.0), "size": Vector3(20.0, 5.5, 11.0)},
-	{"id": "beat_06_imperial_tower_gate", "pos": Vector3(152.0, 10.0, -44.0), "size": Vector3(18.0, 6.5, 18.0)},
-]
-
-## 4 Side-street MemoryFadeBoundaryZone soft-turnback Area3D volumes (Z = ±10m..±22m from Z = -44m).
-## Strictly non-blocking (no invisible walls): provides gentle deceleration + diegetic sketch turnback cue.
+## Soft-turnback MemoryFadeBoundaryZone Area3D volumes along S8 Upper Imperial Avenue (Z = -36m).
 const MEMORY_FADE_BOUNDARY_ZONES: Array[Dictionary] = [
-	{"id": "MemoryFadeBoundaryZone_NW", "pos": Vector3(20.0, 7.5, -60.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_NE", "pos": Vector3(44.0, 7.5, -60.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_SW", "pos": Vector3(20.0, 7.5, -28.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_SE", "pos": Vector3(44.0, 7.5, -28.0), "size": Vector3(14.0, 6.0, 12.0)},
+	{"id": "MemoryFadeBoundaryZone_NW", "pos": Vector3(92.0, 20.0, -54.0), "size": Vector3(14.0, 6.0, 12.0)},
+	{"id": "MemoryFadeBoundaryZone_NE", "pos": Vector3(112.0, 20.0, -54.0), "size": Vector3(14.0, 6.0, 12.0)},
+	{"id": "MemoryFadeBoundaryZone_SW", "pos": Vector3(92.0, 20.0, -18.0), "size": Vector3(14.0, 6.0, 12.0)},
+	{"id": "MemoryFadeBoundaryZone_SE", "pos": Vector3(112.0, 20.0, -18.0), "size": Vector3(14.0, 6.0, 12.0)},
 ]
 
-## Flanking newsprint-sketch memory boundary blocks (placed outside the main spine).
+## Flanking newsprint-sketch memory boundary silhouettes outside the 10-segment Chongqing spine.
 const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
-	{"name": "MemoryFade_AlleyWest_01", "pos": Vector3(-20.0, 4.0, -10.0), "size": Vector3(10.0, 16.0, 14.0)},
-	{"name": "MemoryFade_AlleyWest_02", "pos": Vector3(-21.5, 6.0, -28.0), "size": Vector3(12.0, 18.0, 16.0)},
-	{"name": "MemoryFade_AlleyEast_01", "pos": Vector3(20.0, 4.0, -12.0), "size": Vector3(10.0, 17.0, 14.0)},
-	{"name": "MemoryFade_AvenueNorth_01", "pos": Vector3(24.0, 8.0, -64.0), "size": Vector3(18.0, 20.0, 12.0)},
-	{"name": "MemoryFade_AvenueNorth_02", "pos": Vector3(48.0, 9.0, -66.0), "size": Vector3(16.0, 22.0, 12.0)},
-	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(26.0, 8.0, -24.0), "size": Vector3(18.0, 19.0, 12.0)},
-	{"name": "MemoryFade_AvenueSouth_02", "pos": Vector3(50.0, 9.0, -22.0), "size": Vector3(16.0, 21.0, 12.0)},
+	{"name": "MemoryFade_ValleyWest_01", "pos": Vector3(-34.0, 4.0, -16.0), "size": Vector3(12.0, 20.0, 18.0)},
+	{"name": "MemoryFade_ValleyEast_01", "pos": Vector3(36.0, 4.0, -6.0), "size": Vector3(14.0, 20.0, 14.0)},
+	{"name": "MemoryFade_AvenueNorth_01", "pos": Vector3(96.0, 22.0, -64.0), "size": Vector3(20.0, 22.0, 12.0)},
+	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(104.0, 22.0, -10.0), "size": Vector3(20.0, 22.0, 12.0)},
 ]
 
-## 7 Audit camera definitions synchronized with tools/prologue_modeling/render_audit.py.
+## 7 Audit cameras framed for the 10-segment Chongqing folded vertical city.
 const AUDIT_CAMERAS: Array[Dictionary] = [
 	{
 		"name": "Cam1AlleyAirship",
-		"pos": Vector3(0.0, 1.8, -2.5),
-		"target": Vector3(-0.5, 14.5, -28.0),
-		"fov": 66.0,
+		"pos": Vector3(0.0, 1.65, -2.5),
+		"target": Vector3(-2.5, 21.5, -42.0),
+		"fov": 68.0,
 	},
 	{
-		"name": "Cam2WindowLedge",
-		"pos": Vector3(1.55, 3.85, -16.8),
-		"target": Vector3(-1.9, 3.45, -20.0),
-		"fov": 52.0,
+		"name": "Cam2OverpassFold",
+		"pos": Vector3(-11.0, 8.6, -8.0),
+		"target": Vector3(16.0, 8.5, -8.0),
+		"fov": 64.0,
 	},
 	{
-		"name": "Cam3ArchTurnTower",
-		"pos": Vector3(1.1, 7.0, -44.0),
-		"target": Vector3(175.0, 40.0, -44.0),
-		"fov": 62.0,
+		"name": "Cam3CliffBoardwalk",
+		"pos": Vector3(16.0, 10.6, -18.8),
+		"target": Vector3(16.0, 12.2, -38.0),
+		"fov": 64.0,
 	},
 	{
-		"name": "Cam4BridgeTower",
-		"pos": Vector3(79.0, 9.2, -43.5),
-		"target": Vector3(175.0, 38.5, -44.0),
-		"fov": 72.0,
+		"name": "Cam4KuixingSkybridge",
+		"pos": Vector3(36.0, 14.0, -34.0),
+		"target": Vector3(54.0, 18.0, -40.0),
+		"fov": 64.0,
 	},
 	{
-		"name": "Cam5AvenueMemory",
-		"pos": Vector3(14.0, 7.8, -43.0),
-		"target": Vector3(68.0, 10.0, -44.0),
-		"fov": 58.0,
+		"name": "Cam5ArchwayAvenue",
+		"pos": Vector3(82.0, 20.0, -39.5),
+		"target": Vector3(104.0, 20.5, -36.0),
+		"fov": 60.0,
 	},
 	{
-		"name": "Cam6PavilionInterior",
-		"pos": Vector3(61.5, 7.8, -44.0),
-		"target": Vector3(125.0, 16.0, -44.0),
-		"fov": 58.0,
+		"name": "Cam6BridgeTower",
+		"pos": Vector3(124.0, 21.5, -36.0),
+		"target": Vector3(232.0, 62.0, -36.0),
+		"fov": 70.0,
 	},
 	{
-		"name": "Cam7AerialSpine",
-		"pos": Vector3(-62.0, 64.0, -148.0),
-		"target": Vector3(86.0, 32.0, -42.0),
-		"fov": 71.0,
+		"name": "Cam7AerialChongqing",
+		"pos": Vector3(-54.0, 82.0, -142.0),
+		"target": Vector3(96.0, 26.0, -36.0),
+		"fov": 70.0,
 	},
 ]
 
 var _memory_fade_shader: Shader = null
+var _world_env: WorldEnvironment = null
+var _key_sun: DirectionalLight3D = null
+var _tracked_player: Node3D = null
+
+var _airship_flight_controller: AirshipFlightController = null
+var _airship_audio_controller: AirshipAudioController = null
+var _bgm_controller: BgmController = null
+
+var _queer_spine_waypoints: PackedVector3Array = PackedVector3Array()
+var _queer_story_beats: Array[Dictionary] = []
+
 var _loaded_assets: PackedStringArray = PackedStringArray()
 var _skipped_assets: PackedStringArray = PackedStringArray()
 var _audit_cameras: Array[Camera3D] = []
-var _airship_tracks: Array[Dictionary] = []
 var _triggered_beats: Dictionary = {}
 var _active_boundary_occupants: Dictionary = {}
 var _generated_collision_count: int = 0
 var _memory_fade_bound_count: int = 0
-var _anim_time: float = 0.0
+var _scattered_prop_count: int = 0
+var _runtime_gltf_scene_cache: Dictionary = {}
 
 
 func _ready() -> void:
 	_memory_fade_shader = _load_shader_safe(MEMORY_FADE_SHADER_PATH)
+	_queer_spine_waypoints = QueerBeats.get_spine_waypoints()
+	_queer_story_beats = QueerBeats.get_story_beats()
+
 	_configure_atmosphere_and_lighting()
 	_build_warm_point_light_pools()
 	_build_three_layer_mist_sea()
-	_assemble_manifest_group("Architecture", ARCHITECTURE_MANIFEST)
-	_generated_collision_count = _generate_architecture_collisions()
+
+	# 1. Assemble Chongqing V2.1 10-segment primary kits + hillside context + S10 forecourt + airships
+	var arch_container := _ensure_container("Architecture")
+	_assemble_manifest_group("Architecture", ChongqingManifest.get_primary_kits())
+	_assemble_manifest_group("Architecture", ChongqingManifest.get_context_buildings())
+	var forecourt := ChongqingManifest.build_s10_forecourt(arch_container)
+	_batch_s10_forecourt_by_material(forecourt)
+	_assemble_manifest_group("Architecture", AIRSHIP_MANIFEST)
+	_collapse_distant_airship_to_proxy(arch_container.get_node_or_null("MemoryFade_WingedAirship_Distant") as Node3D)
+
+	# Only synthesize fallback trimesh collisions on kits that lack baked -colonly colliders
+	_generated_collision_count = _generate_fallback_architecture_collisions()
+
+	# 2. Populate curated botanical & 1900s street props via MultiMeshInstance3D (<= 12 draw calls)
+	_scattered_prop_count = _populate_botanical_and_street_props()
+
+	# Preserve legacy cloud-review hook compatibility
 	if OS.get_cmdline_user_args().has("--prologue-cloud-review"):
 		preload("res://levels/prologue_imperial_tower/CloudPrologueReview.gd").apply(self)
+
+	# 3. Assemble staged character rigs & ensure S1 spawn at (0, 0.1, -2.5) facing -Z
 	_assemble_manifest_group("Characters", CHARACTER_MANIFEST)
 	set_detective_at_window_ledge(detective_start_at_ledge)
+	_tracked_player = _find_default_player_node()
+
+	# 4. MemoryFade boundary silhouettes, 10-segment Que'er story beat triggers & avenue fade zones
 	_build_memory_fade_silhouettes()
 	_build_prologue_beat_triggers()
 	_build_memory_fade_boundary_zones()
 	_setup_audit_cameras()
-	_register_airship_tracks()
+
+	# 5. Wire forward-only Airship Flight FSM + 3D Steam Audio + 3-Stem Adaptive BGM
+	_setup_airship_flight_and_audio()
+	_setup_adaptive_bgm()
+
+	# 6. Apply 11-point anisotropic 3D-SDF MemoryFade shader to MemoryFade_* nodes
 	_memory_fade_bound_count = apply_memory_fade_to_prefixed_nodes(self)
 	switch_audit_camera(active_audit_camera_index)
-	print("[PrologueImperialTower] Assembly complete: loaded=%d, pending_skipped=%d, collisions=%d, memory_fade_meshes=%d, warm_lights=%d, cameras=%d, beats=%d, fade_zones=%d" % [
+
+	print("[PrologueImperialTower] Chongqing V2.1 assembly complete: loaded=%d, skipped=%d, props=%d, fallback_cols=%d, memory_fade=%d, lights=%d, cameras=%d, beats=%d" % [
 		_loaded_assets.size(),
 		_skipped_assets.size(),
+		_scattered_prop_count,
 		_generated_collision_count,
 		_memory_fade_bound_count,
 		WARM_POINT_LIGHT_POOLS.size(),
 		_audit_cameras.size(),
-		PROLOGUE_BEAT_TRIGGERS.size(),
-		MEMORY_FADE_BOUNDARY_ZONES.size(),
+		_queer_story_beats.size(),
 	])
 
 
 func _process(delta: float) -> void:
-	if not animate_airships or _airship_tracks.is_empty():
+	if delta <= 0.0:
 		return
-	_anim_time += delta
-	for track in _airship_tracks:
-		var node: Node3D = track["node"]
-		if not is_instance_valid(node):
-			continue
-		var phase: float = track["phase"]
-		var bob_amp: float = track["bob_amp"]
-		var drift_amp: float = track["drift_amp"]
-		var speed: float = track["speed"]
-		var base_pos: Vector3 = track["base_pos"]
-		var base_rot: Vector3 = track["base_rot"]
-		var forward_dir: Vector3 = track["forward_dir"]
-
-		var t := _anim_time * speed + phase
-		var vertical_bob := sin(t) * bob_amp
-		var cruise_drift := sin(t * 0.35) * drift_amp
-		node.position = base_pos + forward_dir * cruise_drift + Vector3(0.0, vertical_bob, 0.0)
-		node.rotation_degrees = base_rot + Vector3(
-			cos(t * 0.85) * 1.4,
-			sin(t * 0.28) * 1.8,
-			sin(t * 0.65) * 1.1
-		)
-		var propellers: Array = track["propellers"]
-		for prop in propellers:
-			if is_instance_valid(prop):
-				(prop as Node3D).rotate_z(delta * 8.5)
+	if _world_env != null and _world_env.environment != null:
+		var player_y := _get_tracked_player_position().y
+		EnvironmentPreset.update_altitude_mood(_world_env.environment, player_y, delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -369,7 +297,6 @@ func _physics_process(delta: float) -> void:
 			if cb is ShoulderPlayer3D:
 				memory_boundary_approached.emit(String(zone_id), intensity)
 				continue
-			# Fallback for CharacterBody3D consumers without a controller movement hook.
 			var damp := clampf(1.0 - intensity * 2.6 * delta, 0.35, 1.0)
 			cb.velocity.x *= damp
 			cb.velocity.z *= damp
@@ -387,6 +314,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		var idx := int(key_event.keycode) - KEY_1 + 1
 		if idx >= 1 and idx <= AUDIT_CAMERAS.size():
 			active_audit_camera_index = idx
+
+
+## Binds the live gameplay player & camera (for altitude mood, BGM spine tracking, and airship first-look-up trigger).
+func bind_player_and_camera(player: Node3D, cam: Camera3D = null) -> void:
+	if is_instance_valid(player):
+		_tracked_player = player
+		if is_instance_valid(_bgm_controller):
+			_bgm_controller.set_player_node(player)
+	if is_instance_valid(cam) and is_instance_valid(_airship_flight_controller):
+		_airship_flight_controller.set_camera_override(cam)
+
+
+func get_airship_flight_controller() -> AirshipFlightController:
+	return _airship_flight_controller
+
+
+func get_airship_audio_controller() -> AirshipAudioController:
+	return _airship_audio_controller
+
+
+func get_bgm_controller() -> BgmController:
+	return _bgm_controller
+
+
+func get_queer_spine_waypoints() -> PackedVector3Array:
+	return _queer_spine_waypoints
+
+
+func get_queer_story_beats() -> Array[Dictionary]:
+	return _queer_story_beats
 
 
 func switch_audit_camera(index: int) -> Camera3D:
@@ -433,9 +390,9 @@ func reset_beat_triggers() -> void:
 func evaluate_memory_boundary_intensity(world_pos: Vector3) -> Dictionary:
 	var intensity := _compute_avenue_fade_intensity(world_pos)
 	var zone_id := ""
-	if intensity > 0.0 and world_pos.x >= 4.0 and world_pos.x <= 59.0:
+	if intensity > 0.0 and world_pos.x >= 82.0 and world_pos.x <= 120.0:
 		var ns := "N" if world_pos.z < AVENUE_SPINE_Z else "S"
-		var ew := "W" if world_pos.x < 32.0 else "E"
+		var ew := "W" if world_pos.x < 101.0 else "E"
 		zone_id = "MemoryFadeBoundaryZone_%s%s" % [ns, ew]
 	return {
 		"zone_id": zone_id,
@@ -449,27 +406,130 @@ func get_assembly_report() -> Dictionary:
 	return {
 		"loaded": _loaded_assets,
 		"skipped": _skipped_assets,
+		"scattered_prop_count": _scattered_prop_count,
 		"memory_fade_shader_ready": _memory_fade_shader != null,
 		"generated_collision_count": _generated_collision_count,
 		"memory_fade_bound_count": _memory_fade_bound_count,
 		"warm_light_pool_count": WARM_POINT_LIGHT_POOLS.size(),
 		"audit_camera_count": _audit_cameras.size(),
-		"animated_airships": _airship_tracks.size(),
-		"beat_trigger_count": PROLOGUE_BEAT_TRIGGERS.size(),
+		"airship_controller_ready": is_instance_valid(_airship_flight_controller),
+		"airship_audio_ready": is_instance_valid(_airship_audio_controller),
+		"bgm_controller_ready": is_instance_valid(_bgm_controller),
+		"beat_trigger_count": _queer_story_beats.size(),
+		"spine_waypoint_count": _queer_spine_waypoints.size(),
 		"memory_boundary_zone_count": MEMORY_FADE_BOUNDARY_ZONES.size(),
 	}
 
 
-func _generate_architecture_collisions() -> int:
+# ---------------------------------------------------------------------------
+# Modular Chongqing System Wiring Helpers
+# ---------------------------------------------------------------------------
+
+func _populate_botanical_and_street_props() -> int:
+	var kit_scene := _load_asset_packed_scene(URBAN_PROPS_KIT_PATH)
+	if kit_scene == null:
+		push_warning("[PrologueImperialTower] UrbanBotanicalPropsKit not found: %s" % URBAN_PROPS_KIT_PATH)
+		return 0
+	var props_root := _ensure_container("UrbanBotanicalProps")
+	return PropScatterManifest.populate_multimeshes(props_root, kit_scene)
+
+
+func _setup_airship_flight_and_audio() -> void:
+	var arch := get_node_or_null("Architecture")
+	var hero_ship := arch.get_node_or_null("WingedAirship_Hero") as Node3D if arch != null else null
+	var distant_ship := arch.get_node_or_null("MemoryFade_WingedAirship_Distant") as Node3D if arch != null else null
+
+	_airship_flight_controller = get_node_or_null("AirshipFlightController") as AirshipFlightController
+	if _airship_flight_controller == null:
+		_airship_flight_controller = AirshipFlightController.new()
+		_airship_flight_controller.name = "AirshipFlightController"
+		add_child(_airship_flight_controller)
+
+	_airship_flight_controller.set_physics_process(animate_airships)
+	_airship_flight_controller.bind_airships(hero_ship, distant_ship)
+	if not _airship_flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
+		_airship_flight_controller.airship_first_gaze_triggered.connect(_on_airship_first_gaze_triggered)
+
+	# Wire active viewport camera if present (gameplay camera can override later via bind_player_and_camera)
+	var vp := get_viewport()
+	if vp != null and is_instance_valid(vp.get_camera_3d()):
+		_airship_flight_controller.set_camera_override(vp.get_camera_3d())
+
+	if is_instance_valid(hero_ship):
+		_airship_audio_controller = hero_ship.get_node_or_null("AirshipAudioController") as AirshipAudioController
+		if _airship_audio_controller == null:
+			_airship_audio_controller = AirshipAudioController.new()
+			_airship_audio_controller.name = "AirshipAudioController"
+			hero_ship.add_child(_airship_audio_controller)
+		_airship_audio_controller.bind_flight_controller(_airship_flight_controller)
+
+
+func _on_airship_first_gaze_triggered() -> void:
+	var beat: Dictionary = QueerBeats.get_airship_lookup_beat()
+	var beat_id := String(beat.get("id", "airship_first_lookup"))
+	if not _triggered_beats.has(beat_id):
+		_triggered_beats[beat_id] = true
+		prologue_beat_reached.emit(beat_id)
+		queer_dialogue_triggered.emit(beat)
+
+
+func _setup_adaptive_bgm() -> void:
+	_bgm_controller = get_node_or_null("PrologueBgmController") as BgmController
+	if _bgm_controller == null:
+		_bgm_controller = BgmController.new()
+		_bgm_controller.name = "PrologueBgmController"
+		add_child(_bgm_controller)
+	_bgm_controller.set_spine_waypoints(_queer_spine_waypoints)
+	if is_instance_valid(_tracked_player):
+		_bgm_controller.set_player_node(_tracked_player)
+
+
+func _find_default_player_node() -> Node3D:
+	var chars := get_node_or_null("Characters")
+	if chars != null:
+		var det := chars.get_node_or_null("DetectiveRig") as Node3D
+		if det != null:
+			return det
+	return null
+
+
+func _get_tracked_player_position() -> Vector3:
+	if is_instance_valid(_tracked_player):
+		return _tracked_player.global_position
+	var vp := get_viewport()
+	if vp != null:
+		var cam := vp.get_camera_3d()
+		if is_instance_valid(cam):
+			return cam.global_position
+	return DETECTIVE_START_POS
+
+
+# ---------------------------------------------------------------------------
+# Collision Generation (Respects Baked -colonly Colliders)
+# ---------------------------------------------------------------------------
+
+func _has_static_body_recursive(node: Node) -> bool:
+	if node is StaticBody3D:
+		return true
+	for child in node.get_children():
+		if _has_static_body_recursive(child):
+			return true
+	return false
+
+
+func _generate_fallback_architecture_collisions() -> int:
 	var arch := get_node_or_null("Architecture")
 	if arch == null:
 		return 0
 	var created := 0
-	for root_name in COLLIDABLE_ARCHITECTURE_ROOTS:
-		var root_node := arch.get_node_or_null(root_name)
-		if root_node == null:
+	for child in arch.get_children():
+		var cname := String(child.name)
+		if cname.begins_with(MEMORY_FADE_PREFIX) or "Airship" in cname:
 			continue
-		created += _create_trimesh_collisions_recursive(root_node)
+		# Skip kits that already supply baked -colonly StaticBody3D colliders
+		if _has_static_body_recursive(child):
+			continue
+		created += _create_trimesh_collisions_recursive(child)
 	return created
 
 
@@ -480,18 +540,7 @@ func _create_trimesh_collisions_recursive(node: Node) -> int:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if _should_generate_collision_for_mesh(mi):
-			if mi.name == &"Avenue_North02EntranceLanding":
-				var hull := mi.get_aabb()
-				var body := StaticBody3D.new()
-				var collision := CollisionShape3D.new()
-				var solid := BoxShape3D.new()
-				solid.size = hull.size
-				mi.add_child(body)
-				collision.position = hull.get_center()
-				collision.shape = solid
-				body.add_child(collision)
-			else:
-				mi.create_trimesh_collision()
+			mi.create_trimesh_collision()
 			created += 1
 	for child in node.get_children():
 		created += _create_trimesh_collisions_recursive(child)
@@ -518,6 +567,10 @@ func _should_generate_collision_for_mesh(mi: MeshInstance3D) -> bool:
 	return true
 
 
+# ---------------------------------------------------------------------------
+# Beats, MemoryFade Boundary Zones, Environment & Assembly Helpers
+# ---------------------------------------------------------------------------
+
 func _compute_avenue_fade_intensity(world_pos: Vector3) -> float:
 	var lateral := absf(world_pos.z - AVENUE_SPINE_Z)
 	return clampf(
@@ -529,35 +582,37 @@ func _compute_avenue_fade_intensity(world_pos: Vector3) -> float:
 
 func _build_prologue_beat_triggers() -> void:
 	var root := _ensure_container("PrologueBeatTriggers")
-	for spec in PROLOGUE_BEAT_TRIGGERS:
-		var beat_id := String(spec["id"])
+	for beat in _queer_story_beats:
+		var beat_id := String(beat["id"])
 		if root.get_node_or_null(beat_id) != null:
 			continue
 		var area := Area3D.new()
 		area.name = beat_id
-		area.position = spec["pos"]
+		area.position = beat["trigger_pos"]
 		area.monitoring = true
 		area.monitorable = false
 		area.collision_mask = PLAYER_COLLISION_MASK
 		area.set_meta(&"beat_id", beat_id)
+		area.set_meta(&"segment", String(beat.get("segment", "")))
 
 		var shape_node := CollisionShape3D.new()
 		shape_node.name = "CollisionShape3D"
-		var box := BoxShape3D.new()
-		box.size = spec["size"]
-		shape_node.shape = box
+		var sphere := SphereShape3D.new()
+		sphere.radius = float(beat.get("radius", 4.5))
+		shape_node.shape = sphere
 		area.add_child(shape_node)
 
-		area.body_entered.connect(_on_beat_trigger_body_entered.bind(beat_id))
+		area.body_entered.connect(_on_beat_trigger_body_entered.bind(beat))
 		root.add_child(area)
 
 
-func _on_beat_trigger_body_entered(body: Node3D, beat_id: String) -> void:
-	# Generated architecture and props cannot reach a story beat.
+func _on_beat_trigger_body_entered(body: Node3D, beat: Dictionary) -> void:
+	var beat_id := String(beat["id"])
 	if not body is CharacterBody3D or _triggered_beats.has(beat_id):
 		return
 	_triggered_beats[beat_id] = true
 	prologue_beat_reached.emit(beat_id)
+	queer_dialogue_triggered.emit(beat)
 
 
 func _build_memory_fade_boundary_zones() -> void:
@@ -602,8 +657,6 @@ func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
 	memory_boundary_approached.emit(zone_id, intensity)
 
 
-## Fade resists movement away from the avenue while preserving tangential and
-## returning input. A positive speed floor keeps this a cue, never a wall.
 func _modify_fade_motion(body: ShoulderPlayer3D, target: Vector2) -> Vector2:
 	for occupants in _active_boundary_occupants.values():
 		if body in occupants:
@@ -649,6 +702,87 @@ func _ensure_container(node_name: String) -> Node3D:
 	return container
 
 
+func _load_asset_packed_scene(asset_path: String) -> PackedScene:
+	if _runtime_gltf_scene_cache.has(asset_path):
+		return _runtime_gltf_scene_cache[asset_path] as PackedScene
+
+	var lower_path := asset_path.to_lower()
+	var is_gltf := lower_path.ends_with(".glb") or lower_path.ends_with(".gltf")
+	var abs_path := ProjectSettings.globalize_path(asset_path)
+
+	if is_gltf:
+		var abs_import := abs_path + ".import"
+		var has_fresh_import := (
+			ResourceLoader.exists(asset_path)
+			and FileAccess.file_exists(abs_import)
+			and FileAccess.file_exists(abs_path)
+			and FileAccess.get_modified_time(abs_path) <= FileAccess.get_modified_time(abs_import)
+		)
+		if has_fresh_import:
+			var imported := load(asset_path) as PackedScene
+			if imported != null:
+				_runtime_gltf_scene_cache[asset_path] = imported
+				return imported
+		if FileAccess.file_exists(abs_path):
+			var doc := GLTFDocument.new()
+			var state := GLTFState.new()
+			var err := doc.append_from_file(abs_path, state)
+			if err == OK:
+				var root := doc.generate_scene(state)
+				if root is Node3D:
+					_convert_gltf_colonly_nodes(root, false)
+					_set_owner_recursive(root, root)
+					var packed := PackedScene.new()
+					if packed.pack(root) == OK:
+						root.free()
+						_runtime_gltf_scene_cache[asset_path] = packed
+						return packed
+					root.free()
+				elif root != null:
+					root.free()
+		return null
+
+	if not ResourceLoader.exists(asset_path):
+		return null
+	return load(asset_path) as PackedScene
+
+
+func _convert_gltf_colonly_nodes(node: Node, inherited_colonly: bool) -> void:
+	var is_colonly := inherited_colonly or String(node.name).to_lower().ends_with("-colonly")
+	var children := node.get_children()
+	for child in children:
+		_convert_gltf_colonly_nodes(child, is_colonly)
+
+	if is_colonly and node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		var parent := mi.get_parent()
+		if parent == null or mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			return
+		var sb := StaticBody3D.new()
+		sb.name = mi.name
+		sb.transform = mi.transform
+		sb.collision_layer = 1
+		sb.collision_mask = 1
+		var cs := CollisionShape3D.new()
+		cs.name = "CollisionShape3D"
+		cs.shape = mi.mesh.create_trimesh_shape()
+		sb.add_child(cs)
+		for sub in mi.get_children():
+			mi.remove_child(sub)
+			sb.add_child(sub)
+		var idx := mi.get_index()
+		parent.remove_child(mi)
+		parent.add_child(sb)
+		parent.move_child(sb, idx)
+		mi.free()
+
+
+func _set_owner_recursive(node: Node, owner_root: Node) -> void:
+	for child in node.get_children():
+		child.owner = owner_root
+		_set_owner_recursive(child, owner_root)
+
+
 func _assemble_manifest_group(container_name: String, manifest: Array[Dictionary]) -> void:
 	var container := _ensure_container(container_name)
 	for entry in manifest:
@@ -656,62 +790,25 @@ func _assemble_manifest_group(container_name: String, manifest: Array[Dictionary
 		if container.get_node_or_null(node_name) != null:
 			continue
 		var asset_path := String(entry["file"])
-		if not ResourceLoader.exists(asset_path):
+		var packed := _load_asset_packed_scene(asset_path)
+		if packed == null:
 			_skipped_assets.append(asset_path)
 			print("[PrologueImperialTower] Pending asset (skipped): %s" % asset_path)
 			continue
-		var res := load(asset_path)
-		if res is PackedScene:
-			var inst := (res as PackedScene).instantiate()
-			if inst is Node3D:
-				var inst3d := inst as Node3D
-				inst3d.name = node_name
-				inst3d.position = entry["pos"]
-				inst3d.rotation_degrees = entry["rot_deg"]
-				inst3d.scale = entry["scale"]
-				if container_name == "Characters" and not StagedCast.dress_staged_actor(inst3d, 2, node_name == "DetectiveRig"):
-					push_error("Invalid prologue cast wardrobe: %s" % asset_path)
-				container.add_child(inst3d)
-				_loaded_assets.append(asset_path)
-			else:
-				inst.queue_free()
-				_skipped_assets.append(asset_path)
+		var inst := packed.instantiate()
+		if inst is Node3D:
+			var inst3d := inst as Node3D
+			inst3d.name = node_name
+			inst3d.position = entry["pos"]
+			inst3d.rotation_degrees = entry["rot_deg"]
+			inst3d.scale = entry["scale"]
+			if container_name == "Characters" and not StagedCast.dress_staged_actor(inst3d, 2, node_name == "DetectiveRig"):
+				push_error("Invalid prologue cast wardrobe: %s" % asset_path)
+			container.add_child(inst3d)
+			_loaded_assets.append(asset_path)
 		else:
+			inst.queue_free()
 			_skipped_assets.append(asset_path)
-			push_warning("[PrologueImperialTower] Asset is not a PackedScene: %s" % asset_path)
-
-
-func _register_airship_tracks() -> void:
-	_airship_tracks.clear()
-	var arch := get_node_or_null("Architecture")
-	if arch == null:
-		return
-	var specs := [
-		{"name": "WingedAirship_Hero", "phase": 0.0, "bob_amp": 0.55, "drift_amp": 2.8, "speed": 0.42},
-		{"name": "MemoryFade_WingedAirship_Distant", "phase": 2.1, "bob_amp": 0.95, "drift_amp": 5.5, "speed": 0.26},
-	]
-	for spec in specs:
-		var ship := arch.get_node_or_null(String(spec["name"])) as Node3D
-		if ship == null:
-			continue
-		var yaw_rad := deg_to_rad(ship.rotation_degrees.y)
-		var forward_dir := Vector3(-sin(yaw_rad), 0.0, -cos(yaw_rad)).normalized()
-		var propellers: Array[Node3D] = []
-		for child in ship.find_children("*", "Node3D", true, false):
-			var lower := String(child.name).to_lower()
-			if "prop" in lower or "rotor" in lower or "fan" in lower:
-				propellers.append(child as Node3D)
-		_airship_tracks.append({
-			"node": ship,
-			"base_pos": ship.position,
-			"base_rot": ship.rotation_degrees,
-			"forward_dir": forward_dir,
-			"phase": float(spec["phase"]),
-			"bob_amp": float(spec["bob_amp"]),
-			"drift_amp": float(spec["drift_amp"]),
-			"speed": float(spec["speed"]),
-			"propellers": propellers,
-		})
 
 
 func _build_warm_point_light_pools() -> void:
@@ -732,97 +829,19 @@ func _build_warm_point_light_pools() -> void:
 
 
 func _configure_atmosphere_and_lighting() -> void:
-	# Seamless peacock-blue sky (#165E7A zenith -> #3E9EB5 mid -> #F2D399 golden horizon)
-	# + volumetric golden mist sea + soft cinematic glow (threshold 1.15)
-	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
-	if world_env == null:
-		world_env = WorldEnvironment.new()
-		world_env.name = "WorldEnvironment"
-		add_child(world_env)
+	_world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if _world_env == null:
+		_world_env = WorldEnvironment.new()
+		_world_env.name = "WorldEnvironment"
+		add_child(_world_env)
 
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.08
-	env.tonemap_white = 4.6
+	_key_sun = get_node_or_null("KeySun") as DirectionalLight3D
+	if _key_sun == null:
+		_key_sun = DirectionalLight3D.new()
+		_key_sun.name = "KeySun"
+		add_child(_key_sun)
 
-	var sky := Sky.new()
-	var sky_shader := _load_shader_safe(STREET_SKY_SHADER_PATH)
-	if sky_shader != null:
-		var sky_mat := ShaderMaterial.new()
-		sky_mat.shader = sky_shader
-		sky_mat.set_shader_parameter(&"zenith", Color(0.086, 0.369, 0.478))   # #165E7A deep peacock blue
-		sky_mat.set_shader_parameter(&"horizon", Color(0.949, 0.827, 0.600))  # #F2D399 warm golden horizon
-		sky_mat.set_shader_parameter(&"cloud", Color(1.0, 0.965, 0.890))      # soft sunlit cumulus
-		sky_mat.set_shader_parameter(&"ground", Color(0.835, 0.790, 0.715))
-		sky_mat.set_shader_parameter(&"coverage", 0.38)
-		sky.sky_material = sky_mat
-	else:
-		var proc_sky := ProceduralSkyMaterial.new()
-		proc_sky.sky_top_color = Color(0.086, 0.369, 0.478)
-		proc_sky.sky_horizon_color = Color(0.949, 0.827, 0.600)
-		proc_sky.ground_horizon_color = Color(0.835, 0.790, 0.715)
-		proc_sky.ground_bottom_color = Color(0.640, 0.600, 0.540)
-		sky.sky_material = proc_sky
-	env.sky = sky
-
-	# Cool, restrained shadow ambient to sharpen contrast with dramatic golden sun & warm point pools
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.54
-	env.ambient_light_color = Color(0.42, 0.66, 0.78)
-	env.ambient_light_energy = 0.48
-
-	# Exponential + height golden mist sea (safe across Forward+ and Compatibility / headless)
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color(0.965, 0.875, 0.715)
-	env.fog_light_energy = 1.12
-	env.fog_density = 0.0022
-	env.fog_sun_scatter = 0.48
-	env.fog_height = 2.2
-	env.fog_height_density = 0.028
-	env.fog_sky_affect = 0.30
-
-	# Volumetric golden mist & cinematic soft glow (auto-guarded in headless dummy mode)
-	var can_use_volumetrics := (
-		DisplayServer.get_name() != "headless"
-		and RenderingServer.get_current_rendering_method() == "forward_plus"
-	)
-	env.volumetric_fog_enabled = can_use_volumetrics
-	env.volumetric_fog_density = 0.0075
-	env.volumetric_fog_albedo = Color(0.975, 0.905, 0.765)
-	env.volumetric_fog_emission = Color(0.955, 0.825, 0.585)
-	env.volumetric_fog_emission_energy = 0.09
-	env.volumetric_fog_anisotropy = 0.56
-	env.volumetric_fog_length = 185.0
-
-	env.glow_enabled = true
-	env.glow_hdr_threshold = 1.15
-	env.glow_intensity = 0.42
-	env.glow_strength = 0.68
-	env.glow_bloom = 0.14
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.96
-	env.adjustment_contrast = 1.07
-	env.adjustment_brightness = 1.01
-
-	world_env.environment = env
-
-	# Dramatic late-afternoon oblique key sun (35° elevation, warm gold #FFD99E)
-	var key_sun := get_node_or_null("KeySun") as DirectionalLight3D
-	if key_sun == null:
-		key_sun = DirectionalLight3D.new()
-		key_sun.name = "KeySun"
-		add_child(key_sun)
-	key_sun.light_color = Color(1.0, 0.85, 0.62)
-	key_sun.light_energy = 2.85
-	key_sun.shadow_enabled = true
-	key_sun.shadow_bias = 0.04
-	key_sun.shadow_normal_bias = 1.4
-	key_sun.directional_shadow_max_distance = 260.0
-	key_sun.rotation_degrees = Vector3(-35.0, -38.0, 0.0)
+	EnvironmentPreset.apply_chongqing_environment(_world_env, _key_sun)
 
 
 func _build_three_layer_mist_sea() -> void:
@@ -831,21 +850,19 @@ func _build_three_layer_mist_sea() -> void:
 		return
 
 	var layers: Array[Dictionary] = [
-		{"name": "MistLayer_DeepAbyss", "y": -11.5, "alpha": 0.94, "color": Color(0.86, 0.88, 0.89)},
-		{"name": "MistLayer_MidSea", "y": -5.5, "alpha": 0.56, "color": Color(0.96, 0.90, 0.78)},
-		{"name": "MistLayer_UpperVeil", "y": 1.4, "alpha": 0.28, "color": Color(0.99, 0.94, 0.83)},
+		{"name": "MistLayer_DeepAbyss", "y": -13.5, "alpha": 0.94, "color": Color(0.86, 0.88, 0.89)},
+		{"name": "MistLayer_MidSea", "y": -6.5, "alpha": 0.56, "color": Color(0.96, 0.90, 0.78)},
+		{"name": "MistLayer_UpperVeil", "y": 1.4, "alpha": 0.24, "color": Color(0.99, 0.94, 0.83)},
 	]
 
 	for layer in layers:
 		var mesh_inst := MeshInstance3D.new()
 		mesh_inst.name = String(layer["name"])
 		var plane := PlaneMesh.new()
-		# The upper veil belongs over the distant bridge and basin, not between
-		# the camera and the player at the low alley spawn.
 		var is_upper_veil := mesh_inst.name == &"MistLayer_UpperVeil"
-		plane.size = Vector2(250.0, 150.0) if is_upper_veil else Vector2(560.0, 420.0)
+		plane.size = Vector2(280.0, 180.0) if is_upper_veil else Vector2(640.0, 460.0)
 		mesh_inst.mesh = plane
-		mesh_inst.position = Vector3(143.0 if is_upper_veil else 115.0, float(layer["y"]), -44.0)
+		mesh_inst.position = Vector3(170.0 if is_upper_veil else 125.0, float(layer["y"]), -36.0)
 		mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 		var mat := StandardMaterial3D.new()
@@ -915,13 +932,7 @@ func _apply_memory_fade_recursive(node: Node) -> int:
 		var mi := node as MeshInstance3D
 		var mat := ShaderMaterial.new()
 		mat.shader = _memory_fade_shader
-		mat.set_shader_parameter(&"spine_a0", Vector2(0.0, 0.0))
-		mat.set_shader_parameter(&"spine_a1", Vector2(0.0, AVENUE_SPINE_Z))
-		mat.set_shader_parameter(&"spine_b0", Vector2(0.0, AVENUE_SPINE_Z))
-		mat.set_shader_parameter(&"spine_b1", Vector2(175.0, AVENUE_SPINE_Z))
-		mat.set_shader_parameter(&"fade_start", MEMORY_FADE_Z_MIN_OFFSET)
-		mat.set_shader_parameter(&"fade_end", 24.0)
-		mat.set_shader_parameter(&"fog_end", 44.0)
+		ChongqingManifest.apply_chongqing_sdf_uniforms(mat)
 		var source_mat: Material = mi.get_active_material(0)
 		if source_mat is StandardMaterial3D:
 			var std := source_mat as StandardMaterial3D
@@ -935,3 +946,101 @@ func _apply_memory_fade_recursive(node: Node) -> int:
 	for child in node.get_children():
 		count += _apply_memory_fade_recursive(child)
 	return count
+
+
+# ---------------------------------------------------------------------------
+# Draw-Call Optimization Helpers (S10 Forecourt Batching & Distant Proxy)
+# ---------------------------------------------------------------------------
+
+func _batch_s10_forecourt_by_material(forecourt: Node3D) -> void:
+	if forecourt == null:
+		return
+	var mat_groups: Dictionary = {}
+	var mat_order: Array[Material] = []
+	var to_remove: Array[MeshInstance3D] = []
+
+	for child in forecourt.get_children():
+		if not (child is MeshInstance3D):
+			continue
+		var mi := child as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+			continue
+		var mat: Material = mi.material_override if mi.material_override != null else mi.get_active_material(0)
+		var key := mat.get_instance_id() if mat != null else 0
+		if not mat_groups.has(key):
+			mat_groups[key] = {"mat": mat, "items": []}
+			mat_order.append(mat)
+		(mat_groups[key]["items"] as Array).append(mi)
+		to_remove.append(mi)
+
+	if to_remove.size() <= mat_order.size():
+		return
+
+	var batch_idx := 0
+	for mat in mat_order:
+		var key := mat.get_instance_id() if mat != null else 0
+		var items: Array = mat_groups[key]["items"]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var appended := false
+		for entry in items:
+			var mi := entry as MeshInstance3D
+			for s_idx in range(mi.mesh.get_surface_count()):
+				st.append_from(mi.mesh, s_idx, mi.transform)
+				appended = true
+		if not appended:
+			continue
+		var combined_mesh: ArrayMesh = st.commit()
+		var batch_mi := MeshInstance3D.new()
+		batch_mi.name = "S10_ForecourtBatch_%d" % batch_idx
+		batch_mi.mesh = combined_mesh
+		batch_mi.material_override = mat
+		forecourt.add_child(batch_mi)
+		batch_idx += 1
+
+	for mi in to_remove:
+		forecourt.remove_child(mi)
+		mi.free()
+
+
+func _collapse_distant_airship_to_proxy(distant_ship: Node3D) -> void:
+	if distant_ship == null:
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var appended := false
+	var source_mat: Material = null
+
+	var stack: Array = [[distant_ship, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var pair: Array = stack.pop_back()
+		var node: Node = pair[0]
+		var accum_xform: Transform3D = pair[1]
+		for child in node.get_children():
+			var child_xform: Transform3D = accum_xform
+			if child is Node3D:
+				child_xform = accum_xform * (child as Node3D).transform
+			if child is MeshInstance3D:
+				var mi := child as MeshInstance3D
+				if mi.mesh != null:
+					if source_mat == null:
+						source_mat = mi.get_active_material(0)
+					for s_idx in range(mi.mesh.get_surface_count()):
+						st.append_from(mi.mesh, s_idx, child_xform)
+						appended = true
+			stack.append([child, child_xform])
+
+	if not appended:
+		return
+
+	var proxy_mesh: ArrayMesh = st.commit()
+	for child in distant_ship.get_children():
+		distant_ship.remove_child(child)
+		child.free()
+
+	var proxy_mi := MeshInstance3D.new()
+	proxy_mi.name = "MemoryFade_WingedAirship_Distant_Proxy"
+	proxy_mi.mesh = proxy_mesh
+	if source_mat != null:
+		proxy_mi.set_surface_override_material(0, source_mat)
+	distant_ship.add_child(proxy_mi)

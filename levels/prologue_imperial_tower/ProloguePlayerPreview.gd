@@ -6,7 +6,7 @@ const SkirtClearance := preload("res://levels/prologue_imperial_tower/PrologueSk
 const StreetCounter := preload("res://levels/prologue_imperial_tower/PreviewStreetCounter.gd")
 const HERO_PREFIX := "--prologue-preview="
 const STAGED_NAME := {"detective": "DetectiveRig", "quer": "QuerRig"}
-const PREVIEW_START := Vector3(0.0, 0.12, -2.0)
+const PREVIEW_START := Vector3(0.0, 0.12, -2.5)
 
 var _player: ShoulderPlayer3D
 var _hud: InventoryHud
@@ -84,7 +84,7 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	var counter := StreetCounter.new()
 	counter.bind(player, inventory)
 	stage.add_child(counter)
-	player.camera.far = Player.FAR_INDOOR * 3.0
+	player.camera.far = maxf(Player.FAR_INDOOR * 3.0, 420.0)
 	player.camera.make_current()
 	_player = player
 	_hud = hud

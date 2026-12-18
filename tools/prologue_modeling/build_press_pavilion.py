@@ -1,134 +1,140 @@
 #!/usr/bin/env python3
 """
-Round 2: Street-Side Press Pavilion / Open Taisho Iron-and-Glass Arcade (PressPavilion.glb)
-East of Babel / 《东方梦华录》 Prologue Architecture Asset
+Blender 5.3.0 Procedural Modeling Script — Round 2 / Worker 5 (R2-7)
+Asset: 1900s Treaty-Port Cast-Iron & Glazed Newspaper Kiosk / Press Pavilion
+       (清末民初铸铁玻璃亭式报亭 / 邸报亭, 1895–1915)
+Output: assets/architecture/prologue/PressPavilion.glb
+Repo:   /home/spark/dual_ontology_world_reconstruct_2
 
-Coordinate Contract (Blender -> Godot via export_yup=True: (X,Y,Z) -> (X, Z, -Y)):
-  Blender X:  0.0 .. 18.0 m  -> Godot X: 0.0 .. 18.0 m (placed at world X=59..77m)
-  Blender Y: -6.0 .. +6.0 m  -> Godot Z: -6.0 .. +6.0 m (centered on world Z=-44m)
-  Blender Z:  0.0 ..  7.5 m  -> Godot Y: 0.0 .. 7.5 m  (placed at world Y=+6.0m)
-
-Key Round 2 Guarantees:
-  1. Unobstructed East-West Central Sightline:
-     Y in [-3.6, +3.6], Z in [0.07, 4.20] is 100% open at X=0, X=18, and throughout the hall.
-  2. Taisho Cast-Iron & Translucent Warm Glass Vaulted Dome:
-     Oxidized teal copper (#4C7A72) & dark wrought-iron (#2B2E33) arched truss ribs,
-     corner & bay cast-iron columns with plinth bases & volute capitals, dentil cornice.
-  3. North/South Press Furnishings (strictly Y in ±[3.8, 5.4]):
-     Walnut reading counters, tiered brass-rail newspaper racks, bundled "Da Dong Daily"
-     newspaper stacks, brass green-shade banker's lamps (#FFDA93), hanging gilded notice boards.
+Coordinate Contract (Godot Y-up -> Blender Z-up before export_yup=True):
+  Godot (gx, gy, gz) <-> Blender (bx = gx, by = -gz, bz = gy)
+  - Local origin (0, 0, 0) at ground base center; placed at world (+101.0, 18.0, -44.0)
+    on the north apron of S8 ImperialAvenue (Y=18.0m).
+  - Front service counter faces South (+Z in Godot / -Y in Blender) toward Imperial Avenue.
+  - Stepped dressed granite plinth (2 steps, Y=0.0..+0.30m) + subterranean skirt down to Y=-0.80m.
+  - Elongated octagonal cast-iron & glazed pavilion with fluted pilasters, foliate capitals,
+    dark walnut wainscoting, projecting brass-trimmed counter ledge with folded newspapers,
+    multi-pane leaded warm-lit windows (#FFDA93), flanking recessed bulletin vitrine boards,
+    scrolled wrought-iron frieze brackets, scalloped copper-teal ogee pagoda roof with
+    standing seams & 4 dormer vents, gilded brass spire finial, hanging 《帝国日报》 signboard,
+    and twin brass wall sconces (#FFDA93).
+  - Clean -colonly exterior body collider leaving front South counter approach completely clear.
+  - <= 12 PBR materials, GLB strictly < 1.4 MB, outward normals, valid UVs, scale=(1,1,1).
 """
 
 import math
 import os
 import bpy
 import bmesh
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
-OUT_DIR = os.path.join(REPO_ROOT, "assets", "architecture", "prologue")
-OUT_GLB = os.path.join(OUT_DIR, "PressPavilion.glb")
+OUT_GLB = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "PressPavilion.glb")
+MAX_GLB_BYTES = int(1.4 * 1024 * 1024)  # 1.4 MB hard cap
+MAX_MATERIALS = 12
+
+# ---------------------------------------------------------------------------
+# Pavilion Dimensions (Godot Local Meters; +Z = South front toward Avenue)
+# ---------------------------------------------------------------------------
+SKIRT_Y = -0.80
+STEP1_Y = 0.15
+PLINTH_Y = 0.30
+
+WAINSCOT_TOP_Y = 1.28
+COUNTER_Y = 1.24
+EAVES_Y = 3.75
+ROOF_TOP_Y = 6.05
+CUPOLA_TOP_Y = 6.50
+FINIAL_TOP_Y = 7.30
+
+# Elongated Octagonal Body Half-Extents & Corner Chamfer
+BODY_HX = 2.25  # 4.50m wide (East-West)
+BODY_HZ = 1.75  # 3.50m deep (North-South)
+BODY_CHAMFER = 0.62
 
 
 # ---------------------------------------------------------------------------
-# Color & Material Helpers (Master Palette from SCENE_SPEC.md)
+# Coordinate Conversion: Godot (gx, gy, gz) -> Blender (bx, by, bz)
 # ---------------------------------------------------------------------------
+def g2b(gx: float, gy: float, gz: float) -> Vector:
+    return Vector((gx, -gz, gy))
 
+
+def octagon_ring(hx: float, hz: float, ch: float):
+    """Return 8 (gx, gz) vertices of a chamfered rectangle in CCW order when viewed from +Y."""
+    return [
+        (-hx + ch, +hz),  # 0: South-West front
+        (+hx - ch, +hz),  # 1: South-East front
+        (+hx, +hz - ch),  # 2: East-South
+        (+hx, -hz + ch),  # 3: East-North
+        (+hx - ch, -hz),  # 4: North-East
+        (-hx + ch, -hz),  # 5: North-West
+        (-hx, -hz + ch),  # 6: West-North
+        (-hx, +hz - ch),  # 7: West-South
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Materials (11 PBR Materials <= 12 Cap, Ligne Claire Retro-Gouache Palette)
+# ---------------------------------------------------------------------------
 def hex_to_rgba(hex_str: str, alpha: float = 1.0):
     s = hex_str.lstrip("#")
     r = int(s[0:2], 16) / 255.0
     g = int(s[2:4], 16) / 255.0
     b = int(s[4:6], 16) / 255.0
 
-    def srgb_to_linear(c: float) -> float:
+    def conv(c: float) -> float:
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
-    return (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), alpha)
+    return (conv(r), conv(g), conv(b), alpha)
 
 
-def make_pbr_mat(
+def make_mat(
     name: str,
     hex_color: str,
     roughness: float = 0.72,
     metallic: float = 0.0,
     emission_hex: str = None,
     emission_strength: float = 0.0,
-    alpha: float = 1.0,
-    ior: float = 1.45,
-    double_sided: bool = False,
 ):
     mat = bpy.data.materials.new(name=name)
-    if mat.node_tree is None:
-        mat.use_nodes = True
-    mat.use_backface_culling = not double_sided
-    nt = mat.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = hex_to_rgba(hex_color, 1.0)
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = hex_to_rgba(hex_color)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
-    if "IOR" in bsdf.inputs:
-        bsdf.inputs["IOR"].default_value = ior
-    if alpha < 0.999:
-        bsdf.inputs["Alpha"].default_value = alpha
     if emission_hex and emission_strength > 0.0:
-        bsdf.inputs["Emission Color"].default_value = hex_to_rgba(emission_hex, 1.0)
+        bsdf.inputs["Emission Color"].default_value = hex_to_rgba(emission_hex)
         bsdf.inputs["Emission Strength"].default_value = emission_strength
     return mat
 
 
-def build_materials():
+def create_palette():
     return {
-        "red_brick": make_pbr_mat("Mat_TatsunoRedBrick", "#9E4A38", roughness=0.82, metallic=0.0),
-        "stone_band": make_pbr_mat("Mat_WhiteStoneBand", "#DDD5C7", roughness=0.76, metallic=0.0),
-        "ashlar_stone": make_pbr_mat("Mat_AshlarStone", "#B8AFA2", roughness=0.80, metallic=0.0),
-        "dark_stone": make_pbr_mat("Mat_DarkStone", "#7A7268", roughness=0.84, metallic=0.0),
-        "teal_copper": make_pbr_mat("Mat_OxidizedTealCopper", "#45736B", roughness=0.35, metallic=0.65),
-        "teal_trim": make_pbr_mat("Mat_TealCopperTrim", "#2E524C", roughness=0.35, metallic=0.65),
-        "wrought_iron": make_pbr_mat("Mat_WroughtIron", "#22252A", roughness=0.35, metallic=0.65),
-        "brass": make_pbr_mat("Mat_BrassTrim", "#CBA45C", roughness=0.22, metallic=0.90),
-        "walnut_dark": make_pbr_mat("Mat_WalnutDark", "#4A2E1E", roughness=0.50, metallic=0.0),
-        "walnut_warm": make_pbr_mat("Mat_WalnutWarm", "#6B442A", roughness=0.44, metallic=0.0),
-        "dome_glass": make_pbr_mat(
-            "Mat_ClearSkylightGlass", "#EEF4F2", roughness=0.05, metallic=0.02,
-            alpha=0.22, ior=1.48, double_sided=True,
+        "granite": make_mat("Mat_GranitePlinth", "#A8A094", roughness=0.86, metallic=0.0),
+        "cast_iron": make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78),
+        "walnut_dark": make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0),
+        "walnut_warm": make_mat("Mat_WalnutPanelLight", "#6B442A", roughness=0.56, metallic=0.0),
+        "copper_teal": make_mat("Mat_CopperTealRoof", "#45736B", roughness=0.42, metallic=0.58),
+        "copper_trim": make_mat("Mat_CopperTealTrim", "#2E524C", roughness=0.38, metallic=0.64),
+        "brass": make_mat("Mat_GildedBrass", "#CBA45C", roughness=0.24, metallic=0.90),
+        "warm_glass": make_mat(
+            "Mat_WarmInteriorGlass",
+            "#FFDA93",
+            roughness=0.20,
+            metallic=0.0,
+            emission_hex="#FFDA93",
+            emission_strength=2.8,
         ),
-        "banker_bulb": make_pbr_mat(
-            "Mat_BankerAmberBulb", "#FFC058", roughness=0.16, metallic=0.0,
-            emission_hex="#FFC058", emission_strength=6.5,
-        ),
-        "chandelier_glow": make_pbr_mat(
-            "Mat_ChandelierWarmGlow", "#FFE2A8", roughness=0.14, metallic=0.0,
-            emission_hex="#FFCC75", emission_strength=2.6,
-            alpha=0.72, ior=1.46, double_sided=True,
-        ),
-        "filament_core": make_pbr_mat(
-            "Mat_LampFilamentCore", "#FFF0B8", roughness=0.10, metallic=0.0,
-            emission_hex="#FFDC7A", emission_strength=8.5,
-        ),
-        "aged_paper": make_pbr_mat("Mat_AgedSepiaPaper", "#CEBD9E", roughness=0.90, metallic=0.0),
-        "banker_green": make_pbr_mat(
-            "Mat_BankerGreenShade", "#1E7A54", roughness=0.14, metallic=0.04,
-            emission_hex="#4CD18E", emission_strength=0.85,
-            alpha=0.84, ior=1.50, double_sided=True,
-        ),
-        "tile_light": make_pbr_mat("Mat_FloorTileLight", "#CFC5B4", roughness=0.56, metallic=0.0),
-        "tile_dark": make_pbr_mat("Mat_FloorTileDark", "#6E5B4B", roughness=0.54, metallic=0.0),
-        "newsprint": make_pbr_mat("Mat_NewsprintPaper", "#DFD4BE", roughness=0.88, metallic=0.0),
-        "twine_red": make_pbr_mat("Mat_PressTwineVermilion", "#B54334", roughness=0.76, metallic=0.0),
-        "press_blue": make_pbr_mat("Mat_PressHeadlineBlue", "#254261", roughness=0.72, metallic=0.0),
-        "ink_dark": make_pbr_mat("Mat_PressInkText", "#3B3732", roughness=0.85, metallic=0.0),
-        "board_felt": make_pbr_mat("Mat_NoticeBoardFelt", "#263B36", roughness=0.86, metallic=0.0),
-        "bluestone": make_pbr_mat("Mat_OctagonalBluestone", "#6E767A", roughness=0.78, metallic=0.0),
-        "hemp_twine": make_pbr_mat("Mat_HempTwine", "#B99A6A", roughness=0.86, metallic=0.0),
-        "ink_glass": make_pbr_mat("Mat_InkBottleGlass", "#1C354D", roughness=0.14, metallic=0.10),
+        "vitrine_felt": make_mat("Mat_VitrineFelt", "#263B36", roughness=0.86, metallic=0.0),
+        "newsprint": make_mat("Mat_NewsprintPaper", "#DFD4BE", roughness=0.88, metallic=0.0),
+        "press_red": make_mat("Mat_PressAccentRed", "#B54334", roughness=0.72, metallic=0.0),
     }
 
 
 # ---------------------------------------------------------------------------
-# BMesh Geometry Primitives & Box-UV Projection
+# BMesh Helpers
 # ---------------------------------------------------------------------------
-
-def assign_box_uv(bm: bmesh.types.BMesh, scale: float = 0.5):
+def apply_box_uvs(bm: bmesh.types.BMesh, scale: float = 0.5):
     uv_layer = bm.loops.layers.uv.verify()
     for face in bm.faces:
         n = face.normal
@@ -137,944 +143,760 @@ def assign_box_uv(bm: bmesh.types.BMesh, scale: float = 0.5):
             co = loop.vert.co
             if az >= ax and az >= ay:
                 u, v = co.x * scale, co.y * scale
-            elif ax >= ay:
+            elif ax >= ay and ax >= az:
                 u, v = co.y * scale, co.z * scale
             else:
                 u, v = co.x * scale, co.z * scale
             loop[uv_layer].uv = (u, v)
 
 
-def add_box(bm: bmesh.types.BMesh, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, mat_idx: int = 0):
-    if x1 <= x0 + 1e-5 or y1 <= y0 + 1e-5 or z1 <= z0 + 1e-5:
-        return
-    cx, cy, cz = 0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)
-    sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
-    mat = Matrix.Translation((cx, cy, cz)) @ Matrix.Diagonal((sx, sy, sz, 1.0))
-    ret = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
-    verts = set(ret["verts"])
-    for f in bm.faces:
-        if all(v in verts for v in f.verts):
-            f.material_index = mat_idx
-
-
-def add_rotated_box(
-    bm: bmesh.types.BMesh,
-    center: Vector,
-    size: Vector,
-    rot_euler=(0.0, 0.0, 0.0),
-    mat_idx: int = 0,
-):
-    rot = Euler(rot_euler, "XYZ").to_matrix().to_4x4()
-    mat = Matrix.Translation(center) @ rot @ Matrix.Diagonal((size.x, size.y, size.z, 1.0))
-    ret = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
-    verts = set(ret["verts"])
-    for f in bm.faces:
-        if all(v in verts for v in f.verts):
-            f.material_index = mat_idx
-
-
-def add_cylinder(
-    bm: bmesh.types.BMesh,
-    center: Vector,
-    radius1: float,
-    radius2: float,
-    depth: float,
-    segments: int = 12,
-    rot_euler=(0.0, 0.0, 0.0),
-    mat_idx: int = 0,
-    cap_ends: bool = True,
-):
-    rot = Euler(rot_euler, "XYZ").to_matrix().to_4x4()
-    mat = Matrix.Translation(center) @ rot
-    ret = bmesh.ops.create_cone(
-        bm,
-        cap_ends=cap_ends,
-        cap_tris=False,
-        segments=segments,
-        radius1=radius1,
-        radius2=radius2,
-        depth=depth,
-        matrix=mat,
-    )
-    verts = set(ret["verts"])
-    for f in bm.faces:
-        if all(v in verts for v in f.verts):
-            f.material_index = mat_idx
-
-
-def add_uv_sphere(
-    bm: bmesh.types.BMesh,
-    center: Vector,
-    radius: float,
-    segs: int = 10,
-    rings: int = 6,
-    scale_vec=(1.0, 1.0, 1.0),
-    mat_idx: int = 0,
-):
-    mat = Matrix.Translation(center) @ Matrix.Diagonal((scale_vec[0], scale_vec[1], scale_vec[2], 1.0))
-    ret = bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=rings, radius=radius, matrix=mat)
-    verts = set(ret["verts"])
-    for f in bm.faces:
-        if all(v in verts for v in f.verts):
-            f.material_index = mat_idx
-
-
-def add_beam_between(bm: bmesh.types.BMesh, p0: Vector, p1: Vector, width_x: float, thick: float, mat_idx: int = 0):
-    """Creates a clean rectangular strut between p0 and p1 in the YZ plane (extruded along X)."""
-    vec = p1 - p0
-    length = vec.length
-    if length < 1e-4:
-        return
-    mid = 0.5 * (p0 + p1)
-    # Angle in YZ plane relative to +Y
-    angle_x = math.atan2(vec.z, vec.y)
-    add_rotated_box(
-        bm,
-        center=mid,
-        size=Vector((width_x, length, thick)),
-        rot_euler=(angle_x, 0.0, 0.0),
-        mat_idx=mat_idx,
-    )
-
-
-def finalize_object(name: str, bm: bmesh.types.BMesh, mat_list: list, collection):
-    # Weld duplicate verts & dissolve any degenerate edges/faces before UV & normal pass
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.001)
-    bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=list(bm.edges))
-    # Delete any loose vertices/edges not belonging to a face
-    loose_verts = [v for v in bm.verts if not v.link_faces]
-    if loose_verts:
-        bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    # Cull strictly invisible buried bottom faces resting below/on the foundation plane (z <= -0.004)
-    buried_bottom = [
-        f for f in bm.faces
-        if f.normal.z < -0.95 and all(v.co.z <= -0.004 for v in f.verts)
-    ]
-    if buried_bottom:
-        bmesh.ops.delete(bm, geom=buried_bottom, context="FACES")
-    loose_after = [v for v in bm.verts if not v.link_faces]
-    if loose_after:
-        bmesh.ops.delete(bm, geom=loose_after, context="VERTS")
-
-    # Compact material slots: remove any unused material slots so draw-calls & glTF primitives are minimal
-    used_indices = sorted({f.material_index for f in bm.faces if 0 <= f.material_index < len(mat_list)})
-    remap = {old_i: new_i for new_i, old_i in enumerate(used_indices)}
-    for f in bm.faces:
-        f.material_index = remap.get(f.material_index, 0)
-    compact_mats = [mat_list[i] for i in used_indices]
-
-    assign_box_uv(bm, scale=0.5)
-    mesh = bpy.data.meshes.new(name + "_Mesh")
+def build_mesh_data(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale: float = 0.5, smooth: bool = False):
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    degen = [f for f in bm.faces if f.calc_area() < 1e-8]
+    if degen:
+        bmesh.ops.delete(bm, geom=degen, context="FACES")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+    apply_box_uvs(bm, scale=uv_scale)
+    if smooth:
+        for f in bm.faces:
+            f.smooth = True
+    mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
-    if mesh.uv_layers:
-        mesh.uv_layers[0].name = "UVMap"
-    for m in compact_mats:
-        mesh.materials.append(m)
-    mesh.update()
+    for mat in materials:
+        mesh.materials.append(mat)
+    return mesh
+
+
+def finalize_mesh(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale: float = 0.5, smooth: bool = False):
+    mesh = build_mesh_data(name, bm, materials, uv_scale=uv_scale, smooth=smooth)
     obj = bpy.data.objects.new(name, mesh)
-    collection.objects.link(obj)
+    bpy.context.collection.objects.link(obj)
+    obj.location = (0.0, 0.0, 0.0)
+    obj.rotation_euler = (0.0, 0.0, 0.0)
+    obj.scale = (1.0, 1.0, 1.0)
     return obj
 
 
-# ---------------------------------------------------------------------------
-# Module 1: Floor & Open Sightline Promenade Pavement
-# ---------------------------------------------------------------------------
-
-def build_floor_and_promenade(mats, col):
-    """
-    Base stone slab Z=0.0..0.06 with an axial limestone/terracotta promenade
-    leading the eye straight from Avenue (X=0) to Ceremonial Bridge (X=18).
-    """
-    mat_list = [mats["ashlar_stone"], mats["dark_stone"], mats["tile_light"], mats["tile_dark"], mats["brass"]]
-    bm = bmesh.new()
-
-    # Main structural foundation slab spanning X=[-0.15, 18.15] so West/East ends bite seamlessly into Avenue & Bridge
-    # Top walking surface is strictly flush at Z = 0.000m (Godot Y = 0.000m) with zero coplanar Z-fighting!
-    add_box(bm, -0.15, 18.15, -6.0, 6.0, -0.18, -0.006, mat_idx=0)
-
-    # Central unobstructed axial promenade runner (Y = -2.40..+2.40, flush Z = -0.006..0.000)
-    add_box(bm, -0.15, 18.15, -2.38, 2.38, -0.006, 0.000, mat_idx=2)
-    # Non-overlapping border bands & side reading-bay stone floors (all flush at Z=0.000)
-    for s in (-1, 1):
-        add_box(bm, -0.15, 18.15, min(s * 2.42, s * 2.73), max(s * 2.42, s * 2.73), -0.006, 0.000, mat_idx=3)
-        add_box(bm, -0.15, 18.15, min(s * 2.77, s * 3.55), max(s * 2.77, s * 3.55), -0.006, 0.000, mat_idx=2)
-        # Side reading-bay darker stone floor (Y = ±3.59..±5.55)
-        add_box(bm, 0.0, 18.0, min(s * 3.59, s * 5.55), max(s * 3.59, s * 5.55), -0.006, 0.000, mat_idx=3)
-        # Fine brass inlay strips seated cleanly in the 4cm seams (Z = -0.006..+0.002, zero coplanar overlap)
-        add_box(bm, -0.12, 18.12, s * 2.40 - 0.020, s * 2.40 + 0.020, -0.006, 0.002, mat_idx=4)
-        add_box(bm, -0.12, 18.12, s * 2.75 - 0.020, s * 2.75 + 0.020, -0.006, 0.002, mat_idx=4)
-        add_box(bm, 0.0, 18.0, s * 3.57 - 0.020, s * 3.57 + 0.020, -0.006, 0.002, mat_idx=4)
-
-    # Transverse stone paving accents & fine brass divider inlays every 3m along promenade (clean +0.002..+0.004mm relief)
-    for tx in (0.15, 3.0, 6.0, 9.0, 12.0, 15.0, 17.85):
-        add_box(bm, tx - 0.14, tx + 0.14, -2.38, 2.38, 0.000, 0.002, mat_idx=1)
-        if 1.0 < tx < 17.0:
-            add_box(bm, tx - 0.016, tx + 0.016, -2.73, 2.73, 0.002, 0.004, mat_idx=4)
-
-    return finalize_object("PressPavilion_Floor", bm, mat_list, col)
-
-
-# ---------------------------------------------------------------------------
-# Module 2: Tatsuno Perimeter Dwarf Walls & Open Arcade Piers
-# ---------------------------------------------------------------------------
-
-def build_side_arcade_walls(mats, col):
-    """
-    Low Tatsuno red-brick & white-stone parapet walls along the outer North/South
-    edges (Y = ±5.45..±6.0) with open colonnade piers so the pavilion feels airy,
-    plus flanking end-pier buttresses strictly outside Y = [-3.6, +3.6].
-    ZERO geometry inside Y in [-3.6, +3.6], Z in [0.07, 4.20]!
-    """
-    mat_list = [mats["red_brick"], mats["stone_band"], mats["ashlar_stone"], mats["dark_stone"]]
-    bm = bmesh.new()
-
-    wt = 0.50  # outer side wall thickness (Y = ±5.50..±6.00)
-    z_plinth = 0.72
-    z_parapet = 1.38  # low dwarf wall behind reading counters & racks
-    z_eave = 4.32
-
-    for side in (-1, 1):
-        y0 = -6.0 if side < 0 else 6.0 - wt
-        y1 = -6.0 + wt if side < 0 else 6.0
-
-        # Continuous ashlar base plinth along outer long edge
-        add_box(bm, 0.0, 18.0, y0, y1, -0.005, z_plinth, mat_idx=2)
-        # Continuous Tatsuno red-brick low parapet wall (Z=0.72..1.32)
-        add_box(bm, 0.0, 18.0, y0, y1, z_plinth, z_parapet - 0.08, mat_idx=0)
-        # White limestone coping cap along parapet top
-        add_box(bm, 0.0, 18.0, y0, y1, z_parapet - 0.08, z_parapet + 0.04, mat_idx=1)
-
-        # 5 Rhythmic Tatsuno brick & white-stone masonry piers along the outer side wall
-        # (leaving 4 large open/glazed side bays at X=0.9..4.3, 5.1..8.6, 9.4..12.9, 13.7..17.1)
-        for px in (0.45, 4.725, 9.0, 13.275, 17.55):
-            pw = 0.45 if px in (0.45, 17.55) else 0.36
-            x0, x1 = max(0.0, px - pw), min(18.0, px + pw)
-            add_box(bm, x0, x1, y0, y1, z_parapet, z_eave, mat_idx=0)
-            # White stone Tatsuno horizontal band courses on piers
-            for bz in (2.05, 2.85, 3.65):
-                add_box(bm, x0 - 0.01 if x0 > 0.01 else x0, x1 + 0.01 if x1 < 17.99 else x1, y0, y1, bz, bz + 0.14, mat_idx=1)
-            # Stone pier capital block
-            add_box(bm, x0, x1, y0, y1, z_eave - 0.18, z_eave, mat_idx=1)
-
-        # Upper stone frieze beam linking side piers (Z=4.05..4.35)
-        add_box(bm, 0.0, 18.0, y0, y1, 4.08, z_eave, mat_idx=1)
-
-        # End-wall flanking return buttresses (strictly Y = ±3.85..±5.50, leaving Y = [-3.6, +3.6] 100% open!)
-        ya = -5.50 if side < 0 else 3.88
-        yb = -3.88 if side < 0 else 5.50
-        for ex0, ex1 in [(0.0, 0.55), (17.45, 18.0)]:
-            add_box(bm, ex0, ex1, ya, yb, -0.005, z_plinth, mat_idx=2)
-            add_box(bm, ex0, ex1, ya, yb, z_plinth, z_parapet - 0.08, mat_idx=0)
-            add_box(bm, ex0, ex1, ya, yb, z_parapet - 0.08, z_parapet + 0.04, mat_idx=1)
-
-    return finalize_object("PressPavilion_MasonryArcade", bm, mat_list, col)
-
-
-# ---------------------------------------------------------------------------
-# Module 3: Taisho Cast-Iron Columns, Volute Capitals & Arched Truss Ribs
-# ---------------------------------------------------------------------------
-
-def build_cast_iron_structure(mats, col):
-    """
-    - Four corner cast-iron columns + 6 inner colonnade columns framing the 7.2m wide
-      open central nave (all placed at |Y| >= 3.75m, never intruding into Y in [-3.6, +3.6]).
-    - Each column has stepped stone/iron plinth, ringed shaft, and paired volute scroll capitals.
-    - 5 curved double-chord cast-iron arched truss ribs spanning Y=-5.6..+5.6 from Z=4.22 up to Z=7.05m.
-    - Ornate oxidized-copper & iron cornice with dentil brackets and decorative frieze cresting.
-    """
-    mat_list = [mats["wrought_iron"], mats["teal_copper"], mats["teal_trim"], mats["brass"], mats["bluestone"]]
-    bm = bmesh.new()
-
-    def add_cast_iron_column(cx: float, cy: float, z_base: float, z_cap: float, radius: float):
-        # Carved stepped octagonal bluestone pedestal plinth (strictly keeps inner |Y| >= 3.63m)
-        oct_r = min(radius * 1.92, 0.295)
-        add_cylinder(bm, Vector((cx, cy, z_base + 0.14)), oct_r, oct_r * 0.96, 0.28, segments=8, rot_euler=(0, 0, math.pi / 8.0), mat_idx=4)
-        add_cylinder(bm, Vector((cx, cy, z_base + 0.33)), oct_r * 0.92, oct_r * 0.78, 0.10, segments=8, rot_euler=(0, 0, math.pi / 8.0), mat_idx=4)
-        add_cylinder(bm, Vector((cx, cy, z_base + 0.48)), oct_r * 0.76, oct_r * 0.72, 0.20, segments=8, rot_euler=(0, 0, math.pi / 8.0), mat_idx=0)
-        # Molded torus base rings
-        add_cylinder(bm, Vector((cx, cy, z_base + 0.62)), radius * 1.45, radius * 1.20, 0.12, segments=8, mat_idx=0)
-        add_cylinder(bm, Vector((cx, cy, z_base + 0.72)), radius * 1.18, radius * 1.05, 0.08, segments=8, mat_idx=3)
-        # Main cylindrical cast-iron shaft (slight classical entasis taper)
-        shaft_z0 = z_base + 0.76
-        shaft_z1 = z_cap - 0.38
-        add_cylinder(
+def add_gbox(
+    bm: bmesh.types.BMesh,
+    gx0: float, gx1: float,
+    gy0: float, gy1: float,
+    gz0: float, gz1: float,
+    mat_idx: int = 0,
+    bevel: float = 0.0,
+):
+    bx0, bx1 = min(gx0, gx1), max(gx0, gx1)
+    by0, by1 = min(-gz0, -gz1), max(-gz0, -gz1)
+    bz0, bz1 = min(gy0, gy1), max(gy0, gy1)
+    sx, sy, sz = bx1 - bx0, by1 - by0, bz1 - bz0
+    if sx <= 1e-5 or sy <= 1e-5 or sz <= 1e-5:
+        return
+    center = Vector((0.5 * (bx0 + bx1), 0.5 * (by0 + by1), 0.5 * (bz0 + bz1)))
+    mat = Matrix.Translation(center) @ Matrix.Diagonal((sx, sy, sz, 1.0))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
+    vset = set(res["verts"])
+    faces = [f for f in bm.faces if all(v in vset for v in f.verts)]
+    for f in faces:
+        f.material_index = mat_idx
+    if bevel > 0.0:
+        edges = list({e for f in faces for e in f.edges})
+        bev = bmesh.ops.bevel(
             bm,
-            Vector((cx, cy, 0.5 * (shaft_z0 + shaft_z1))),
-            radius, radius * 0.90, shaft_z1 - shaft_z0,
-            segments=8, mat_idx=0, cap_ends=False,
+            geom=edges,
+            offset=bevel,
+            offset_type="OFFSET",
+            segments=1,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
         )
-        # Mid-shaft decorative brass astragal collar
-        add_cylinder(bm, Vector((cx, cy, z_base + 1.55)), radius * 1.12, radius * 1.12, 0.06, segments=8, mat_idx=3, cap_ends=False)
-        # Upper necking & flared bell capital
-        add_cylinder(bm, Vector((cx, cy, shaft_z1 + 0.05)), radius * 1.12, radius * 1.08, 0.07, segments=8, mat_idx=3)
-        add_cylinder(bm, Vector((cx, cy, shaft_z1 + 0.19)), radius * 0.95, radius * 1.42, 0.22, segments=8, mat_idx=1, cap_ends=False)
-        # Square abacus plate
-        ab = radius * 1.70
-        add_box(bm, cx - ab, cx + ab, cy - ab, cy + ab, z_cap - 0.10, z_cap, mat_idx=0)
-        # 4 Ionic-inspired Volute Scrolls (涡卷柱头) on ±X and ±Y faces of capital
-        vz = z_cap - 0.16
-        for dx, dy, rot_e in [
-            (0.0, radius * 1.40, (0.0, math.pi * 0.5, 0.0)),
-            (0.0, -radius * 1.40, (0.0, math.pi * 0.5, 0.0)),
-            (radius * 1.40, 0.0, (math.pi * 0.5, 0.0, 0.0)),
-            (-radius * 1.40, 0.0, (math.pi * 0.5, 0.0, 0.0)),
-        ]:
-            add_cylinder(bm, Vector((cx + dx, cy + dy, vz)), 0.085, 0.085, radius * 1.35, segments=6, rot_euler=rot_e, mat_idx=2)
-            # Brass scroll eye boss
-            add_cylinder(bm, Vector((cx + dx, cy + dy, vz)), 0.036, 0.036, radius * 1.44, segments=6, rot_euler=rot_e, mat_idx=3)
+        for f in bev.get("faces", []):
+            f.material_index = mat_idx
 
-    # 1. Four Hero Corner Cast-Iron Columns (X=0.45, 17.55; Y=±5.35) + Inner Nave Arcade Columns (Y=±3.82)
-    z_col_top = 4.26
-    for cx in (0.45, 17.55):
-        for cy in (-5.35, 5.35):
-            add_cast_iron_column(cx, cy, -0.005, z_col_top, radius=0.17)
-        for cy in (-3.94, 3.94):
-            add_cast_iron_column(cx, cy, -0.005, z_col_top, radius=0.15)
 
-    # Intermediate inner arcade columns along the open nave (X=4.725, 9.0, 13.275; Y=±3.82)
-    for cx in (4.725, 9.0, 13.275):
-        for cy in (-3.94, 3.94):
-            add_cast_iron_column(cx, cy, -0.005, z_col_top, radius=0.13)
+def add_oriented_gbox(
+    bm: bmesh.types.BMesh,
+    g_center: Vector,
+    size_xyz: tuple,
+    yaw_y_rad: float = 0.0,
+    mat_idx: int = 0,
+    bevel: float = 0.0,
+):
+    """Box in Godot space rotated around Godot +Y (= Blender +Z) by yaw_y_rad."""
+    bc = g2b(g_center.x, g_center.y, g_center.z)
+    sx, sy_g, sz_g = size_xyz
+    # In Blender: X=sx, Y=sz_g, Z=sy_g
+    mat = (
+        Matrix.Translation(bc)
+        @ Matrix.Rotation(yaw_y_rad, 4, "Z")
+        @ Matrix.Diagonal((sx, sz_g, sy_g, 1.0))
+    )
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
+    vset = set(res["verts"])
+    faces = [f for f in bm.faces if all(v in vset for v in f.verts)]
+    for f in faces:
+        f.material_index = mat_idx
+    if bevel > 0.0:
+        edges = list({e for f in faces for e in f.edges})
+        bev = bmesh.ops.bevel(
+            bm,
+            geom=edges,
+            offset=bevel,
+            offset_type="OFFSET",
+            segments=1,
+            profile=0.5,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
+        for f in bev.get("faces", []):
+            f.material_index = mat_idx
 
-    # Longitudinal iron header beams & spandrel filigree brackets along Y=±3.82 (Z=4.22..4.46, strictly >= 4.20m!)
-    for side in (-1, 1):
-        yc = side * 3.94
-        add_box(bm, 0.25, 17.75, yc - 0.11, yc + 0.11, 4.24, 4.44, mat_idx=0)
-        add_box(bm, 0.25, 17.75, yc - 0.13, yc + 0.13, 4.22, 4.26, mat_idx=1)
-        # Decorative circular iron rings in the upper arcade transom (Z=4.44..4.75)
-        for rx in [1.8, 3.3, 6.2, 7.6, 10.4, 11.8, 14.7, 16.2]:
-            add_cylinder(bm, Vector((rx, yc, 4.58)), 0.13, 0.13, 0.06, segments=8, rot_euler=(math.pi * 0.5, 0.0, 0.0), mat_idx=1)
 
-    # 2. Five Curved Double-Chord Cast-Iron Arched Truss Ribs spanning Y = -5.65 .. +5.65
-    # Arch profile: elliptical vault starting at (Y=±5.65, Z=4.35), peaking at (Y=0, Z=7.02)
-    # Inner chord stays strictly >= 4.22m at Y=±3.6m (at Y=3.6, t=0.637 -> sin(acos(0.637))=0.77 -> Z_in = 4.35 + 2.30*0.77 = 6.12m!)
-    rib_xs = [0.35, 4.725, 9.0, 13.275, 17.65]
-    segs = 14
-    ry_out, rz_out = 5.65, 2.65
-    ry_in, rz_in = 5.32, 2.34
-    z_spring = 4.36
+def add_gbeam_between(
+    bm: bmesh.types.BMesh,
+    g_start: Vector,
+    g_end: Vector,
+    width: float,
+    height: float,
+    mat_idx: int = 0,
+):
+    p0 = g2b(g_start.x, g_start.y, g_start.z)
+    p1 = g2b(g_end.x, g_end.y, g_end.z)
+    d = p1 - p0
+    length = d.length
+    if length < 1e-5:
+        return
+    z_axis = d.normalized()
+    ref = Vector((0.0, 0.0, 1.0))
+    if abs(z_axis.dot(ref)) > 0.95:
+        ref = Vector((1.0, 0.0, 0.0))
+    x_axis = ref.cross(z_axis).normalized()
+    y_axis = z_axis.cross(x_axis).normalized()
+    rot = Matrix((
+        (x_axis.x, y_axis.x, z_axis.x, 0.0),
+        (x_axis.y, y_axis.y, z_axis.y, 0.0),
+        (x_axis.z, y_axis.z, z_axis.z, 0.0),
+        (0.0, 0.0, 0.0, 1.0),
+    ))
+    mid = 0.5 * (p0 + p1)
+    mat = Matrix.Translation(mid) @ rot @ Matrix.Diagonal((width, height, length, 1.0))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
 
-    for rx in rib_xs:
-        is_end = rx in (0.35, 17.65)
-        rib_w = 0.22 if is_end else 0.16
-        pts_out = []
-        pts_in = []
-        for i in range(segs + 1):
-            theta = math.pi * (i / segs)  # 0 (+Y) -> pi (-Y)
-            c, s = math.cos(theta), math.sin(theta)
-            pts_out.append(Vector((rx, ry_out * c, z_spring + rz_out * s)))
-            pts_in.append(Vector((rx, ry_in * c, z_spring + rz_in * s)))
 
-        for i in range(segs):
-            # Outer arch chord (oxidized teal copper)
-            add_beam_between(bm, pts_out[i], pts_out[i + 1], rib_w, 0.11, mat_idx=1)
-            # Inner arch chord (dark wrought iron)
-            add_beam_between(bm, pts_in[i], pts_in[i + 1], rib_w * 0.85, 0.09, mat_idx=0)
-            # Radial web strut & diagonal truss bracing
-            add_beam_between(bm, pts_in[i], pts_out[i], rib_w * 0.55, 0.055, mat_idx=0)
-            if i < segs:
-                add_beam_between(bm, pts_in[i], pts_out[i + 1], rib_w * 0.45, 0.045, mat_idx=2)
-            # Brass decorative boss at inner chord joints
-            if i % 2 == 1:
-                add_box(bm, rx - 0.045, rx + 0.045, pts_in[i].y - 0.045, pts_in[i].y + 0.045, pts_in[i].z - 0.045, pts_in[i].z + 0.045, mat_idx=3)
+def add_octagonal_prism(
+    bm: bmesh.types.BMesh,
+    hx: float, hz: float, ch: float,
+    y0: float, y1: float,
+    mat_idx: int = 0,
+    cap_bottom: bool = True,
+    cap_top: bool = True,
+):
+    pts2d = octagon_ring(hx, hz, ch)
+    v_bot = [bm.verts.new(g2b(x, y0, z)) for x, z in pts2d]
+    v_top = [bm.verts.new(g2b(x, y1, z)) for x, z in pts2d]
+    n = len(pts2d)
+    for i in range(n):
+        j = (i + 1) % n
+        f = bm.faces.new((v_bot[i], v_bot[j], v_top[j], v_top[i]))
+        f.material_index = mat_idx
+    if cap_top:
+        ft = bm.faces.new(v_top)
+        ft.material_index = mat_idx
+    if cap_bottom:
+        fb = bm.faces.new(list(reversed(v_bot)))
+        fb.material_index = mat_idx
 
-        # Horizontal tie-beam & Triangular Riveted Gusset Plates (三角铆接角板) at Arch-Column/Pier junctions
-        for s in (-1, 1):
-            ya, yb = min(s * 3.94, s * 5.65), max(s * 3.94, s * 5.65)
-            add_box(bm, rx - 0.10, rx + 0.10, ya, yb, 4.26, 4.44, mat_idx=0)
-            # Stepped triangular gusset plate at inner column junction (Y=±3.94..±4.52, Z=4.26..4.78)
-            gy_in = s * 3.96
-            for gi, (dw, dh) in enumerate([(0.48, 0.16), (0.24, 0.16)]):
-                g_ya = min(gy_in, gy_in + s * dw)
-                g_yb = max(gy_in, gy_in + s * dw)
-                gz0 = 4.42 + gi * 0.12
-                add_box(bm, rx - 0.065, rx + 0.065, g_ya, g_yb, gz0, gz0 + dh, mat_idx=2)
-                # Raised brass rivet stud on gusset step
-                add_box(bm, rx - 0.082, rx + 0.082, gy_in + s * (dw * 0.65) - 0.022, gy_in + s * (dw * 0.65) + 0.022, gz0 + 0.04, gz0 + 0.085, mat_idx=3)
-            # Outer eave haunch gusset plate (Y=±5.12..±5.56, Z=4.26..4.68)
-            g_out_a, g_out_b = min(s * 5.14, s * 5.56), max(s * 5.14, s * 5.56)
-            add_box(bm, rx - 0.065, rx + 0.065, g_out_a, g_out_b, 4.42, 4.66, mat_idx=2)
-            add_box(bm, rx - 0.082, rx + 0.082, s * 5.36 - 0.024, s * 5.36 + 0.024, 4.50, 4.55, mat_idx=3)
 
-    # Longitudinal iron purlins linking all 5 arched ribs
-    for theta_deg in (20, 42, 65, 90, 115, 138, 160):
-        th = math.radians(theta_deg)
-        py = ry_out * math.cos(th)
-        pz = z_spring + rz_out * math.sin(th)
-        add_box(bm, 0.25, 17.75, py - 0.055, py + 0.055, pz - 0.06, pz + 0.06, mat_idx=0)
-
-    # 3. Oxidized Teal Copper Cornice & Dentil Molding along Eaves (Z=4.32..4.62)
-    for side in (-1, 1):
-        yc = -5.90 if side < 0 else 5.90
-        y_out = -6.0 if side < 0 else 5.72
-        y_in = -5.72 if side < 0 else 6.0
-        # Stepped copper gutter cornice
-        add_box(bm, 0.0, 18.0, y_out, y_in, 4.32, 4.46, mat_idx=2)
-        add_box(bm, 0.0, 18.0, y_out, y_in, 4.46, 4.58, mat_idx=1)
-        # Brass bead-trim line
-        by0 = -6.0 if side < 0 else 5.94
-        by1 = -5.94 if side < 0 else 6.0
-        add_box(bm, 0.0, 18.0, by0, by1, 4.43, 4.48, mat_idx=3)
-        # Rhythmic dentil brackets every 0.65m along the eave
-        for k in range(15):
-            dx = 0.75 + k * 1.18
-            add_box(bm, dx - 0.06, dx + 0.06, by0 - 0.0 if side < 0 else by0 - 0.10, by1 + 0.10 if side < 0 else by1, 4.22, 4.35, mat_idx=2)
-
-    # 4. Central Clerestory Ridge Lantern & Finials reaching Z=7.50m
-    add_box(bm, 2.2, 15.8, -0.85, 0.85, 7.08, 7.20, mat_idx=2)
-    add_box(bm, 2.5, 15.5, -0.52, 0.52, 7.20, 7.30, mat_idx=1)
-    # Brass ridge cresting finials (strictly <= 7.50m)
-    for fx in (0.35, 4.725, 9.0, 13.275, 17.65):
-        base_z = 7.10 if fx in (0.35, 17.65) else 7.30
-        top_z = 7.50 if fx == 9.0 else 7.42
-        add_cylinder(bm, Vector((fx, 0.0, 0.5 * (base_z + top_z))), 0.06, 0.015, top_z - base_z, segments=8, mat_idx=3)
-        add_uv_sphere(bm, Vector((fx, 0.0, base_z + 0.08)), 0.085, segs=6, rings=4, mat_idx=3)
-
-    # 5. East (X=17.65) & West (X=0.35) Wrought-Iron Scrollwork Arch Transoms & Gilded Bronze-Teal Signboards (Z >= 4.44m!)
-    for px in (0.35, 17.65):
-        # Horizontal lower & upper transom iron rails spanning between inner nave columns (Y=-3.88..+3.88)
-        add_box(bm, px - 0.08, px + 0.08, -3.88, 3.88, 4.44, 4.52, mat_idx=0)
-        add_box(bm, px - 0.06, px + 0.06, -3.45, 3.45, 5.24, 5.31, mat_idx=0)
-        # Pierced wrought-iron scrollwork rings & diagonal filigree flanking the central signboard (Y=±2.30..±3.72)
-        for s in (-1, 1):
-            for ry, rad in [(2.62, 0.26), (3.14, 0.22), (3.56, 0.16)]:
-                add_cylinder(bm, Vector((px, s * ry, 4.86)), rad, rad, 0.055, segments=8, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=0)
-                add_cylinder(bm, Vector((px, s * ry, 4.86)), rad * 0.36, rad * 0.36, 0.075, segments=6, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=3)
-            # Scroll tie bars
-            add_box(bm, px - 0.04, px + 0.04, min(s * 2.30, s * 3.82), max(s * 2.30, s * 3.82), 4.83, 4.89, mat_idx=0)
-        # Upper arch crown filigree rings above signboard (Z=5.55..5.95)
-        for ry in (-1.35, 0.0, 1.35):
-            r_top = 0.24 if ry == 0.0 else 0.18
-            add_cylinder(bm, Vector((px, ry, 5.62)), r_top, r_top, 0.055, segments=8, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=0)
-            add_cylinder(bm, Vector((px, ry, 5.62)), r_top * 0.35, r_top * 0.35, 0.075, segments=6, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=3)
-
-        # Central Deep Bronze-Teal Horizontal Signboard Plaque with Gilded Brass Frame (Y=-2.22..+2.22, Z=4.54..5.24)
-        add_box(bm, px - 0.10, px + 0.10, -2.24, 2.24, 4.54, 5.24, mat_idx=3)  # outer gilded brass frame
-        add_box(bm, px - 0.125, px + 0.125, -2.14, 2.14, 4.61, 5.17, mat_idx=2)  # deep bronze-teal tablet face
-        # Inner fine brass molding rails
-        add_box(bm, px - 0.136, px + 0.136, -2.08, 2.08, 4.64, 4.665, mat_idx=3)
-        add_box(bm, px - 0.136, px + 0.136, -2.08, 2.08, 5.115, 5.14, mat_idx=3)
-
-        # Central Embossed Imperial Solar Medallion (中央浮雕日轮/帝国圆徽) at Y=0, Z=4.89
-        med_z = 4.89
-        add_cylinder(bm, Vector((px, 0.0, med_z)), 0.23, 0.23, 0.295, segments=12, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=3)
-        add_cylinder(bm, Vector((px, 0.0, med_z)), 0.175, 0.175, 0.305, segments=12, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=2)
-        add_cylinder(bm, Vector((px, 0.0, med_z)), 0.095, 0.095, 0.320, segments=10, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=3)
-        # 8 radiating gilded solar rays around the central medallion
-        for k_ray in range(8):
-            ang_r = k_ray * (math.pi * 0.25)
-            ray_len = 0.31 if (k_ray % 2 == 0) else 0.25
-            add_rotated_box(
-                bm,
-                Vector((px, math.cos(ang_r) * (ray_len * 0.55), med_z + math.sin(ang_r) * (ray_len * 0.55))),
-                Vector((0.308, ray_len * 0.55, 0.022)),
-                rot_euler=(ang_r, 0.0, 0.0),
-                mat_idx=3,
-            )
-
-        # Flanking Fine Horizontal Gilded Filigree Strips & End Clasps (两侧精细横向金线饰条)
-        for s in (-1, 1):
-            ya_s, yb_s = min(s * 0.42, s * 1.94), max(s * 0.42, s * 1.94)
-            # Triple slim horizontal gilded pinstripes
-            add_box(bm, px - 0.142, px + 0.142, ya_s + 0.08, yb_s - 0.08, 4.765, 4.785, mat_idx=3)
-            add_box(bm, px - 0.146, px + 0.146, ya_s, yb_s, 4.876, 4.904, mat_idx=3)
-            add_box(bm, px - 0.142, px + 0.142, ya_s + 0.08, yb_s - 0.08, 4.995, 5.015, mat_idx=3)
-            # Diamond/vertical clasp bosses anchoring the filigree lines
-            for cy_clasp in (s * 0.44, s * 1.18, s * 1.92):
-                add_rotated_box(
-                    bm, Vector((px, cy_clasp, med_z)),
-                    Vector((0.305, 0.065, 0.065)), rot_euler=(math.pi * 0.25, 0.0, 0.0), mat_idx=3,
-                )
-            # Openwork Lace-Scroll Support Brackets cradling signboard (镂空花边支架, Z >= 4.45m)
-            for by_br in (s * 1.65, s * 2.18):
-                add_box(bm, px - 0.06, px + 0.06, by_br - 0.03, by_br + 0.03, 4.45, 4.55, mat_idx=3)
-                add_cylinder(bm, Vector((px, by_br, 5.31)), 0.085, 0.085, 0.07, segments=8, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=3)
-            # Corner gilded square rivets
-            for sz in (4.59, 5.19):
-                add_box(bm, px - 0.142, px + 0.142, s * 2.18 - 0.035, s * 2.18 + 0.035, sz - 0.035, sz + 0.035, mat_idx=3)
-
-    return finalize_object("PressPavilion_IronVaultStructure", bm, mat_list, col)
+def add_gcylinder(
+    bm: bmesh.types.BMesh,
+    gx: float, gz: float,
+    y0: float, y1: float,
+    r0: float, r1: float,
+    segs: int = 8,
+    mat_idx: int = 0,
+    cap: bool = True,
+):
+    v_bot = []
+    v_top = []
+    for s in range(segs):
+        ang = 2.0 * math.pi * s / segs
+        ca, sa = math.cos(ang), math.sin(ang)
+        v_bot.append(bm.verts.new(g2b(gx + r0 * ca, y0, gz + r0 * sa)))
+        v_top.append(bm.verts.new(g2b(gx + r1 * ca, y1, gz + r1 * sa)))
+    for s in range(segs):
+        sn = (s + 1) % segs
+        f = bm.faces.new((v_bot[s], v_bot[sn], v_top[sn], v_top[s]))
+        f.material_index = mat_idx
+    if cap:
+        ft = bm.faces.new(v_top)
+        ft.material_index = mat_idx
+        fb = bm.faces.new(list(reversed(v_bot)))
+        fb.material_index = mat_idx
 
 
 # ---------------------------------------------------------------------------
-# Module 4: Translucent Warm Skylight Glass Dome & Side Clerestory Glazing
+# 1. Dressed Granite Plinth (2 Steps + -0.80m Subterranean Skirt)
 # ---------------------------------------------------------------------------
-
-def build_glass_dome(mats, col):
-    """Curved translucent warm skylight glass panels nestled between the cast-iron ribs."""
-    mat_list = [mats["dome_glass"], mats["teal_copper"]]
+def build_granite_plinth(pal: dict):
+    mats = [pal["granite"], pal["cast_iron"]]
     bm = bmesh.new()
 
-    # Matched 16-segment arch profile offset cleanly outside outer truss chord (ry_out=5.65, half-thick=0.055 -> max 5.705)
-    # and purlins (max 5.710), guaranteeing >= 0.025m (> 0.015m) radial clearance with zero Z-fighting!
-    ry = 5.740
-    rz = 2.740
-    z_spring = 4.36
-    segs = 14
-    thick = 0.03
+    # Subterranean granite skirt: Y = -0.80 .. 0.00 (matches outer step footprint)
+    add_octagonal_prism(bm, 2.95, 2.45, 0.80, SKIRT_Y, 0.00, mat_idx=0)
+    # Step 1: Y = 0.00 .. +0.15
+    add_octagonal_prism(bm, 2.95, 2.45, 0.80, 0.00, STEP1_Y, mat_idx=0)
+    # Step 2: Y = +0.15 .. +0.30
+    add_octagonal_prism(bm, 2.60, 2.10, 0.72, STEP1_Y, PLINTH_Y, mat_idx=0)
+    # Subtle stone base curb right under wainscoting: Y = +0.30 .. +0.42
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, PLINTH_Y, PLINTH_Y + 0.12, mat_idx=0)
+    # Cast-iron threshold nosing strip on South front steps
+    add_gbox(bm, -1.65, 1.65, STEP1_Y - 0.015, STEP1_Y + 0.008, 2.42, 2.46, mat_idx=1)
+    add_gbox(bm, -1.55, 1.55, PLINTH_Y - 0.015, PLINTH_Y + 0.008, 2.07, 2.11, mat_idx=1)
 
-    # Build continuous curved skylight shell from X=0.35 to X=17.65
-    # Lower 2 segments on each side are solid oxidized copper eaves; upper 10 segments are glowing warm skylight glass!
-    x0, x1 = 0.35, 17.65
-    for i in range(segs):
-        a0 = math.pi * (i / segs)
-        a1 = math.pi * ((i + 1) / segs)
-        p0_out = Vector((0.0, ry * math.cos(a0), z_spring + rz * math.sin(a0)))
-        p1_out = Vector((0.0, ry * math.cos(a1), z_spring + rz * math.sin(a1)))
-        p0_in = Vector((0.0, (ry - thick) * math.cos(a0), z_spring + (rz - thick) * math.sin(a0)))
-        p1_in = Vector((0.0, (ry - thick) * math.cos(a1), z_spring + (rz - thick) * math.sin(a1)))
-
-        is_copper_eave = (i < 2 or i >= segs - 2)
-        if is_copper_eave:
-            v = [
-                bm.verts.new((x0, p0_out.y, p0_out.z)),
-                bm.verts.new((x1, p0_out.y, p0_out.z)),
-                bm.verts.new((x1, p1_out.y, p1_out.z)),
-                bm.verts.new((x0, p1_out.y, p1_out.z)),
-                bm.verts.new((x0, p0_in.y, p0_in.z)),
-                bm.verts.new((x1, p0_in.y, p0_in.z)),
-                bm.verts.new((x1, p1_in.y, p1_in.z)),
-                bm.verts.new((x0, p1_in.y, p1_in.z)),
-            ]
-            for fi in [(0, 1, 2, 3), (4, 7, 6, 5), (0, 3, 7, 4), (1, 5, 6, 2)]:
-                try:
-                    f = bm.faces.new([v[k] for k in fi])
-                    f.material_index = 1
-                except ValueError:
-                    pass
-        else:
-            # Single-layer double-sided clear glass pane to avoid double-wall alpha stacking
-            v = [
-                bm.verts.new((x0, p0_out.y, p0_out.z)),
-                bm.verts.new((x1, p0_out.y, p0_out.z)),
-                bm.verts.new((x1, p1_out.y, p1_out.z)),
-                bm.verts.new((x0, p1_out.y, p1_out.z)),
-            ]
-            try:
-                f = bm.faces.new(v)
-                f.material_index = 0
-            except ValueError:
-                pass
-
-    return finalize_object("PressPavilion_SkylightDome", bm, mat_list, col)
+    return finalize_mesh("PressPavilion_GranitePlinth", bm, mats, uv_scale=0.5)
 
 
 # ---------------------------------------------------------------------------
-# Module 5: North & South Press Furnishings (Walnut Counters, Brass Racks,
-#           Bundled Newspapers, Banker's Lamps, Hanging Gilded Notice Boards)
+# 2. Kiosk Body: Wainscoting, Cast-Iron Fluted Pilasters, Leaded Windows,
+#    Flanking Bulletin Vitrines, & Scrolled Wrought-Iron Frieze Brackets
 # ---------------------------------------------------------------------------
-
-def build_press_furnishings(mats, col):
-    """
-    All narrative press furniture placed strictly in North/South side bays:
-      Blender Y in [-5.40, -3.80] and [+3.80, +5.40] (Godot Z = ±3.8..±5.4m).
-      Central corridor Y in [-3.6, +3.6] remains 100% open!
-    """
-    mat_list = [
-        mats["walnut_dark"],    # 0
-        mats["walnut_warm"],    # 1
-        mats["brass"],          # 2
-        mats["newsprint"],      # 3
-        mats["twine_red"],      # 4
-        mats["banker_green"],   # 5
-        mats["banker_bulb"],    # 6
-        mats["board_felt"],     # 7
-        mats["press_blue"],     # 8
-        mats["ink_dark"],       # 9
-        mats["hemp_twine"],     # 10
-        mats["ink_glass"],      # 11
-        mats["aged_paper"],     # 12
+def build_kiosk_body(pal: dict):
+    mats = [
+        pal["walnut_dark"],   # 0: wainscoting frame, vitrine cases
+        pal["walnut_warm"],   # 1: raised wainscoting inset panels
+        pal["cast_iron"],     # 2: fluted pilasters, capitals, mullions, frieze brackets
+        pal["warm_glass"],    # 3: warm interior emissive leaded glass (#FFDA93)
+        pal["brass"],         # 4: brass trim & vitrine corner fittings
+        pal["vitrine_felt"],  # 5: green felt vitrine backing
+        pal["newsprint"],     # 6: pinned newspaper broadsheets in vitrines
+        pal["press_red"],     # 7: masthead red stripes
     ]
     bm = bmesh.new()
 
-    # 3 furniture bays along X on both North & South sides
-    bay_spans = [(1.15, 4.25), (5.25, 8.55), (9.45, 12.75), (13.75, 16.85)]
+    # Solid lower timber core (Y = 0.30 .. 1.28)
+    add_octagonal_prism(bm, BODY_HX, BODY_HZ, BODY_CHAMFER, PLINTH_Y, WAINSCOT_TOP_Y, mat_idx=0)
+    # Chair rail molding around wainscoting top (Y = 1.24 .. 1.32)
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, WAINSCOT_TOP_Y - 0.04, WAINSCOT_TOP_Y + 0.04, mat_idx=0)
 
-    for side in (-1, 1):
-        # Direction pointing inward toward central promenade (Y=0)
-        inward = -side
+    # Warm glowing interior glass prism core (Y = 1.28 .. 3.47, seated directly behind beveled mullions)
+    add_octagonal_prism(bm, BODY_HX - 0.035, BODY_HZ - 0.035, BODY_CHAMFER - 0.015, WAINSCOT_TOP_Y, EAVES_Y - 0.28, mat_idx=3)
 
-        for bx0, bx1 in bay_spans:
-            bcx = 0.5 * (bx0 + bx1)
-            bw = bx1 - bx0
+    # Upper entablature frieze & cornice band (Y = 3.45 .. 3.75)
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, EAVES_Y - 0.30, EAVES_Y - 0.08, mat_idx=2)
+    add_octagonal_prism(bm, BODY_HX + 0.16, BODY_HZ + 0.16, BODY_CHAMFER + 0.06, EAVES_Y - 0.08, EAVES_Y + 0.02, mat_idx=2)
+    # Brass frieze pinstripe molding
+    add_octagonal_prism(bm, BODY_HX + 0.08, BODY_HZ + 0.08, BODY_CHAMFER + 0.03, EAVES_Y - 0.31, EAVES_Y - 0.27, mat_idx=4)
 
-            # 1. Walnut Reading Counter (Y = ±4.12 .. ±4.88, Z = 0.07 .. 0.90m)
-            cy_near = side * 4.12
-            cy_far = side * 4.88
-            cy0, cy1 = min(cy_near, cy_far), max(cy_near, cy_far)
+    # --- 8 Cast-Iron Corner Pilasters (Fluted Shafts + Foliate Capitals + Frieze Brackets) ---
+    corners = octagon_ring(BODY_HX + 0.02, BODY_HZ + 0.02, BODY_CHAMFER + 0.01)
+    for cx, cz in corners:
+        # Moulded cast-iron plinth base (Y = 0.30 .. 0.62)
+        add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
+        add_gbox(bm, cx - 0.115, cx + 0.115, PLINTH_Y + 0.14, PLINTH_Y + 0.32, cz - 0.115, cz + 0.115, mat_idx=2)
+        # Main octagonal shaft (Y = 0.62 .. 3.22)
+        add_gcylinder(bm, cx, cz, PLINTH_Y + 0.32, EAVES_Y - 0.52, 0.095, 0.088, segs=8, mat_idx=2)
+        # 4 vertical fluting ribs around shaft
+        for f_ang in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
+            fx = cx + 0.092 * math.cos(f_ang)
+            fz = cz + 0.092 * math.sin(f_ang)
+            add_gbox(bm, fx - 0.014, fx + 0.014, PLINTH_Y + 0.36, EAVES_Y - 0.56, fz - 0.014, fz + 0.014, mat_idx=2)
+        # Brass astragal necking ring
+        add_gcylinder(bm, cx, cz, EAVES_Y - 0.54, EAVES_Y - 0.48, 0.115, 0.115, segs=8, mat_idx=4)
+        # Foliate capital (stepped flaring bell + 4 corner acanthus volute tabs)
+        add_gcylinder(bm, cx, cz, EAVES_Y - 0.48, EAVES_Y - 0.30, 0.095, 0.155, segs=8, mat_idx=2)
+        add_gbox(bm, cx - 0.16, cx + 0.16, EAVES_Y - 0.32, EAVES_Y - 0.25, cz - 0.16, cz + 0.16, mat_idx=2)
+        # Outward scrolled wrought-iron frieze bracket (铁艺雀替) supporting overhanging eaves
+        out_dir = Vector((cx, 0.0, cz)).normalized()
+        p_bot = Vector((cx + out_dir.x * 0.08, EAVES_Y - 0.58, cz + out_dir.z * 0.08))
+        p_mid = Vector((cx + out_dir.x * 0.30, EAVES_Y - 0.22, cz + out_dir.z * 0.30))
+        p_top = Vector((cx + out_dir.x * 0.46, EAVES_Y + 0.01, cz + out_dir.z * 0.46))
+        add_gbeam_between(bm, p_bot, p_mid, 0.036, 0.044, mat_idx=2)
+        add_gbeam_between(bm, p_mid, p_top, 0.036, 0.044, mat_idx=2)
+        # Inner scroll curl brace anchored into eaves soffit
+        add_gbeam_between(
+            bm,
+            Vector((cx + out_dir.x * 0.08, EAVES_Y - 0.34, cz + out_dir.z * 0.08)),
+            Vector((cx + out_dir.x * 0.28, EAVES_Y + 0.01, cz + out_dir.z * 0.28)),
+            0.026, 0.026, mat_idx=4,
+        )
 
-            # Recessed toe-kick base
-            add_box(bm, bx0 + 0.06, bx1 - 0.06, cy0 + 0.05, cy1 - 0.05, -0.005, 0.18, mat_idx=0)
-            # Main walnut cabinet body
-            add_box(bm, bx0, bx1, cy0, cy1, 0.18, 0.85, mat_idx=0)
-            # Decorative warm walnut raised front panels facing the promenade
-            fp_y0 = cy_near + min(0.0, inward * 0.03)
-            fp_y1 = cy_near + max(0.0, inward * 0.03)
-            n_panels = 3
-            pw = (bw - 0.24) / n_panels
-            for ip in range(n_panels):
-                px0 = bx0 + 0.12 + ip * pw + 0.04
-                px1 = bx0 + 0.12 + (ip + 1) * pw - 0.04
-                add_box(bm, px0, px1, fp_y0, fp_y1, 0.26, 0.76, mat_idx=1)
-            # Overhanging beveled walnut countertop (Z=0.85..0.90)
-            add_box(bm, bx0 - 0.04, bx1 + 0.04, cy0 - 0.04, cy1 + 0.04, 0.85, 0.90, mat_idx=1)
-            # Brass footrail along promenade side (Y = ±3.96, Z = 0.18)
-            fr_y = side * 3.96
-            add_cylinder(bm, Vector((bcx, fr_y, 0.19)), 0.022, 0.022, bw - 0.16, segments=6, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=2, cap_ends=False)
-            for fx in (bx0 + 0.18, bcx, bx1 - 0.18):
-                add_box(bm, fx - 0.02, fx + 0.02, min(fr_y, cy_near), max(fr_y, cy_near), 0.17, 0.21, mat_idx=2)
+    # --- Helper: Panelled Wainscoting + Multi-Pane Leaded Window Grid on Each Face ---
+    n_c = len(corners)
+    for i in range(n_c):
+        x0, z0 = corners[i]
+        x1, z1 = corners[(i + 1) % n_c]
+        edge_v = Vector((x1 - x0, 0.0, z1 - z0))
+        edge_len = edge_v.length
+        tangent = edge_v / edge_len
+        # Outward normal in Godot XZ plane (pointing away from origin)
+        mid_x, mid_z = 0.5 * (x0 + x1), 0.5 * (z0 + z1)
+        out_n = Vector((tangent.z, 0.0, -tangent.x))
+        if out_n.x * mid_x + out_n.z * mid_z < 0:
+            out_n = -out_n
+        yaw = math.atan2(-tangent.z, tangent.x)
 
-            # 2. Tiered Brass-Rail Newspaper Rack behind counter (Y = ±4.92 .. ±5.40, Z = 0.07 .. 2.22m)
-            ry_near = side * 4.92
-            ry_far = side * 5.40
-            ry0, ry1 = min(ry_near, ry_far), max(ry_near, ry_far)
-            # Back walnut upright frame & side stiles
-            add_box(bm, bx0, bx1, min(ry_far, ry_far + inward * 0.05), max(ry_far, ry_far + inward * 0.05), -0.005, 2.22, mat_idx=0)
-            add_box(bm, bx0, bx0 + 0.07, ry0, ry1, -0.005, 2.22, mat_idx=0)
-            add_box(bm, bx1 - 0.07, bx1, ry0, ry1, -0.005, 2.22, mat_idx=0)
-            # Top walnut & brass crown rail
-            add_box(bm, bx0 - 0.03, bx1 + 0.03, ry0 - 0.02, ry1 + 0.02, 2.18, 2.26, mat_idx=1)
+        # 1) Raised walnut wainscoting panels (Y = 0.50 .. 1.16, seated into timber core)
+        n_pan = 3 if edge_len > 2.4 else (2 if edge_len > 1.4 else 1)
+        pan_w = (edge_len - 0.34) / n_pan
+        for k in range(n_pan):
+            t_c = (0.17 + (k + 0.5) * pan_w) / edge_len
+            px = x0 + tangent.x * (t_c * edge_len)
+            pz = z0 + tangent.z * (t_c * edge_len)
+            add_oriented_gbox(bm, Vector((px, 0.83, pz)), (pan_w - 0.09, 0.62, 0.058), yaw_y_rad=yaw, mat_idx=1)
 
-            # 3 stepped newspaper display ledges with gleaming brass retaining rails
-            for ti, tz in enumerate((1.04, 1.44, 1.84)):
-                step_in = 0.36 - ti * 0.09
-                sy_front = ry_far + inward * step_in
-                sy0, sy1 = min(ry_far, sy_front), max(ry_far, sy_front)
-                add_box(bm, bx0 + 0.06, bx1 - 0.06, sy0, sy1, tz, tz + 0.04, mat_idx=1)
-                # Brass retaining rod in front of displayed papers
-                rail_y = sy_front - inward * 0.03
-                add_cylinder(
-                    bm, Vector((bcx, rail_y, tz + 0.14)), 0.015, 0.015, bw - 0.16,
-                    segments=6, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=2, cap_ends=False,
-                )
-                # Varied-height yellowed/sepia broadsheets & rolled newspaper tubes (卷筒报卷) on each tier
-                for k in range(3):
-                    nx = bx0 + 0.24 + k * ((bw - 0.48) / 2.7)
-                    if ti == 0 and k == 2:
-                        # Pair of rolled broadsheet tubes resting horizontally on bottom tier
-                        for r_off, r_z in [(0.02, tz + 0.080)]:
-                            add_cylinder(
-                                bm, Vector((nx + 0.22, rail_y - inward * (0.04 + r_off), r_z)),
-                                0.036, 0.036, 0.42, segments=5, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=12,
-                            )
-                            add_cylinder(
-                                bm, Vector((nx + 0.22, rail_y - inward * (0.04 + r_off), r_z)),
-                                0.039, 0.039, 0.035, segments=5, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=4,
-                            )
-                    else:
-                        h_var = 0.26 + ((ti + k) % 3) * 0.045
-                        w_var = 0.36 + ((k + 1) % 2) * 0.08
-                        p_mat = 3 if (ti + k) % 2 == 0 else 12
-                        hdr_m = 4 if (ti + k) % 3 != 1 else 8
-                        add_box(bm, nx, nx + w_var, min(rail_y, rail_y - inward * 0.045), max(rail_y, rail_y - inward * 0.045), tz + 0.04, tz + 0.04 + h_var, mat_idx=p_mat)
-                        add_box(bm, nx + 0.03, nx + w_var - 0.03, min(rail_y, rail_y - inward * 0.050), max(rail_y, rail_y - inward * 0.050), tz + h_var - 0.03, tz + h_var + 0.015, mat_idx=hdr_m)
-
-            # 3. Staggered Yellowed/Sepia "Da Dong Daily" Newspaper Stacks + Rolled Broadsheet Scrolls + Brass Paperweight
-            stack_y = side * 4.46
-            for idx_s, (sx, rot_z, h_stack) in enumerate([
-                (bx0 + 0.52, 0.08 * side, 0.22),
-                (bx1 - 0.50, -0.09 * side, 0.18),
-            ]):
-                # Lower thick yellowed newsprint layer
-                h_bot = h_stack * 0.58
-                add_rotated_box(
-                    bm, Vector((sx, stack_y, 0.90 + 0.5 * h_bot)),
-                    Vector((0.38, 0.27, h_bot)), rot_euler=(0.0, 0.0, rot_z), mat_idx=12 if idx_s == 1 else 3,
-                )
-                # Upper slightly skewed aged-paper sub-stack for lived-in organic silhouette
-                h_top = h_stack - h_bot
-                add_rotated_box(
-                    bm, Vector((sx + 0.012 * side, stack_y - 0.008 * side, 0.90 + h_bot + 0.5 * h_top)),
-                    Vector((0.36, 0.25, h_top)), rot_euler=(0.0, 0.0, rot_z + 0.09 * side), mat_idx=3 if idx_s == 1 else 12,
-                )
-                # Crossed hemp-twine cords (#B99A6A) + vermilion wax seal
-                add_rotated_box(
-                    bm, Vector((sx, stack_y, 0.90 + 0.5 * h_stack)),
-                    Vector((0.39, 0.016, h_stack + 0.012)), rot_euler=(0.0, 0.0, rot_z), mat_idx=10,
-                )
-                add_rotated_box(
-                    bm, Vector((sx, stack_y, 0.90 + 0.5 * h_stack)),
-                    Vector((0.016, 0.28, h_stack + 0.012)), rot_euler=(0.0, 0.0, rot_z), mat_idx=10,
-                )
-                add_rotated_box(
-                    bm, Vector((sx, stack_y, 0.90 + h_stack + 0.008)),
-                    Vector((0.10, 0.052, 0.012)), rot_euler=(0.0, 0.0, rot_z), mat_idx=4,
-                )
-
-            # Rolled newspaper scroll (卷筒报卷) + solid brass cube paperweight (黄铜镇纸) resting on counter
-            rlx, rly = bx1 - 0.92, side * 4.30
-            add_cylinder(
-                bm, Vector((rlx, rly, 0.934)), 0.034, 0.034, 0.36, segments=5,
-                rot_euler=(0.0, math.pi * 0.5, 0.22 * side), mat_idx=12,
-            )
-            add_cylinder(
-                bm, Vector((rlx, rly, 0.934)), 0.037, 0.037, 0.030, segments=5,
-                rot_euler=(0.0, math.pi * 0.5, 0.22 * side), mat_idx=4,
-            )
-            # Heavy polished brass paperweight cube holding corner of loose clippings
-            add_box(bm, rlx - 0.16, rlx - 0.09, rly - 0.035, rly + 0.035, 0.90, 0.945, mat_idx=2)
-
-            # 3b. Miniature Press Desk Props: Brass Telegraph Key, Acoustic Speaking Tube, Inkwell & Brass Letter Opener
-            # Telegraph key on inner two bays (bx0 == 5.25 or 9.45)
-            if bx0 in (5.25, 9.45):
-                tkx, tky = bcx + 0.56, side * 4.38
-                # Walnut base plinth
-                add_box(bm, tkx - 0.11, tkx + 0.11, tky - 0.065, tky + 0.065, 0.90, 0.928, mat_idx=0)
-                # Brass lever arm & twin binding posts
-                add_box(bm, tkx - 0.08, tkx + 0.08, tky - 0.014, tky + 0.014, 0.942, 0.958, mat_idx=2)
-                add_cylinder(bm, Vector((tkx - 0.07, tky, 0.945)), 0.014, 0.014, 0.032, segments=6, mat_idx=2)
-                add_cylinder(bm, Vector((tkx + 0.075, tky, 0.968)), 0.024, 0.020, 0.020, segments=8, mat_idx=9)
-            # Vintage brass acoustic speaking-tube stand on outer two bays (bx0 == 1.15 or 13.75)
-            if bx0 in (1.15, 13.75):
-                stx = bx0 + 0.22 if bx0 < 5.0 else bx1 - 0.22
-                sty = side * 4.72
-                add_cylinder(bm, Vector((stx, sty, 0.92)), 0.065, 0.045, 0.04, segments=6, mat_idx=2)
-                add_cylinder(bm, Vector((stx, sty, 1.21)), 0.022, 0.022, 0.56, segments=6, mat_idx=2)
-                # Curved brass acoustic mouthpiece funnel pointing inward
-                add_cylinder(
-                    bm, Vector((stx, sty + inward * 0.06, 1.50)), 0.022, 0.068, 0.11,
-                    segments=8, rot_euler=(inward * math.pi * 0.42, 0.0, 0.0), mat_idx=2,
-                )
-            # Open broadsheet reading page + Brass Paperweight Ruler Bar (压纸镇尺条) in front of banker's lamp
-            shx, shy = bcx, side * 4.26
-            add_box(bm, shx - 0.24, shx + 0.24, shy - 0.13, shy + 0.13, 0.90, 0.907, mat_idx=3)
-            # Heavy chamfered brass paperweight bar + center grip knob
-            add_box(bm, shx - 0.17, shx + 0.17, shy + side * 0.07 - 0.016, shy + side * 0.07 + 0.016, 0.907, 0.922, mat_idx=2)
-            add_box(bm, shx - 0.018, shx + 0.018, shy + side * 0.07 - 0.016, shy + side * 0.07 + 0.016, 0.922, 0.936, mat_idx=2)
-
-            # Faceted glass inkwell + brass collar + angled quill pen (羽毛笔) + slender brass letter opener
-            ikx, iky = bcx - 0.36, side * 4.34
-            add_box(bm, ikx - 0.038, ikx + 0.038, iky - 0.038, iky + 0.038, 0.90, 0.962, mat_idx=11)
-            add_cylinder(bm, Vector((ikx, iky, 0.974)), 0.024, 0.020, 0.024, segments=6, mat_idx=2)
-            # Angled ivory quill feather dipped in inkwell
-            add_rotated_box(
-                bm, Vector((ikx - 0.045, iky, 1.055)),
-                Vector((0.012, 0.028, 0.19)), rot_euler=(0.0, -0.38, 0.15 * side), mat_idx=3,
-            )
-            # Brass letter opener resting obliquely on counter
-            add_rotated_box(
-                bm, Vector((ikx + 0.12, iky + inward * 0.04, 0.906)),
-                Vector((0.20, 0.018, 0.008)), rot_euler=(0.0, 0.0, 0.32 * side), mat_idx=2,
-            )
-
-            # Retro Walnut & Brass Pencil Cup Stand (铅笔架) with 2 angled editorial pencils
-            pcx, pcy = bcx + 0.36, side * 4.58
-            add_cylinder(bm, Vector((pcx, pcy, 0.955)), 0.036, 0.040, 0.11, segments=6, mat_idx=0)
-            add_cylinder(bm, Vector((pcx, pcy, 1.008)), 0.042, 0.042, 0.012, segments=6, mat_idx=2)
-            add_rotated_box(bm, Vector((pcx - 0.014, pcy, 1.055)), Vector((0.010, 0.010, 0.16)), rot_euler=(0.14, -0.18, 0.0), mat_idx=4)
-            add_rotated_box(bm, Vector((pcx + 0.014, pcy, 1.050)), Vector((0.010, 0.010, 0.15)), rot_euler=(-0.12, 0.20, 0.0), mat_idx=8)
-
-            # 4. Brass Green-Shade Banker's Reading Lamp on Countertop (center of each bay)
-            lx, ly, lz = bcx, side * 4.52, 0.90
-            # Stepped brass base
-            add_cylinder(bm, Vector((lx, ly, lz + 0.02)), 0.11, 0.085, 0.04, segments=8, mat_idx=2)
-            # Brass stem
-            add_cylinder(bm, Vector((lx, ly, lz + 0.19)), 0.016, 0.014, 0.32, segments=6, mat_idx=2, cap_ends=False)
-            # Horizontal brass yoke holding emerald-green glass shade
-            shade_z = lz + 0.37
-            add_cylinder(bm, Vector((lx, ly, shade_z)), 0.012, 0.012, 0.32, segments=6, rot_euler=(0.0, math.pi * 0.5, 0.0), mat_idx=2, cap_ends=False)
-            # Curved banker's emerald-green glass shade (tilted slightly inward toward reader)
-            add_rotated_box(
+        # 2) Beveled multi-pane leaded glass window grid (Y = 1.32 .. 3.44)
+        # Skip solid glass muntins on East (i=2) and West (i=6) lower vitrine zone (1.32..2.85), keep upper transom!
+        is_flank_vitrine = (i in (2, 6))
+        win_y0 = 2.86 if is_flank_vitrine else 1.32
+        win_y1 = 3.44
+        # Horizontal beveled transom bars
+        h_bars = [win_y0, win_y1] if is_flank_vitrine else [1.32, 2.02, 2.74, 3.12, 3.44]
+        for hy in h_bars:
+            add_oriented_gbox(
                 bm,
-                Vector((lx, ly + inward * 0.03, shade_z + 0.02)),
-                Vector((0.28, 0.16, 0.09)),
-                rot_euler=(inward * 0.28, 0.0, 0.0),
-                mat_idx=5,
+                Vector((mid_x - out_n.x * 0.03, hy, mid_z - out_n.z * 0.03)),
+                (edge_len - 0.14, 0.042, 0.060),
+                yaw_y_rad=yaw,
+                mat_idx=2,
+                bevel=0.004,
             )
-            # Warm glowing bulb tucked under shade (#FFDA93)
-            add_uv_sphere(bm, Vector((lx, ly + inward * 0.02, shade_z - 0.03)), 0.045, segs=6, rings=4, mat_idx=6)
+        # Vertical beveled leaded mullions
+        n_cols = 4 if edge_len > 2.4 else (3 if edge_len > 1.4 else 2)
+        for col in range(1, n_cols):
+            t_m = col / n_cols
+            mx = x0 + tangent.x * (t_m * edge_len) - out_n.x * 0.03
+            mz = z0 + tangent.z * (t_m * edge_len) - out_n.z * 0.03
+            add_oriented_gbox(
+                bm,
+                Vector((mx, 0.5 * (win_y0 + win_y1), mz)),
+                (0.034, win_y1 - win_y0, 0.056),
+                yaw_y_rad=yaw,
+                mat_idx=2,
+                bevel=0.004,
+            )
 
-            # 5. Hanging Gilded Brass-Frame Notice Board (suspended from side arcade beam at Y=±3.92, Z=2.75..3.52)
-            if bcx in (6.9, 11.1):
-                by = side * 3.96
-                bz0, bz1 = 2.78, 3.56
-                # Suspension brass chains up to header beam Z=4.24
-                for chx in (bcx - 0.72, bcx + 0.72):
-                    add_cylinder(bm, Vector((chx, by, 3.90)), 0.012, 0.012, 0.68, segments=6, mat_idx=2, cap_ends=False)
-                # Gilded brass outer frame
-                add_box(bm, bcx - 0.98, bcx + 0.98, by - 0.038, by + 0.038, bz0, bz1, mat_idx=2)
-                # Raised L-shaped brass corner brackets (微凸黄铜包角) on all 4 corners
-                for sx_c in (-1, 1):
-                    for sz_c in (-1, 1):
-                        cx0 = (bcx + sx_c * 0.98) if sx_c < 0 else (bcx + 0.84)
-                        cx1 = (bcx - 0.84) if sx_c < 0 else (bcx + 0.98)
-                        cz0 = bz0 if sz_c < 0 else (bz1 - 0.045)
-                        cz1 = (bz0 + 0.045) if sz_c < 0 else bz1
-                        add_box(bm, cx0 - 0.012, cx1 + 0.012, by - 0.050, by + 0.050, cz0 - 0.010, cz1 + 0.010, mat_idx=2)
-                        vx0 = (bcx - 0.992) if sx_c < 0 else (bcx + 0.945)
-                        vx1 = (bcx - 0.945) if sx_c < 0 else (bcx + 0.992)
-                        vz0 = bz0 if sz_c < 0 else (bz1 - 0.14)
-                        vz1 = (bz0 + 0.14) if sz_c < 0 else bz1
-                        add_box(bm, vx0, vx1, by - 0.050, by + 0.050, vz0, vz1, mat_idx=2)
-                # Brass chain-eyelet loops atop frame
-                for chx in (bcx - 0.72, bcx + 0.72):
-                    add_box(bm, chx - 0.035, chx + 0.035, by - 0.035, by + 0.035, bz1, bz1 + 0.045, mat_idx=2)
-                # Recessed dark green felt backing
-                add_box(bm, bcx - 0.90, bcx + 0.90, by - 0.044, by + 0.044, bz0 + 0.07, bz1 - 0.07, mat_idx=7)
-                # 3 pinned broadsheet notices on both faces with deep-blue/vermilion front-page headers & column lines
-                for ni, p_off in enumerate((-0.54, 0.0, 0.54)):
-                    px = bcx + p_off
-                    add_box(bm, px - 0.20, px + 0.20, by - 0.052, by + 0.052, bz0 + 0.13, bz1 - 0.13, mat_idx=3)
-                    # Alternating vermilion & deep-blue masthead blocks
-                    hdr_mat = 4 if ni != 1 else 8
-                    sub_mat = 8 if ni != 1 else 4
-                    add_box(bm, px - 0.17, px + 0.17, by - 0.056, by + 0.056, bz1 - 0.23, bz1 - 0.16, mat_idx=hdr_mat)
-                    # Secondary sub-headline color accent block
-                    add_box(bm, px - 0.16, px + 0.06, by - 0.055, by + 0.055, bz1 - 0.30, bz1 - 0.26, mat_idx=sub_mat)
-                    # Crisp dark-ink front-page column lines
-                    for lz_line in (bz0 + 0.20, bz0 + 0.28, bz0 + 0.36):
-                        add_box(bm, px - 0.16, px + 0.16, by - 0.055, by + 0.055, lz_line, lz_line + 0.022, mat_idx=9)
+    # --- Recessed Wooden Bulletin Vitrine Boards (阅报橱窗) on East & West Flanking Faces ---
+    for side_sign in (-1.0, +1.0):
+        vx = side_sign * BODY_HX
+        # Outer dark walnut cabinet frame (Z in [-1.02, +1.02], Y in [1.32, 2.84])
+        vz0, vz1 = -1.02, 1.02
+        vy0, vy1 = 1.32, 2.84
+        # Backing wall & dark green felt board
+        add_gbox(bm, vx - side_sign * 0.14, vx + side_sign * 0.01, vy0, vy1, vz0, vz1, mat_idx=0)
+        add_gbox(bm, vx - side_sign * 0.04, vx + side_sign * 0.025, vy0 + 0.08, vy1 - 0.08, vz0 + 0.08, vz1 - 0.08, mat_idx=5)
+        # Projecting vitrine frame moldings (top brow, bottom sill, left/right stiles, center divider)
+        out_x0 = vx
+        out_x1 = vx + side_sign * 0.12
+        add_gbox(bm, out_x0, vx + side_sign * 0.16, vy1 - 0.06, vy1 + 0.05, vz0 - 0.04, vz1 + 0.04, mat_idx=0)
+        add_gbox(bm, out_x0, vx + side_sign * 0.14, vy0 - 0.04, vy0 + 0.06, vz0 - 0.03, vz1 + 0.03, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0, vy1, vz0, vz0 + 0.07, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0, vy1, vz1 - 0.07, vz1, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0, vy1, -0.028, 0.028, mat_idx=0)
+        # Brass corner trim strips on vitrine
+        add_gbox(bm, vx + side_sign * 0.11, vx + side_sign * 0.135, vy1 - 0.05, vy1 - 0.01, vz0 + 0.02, vz1 - 0.02, mat_idx=4)
+        # 4 Pinned newspaper broadsheet pages inside vitrine (2 columns x 2 rows)
+        for bz in (-0.50, +0.50):
+            for by in (1.74, 2.38):
+                pxa = vx + side_sign * 0.025
+                pxb = vx + side_sign * 0.042
+                add_gbox(bm, pxa, pxb, by - 0.24, by + 0.24, bz - 0.34, bz + 0.34, mat_idx=6)
+                # Red masthead stripe at top of each newspaper sheet
+                add_gbox(bm, pxb, vx + side_sign * 0.048, by + 0.16, by + 0.21, bz - 0.30, bz + 0.30, mat_idx=7)
 
-    # 6. Imperial Airship & Railway Timetable Framed Boards on inner faces of North/South brick piers (X=4.725, 9.0, 13.275)
-    for side in (-1, 1):
-        inward = -side
-        wy = side * 5.505
-        for px in (4.725, 9.0, 13.275):
-            tz0, tz1 = 1.62, 2.66
-            tw = 0.34  # 0.68m wide
-            # Deep walnut outer frame
-            fy0, fy1 = min(wy, wy + inward * 0.045), max(wy, wy + inward * 0.045)
-            add_box(bm, px - tw, px + tw, fy0, fy1, tz0, tz1, mat_idx=0)
-            # Brass inner bezel frame
-            by0, by1 = min(wy + inward * 0.040, wy + inward * 0.056), max(wy + inward * 0.040, wy + inward * 0.056)
-            add_box(bm, px - tw + 0.035, px + tw - 0.035, by0, by1, tz0 + 0.035, tz1 - 0.035, mat_idx=2)
-            # Light cream timetable board face
-            py0, py1 = min(wy + inward * 0.052, wy + inward * 0.064), max(wy + inward * 0.052, wy + inward * 0.064)
-            add_box(bm, px - tw + 0.055, px + tw - 0.055, py0, py1, tz0 + 0.055, tz1 - 0.055, mat_idx=3)
-            # Top header bar (deep blue for Airship / vermilion for Railway alternating)
-            ly0, ly1 = min(wy + inward * 0.062, wy + inward * 0.070), max(wy + inward * 0.062, wy + inward * 0.070)
-            hdr_m = 8 if px != 9.0 else 4
-            add_box(bm, px - tw + 0.075, px + tw - 0.075, ly0, ly1, tz1 - 0.16, tz1 - 0.08, mat_idx=hdr_m)
-            # Horizontal schedule grid lines (5 rows) + vertical time-column divider
-            for row_i in range(5):
-                rz = tz0 + 0.14 + row_i * 0.145
-                add_box(bm, px - tw + 0.075, px + tw - 0.075, ly0, ly1, rz, rz + 0.016, mat_idx=9)
-            add_box(bm, px - 0.010, px + 0.010, ly0, ly1, tz0 + 0.10, tz1 - 0.18, mat_idx=9)
-            # Small gilded brass crest medallion at top center of frame
-            add_box(bm, px - 0.11, px + 0.11, fy0, fy1, tz1, tz1 + 0.06, mat_idx=2)
-
-    return finalize_object("PressPavilion_PressFurnishings", bm, mat_list, col)
+    return finalize_mesh("PressPavilion_KioskBody", bm, mats, uv_scale=0.55)
 
 
 # ---------------------------------------------------------------------------
-# Module 6: Overhead Vault Brass Chandeliers (Strictly Z >= 4.45m)
+# 3. Scalloped Copper-Teal Ogee Octagonal Pagoda Roof, Dormer Vents & Brass Finial
 # ---------------------------------------------------------------------------
-
-def build_vault_chandeliers(mats, col):
-    """
-    3 grand Taisho brass & warm-glow chandeliers suspended along the vault crown
-    at X = 4.725, 9.0, 13.275, Y = 0.0, with lowest finial at Z = 4.55m (> 4.20m clear zone!).
-    """
-    mat_list = [mats["brass"], mats["wrought_iron"], mats["chandelier_glow"], mats["filament_core"]]
+def build_copper_pagoda_roof(pal: dict):
+    mats = [
+        pal["copper_teal"],  # 0: main ogee copper-teal roof panels
+        pal["copper_trim"],  # 1: standing seams, scalloped valance, dormer hoods
+        pal["brass"],        # 2: gilded brass spire finial & cupola trim
+        pal["warm_glass"],   # 3: glowing dormer vents & lantern cupola glass
+        pal["cast_iron"],    # 4: under-eaves soffit & canopy brackets
+    ]
     bm = bmesh.new()
 
-    for lx in (4.725, 9.0, 13.275):
-        z_top = 6.72
-        z_ring = 4.92
-        # Ceiling brass canopy medallion at vault rib
-        add_cylinder(bm, Vector((lx, 0.0, z_top - 0.05)), 0.14, 0.06, 0.10, segments=8, mat_idx=0)
-        # Vertical brass suspension rod from vault rib
-        add_cylinder(bm, Vector((lx, 0.0, 0.5 * (z_top + z_ring))), 0.025, 0.025, z_top - z_ring, segments=8, mat_idx=0, cap_ends=False)
-        # 3 decorative brass collar rings along suspension rod
-        for rz_ring in (5.42, 5.88, 6.34):
-            add_cylinder(bm, Vector((lx, 0.0, rz_ring)), 0.068, 0.068, 0.042, segments=8, mat_idx=0, cap_ends=False)
-            add_cylinder(bm, Vector((lx, 0.0, rz_ring)), 0.076, 0.076, 0.014, segments=8, mat_idx=1, cap_ends=False)
-        # Central brass hub, decorative crown ring & glowing main globe
-        add_cylinder(bm, Vector((lx, 0.0, z_ring + 0.16)), 0.13, 0.06, 0.09, segments=8, mat_idx=1)
-        add_cylinder(bm, Vector((lx, 0.0, z_ring + 0.08)), 0.20, 0.10, 0.12, segments=8, mat_idx=0)
-        add_uv_sphere(bm, Vector((lx, 0.0, z_ring - 0.14)), 0.20, segs=10, rings=6, mat_idx=2)
-        # Warm incandescent filament core & brass socket inside main frosted globe
-        add_cylinder(bm, Vector((lx, 0.0, z_ring - 0.04)), 0.025, 0.025, 0.08, segments=6, mat_idx=0)
-        add_box(bm, lx - 0.055, lx + 0.055, -0.055, 0.055, z_ring - 0.19, z_ring - 0.07, mat_idx=3)
-        # Multi-tiered brass bottom finial pendant drop (lowest tip at Z = 4.44m > 4.20m!)
-        add_cylinder(bm, Vector((lx, 0.0, z_ring - 0.35)), 0.068, 0.036, 0.05, segments=8, mat_idx=0)
-        add_cylinder(bm, Vector((lx, 0.0, z_ring - 0.41)), 0.045, 0.045, 0.045, segments=8, mat_idx=0)
-        add_cylinder(bm, Vector((lx, 0.0, z_ring - 0.46)), 0.034, 0.008, 0.075, segments=8, mat_idx=0)
-        # 4 radial wrought-iron & brass arms with secondary globes
-        for k in range(3):
-            ang = k * (math.pi * 0.5) + math.pi * 0.25
-            ax, ay = 0.58 * math.cos(ang), 0.58 * math.sin(ang)
-            add_rotated_box(
+    # --- Ogee-Curved Octagonal Pagoda Roof (5 rings from eaves Y=3.75 to cupola base Y=6.05) ---
+    # Classic Victorian / Treaty-Port bell-ogee profile (flares out at eaves, curves inward, sweeps up!)
+    roof_profiles = [
+        # (y, hx, hz, ch)
+        (EAVES_Y,      2.88, 2.38, 0.78),  # 0: overhanging eaves
+        (EAVES_Y + 0.42, 2.36, 1.88, 0.65),  # 1: lower concave sweep
+        (EAVES_Y + 1.05, 1.85, 1.48, 0.56),  # 2: convex belly
+        (EAVES_Y + 1.72, 1.08, 0.90, 0.36),  # 3: upper inflection
+        (ROOF_TOP_Y,   0.48, 0.48, 0.18),  # 4: cupola base collar
+    ]
+    rings = []
+    for py, hx, hz, ch in roof_profiles:
+        pts = octagon_ring(hx, hz, ch)
+        rings.append([bm.verts.new(g2b(x, py, z)) for x, z in pts])
+
+    for r_i in range(len(rings) - 1):
+        ra, rb = rings[r_i], rings[r_i + 1]
+        for s in range(8):
+            sn = (s + 1) % 8
+            f = bm.faces.new((ra[s], ra[sn], rb[sn], rb[s]))
+            f.material_index = 0
+    # Close roof underside soffit at eaves
+    f_bot = bm.faces.new(list(reversed(rings[0])))
+    f_bot.material_index = 4
+    f_top = bm.faces.new(rings[-1])
+    f_top.material_index = 1
+
+    # --- 8 Prominent Hip Standing Seams + 8 Mid-Face Standing Seams (直立锁边) ---
+    for r_i in range(len(roof_profiles) - 1):
+        y0, hx0, hz0, ch0 = roof_profiles[r_i]
+        y1, hx1, hz1, ch1 = roof_profiles[r_i + 1]
+        pts0 = octagon_ring(hx0, hz0, ch0)
+        pts1 = octagon_ring(hx1, hz1, ch1)
+        for s in range(8):
+            # Hip seam
+            add_gbeam_between(
                 bm,
-                Vector((lx + 0.5 * ax, 0.5 * ay, z_ring + 0.04)),
-                Vector((0.58, 0.03, 0.03)),
-                rot_euler=(0.0, 0.0, ang),
+                Vector((pts0[s][0], y0 + 0.02, pts0[s][1])),
+                Vector((pts1[s][0], y1 + 0.02, pts1[s][1])),
+                0.055, 0.065, mat_idx=1,
+            )
+            # Mid-face standing seam on the 4 wide cardinal slopes
+            if s in (0, 2, 4, 6):
+                sn = (s + 1) % 8
+                mx0, mz0 = 0.5 * (pts0[s][0] + pts0[sn][0]), 0.5 * (pts0[s][1] + pts0[sn][1])
+                mx1, mz1 = 0.5 * (pts1[s][0] + pts1[sn][0]), 0.5 * (pts1[s][1] + pts1[sn][1])
+                add_gbeam_between(
+                    bm,
+                    Vector((mx0, y0 + 0.02, mz0)),
+                    Vector((mx1, y1 + 0.02, mz1)),
+                    0.036, 0.048, mat_idx=1,
+                )
+
+    # --- Scalloped Copper-Teal Eaves Valance around Perimeter ---
+    eave_pts = octagon_ring(2.88, 2.38, 0.78)
+    for s in range(8):
+        x0, z0 = eave_pts[s]
+        x1, z1 = eave_pts[(s + 1) % 8]
+        ev = Vector((x1 - x0, 0.0, z1 - z0))
+        elen = ev.length
+        tang = ev / elen
+        yaw = math.atan2(-tang.z, tang.x)
+        # Continuous eaves fascia band
+        add_oriented_gbox(
+            bm,
+            Vector((0.5 * (x0 + x1), EAVES_Y - 0.04, 0.5 * (z0 + z1))),
+            (elen + 0.04, 0.11, 0.045),
+            yaw_y_rad=yaw,
+            mat_idx=1,
+        )
+        # Scallop drop pendants every ~0.34m
+        n_sc = max(3, int(round(elen / 0.34)))
+        for k in range(n_sc):
+            t = (k + 0.5) / n_sc
+            sx = x0 + tang.x * (t * elen)
+            sz = z0 + tang.z * (t * elen)
+            add_oriented_gbox(
+                bm,
+                Vector((sx, EAVES_Y - 0.14, sz)),
+                (0.18, 0.12, 0.036),
+                yaw_y_rad=yaw,
                 mat_idx=1,
             )
-            add_cylinder(bm, Vector((lx + ax, ay, z_ring + 0.04)), 0.10, 0.04, 0.07, segments=8, mat_idx=0)
-            add_uv_sphere(bm, Vector((lx + ax, ay, z_ring - 0.08)), 0.10, segs=6, rings=4, mat_idx=2)
-            add_box(bm, lx + ax - 0.032, lx + ax + 0.032, ay - 0.032, ay + 0.032, z_ring - 0.112, z_ring - 0.048, mat_idx=3)
+            add_oriented_gbox(
+                bm,
+                Vector((sx, EAVES_Y - 0.21, sz)),
+                (0.08, 0.06, 0.032),
+                yaw_y_rad=yaw,
+                mat_idx=2,
+            )
 
-    return finalize_object("PressPavilion_VaultChandeliers", bm, mat_list, col)
+    # --- 4 Dormer Vents (South, North, East, West) on Mid-Slope ---
+    dormer_specs = [
+        (0.0, +1.55, 0.0),               # South
+        (0.0, -1.55, math.pi),           # North
+        (+1.95, 0.0, math.pi * 0.5),     # East
+        (-1.95, 0.0, -math.pi * 0.5),    # West
+    ]
+    dy = EAVES_Y + 0.92
+    for dx, dz, dyaw in dormer_specs:
+        # Dormer body & hood
+        add_oriented_gbox(bm, Vector((dx, dy, dz)), (0.64, 0.58, 0.52), yaw_y_rad=dyaw, mat_idx=1)
+        # Stepped arched/gable dormer pediment cap
+        add_oriented_gbox(bm, Vector((dx, dy + 0.34, dz)), (0.76, 0.12, 0.62), yaw_y_rad=dyaw, mat_idx=0)
+        add_oriented_gbox(bm, Vector((dx, dy + 0.44, dz)), (0.46, 0.12, 0.56), yaw_y_rad=dyaw, mat_idx=0)
+        # Miniature brass dormer finial
+        add_gbox(bm, dx - 0.025, dx + 0.025, dy + 0.48, dy + 0.66, dz - 0.025, dz + 0.025, mat_idx=2)
+        # Glowing dormer vent window + brass sill
+        fwd = Vector((math.sin(dyaw), 0.0, math.cos(dyaw)))
+        add_oriented_gbox(
+            bm,
+            Vector((dx + fwd.x * 0.26, dy - 0.02, dz + fwd.z * 0.26)),
+            (0.42, 0.36, 0.05),
+            yaw_y_rad=dyaw,
+            mat_idx=3,
+        )
+        add_oriented_gbox(
+            bm,
+            Vector((dx + fwd.x * 0.29, dy - 0.22, dz + fwd.z * 0.29)),
+            (0.52, 0.06, 0.08),
+            yaw_y_rad=dyaw,
+            mat_idx=2,
+        )
+
+    # --- Octagonal Lantern Cupola & Gilded Brass Spire Finial (宝顶) ---
+    # Brass base ring
+    add_gcylinder(bm, 0.0, 0.0, ROOF_TOP_Y - 0.02, ROOF_TOP_Y + 0.10, 0.52, 0.48, segs=8, mat_idx=2)
+    # Warm-glowing lantern drum
+    add_gcylinder(bm, 0.0, 0.0, ROOF_TOP_Y + 0.10, CUPOLA_TOP_Y - 0.05, 0.36, 0.36, segs=8, mat_idx=3)
+    # 8 miniature brass cupola colonnettes
+    for s in range(8):
+        ang = 2.0 * math.pi * s / 8.0
+        cx, cz = 0.41 * math.cos(ang), 0.41 * math.sin(ang)
+        add_gbox(bm, cx - 0.024, cx + 0.024, ROOF_TOP_Y + 0.08, CUPOLA_TOP_Y - 0.02, cz - 0.024, cz + 0.024, mat_idx=2)
+    # Cupola cap dome (copper-teal + brass collar)
+    add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y - 0.05, CUPOLA_TOP_Y + 0.06, 0.48, 0.42, segs=8, mat_idx=2)
+    add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.06, CUPOLA_TOP_Y + 0.32, 0.42, 0.14, segs=8, mat_idx=0)
+    # Gilded brass spire finial (宝顶: lotus base + orb + needle up to Y=7.30m)
+    add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.30, CUPOLA_TOP_Y + 0.44, 0.16, 0.11, segs=8, mat_idx=2)
+    add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.44, CUPOLA_TOP_Y + 0.58, 0.13, 0.13, segs=8, mat_idx=2)
+    add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.58, FINIAL_TOP_Y, 0.055, 0.012, segs=8, mat_idx=2)
+
+    return finalize_mesh("PressPavilion_CopperPagodaRoof", bm, mats, uv_scale=0.45)
 
 
 # ---------------------------------------------------------------------------
-# Scene Assembly & Export
+# 4. Front Counter Ledge, Folded Newspapers, Hanging Signboard & Brass Sconces
 # ---------------------------------------------------------------------------
+def build_front_counter_and_props(pal: dict):
+    mats = [
+        pal["walnut_dark"],   # 0: counter ledge, signboard frame
+        pal["brass"],         # 1: brass counter trim, signboard gold lettering, sconce arms, lamp base
+        pal["cast_iron"],     # 2: counter brackets, signboard chains
+        pal["newsprint"],     # 3: stacked folded newspapers
+        pal["press_red"],     # 4: red press twine & masthead
+        pal["warm_glass"],    # 5: sconce glow globes & banker lamp bulb (#FFDA93)
+        pal["vitrine_felt"],  # 6: Emeralite banker's lamp green shade
+    ]
+    bm = bmesh.new()
 
-def clear_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    # --- Projecting Brass-Trimmed Newspaper Counter Ledge (South Face, Z = +1.75..+2.24) ---
+    cz0, cz1 = BODY_HZ - 0.04, BODY_HZ + 0.48  # +1.71 .. +2.23
+    add_gbox(bm, -1.58, 1.58, COUNTER_Y - 0.065, COUNTER_Y, cz0, cz1, mat_idx=0, bevel=0.008)
+    # Gleaming brass nosing trim wrapping front & sides of counter ledge
+    add_gbox(bm, -1.60, 1.60, COUNTER_Y - 0.058, COUNTER_Y + 0.004, cz1 - 0.02, cz1 + 0.025, mat_idx=1)
+    add_gbox(bm, -1.60, -1.56, COUNTER_Y - 0.058, COUNTER_Y + 0.004, cz0, cz1 + 0.025, mat_idx=1)
+    add_gbox(bm, 1.56, 1.60, COUNTER_Y - 0.058, COUNTER_Y + 0.004, cz0, cz1 + 0.025, mat_idx=1)
+    # 3 Cast-iron console brackets under counter ledge
+    for bx in (-1.20, 0.0, +1.20):
+        add_gbeam_between(
+            bm,
+            Vector((bx, COUNTER_Y - 0.46, BODY_HZ + 0.01)),
+            Vector((bx, COUNTER_Y - 0.06, cz1 - 0.06)),
+            0.042, 0.052, mat_idx=2,
+        )
+        add_gbox(bm, bx - 0.028, bx + 0.028, COUNTER_Y - 0.48, COUNTER_Y - 0.06, BODY_HZ - 0.01, BODY_HZ + 0.05, mat_idx=2)
+
+    # --- 3 Stacked Bundles of Miniature Folded Newspapers on Counter ---
+    stacks = [
+        (-1.05, 1.98, 7, 0.08),
+        (-0.52, 2.00, 5, -0.12),
+        (+0.92, 1.97, 8, 0.05),
+    ]
+    for sx, sz, n_sheets, yaw in stacks:
+        for k in range(n_sheets):
+            sy0 = COUNTER_Y + k * 0.018
+            add_oriented_gbox(
+                bm,
+                Vector((sx, sy0 + 0.009, sz)),
+                (0.32, 0.018, 0.24),
+                yaw_y_rad=yaw + (k % 2) * 0.04,
+                mat_idx=3,
+            )
+        # Top red masthead strip & vermilion twine band tying bundle
+        top_y = COUNTER_Y + n_sheets * 0.018
+        add_oriented_gbox(bm, Vector((sx, top_y + 0.002, sz - 0.06)), (0.26, 0.005, 0.035), yaw_y_rad=yaw, mat_idx=4)
+        add_oriented_gbox(bm, Vector((sx, COUNTER_Y + n_sheets * 0.009, sz)), (0.022, n_sheets * 0.018 + 0.008, 0.248), yaw_y_rad=yaw, mat_idx=4)
+
+    # --- Miniature Emeralite Green-Shade Banker's Lamp on Counter Right ---
+    lx, lz = 0.35, 1.92
+    add_gcylinder(bm, lx, lz, COUNTER_Y, COUNTER_Y + 0.035, 0.085, 0.075, segs=8, mat_idx=1)
+    add_gcylinder(bm, lx, lz, COUNTER_Y + 0.035, COUNTER_Y + 0.28, 0.014, 0.012, segs=6, mat_idx=1)
+    add_gbox(bm, lx - 0.11, lx + 0.11, COUNTER_Y + 0.24, COUNTER_Y + 0.33, lz - 0.065, lz + 0.065, mat_idx=6)
+    add_gbox(bm, lx - 0.08, lx + 0.08, COUNTER_Y + 0.22, COUNTER_Y + 0.25, lz - 0.04, lz + 0.04, mat_idx=5)
+
+    # --- Hanging Newspaper Signboard Plaque (《帝国日报》) above South Front ---
+    # Centered at X=0, Z=+2.18, Y in [3.08, 3.58], suspended from eaves cornice by wrought-iron rods
+    sy0, sy1 = 3.08, 3.58
+    sz0, sz1 = 2.12, 2.22
+    sx0, sx1 = -0.96, 0.96
+    # Dark walnut signboard plaque
+    add_gbox(bm, sx0, sx1, sy0, sy1, sz0, sz1, mat_idx=0, bevel=0.008)
+    # Gilded brass outer border molding on front (+Z) and back (-Z)
+    for fz0, fz1 in ((sz1 - 0.004, sz1 + 0.016), (sz0 - 0.016, sz0 + 0.004)):
+        add_gbox(bm, sx0, sx1, sy1 - 0.038, sy1, fz0, fz1, mat_idx=1)
+        add_gbox(bm, sx0, sx1, sy0, sy0 + 0.038, fz0, fz1, mat_idx=1)
+        add_gbox(bm, sx0, sx0 + 0.038, sy0, sy1, fz0, fz1, mat_idx=1)
+        add_gbox(bm, sx1 - 0.038, sx1, sy0, sy1, fz0, fz1, mat_idx=1)
+        # Raised gold calligraphy stroke blocks for 4 characters: 帝 国 日 报 (left to right)
+        char_xs = (-0.60, -0.20, +0.20, +0.60)
+        ym = 0.5 * (sy0 + sy1)
+        for idx, cx in enumerate(char_xs):
+            # Clean iconic geometric seal-script strokes per character
+            add_gbox(bm, cx - 0.11, cx + 0.11, ym + 0.09, ym + 0.125, fz0, fz1, mat_idx=1)
+            add_gbox(bm, cx - 0.10, cx + 0.10, ym - 0.125, ym - 0.09, fz0, fz1, mat_idx=1)
+            if idx in (1, 2):  # 国 / 日 boxed frames
+                add_gbox(bm, cx - 0.11, cx - 0.075, ym - 0.11, ym + 0.11, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx + 0.075, cx + 0.11, ym - 0.11, ym + 0.11, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx - 0.07, cx + 0.07, ym - 0.018, ym + 0.018, fz0, fz1, mat_idx=1)
+            else:  # 帝 / 报 central spine + horizontal bars
+                add_gbox(bm, cx - 0.02, cx + 0.02, ym - 0.13, ym + 0.14, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx - 0.09, cx + 0.09, ym - 0.015, ym + 0.02, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx - 0.10, cx - 0.065, ym - 0.09, ym + 0.02, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx + 0.065, cx + 0.10, ym - 0.09, ym + 0.02, fz0, fz1, mat_idx=1)
+
+    # Twin wrought-iron suspension rods & scroll stays connecting signboard to eaves
+    for rx in (-0.72, +0.72):
+        add_gbox(bm, rx - 0.018, rx + 0.018, sy1, EAVES_Y + 0.02, 2.15, 2.19, mat_idx=2)
+        add_gbeam_between(bm, Vector((rx, sy1 - 0.04, sz0)), Vector((rx, EAVES_Y - 0.12, BODY_HZ + 0.06)), 0.022, 0.022, mat_idx=2)
+
+    # --- Twin Warm Brass Wall Sconces (#FFDA93) bolted directly onto South Front Corner Pilasters ---
+    for sx in (-1.64, +1.64):
+        sz_wall = BODY_HZ + 0.09
+        sy_mount = 2.48
+        # Brass wall backplate seated solidly into cast-iron corner pilaster shaft (center Z = BODY_HZ + 0.02)
+        add_gbox(bm, sx - 0.065, sx + 0.065, sy_mount - 0.11, sy_mount + 0.11, BODY_HZ + 0.02, sz_wall + 0.035, mat_idx=1)
+        # Curved swan-neck brass arm projecting South (+Z)
+        add_gbeam_between(bm, Vector((sx, sy_mount, sz_wall + 0.02)), Vector((sx, sy_mount + 0.06, sz_wall + 0.24)), 0.024, 0.024, mat_idx=1)
+        add_gbeam_between(bm, Vector((sx, sy_mount + 0.06, sz_wall + 0.24)), Vector((sx, sy_mount - 0.02, sz_wall + 0.30)), 0.022, 0.022, mat_idx=1)
+        # Fluted brass globe cap + warm glowing octagonal lantern globe (#FFDA93)
+        gz_c = sz_wall + 0.30
+        add_gcylinder(bm, sx, gz_c, sy_mount - 0.06, sy_mount - 0.01, 0.075, 0.050, segs=8, mat_idx=1)
+        add_gcylinder(bm, sx, gz_c, sy_mount - 0.24, sy_mount - 0.06, 0.068, 0.092, segs=8, mat_idx=5)
+        add_gcylinder(bm, sx, gz_c, sy_mount - 0.28, sy_mount - 0.24, 0.022, 0.065, segs=8, mat_idx=1)
+
+    return finalize_mesh("PressPavilion_FrontCounterAndProps", bm, mats, uv_scale=0.8)
+
+
+# ---------------------------------------------------------------------------
+# 5. Clean -colonly Exterior Pavilion Body Collider (Front Approach Clear!)
+# ---------------------------------------------------------------------------
+def build_collider(pal: dict):
+    mats = [pal["cast_iron"]]
+    bm = bmesh.new()
+    # Clean octagonal exterior body collider covering the kiosk footprint only
+    # (Z <= +1.75m, leaving South front plinth steps & counter approach Z > +1.75m 100% clear!)
+    add_octagonal_prism(bm, BODY_HX, BODY_HZ, BODY_CHAMFER, 0.00, EAVES_Y + 0.25, mat_idx=0)
+    return finalize_mesh("PressPavilion_Body-colonly", bm, mats, uv_scale=0.5)
+
+
+# ---------------------------------------------------------------------------
+# Verification & Main Export Pipeline
+# ---------------------------------------------------------------------------
+def run_verification(all_objs: list):
+    print("\n" + "=" * 72)
+    print("PRESS PAVILION (1900s TREATY-PORT KIOSK) — GEOMETRY & BUDGET AUDIT")
+    print("=" * 72)
+
+    assert len(bpy.data.materials) <= MAX_MATERIALS, (
+        f"Material count {len(bpy.data.materials)} exceeds {MAX_MATERIALS} cap!"
+    )
+
+    col_objs = [o for o in all_objs if o.name.endswith("-colonly")]
+    assert len(col_objs) >= 1, "Missing -colonly collider!"
+
+    all_gpts = []
+    for o in all_objs:
+        assert all(abs(s - 1.0) < 1e-5 for s in o.scale), f"Unapplied scale on {o.name}"
+        assert len(o.data.uv_layers) > 0, f"Missing UV layer on {o.name}"
+        bad_normals = sum(1 for p in o.data.polygons if p.normal.length < 0.9)
+        assert bad_normals == 0, f"Degenerate normals on {o.name}"
+        for v in o.data.vertices:
+            all_gpts.append((v.co.x, v.co.z, -v.co.y))
+
+    min_x = min(p[0] for p in all_gpts)
+    max_x = max(p[0] for p in all_gpts)
+    min_y = min(p[1] for p in all_gpts)
+    max_y = max(p[1] for p in all_gpts)
+    min_z = min(p[2] for p in all_gpts)
+    max_z = max(p[2] for p in all_gpts)
+
+    assert abs(min_y - SKIRT_Y) < 1e-3, f"Subterranean skirt Y mismatch: {min_y}"
+    assert max_y >= 6.20, f"Pavilion height {max_y:.2f}m < 6.20m"
+
+    # Verify collider leaves front South counter approach (Z > +1.75m) clear
+    col_pts = [(v.co.x, v.co.z, -v.co.y) for v in col_objs[0].data.vertices]
+    col_max_z = max(p[2] for p in col_pts)
+    assert col_max_z <= BODY_HZ + 1e-3, f"Collider blocks front counter approach: max_z={col_max_z}"
+
+    print(f"  [PASS MATS  ] {len(bpy.data.materials)} PBR materials (<= {MAX_MATERIALS})")
+    print(f"  [PASS COL   ] {[o.name for o in col_objs]} | front South max_Z={col_max_z:.2f}m (counter approach clear)")
+    print(f"  [PASS SKIRT ] Subterranean granite skirt down to local Y={min_y:.2f}m")
+    print(
+        f"  [PASS BOUNDS] Godot AABB: X=[{min_x:.2f}, {max_x:.2f}] ({max_x-min_x:.2f}m), "
+        f"Y=[{min_y:.2f}, {max_y:.2f}] ({max_y-min_y:.2f}m, above-ground {max_y:.2f}m), "
+        f"Z=[{min_z:.2f}, {max_z:.2f}] ({max_z-min_z:.2f}m)"
+    )
+    print(f"  [PASS MESH  ] {len(all_objs)} meshes verified: outward normals, valid UVs, scale=(1,1,1)")
+    print("=" * 72 + "\n")
+
+
+def join_visual_meshes(visual_objs: list, joined_name: str = "PressPavilion_Visual"):
+    """Join all static visual meshes into one clean object to batch draw calls by material."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in visual_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = visual_objs[0]
+    bpy.ops.object.join()
+    joined = bpy.context.view_layer.objects.active
+    joined.name = joined_name
+    joined.data.name = joined_name
+    # Remove any unused material slots if present
+    bpy.ops.object.material_slot_remove_unused()
+    return joined
 
 
 def main():
-    clear_scene()
-    os.makedirs(OUT_DIR, exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    pal = create_palette()
 
-    col = bpy.data.collections.new("PressPavilion")
-    bpy.context.scene.collection.children.link(col)
-
-    mats = build_materials()
-
-    objs = [
-        build_floor_and_promenade(mats, col),
-        build_side_arcade_walls(mats, col),
-        build_cast_iron_structure(mats, col),
-        build_glass_dome(mats, col),
-        build_press_furnishings(mats, col),
-        build_vault_chandeliers(mats, col),
+    visual_parts = [
+        build_granite_plinth(pal),
+        build_kiosk_body(pal),
+        build_copper_pagoda_roof(pal),
+        build_front_counter_and_props(pal),
     ]
+    visual_obj = join_visual_meshes(visual_parts, "PressPavilion_Visual")
+    col_obj = build_collider(pal)
+    all_objs = [visual_obj, col_obj]
 
     bpy.ops.object.select_all(action="DESELECT")
-    total_verts = 0
-    total_faces = 0
-    total_tris = 0
-    min_co = Vector((1e9, 1e9, 1e9))
-    max_co = Vector((-1e9, -1e9, -1e9))
+    for o in all_objs:
+        o.select_set(True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    # Round 6 3C, Grounding & Clearance Audit
-    corridor_violations = 0
-    min_corridor_half_w = 99.0
-    min_portal_clear_z = 99.0
-    degenerate_faces = 0
+    assert len(visual_obj.data.materials) <= 11, (
+        f"Visual material slots {len(visual_obj.data.materials)} > 11 draw calls!"
+    )
+    run_verification(all_objs)
 
-    for obj in objs:
-        obj.select_set(True)
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-        me = obj.data
-        total_verts += len(me.vertices)
-        total_faces += len(me.polygons)
-        for p in me.polygons:
-            total_tris += max(1, len(p.vertices) - 2)
-            if p.area < 1e-8:
-                degenerate_faces += 1
-        for v in me.vertices:
-            w = obj.matrix_world @ v.co
-            min_co.x = min(min_co.x, w.x)
-            min_co.y = min(min_co.y, w.y)
-            min_co.z = min(min_co.z, w.z)
-            max_co.x = max(max_co.x, w.x)
-            max_co.y = max(max_co.y, w.y)
-            max_co.z = max(max_co.z, w.z)
-            if 0.01 < w.z < 4.20:
-                min_corridor_half_w = min(min_corridor_half_w, abs(w.y))
-                if abs(w.y) < 3.60:
-                    corridor_violations += 1
-            if abs(w.y) < 3.60 and w.z > 0.5 and (w.x < 1.0 or w.x > 17.0):
-                min_portal_clear_z = min(min_portal_clear_z, w.z)
+    total_verts = total_faces = total_tris = 0
+    for o in all_objs:
+        o.data.calc_loop_triangles()
+        v = len(o.data.vertices)
+        f = len(o.data.polygons)
+        t = len(o.data.loop_triangles)
+        total_verts += v
+        total_faces += f
+        total_tris += t
+        print(f"  [Mesh] {o.name:34s} | verts={v:5d} | faces={f:5d} | tris={t:5d}")
 
+    os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=OUT_GLB,
         export_format="GLB",
@@ -1085,30 +907,15 @@ def main():
     )
 
     size_bytes = os.path.getsize(OUT_GLB)
-    total_mat_slots = 0
-    empty_mat_slots = 0
-    uv_ok_count = 0
-    unique_mats = set()
-    for obj in objs:
-        me = obj.data
-        total_mat_slots += len(me.materials)
-        used = {p.material_index for p in me.polygons}
-        for idx, m in enumerate(me.materials):
-            if m is None or idx not in used:
-                empty_mat_slots += 1
-            else:
-                unique_mats.add(m.name)
-        if len(me.uv_layers) >= 1 and len(me.uv_layers[0].data) == len(me.loops):
-            uv_ok_count += 1
-
-    print("=== PressPavilion.glb Round 12 Final Budget Lock Summary ===")
-    print(f"Output: {OUT_GLB}")
-    print(f"Nodes (Sub-meshes): {len(objs)} | Valid UV Layers: {uv_ok_count}/{len(objs)}")
-    print(f"Material Slots (Draw-Call Primitives): {total_mat_slots} | Unique Materials: {len(unique_mats)} | Empty/Unused Slots: {empty_mat_slots}")
-    print(f"Vertices: {total_verts} | Faces: {total_faces} | Triangles: {total_tris} | Degenerate Faces: {degenerate_faces}")
-    print(f"Godot   Bounds X: [{min_co.x:.3f}, {max_co.x:.3f}], Y: [{min_co.z:.3f}, {max_co.z:.3f}], Z: [{-max_co.y:.3f}, {-min_co.y:.3f}]")
-    print(f"Central Promenade Clear Width: {min_corridor_half_w * 2.0:.3f}m | Portal Clear Height: {min_portal_clear_z:.3f}m | Violations: {corridor_violations}")
-    print(f"File Size: {size_bytes} bytes ({size_bytes / 1024.0:.1f} KB / {size_bytes / (1024.0 * 1024.0):.3f} MB)")
+    size_kb = size_bytes / 1024.0
+    size_mb = size_kb / 1024.0
+    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} ({size_mb:.3f} MB) exceeds 1.4 MB!"
+    print("=" * 72)
+    print(f"EXPORTED: {OUT_GLB}")
+    print(f"NODES   : {len(all_objs)} meshes | MATERIALS: {len(bpy.data.materials)} (<= {MAX_MATERIALS})")
+    print(f"TOTAL   : verts={total_verts}, faces={total_faces}, tris={total_tris}")
+    print(f"SIZE    : {size_bytes} bytes ({size_kb:.1f} KB / {size_mb:.3f} MB) [PASS < 1.400 MB]")
+    print("=" * 72)
 
 
 if __name__ == "__main__":

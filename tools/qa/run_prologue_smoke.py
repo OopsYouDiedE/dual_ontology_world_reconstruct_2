@@ -34,7 +34,7 @@ report = {"commit": git("rev-parse", "HEAD"), "working_tree_status": git("status
                           "rendered appearance", "user startup popup", "GPU performance"]}
 entries = [
     ("default_startup", ["--quit-after", "120"], None),
-    ("stage_startup", ["--quit-after", "120", "res://levels/prologue_imperial_tower/PrologueImperialTower.tscn"], r"Assembly complete:.*pending_skipped=0"),
+    ("stage_startup", ["--quit-after", "120", "res://levels/prologue_imperial_tower/PrologueImperialTower.tscn"], r"(?:Chongqing V2\.1 assembly complete: loaded=\d+, skipped=0\b|Assembly complete:.*pending_skipped=0\b)"),
     ("cast_preview", ["-s", "res://tests/gameplay/prologue_preview_test.gd"], r"player preview: \d+ checks, 0 failures"),
     ("cast_resources", ["-s", "res://tests/gameplay/prologue_cast_visual_test.gd"], r"cast visual state: \d+ checks, 0 failures"),
     ("floor_and_beats", ["-s", "res://tests/gameplay/prologue_imperial_tower_test.gd"], r"ALL CHECKS PASSED"),

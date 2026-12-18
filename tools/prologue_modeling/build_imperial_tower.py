@@ -1,1239 +1,898 @@
 """
-Build script for ImperialTower.glb (Round 4: Monumental Bronze Doors, Tier Balustrades, Braziers & Apex Weathervane)
-Project: East of Babel / 《东方梦华录》
-Blender 5.3.0 headless script -> Godot 4.8 GLB
+Blender 5.3.0 Procedural Modeling Script — Round 2 / Worker 7 (R2-9)
+Asset: S10 100m Monumental Imperial Tower (ImperialTower.glb)
+Repo:  /home/spark/dual_ontology_world_reconstruct_2
+Spec:  SCENE_SPEC_CHONGQING_HISTORICAL.md (1900s East Asian Treaty-Port Brick Clock Tower
+       x Neoclassical Patinated Copper Dome Astronomical Wireless Lighthouse, 100m height)
 
-Coordinate Contract (Blender Z-up, before glTF export_yup=True):
-- Placed in Godot at world (175.0, 8.0, -44.0):
-  - Local X = -48.48m -> World X = +126.52m (seamless overlap with CeremonialBridge east end at +127.0m)
-  - Local Z = 0.0m    -> World Y = +8.0m
-  - Tower Center: Local X = +16.0m, Y = 0.0m
-  - Total Height: Local Z = 0.0m to 100.00m
-- Round 4 Upgrades:
-  1. Monumental double bronze doors under the -X arched portico with deep-relief geometric coffers &
-     giant brass door rings, approached by a broad 5-step white-stone welcoming staircase flanked by
-     carved stone ceremonial brazier pillars glowing warm amber (#FFAA38).
-  2. Stepped Tier 2 & Tier 3 setback openwork ashlar/oxidized-teal balustrades + corner turret pinnacles
-     with gilded finials, elevating the upward architectural cadence.
-  3. Refined gilded weathervane (cardinal arms + sweeping arrow-crescent blade) and 5-ring gilded
-     lightning rod spire crowning the oxidized teal dome and amber aviation beacon at exact Z = 100.00m.
+Coordinate Contract (Local Origin (0,0,0) at Forecourt Deck Level, export_yup=True):
+  - Placed in Godot at world (+232.0, 21.2, -36.0) -> Spire apex at Y_world = +121.2m.
+  - Local Y = -14.0m .. 0.0m  : Monumental stepped rusticated granite abyss podium skirt.
+  - Local Y =   0.0m .. 16.0m : Tier 1 — Base Podium & Grand Arched Portico (facing -X).
+  - Local Y =  16.0m .. 46.0m : Tier 2 — Tatsuno Crimson Brick & Sandstone Banded Shaft.
+  - Local Y =  46.0m .. 66.0m : Tier 3 — Belfry, 4x Ø6.2m Clock Stage (16:30) & Corner Turrets.
+  - Local Y =  66.0m .. 84.0m : Tier 4 — Colonnaded Observation Lantern & Patinated Copper Dome.
+  - Local Y =  84.0m ..100.0m : Tier 5 — Riveted Steel-Lattice Wireless Spire, Y=92m Mooring Ring
+                                & 100.0m Apex Amber Beacon (#FFDA93).
+  - Smooth -colonly colliders: TowerPodium-colonly + TowerShaft-colonly.
+  - Budget: < 1.9 MB GLB, <= 12 PBR materials, zero inverted normals.
 """
 
+import json
 import math
 import os
+import struct
 import bpy
 import bmesh
-from mathutils import Euler, Matrix, Vector
+from mathutils import Matrix, Vector
 
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
 OUTPUT_GLB = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "ImperialTower.glb")
 
+MAX_GLB_BYTES = int(1.9 * 1024 * 1024)  # Strictly < 1.9 MB
+MAX_MATERIALS = 12
+
 
 # ---------------------------------------------------------------------------
-# Color & Material Helpers
+# Coordinate & Material Helpers
 # ---------------------------------------------------------------------------
-def hex_to_linear_rgba(hex_str: str, alpha: float = 1.0):
-    hex_str = hex_str.lstrip("#")
-    r = int(hex_str[0:2], 16) / 255.0
-    g = int(hex_str[2:4], 16) / 255.0
-    b = int(hex_str[4:6], 16) / 255.0
 
-    def to_lin(c: float) -> float:
+def to_bl(gx: float, gy: float, gz: float) -> Vector:
+    """Convert Godot local (X, Y, Z) to Blender (X, -Z, Y) for export_yup=True."""
+    return Vector((gx, -gz, gy))
+
+
+def srgb_to_linear(hex_str: str):
+    h = hex_str.lstrip("#")
+    r = int(h[0:2], 16) / 255.0
+    g = int(h[2:4], 16) / 255.0
+    b = int(h[4:6], 16) / 255.0
+    def conv(c):
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return (conv(r), conv(g), conv(b), 1.0)
 
-    return (to_lin(r), to_lin(g), to_lin(b), alpha)
 
-
-def make_pbr_material(
+def make_material(
     name: str,
-    base_hex: str,
-    roughness: float = 0.75,
+    hex_color: str,
+    roughness: float = 0.82,
     metallic: float = 0.0,
     emission_hex: str = None,
     emission_strength: float = 0.0,
 ):
     mat = bpy.data.materials.new(name=name)
-    if hasattr(mat, "use_nodes") and not mat.use_nodes:
-        mat.use_nodes = True
-    nt = mat.node_tree
-    bsdf = nt.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba(base_hex)
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = srgb_to_linear(hex_color)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     if emission_hex and emission_strength > 0.0:
-        bsdf.inputs["Emission Color"].default_value = hex_to_linear_rgba(emission_hex)
+        bsdf.inputs["Emission Color"].default_value = srgb_to_linear(emission_hex)
         bsdf.inputs["Emission Strength"].default_value = emission_strength
     return mat
 
 
-def create_palette_materials():
-    # Consolidated 16-material PBR palette (eliminates redundant draw calls while preserving full contrast)
-    teal = make_pbr_material("Mat_OxidizedTealCopper", "#45736B", roughness=0.38, metallic=0.44)
-    dark_brz = make_pbr_material("Mat_DarkBronzeIron", "#362920", roughness=0.30, metallic=0.85)
-    amber_fire = make_pbr_material(
-        "Mat_AmberBeaconFlame", "#FFA02E", roughness=0.16, metallic=0.0,
-        emission_hex="#FFA02E", emission_strength=7.25
-    )
-    return {
-        "ashlar": make_pbr_material("Mat_AshlarStone", "#B8AFA2", roughness=0.84, metallic=0.0),
-        "dark_stone": make_pbr_material("Mat_DarkStone", "#7A7268", roughness=0.88, metallic=0.0),
-        "white_stone": make_pbr_material("Mat_WhiteStoneBand", "#D8CFC0", roughness=0.78, metallic=0.0),
-        "red_brick": make_pbr_material("Mat_TatsunoRedBrick", "#944232", roughness=0.82, metallic=0.0),
-        "dark_timber": make_pbr_material("Mat_DarkTimber", "#4A2E1E", roughness=0.78, metallic=0.0),
-        "roof_tile": make_pbr_material("Mat_SlateRoofTile", "#33414D", roughness=0.56, metallic=0.06),
-        "teal_copper": teal,
-        "teal_trim": teal,
-        "brass": make_pbr_material("Mat_ImperialBrass", "#D4AE60", roughness=0.20, metallic=0.92),
-        "ancient_bronze": make_pbr_material("Mat_AncientBronzeRelief", "#9B743E", roughness=0.30, metallic=0.85),
-        "dark_bronze": dark_brz,
-        "iron": dark_brz,
-        "duralumin": make_pbr_material("Mat_DuraluminMast", "#A6B0B8", roughness=0.30, metallic=0.86),
-        "warm_glow": make_pbr_material(
-            "Mat_WarmAmberGlass", "#F5CA7A", roughness=0.22, metallic=0.0,
-            emission_hex="#F5CA7A", emission_strength=1.8
+def create_palette():
+    pal = {
+        "granite":     make_material("Mat_GranitePlinth", "#857E74", roughness=0.88),
+        "ashlar":      make_material("Mat_AshlarStone", "#B8AFA2", roughness=0.84),
+        "sandstone":   make_material("Mat_SandstoneBand", "#DDD5C7", roughness=0.78),
+        "brick":       make_material("Mat_CrimsonBrick", "#9E4A38", roughness=0.82),
+        "copper":      make_material("Mat_VerdigrisCopper", "#2E6E65", roughness=0.40, metallic=0.42),
+        "brass":       make_material("Mat_ImperialBrass", "#CBA45C", roughness=0.24, metallic=0.90),
+        "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.42, metallic=0.78),
+        "bronze":      make_material("Mat_DarkBronze", "#4A3525", roughness=0.34, metallic=0.82),
+        "window_glow": make_material(
+            "Mat_WarmWindowGlow", "#FFDA93", roughness=0.26, metallic=0.0,
+            emission_hex="#FFDA93", emission_strength=2.4,
         ),
-        "brazier_glow": amber_fire,
-        "clock_glow": make_pbr_material(
-            "Mat_ClockFaceIvory", "#F4E8CE", roughness=0.26, metallic=0.0,
-            emission_hex="#F4E8CE", emission_strength=1.5
+        "clock_glow":  make_material(
+            "Mat_ClockDialGlow", "#FFDA93", roughness=0.24, metallic=0.0,
+            emission_hex="#FFDA93", emission_strength=1.8,
         ),
-        "beacon_glow": amber_fire,
-        "banner_navy": make_pbr_material("Mat_BannerImperialNavy", "#1E2E42", roughness=0.86, metallic=0.0),
-        "banner_vermilion": make_pbr_material("Mat_BannerVermilion", "#A63A2E", roughness=0.86, metallic=0.0),
+        "beacon_glow": make_material(
+            "Mat_BeaconAmberGlow", "#FFDA93", roughness=0.18, metallic=0.0,
+            emission_hex="#FFDA93", emission_strength=4.2,
+        ),
     }
+    assert len(pal) <= MAX_MATERIALS
+    return pal
 
 
 # ---------------------------------------------------------------------------
-# Pure-BMesh Geometry Builder with Automatic Box UV & Outward Normals
+# BMesh Primitives (All take Godot Local Coords: +X Right, +Y Up, -Z Fwd)
 # ---------------------------------------------------------------------------
-class MeshPartBuilder:
-    def __init__(self, name: str, material):
-        self.name = name
-        self.material = material
-        self.bm = bmesh.new()
 
-    def add_box(self, center, size, rot_euler=(0.0, 0.0, 0.0)):
-        sx, sy, sz = size
-        mat_rot = Euler(rot_euler, "XYZ").to_matrix().to_4x4()
-        mat_scale = Matrix.Diagonal((sx, sy, sz, 1.0))
-        mat_trans = Matrix.Translation(Vector(center))
-        bmesh.ops.create_cube(self.bm, size=1.0, matrix=mat_trans @ mat_rot @ mat_scale)
-
-    def add_box_bounds(self, x0, x1, y0, y1, z0, z1):
-        self.add_box(
-            ((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5),
-            (abs(x1 - x0), abs(y1 - y0), abs(z1 - z0)),
-        )
-
-    def add_prism(self, center_bottom, r_bottom, r_top, height, segments=8, rot_z=0.0):
-        cx, cy, z0 = center_bottom
-        xform = Matrix.Translation(Vector((cx, cy, z0 + height * 0.5))) @ Matrix.Rotation(rot_z, 4, "Z")
-        bmesh.ops.create_cone(
-            self.bm,
-            cap_ends=True,
-            cap_tris=False,
-            segments=segments,
-            radius1=r_bottom,
-            radius2=r_top,
-            depth=height,
-            matrix=xform,
-        )
-
-    def add_cylinder_between(self, p0, p1, r0, r1=None, segments=6):
-        if r1 is None:
-            r1 = r0
-        v0 = Vector(p0)
-        v1 = Vector(p1)
-        diff = v1 - v0
-        length = diff.length
-        if length < 1e-5:
-            return
-        mid = (v0 + v1) * 0.5
-        quat = Vector((0.0, 0.0, 1.0)).rotation_difference(diff.normalized())
-        xform = Matrix.Translation(mid) @ quat.to_matrix().to_4x4()
-        bmesh.ops.create_cone(
-            self.bm,
-            cap_ends=True,
-            cap_tris=False,
-            segments=segments,
-            radius1=r0,
-            radius2=r1,
-            depth=length,
-            matrix=xform,
-        )
-
-    def add_ring_axis(self, center, r_outer, r_inner, thickness, axis="X", segments=18):
-        cx, cy, cz = center
-        h = thickness * 0.5
-        o0, o1, i0, i1 = [], [], [], []
-        for idx in range(segments):
-            ang = 2.0 * math.pi * idx / segments
-            ca, sa = math.cos(ang), math.sin(ang)
-            if axis == "X":
-                o0.append(self.bm.verts.new((cx - h, cy + r_outer * ca, cz + r_outer * sa)))
-                o1.append(self.bm.verts.new((cx + h, cy + r_outer * ca, cz + r_outer * sa)))
-                i0.append(self.bm.verts.new((cx - h, cy + r_inner * ca, cz + r_inner * sa)))
-                i1.append(self.bm.verts.new((cx + h, cy + r_inner * ca, cz + r_inner * sa)))
-            elif axis == "Y":
-                o0.append(self.bm.verts.new((cx + r_outer * ca, cy - h, cz + r_outer * sa)))
-                o1.append(self.bm.verts.new((cx + r_outer * ca, cy + h, cz + r_outer * sa)))
-                i0.append(self.bm.verts.new((cx + r_inner * ca, cy - h, cz + r_inner * sa)))
-                i1.append(self.bm.verts.new((cx + r_inner * ca, cy + h, cz + r_inner * sa)))
-            else:
-                o0.append(self.bm.verts.new((cx + r_outer * ca, cy + r_outer * sa, cz - h)))
-                o1.append(self.bm.verts.new((cx + r_outer * ca, cy + r_outer * sa, cz + h)))
-                i0.append(self.bm.verts.new((cx + r_inner * ca, cy + r_inner * sa, cz - h)))
-                i1.append(self.bm.verts.new((cx + r_inner * ca, cy + r_inner * sa, cz + h)))
-        for idx in range(segments):
-            j = (idx + 1) % segments
-            self.bm.faces.new((o0[idx], o0[j], i0[j], i0[idx]))
-            self.bm.faces.new((i1[idx], i1[j], o1[j], o1[idx]))
-            self.bm.faces.new((o0[j], o0[idx], o1[idx], o1[j]))
-            self.bm.faces.new((i0[idx], i0[j], i1[j], i1[idx]))
-
-    def add_disc_axis(self, center, radius, thickness, axis="X", segments=18):
-        cx, cy, cz = center
-        if axis == "X":
-            rot = Matrix.Rotation(math.pi * 0.5, 4, "Y")
-        elif axis == "Y":
-            rot = Matrix.Rotation(math.pi * 0.5, 4, "X")
-        else:
-            rot = Matrix.Identity(4)
-        xform = Matrix.Translation(Vector((cx, cy, cz))) @ rot
-        bmesh.ops.create_cone(
-            self.bm,
-            cap_ends=True,
-            cap_tris=False,
-            segments=segments,
-            radius1=radius,
-            radius2=radius,
-            depth=thickness,
-            matrix=xform,
-        )
-
-    def add_pagoda_eave(self, cx, cy, z_base, half_inner, half_outer, height, upturn=0.85, thickness=0.38):
-        half_mid = half_inner + (half_outer - half_inner) * 0.62
-        z_top = z_base + height
-        z_mid = z_base + height * 0.28
-
-        def ring_pts(h, z_side, z_cor):
-            return [
-                (cx - h, cy - h, z_cor),
-                (cx,     cy - h, z_side),
-                (cx + h, cy - h, z_cor),
-                (cx + h, cy,     z_side),
-                (cx + h, cy + h, z_cor),
-                (cx,     cy + h, z_side),
-                (cx - h, cy + h, z_cor),
-                (cx - h, cy,     z_side),
-            ]
-
-        r_in_t = [self.bm.verts.new(p) for p in ring_pts(half_inner, z_top, z_top)]
-        r_md_t = [self.bm.verts.new(p) for p in ring_pts(half_mid, z_mid, z_mid + upturn * 0.28)]
-        r_ot_t = [self.bm.verts.new(p) for p in ring_pts(half_outer, z_base, z_base + upturn)]
-
-        r_in_b = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in ring_pts(half_inner, z_top, z_top)]
-        r_md_b = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in ring_pts(half_mid, z_mid, z_mid + upturn * 0.28)]
-        r_ot_b = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in ring_pts(half_outer, z_base, z_base + upturn)]
-
-        for i in range(8):
-            j = (i + 1) % 8
-            self.bm.faces.new((r_in_t[i], r_in_t[j], r_md_t[j], r_md_t[i]))
-            self.bm.faces.new((r_md_t[i], r_md_t[j], r_ot_t[j], r_ot_t[i]))
-            self.bm.faces.new((r_md_b[i], r_md_b[j], r_in_b[j], r_in_b[i]))
-            self.bm.faces.new((r_ot_b[i], r_ot_b[j], r_md_b[j], r_md_b[i]))
-            self.bm.faces.new((r_ot_t[i], r_ot_t[j], r_ot_b[j], r_ot_b[i]))
-            self.bm.faces.new((r_in_b[i], r_in_b[j], r_in_t[j], r_in_t[i]))
-
-    def add_octagonal_eave(self, cx, cy, z_base, r_inner, r_outer, height, upturn=0.65, thickness=0.32):
-        r_mid = r_inner + (r_outer - r_inner) * 0.62
-        z_top = z_base + height
-        z_mid = z_base + height * 0.28
-
-        def oct_pts(rad, z_side, z_cor):
-            pts = []
-            for k in range(8):
-                a0 = math.pi / 8.0 + k * (math.pi / 4.0)
-                a1 = a0 + math.pi / 4.0
-                p0 = (cx + rad * math.cos(a0), cy + rad * math.sin(a0), z_cor)
-                p1 = (cx + rad * math.cos(a1), cy + rad * math.sin(a1), z_cor)
-                pm = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, z_side)
-                pts.append(p0)
-                pts.append(pm)
-            return pts
-
-        t_in = [self.bm.verts.new(p) for p in oct_pts(r_inner, z_top, z_top)]
-        t_md = [self.bm.verts.new(p) for p in oct_pts(r_mid, z_mid, z_mid + upturn * 0.25)]
-        t_ot = [self.bm.verts.new(p) for p in oct_pts(r_outer, z_base, z_base + upturn)]
-
-        b_in = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in oct_pts(r_inner, z_top, z_top)]
-        b_md = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in oct_pts(r_mid, z_mid, z_mid + upturn * 0.25)]
-        b_ot = [self.bm.verts.new((p[0], p[1], p[2] - thickness)) for p in oct_pts(r_outer, z_base, z_base + upturn)]
-
-        for i in range(16):
-            j = (i + 1) % 16
-            self.bm.faces.new((t_in[i], t_in[j], t_md[j], t_md[i]))
-            self.bm.faces.new((t_md[i], t_md[j], t_ot[j], t_ot[i]))
-            self.bm.faces.new((b_md[i], b_md[j], b_in[j], b_in[i]))
-            self.bm.faces.new((b_ot[i], b_ot[j], b_md[j], b_md[i]))
-            self.bm.faces.new((t_ot[i], t_ot[j], b_ot[j], b_ot[i]))
-            self.bm.faces.new((b_in[i], b_in[j], t_in[j], t_in[i]))
-
-    def add_lathe_profile(self, cx, cy, profile_rz, segments=16, rot_z=0.0):
-        rings = []
-        for rad, z in profile_rz:
-            if rad < 1e-4:
-                rings.append([self.bm.verts.new((cx, cy, z))])
-            else:
-                ring = []
-                for i in range(segments):
-                    ang = rot_z + 2.0 * math.pi * i / segments
-                    ring.append(self.bm.verts.new((cx + rad * math.cos(ang), cy + rad * math.sin(ang), z)))
-                rings.append(ring)
-
-        for r_idx in range(len(rings) - 1):
-            r0, r1 = rings[r_idx], rings[r_idx + 1]
-            if len(r0) == 1 and len(r1) > 1:
-                for i in range(segments):
-                    j = (i + 1) % segments
-                    self.bm.faces.new((r0[0], r1[j], r1[i]))
-            elif len(r0) > 1 and len(r1) == 1:
-                for i in range(segments):
-                    j = (i + 1) % segments
-                    self.bm.faces.new((r0[i], r0[j], r1[0]))
-            elif len(r0) > 1 and len(r1) > 1:
-                for i in range(segments):
-                    j = (i + 1) % segments
-                    self.bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
-
-        if len(rings[0]) > 1:
-            self.bm.faces.new(list(reversed(rings[0])))
-        if len(rings[-1]) > 1:
-            self.bm.faces.new(rings[-1])
-
-    def add_swallowtail_banner(self, x_top, y_top, z_top, width=1.45, length=5.6, notch=1.15, billow_x=0.35, thickness=0.05):
-        """Create a gently wind-billowed vertical swallowtail banner hanging along -Z with subtle +X/Y flutter."""
-        rows = 7
-        cols = 4  # 5 verts across width so center vertex forms crisp swallowtail notch
-        front_grid = []
-        back_grid = []
-        for r in range(rows + 1):
-            t = r / rows  # 0 at top crossbar, 1 at bottom tips
-            # Gentle sinusoidal wind wave along X
-            dx = math.sin(t * math.pi * 1.45) * billow_x * (0.25 + 0.75 * t)
-            f_row, b_row = [], []
-            for c in range(cols + 1):
-                u = (c / cols) - 0.5  # -0.5..+0.5 across width
-                # Center vertex retracts upward by `notch` near bottom to form swallowtail V-cut
-                notch_pull = (1.0 - abs(u) * 2.0) * notch * (t ** 2.2)
-                z = z_top - t * length + notch_pull
-                y = y_top + u * width
-                x = x_top + dx
-                f_row.append(self.bm.verts.new((x - thickness * 0.5, y, z)))
-                b_row.append(self.bm.verts.new((x + thickness * 0.5, y, z)))
-            front_grid.append(f_row)
-            back_grid.append(b_row)
-
-        for r in range(rows):
-            for c in range(cols):
-                # Front (-X) and Back (+X) faces
-                self.bm.faces.new((front_grid[r][c], front_grid[r + 1][c], front_grid[r + 1][c + 1], front_grid[r][c + 1]))
-                self.bm.faces.new((back_grid[r][c + 1], back_grid[r + 1][c + 1], back_grid[r + 1][c], back_grid[r][c]))
-        # Stitch outer perimeter edges so banner is watertight
-        for c in range(cols):
-            self.bm.faces.new((front_grid[0][c], front_grid[0][c + 1], back_grid[0][c + 1], back_grid[0][c]))
-            self.bm.faces.new((back_grid[rows][c], back_grid[rows][c + 1], front_grid[rows][c + 1], front_grid[rows][c]))
-        for r in range(rows):
-            self.bm.faces.new((back_grid[r][0], back_grid[r + 1][0], front_grid[r + 1][0], front_grid[r][0]))
-            self.bm.faces.new((front_grid[r][cols], front_grid[r + 1][cols], back_grid[r + 1][cols], back_grid[r][cols]))
-
-    def finalize_object(self, collection, uv_scale: float = 0.25):
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
-        uv_layer = self.bm.loops.layers.uv.new("UVMap")
-        for face in self.bm.faces:
-            n = face.normal
-            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-            for loop in face.loops:
-                co = loop.vert.co
-                if az >= ax and az >= ay:
-                    u, v = co.x * uv_scale, co.y * uv_scale
-                elif ax >= ay and ax >= az:
-                    u, v = co.y * uv_scale, co.z * uv_scale
-                else:
-                    u, v = co.x * uv_scale, co.z * uv_scale
-                loop[uv_layer].uv = (u, v)
-
-        mesh = bpy.data.meshes.new(self.name)
-        self.bm.to_mesh(mesh)
-        self.bm.free()
-
-        obj = bpy.data.objects.new(self.name, mesh)
-        obj.data.materials.append(self.material)
-        collection.objects.link(obj)
-        return obj
-
-
-# ---------------------------------------------------------------------------
-# Reusable Architectural Motifs
-# ---------------------------------------------------------------------------
-def add_mullioned_window(parts, center, width, height, normal_axis, sign, n_vert=1, n_horiz=4, frame_mat="dark_bronze"):
-    cx, cy, cz = center
-    depth_glass = 0.18
-    depth_frame = 0.28
-    bar_t = 0.11
-
-    if normal_axis == "X":
-        parts["warm_glow"].add_box((cx, cy, cz), (depth_glass, width, height))
-        fx = cx + sign * 0.08
-        for sy in (-1.0, 1.0):
-            parts[frame_mat].add_box((fx, cy + sy * (width * 0.5), cz), (depth_frame, 0.16, height + 0.16))
-        for sz in (-1.0, 1.0):
-            parts[frame_mat].add_box((fx, cy, cz + sz * (height * 0.5)), (depth_frame, width + 0.16, 0.18))
-        parts["white_stone"].add_box((cx + sign * 0.14, cy, cz - height * 0.5 - 0.16), (0.38, width + 0.44, 0.22))
-        parts["white_stone"].add_box((cx + sign * 0.14, cy, cz + height * 0.5 + 0.18), (0.38, width + 0.44, 0.28))
-        for iv in range(1, n_vert + 1):
-            uy = -width * 0.5 + width * iv / (n_vert + 1)
-            parts[frame_mat].add_box((fx + sign * 0.02, cy + uy, cz), (0.16, bar_t, height))
-        for ih in range(1, n_horiz + 1):
-            uz = -height * 0.5 + height * ih / (n_horiz + 1)
-            parts[frame_mat].add_box((fx + sign * 0.02, cy, cz + uz), (0.16, width, bar_t))
-    else:
-        parts["warm_glow"].add_box((cx, cy, cz), (width, depth_glass, height))
-        fy = cy + sign * 0.08
-        for sx in (-1.0, 1.0):
-            parts[frame_mat].add_box((cx + sx * (width * 0.5), fy, cz), (0.16, depth_frame, height + 0.16))
-        for sz in (-1.0, 1.0):
-            parts[frame_mat].add_box((cx, fy, cz + sz * (height * 0.5)), (width + 0.16, depth_frame, 0.18))
-        parts["white_stone"].add_box((cx, cy + sign * 0.14, cz - height * 0.5 - 0.16), (width + 0.44, 0.38, 0.22))
-        parts["white_stone"].add_box((cx, cy + sign * 0.14, cz + height * 0.5 + 0.18), (width + 0.44, 0.38, 0.28))
-        for iv in range(1, n_vert + 1):
-            ux = -width * 0.5 + width * iv / (n_vert + 1)
-            parts[frame_mat].add_box((cx + ux, fy + sign * 0.02, cz), (bar_t, 0.16, height))
-        for ih in range(1, n_horiz + 1):
-            uz = -height * 0.5 + height * ih / (n_horiz + 1)
-            parts[frame_mat].add_box((cx, fy + sign * 0.02, cz + uz), (width, 0.16, bar_t))
-
-
-def add_angled_mullioned_slit(parts, cx, cy, cz, ang, width, height, n_horiz=3):
-    ca, sa = math.cos(ang), math.sin(ang)
-    parts["warm_glow"].add_box((cx, cy, cz), (0.28, width, height), rot_euler=(0.0, 0.0, ang))
-    parts["dark_bronze"].add_box((cx + 0.12 * ca, cy + 0.12 * sa, cz), (0.16, 0.11, height + 0.14), rot_euler=(0.0, 0.0, ang))
-    for ih in range(1, n_horiz + 1):
-        uz = -height * 0.5 + height * ih / (n_horiz + 1)
-        parts["dark_bronze"].add_box((cx + 0.12 * ca, cy + 0.12 * sa, cz + uz), (0.16, width + 0.08, 0.11), rot_euler=(0.0, 0.0, ang))
-
-
-def add_stone_lion_pedestal(parts, cx, cy, z_base, facing_x=-1.0):
-    parts["dark_stone"].add_box((cx, cy, z_base + 0.425), (2.4, 2.0, 0.95))
-    parts["ashlar"].add_box((cx, cy, z_base + 1.35), (1.9, 1.55, 0.90))
-    parts["white_stone"].add_box((cx, cy, z_base + 1.92), (2.1, 1.72, 0.24))
-    lz = z_base + 2.04
-    parts["ashlar"].add_box((cx - 0.15 * facing_x, cy, lz + 0.42), (1.25, 0.82, 0.84))
-    parts["ashlar"].add_box((cx + 0.35 * facing_x, cy, lz + 0.72), (0.68, 0.92, 0.95))
-    parts["ashlar"].add_box((cx + 0.52 * facing_x, cy, lz + 1.30), (0.62, 0.66, 0.56))
-    parts["dark_stone"].add_box((cx + 0.38 * facing_x, cy, lz + 1.15), (0.72, 0.96, 0.42))
-    for sy in (-0.28, 0.28):
-        parts["ashlar"].add_box((cx + 0.45 * facing_x, cy + sy, lz + 0.35), (0.28, 0.24, 0.70))
-    parts["brass"].add_prism((cx + 0.62 * facing_x, cy, lz + 0.05), 0.22, 0.22, 0.34, segments=8)
-
-
-def add_ceremonial_brazier_pillar(parts, cx, cy, z_base, height=3.4):
-    """Carved stone ceremonial brazier pillar with flared bronze basin and warm amber flame (#FFAA38)."""
-    # Stepped plinth
-    parts["dark_stone"].add_box((cx, cy, z_base + 0.295), (1.85, 1.85, 0.69))
-    parts["ashlar"].add_box((cx, cy, z_base + 0.88), (1.42, 1.42, 0.50))
-    # Octagonal stone column shaft
-    shaft_h = height - 1.95
-    parts["ashlar"].add_prism((cx, cy, z_base + 1.13), 0.58, 0.50, shaft_h, segments=8)
-    z_cap = z_base + 1.13 + shaft_h
-    parts["white_stone"].add_prism((cx, cy, z_cap), 0.68, 0.82, 0.34, segments=8)
-    # Flared dark-bronze fire bowl + brass rim ring
-    parts["dark_bronze"].add_prism((cx, cy, z_cap + 0.34), 0.62, 1.05, 0.52, segments=8)
-    parts["brass"].add_ring_axis((cx, cy, z_cap + 0.86), 1.10, 0.94, 0.12, axis="Z", segments=8)
-    # Warm glowing amber ember & flame crown (#FFAA38)
-    parts["brazier_glow"].add_prism((cx, cy, z_cap + 0.78), 0.82, 0.46, 0.42, segments=8)
-    parts["brazier_glow"].add_prism((cx, cy, z_cap + 1.18), 0.46, 0.06, 0.58, segments=8)
-
-
-def add_openwork_tier_balustrade(parts, cx, cy, z_base, half_span, baluster_step=2.2, corner_pinnacles=True):
-    """
-    Build a crisp stone & oxidized-teal openwork parapet railing around a square tower setback terrace,
-    optionally crowned by 4 corner turret pinnacles with gilded brass finials.
-    """
-    h = 1.45
-    z_top = z_base + h
-    # 4 sides of bottom curb, top handrail, and rhythmic balusters
-    for sign in (-1.0, 1.0):
-        # X-aligned rails (Y = ±half_span)
-        parts["white_stone"].add_box((cx, cy + sign * half_span, z_base + 0.16), (half_span * 2.0, 0.36, 0.32))
-        parts["teal_trim"].add_box((cx, cy + sign * half_span, z_top - 0.10), (half_span * 2.0, 0.42, 0.20))
-        # Y-aligned rails (X = cx ± half_span)
-        parts["white_stone"].add_box((cx + sign * half_span, cy, z_base + 0.16), (0.36, half_span * 2.0, 0.32))
-        parts["teal_trim"].add_box((cx + sign * half_span, cy, z_top - 0.10), (0.42, half_span * 2.0, 0.20))
-
-    n_posts = max(3, int((half_span * 2.0) / baluster_step))
-    for i in range(1, n_posts):
-        t = -half_span + (2.0 * half_span) * i / n_posts
-        # Alternate stone & oxidized-teal balusters for crisp filigree readability
-        mat_key = "ashlar" if (i % 2 == 0) else "teal_copper"
-        for sign in (-1.0, 1.0):
-            parts[mat_key].add_box((cx + t, cy + sign * half_span, z_base + h * 0.5), (0.22, 0.22, h - 0.38))
-            parts[mat_key].add_box((cx + sign * half_span, cy + t, z_base + h * 0.5), (0.22, 0.22, h - 0.38))
-
-    # Corner newel posts & optional oxidized-teal turret pinnacles
-    for sx in (-1.0, 1.0):
-        for sy in (-1.0, 1.0):
-            px, py = cx + sx * half_span, cy + sy * half_span
-            parts["ashlar"].add_box((px, py, z_base + h * 0.5 + 0.15), (0.85, 0.85, h + 0.30))
-            parts["white_stone"].add_box((px, py, z_top + 0.36), (0.98, 0.98, 0.18))
-            if corner_pinnacles:
-                parts["teal_copper"].add_prism((px, py, z_top + 0.45), 0.72, 0.08, 2.20, segments=4, rot_z=math.pi / 4.0)
-                parts["brass"].add_prism((px, py, z_top + 2.62), 0.10, 0.02, 0.95, segments=6)
-
-
-def add_astronomical_clock(parts, center, normal_axis, sign, radius):
-    """
-    Z-fighting-free astronomical clock face with strict >= 0.04m normal separation per layer:
-    - Dial front:        +0.12m (back -0.12m, clear of tower wall at -0.25m)
-    - Chapter ring/bars: +0.16..+0.24m (>= 0.04m proud of dial)
-    - Astrolabe rings:   +0.28..+0.36m & eccentric +0.40..+0.48m (>= 0.04m separation)
-    - 12 Hour pips:      +0.28..+0.40m (cardinal brass dots +0.44..+0.52m)
-    - Hour hand (22:57): +0.56m blade / +0.63m brass spine
-    - Min hand  (22:57): +0.74m blade / +0.80m brass spine (>= 0.08m clear of hour hand)
-    - Central sun hub:   +0.86..+0.98m
-    """
-    cx, cy, cz = center
-
-    def pos(depth_out, u, v):
-        if normal_axis == "X":
-            return (cx + sign * depth_out, cy + sign * u, cz + v)
-        else:
-            return (cx - sign * u, cy + sign * depth_out, cz + v)
-
-    # Outer dark-stone surround, deep shadow recess moat & double-stepped gilded brass bezel
-    parts["dark_stone"].add_ring_axis(pos(-0.08, 0, 0), radius + 0.96, radius + 0.14, 0.62, axis=normal_axis, segments=16)
-    parts["dark_bronze"].add_ring_axis(pos(0.18, 0, 0), radius + 0.18, radius - 0.22, 0.32, axis=normal_axis, segments=16)
-    parts["brass"].add_ring_axis(pos(0.36, 0, 0), radius + 0.56, radius - 0.10, 0.26, axis=normal_axis, segments=16)
-    parts["brass"].add_ring_axis(pos(0.52, 0, 0), radius + 0.28, radius - 0.20, 0.14, axis=normal_axis, segments=16)
-
-    # Warm ivory glowing dial plate (front face strictly at +0.12m, recessed deeply inside bezel shadow moat)
-    parts["clock_glow"].add_disc_axis(pos(0.00, 0, 0), radius - 0.12, 0.24, axis=normal_axis, segments=16)
-
-    # Dark-bronze outer chapter ring (+0.16..+0.24m)
-    parts["dark_bronze"].add_ring_axis(pos(0.20, 0, 0), radius * 0.96, radius * 0.90, 0.08, axis=normal_axis, segments=16)
-
-    # Concentric brass astrolabe rings (+0.28..+0.36m) & eccentric ecliptic ring (+0.40..+0.48m)
-    parts["brass"].add_ring_axis(pos(0.32, 0, 0), radius * 0.74, radius * 0.68, 0.08, axis=normal_axis, segments=16)
-    parts["brass"].add_ring_axis(pos(0.32, 0, 0), radius * 0.45, radius * 0.37, 0.10, axis=normal_axis, segments=14)
-    parts["brass"].add_ring_axis(pos(0.44, radius * 0.14, radius * 0.15), radius * 0.55, radius * 0.50, 0.08, axis=normal_axis, segments=14)
-
-    for h in range(12):
-        ang = math.radians(90.0 - h * 30.0)
-        cu, cv = math.cos(ang), math.sin(ang)
-        is_card = (h % 3 == 0)
-        # Inner raised gear-tooth / celestial cog spokes on the r=0.45*R brass astrolabe wheel
-        r_g0, r_g1 = radius * 0.43, radius * 0.52
-        parts["brass"].add_cylinder_between(pos(0.33, r_g0 * cu, r_g0 * cv), pos(0.33, r_g1 * cu, r_g1 * cv), 0.14, 0.10, segments=4)
-        # 12 bold dark-bronze hour ticks + gilded brass hour index markers catching sunlight
-        r0 = radius * (0.74 if is_card else 0.77)
-        r1 = radius * 0.92
-        bar_r = 0.17 if is_card else 0.11
-        parts["dark_bronze"].add_cylinder_between(pos(0.22, r0 * cu, r0 * cv), pos(0.22, r1 * cu, r1 * cv), bar_r, bar_r, segments=4)
-        r_pip = radius * 0.84
-        pip_rad = 0.45 if is_card else 0.30
-        parts["dark_bronze"].add_disc_axis(pos(0.32, r_pip * cu, r_pip * cv), pip_rad, 0.12, axis=normal_axis, segments=5)
-        # Prominent gilded brass hour index stud on ALL 12 hours (+0.42..+0.50m)
-        parts["brass"].add_disc_axis(pos(0.44, r_pip * cu, r_pip * cv), pip_rad * (0.62 if is_card else 0.54), 0.10, axis=normal_axis, segments=5)
-        if is_card:
-            p_fin = pos(0.50, (radius + 0.62) * cu, (radius + 0.62) * cv)
-            parts["brass"].add_box(
-                p_fin, (0.70, 0.70, 0.70),
-                rot_euler=(0.0, math.pi / 4.0, 0.0) if normal_axis == "Y" else (math.pi / 4.0, 0.0, 0.0),
-            )
-
-    # Distinctly layered 3D Clock Hands frozen at 22:57 (hour hand at +0.56m, minute hand at +0.74m)
-    hand_specs = [
-        (328.5, radius * 0.56, 0.14, 0.56, 0.64),  # Hour hand
-        (342.0, radius * 0.82, 0.11, 0.74, 0.81),  # Minute hand
-    ]
-    for th_deg, h_len, h_r, z_blade, z_spine in hand_specs:
-        th = math.radians(th_deg)
-        hu, hv = math.sin(th), math.cos(th)
-        parts["dark_bronze"].add_cylinder_between(
-            pos(z_blade, -0.85 * hu, -0.85 * hv),
-            pos(z_blade, h_len * hu, h_len * hv),
-            h_r, h_r * 0.38, segments=6,
-        )
-        parts["brass"].add_cylinder_between(
-            pos(z_spine, -0.55 * hu, -0.55 * hv),
-            pos(z_spine, h_len * 0.96 * hu, h_len * 0.96 * hv),
-            h_r * 0.55, h_r * 0.22, segments=6,
-        )
-        parts["brass"].add_disc_axis(pos(z_spine, h_len * 0.72 * hu, h_len * 0.72 * hv), h_r * 1.9, 0.08, axis=normal_axis, segments=6)
-
-    # Central stepped gilded sun-gear boss (+0.62..+0.98m)
-    parts["dark_bronze"].add_disc_axis(pos(0.72, 0, 0), radius * 0.14, 0.20, axis=normal_axis, segments=8)
-    parts["brass"].add_disc_axis(pos(0.92, 0, 0), radius * 0.10, 0.12, axis=normal_axis, segments=8)
-
-
-def add_ceremonial_flagpole(parts, cx, cy, z_base, height=13.2, banner_mat="banner_navy"):
-    """Tall stone-pedestal brass ceremonial flagpole with hanging swallowtail imperial banner."""
-    # Stepped carved stone pedestal
-    parts["dark_stone"].add_box((cx, cy, z_base + 0.325), (1.75, 1.75, 0.75))
-    parts["ashlar"].add_box((cx, cy, z_base + 1.05), (1.35, 1.35, 0.72))
-    parts["white_stone"].add_box((cx, cy, z_base + 1.50), (1.50, 1.50, 0.20))
-    parts["brass"].add_prism((cx, cy, z_base + 1.60), 0.36, 0.22, 0.55, segments=8)
-
-    # Tapered gilded-brass flagpole shaft + spear finial
-    shaft_z0 = z_base + 2.15
-    shaft_h = height - 2.15
-    parts["brass"].add_prism((cx, cy, shaft_z0), 0.13, 0.06, shaft_h, segments=8)
-    z_tip = z_base + height
-    parts["brass"].add_prism((cx, cy, z_tip - 0.10), 0.26, 0.26, 0.26, segments=8)
-    parts["brass"].add_prism((cx, cy, z_tip + 0.16), 0.14, 0.02, 0.78, segments=6)
-
-    # Horizontal banner crossbar at z_tip - 1.05m (oriented along Y so banner faces -X clearly!)
-    z_bar = z_tip - 1.05
-    parts["brass"].add_cylinder_between((cx - 0.18, cy - 0.92, z_bar), (cx - 0.18, cy + 0.92, z_bar), 0.055, 0.055, segments=6)
-    for sy in (-0.96, 0.96):
-        parts["brass"].add_prism((cx - 0.18, cy + sy, z_bar - 0.08), 0.11, 0.11, 0.16, segments=6)
-
-    # Hanging gently wind-billowed swallowtail banner + gilded central stripe trim
-    parts[banner_mat].add_swallowtail_banner(
-        x_top=cx - 0.18, y_top=cy, z_top=z_bar - 0.04,
-        width=1.52, length=5.8, notch=1.20, billow_x=0.38, thickness=0.05,
-    )
-    parts["brass"].add_box((cx - 0.18, cy, z_bar - 0.14), (0.09, 1.56, 0.16))
-    parts["brass"].add_box((cx - 0.05, cy, z_bar - 2.25), (0.10, 0.58, 0.58), rot_euler=(math.pi / 4.0, 0.0, 0.0))
-
-
-def add_imperial_lintel_emblem(parts, x_face, cy, cz):
-    """Sculpted 3D gilded brass sun & star-orbit imperial crest with >= 0.04m layer separation."""
-    # Backing shield anchored into brick (+0.08..-0.04 relative to x_face)
-    parts["dark_bronze"].add_disc_axis((x_face + 0.02, cy, cz), 1.25, 0.12, axis="X", segments=20)
-    # 12 Radiating tapered sun rays (-0.09m)
-    for k in range(12):
-        ang = math.radians(k * 30.0)
-        r_end = 1.18 if (k % 2 == 0) else 0.92
-        parts["ancient_bronze"].add_cylinder_between(
-            (x_face - 0.09, cy + 0.40 * math.cos(ang), cz + 0.40 * math.sin(ang)),
-            (x_face - 0.09, cy + r_end * math.cos(ang), cz + r_end * math.sin(ang)),
-            0.055, 0.020, segments=5,
-        )
-    # Concentric star-orbit ring (-0.14..-0.20m) & eccentric orbit ring (-0.24..-0.30m)
-    parts["ancient_bronze"].add_ring_axis((x_face - 0.17, cy, cz), 1.02, 0.88, 0.06, axis="X", segments=20)
-    parts["ancient_bronze"].add_ring_axis((x_face - 0.27, cy + 0.18, cz + 0.14), 0.72, 0.62, 0.06, axis="X", segments=16)
-    # Central gilded brass sun disc (-0.16..-0.34m)
-    parts["ancient_bronze"].add_disc_axis((x_face - 0.25, cy, cz), 0.44, 0.18, axis="X", segments=16)
-    # Flanking symmetrical imperial wing/laurel moldings proud of lintel
-    for sy in (-1.0, 1.0):
-        parts["ancient_bronze"].add_box((x_face - 0.05, cy + sy * 2.05, cz + 0.18), (0.12, 1.85, 0.18))
-        parts["ancient_bronze"].add_box((x_face - 0.05, cy + sy * 1.85, cz - 0.16), (0.12, 1.45, 0.15))
-        parts["ancient_bronze"].add_box((x_face - 0.13, cy + sy * 3.05, cz + 0.18), (0.14, 0.34, 0.34), rot_euler=(math.pi / 4.0, 0.0, 0.0))
-
-
-# ---------------------------------------------------------------------------
-# Main Assembly
-# ---------------------------------------------------------------------------
-def build_imperial_tower():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    col = bpy.context.scene.collection
-
-    mats = create_palette_materials()
-    unique_builders = {}
-    parts = {}
-    for k, mat in mats.items():
-        if mat.name not in unique_builders:
-            unique_builders[mat.name] = MeshPartBuilder(mat.name, mat)
-        parts[k] = unique_builders[mat.name]
-
-    TX, TY = 16.0, 0.0
-
-    # =======================================================================
-    # 0. MONUMENTAL CLOUD-SEA SUBSTRUCTURE (Z = 0.0m -> -30.0m)
-    #    Eliminates floating slab in aerial views; fuses Tower & Forecourt into cliff-city viaduct!
-    # =======================================================================
-    # A. Imperial Tower Deep Retaining Fortress Base (X = 0..32m, Y = -16..+16m -> flares to 36x36m at Z=-30m)
-    parts["dark_stone"].add_box_bounds(-0.4, 32.4, -16.4, 16.4, -8.5, 0.0)
-    parts["white_stone"].add_box_bounds(-0.8, 32.8, -16.8, 16.8, -8.9, -8.1)
-    parts["dark_stone"].add_box_bounds(-1.2, 33.2, -17.2, 17.2, -19.5, -8.9)
-    parts["white_stone"].add_box_bounds(-1.6, 33.6, -17.6, 17.6, -19.9, -19.1)
-    parts["dark_stone"].add_box_bounds(-2.2, 34.2, -18.2, 18.2, -30.0, -19.9)
-
-    # Massive battered substructure buttresses gripping N/S/E faces of tower foundation down to Z=-30m
-    for bx in (5.0, 16.0, 27.0):
-        for sy in (-1.0, 1.0):
-            parts["ashlar"].add_box((bx, sy * 17.6, -15.0), (3.4, 2.8, 30.0))
-            parts["dark_stone"].add_box((bx, sy * 18.8, -22.5), (4.0, 2.2, 15.0))
-    for by in (-9.5, 0.0, 9.5):
-        parts["ashlar"].add_box((33.8, by, -15.0), (2.8, 3.4, 30.0))
-        parts["dark_stone"].add_box((35.0, by, -22.5), (2.2, 4.0, 15.0))
-
-    # Recessed dark arched vault bays carved along North & South tower foundation walls
-    for vx in (10.5, 21.5):
-        for sy in (-1.0, 1.0):
-            parts["dark_bronze"].add_box((vx, sy * 16.45, -13.8), (4.4, 0.35, 8.2))
-            parts["ashlar"].add_box((vx, sy * 16.75, -9.4), (5.2, 0.85, 0.95))
-
-    # B. Deep Stone Viaduct Under-Deck & Giant Cloud-Sea Piers supporting West Forecourt (X = -48.4..0.0m)
-    parts["dark_stone"].add_box_bounds(-48.4, 0.0, -16.2, 16.2, -2.8, 0.0)
-    parts["white_stone"].add_box_bounds(-48.6, 0.2, -16.5, 16.5, -3.2, -2.5)
-
-    # 3 Giant Stepped Viaduct Piers plunging from Z = -3.0m to Z = -30.0m (harmonizing with CeremonialBridge!)
-    for px in (-45.8, -26.5, -8.5):
-        parts["dark_stone"].add_box((px, 0.0, -11.0), (4.8, 33.2, 16.4))
-        parts["dark_stone"].add_box((px, 0.0, -24.5), (6.0, 35.4, 11.0))
-        parts["white_stone"].add_box((px, 0.0, -19.0), (5.6, 34.8, 0.85))
-        for sy in (-1.0, 1.0):
-            parts["ashlar"].add_box((px, sy * 17.2, -16.5), (3.4, 2.4, 27.0))
-            parts["dark_stone"].add_box((px, sy * 18.2, -23.5), (4.2, 2.0, 13.0))
-
-    # Vaulted Viaduct Arch Spandrels & Recessed Dark Arches connecting the piers along Y = ±15.6m
-    for ax0, ax1 in ((-43.4, -28.9), (-24.1, -10.9), (-6.1, -0.4)):
-        acx = (ax0 + ax1) * 0.5
-        span = ax1 - ax0
-        parts["dark_stone"].add_box((acx, 0.0, -9.2), (span, 26.8, 12.6))
-        for sy in (-1.0, 1.0):
-            parts["ashlar"].add_box((acx, sy * 15.2, -4.4), (span, 2.4, 2.8))
-            parts["ashlar"].add_box((ax0 + 1.4, sy * 15.2, -7.8), (2.8, 2.4, 4.4))
-            parts["ashlar"].add_box((ax1 - 1.4, sy * 15.2, -7.8), (2.8, 2.4, 4.4))
-            parts["dark_bronze"].add_box((acx, sy * 13.55, -10.2), (span - 3.6, 0.35, 9.5))
-
-    # =======================================================================
-    # 1. WESTWARD-EXTENDED CEREMONIAL FORECOURT (X = -48.4..0.0m, Y = -16..+16m)
-    # =======================================================================
-    # Lower arrival plaza (X = -48.4..-34.5m, Z = 0.00..0.12m, flush with CeremonialBridge)
-    parts["ashlar"].add_box_bounds(-48.4, -34.5, -16.0, 16.0, 0.0, 0.12)
-    # Non-overlapping 3-step mid-forecourt threshold (rise = 0.12m <= 0.25m, tread = 0.70m >= 0.42m)
-    for s in range(3):
-        sx0 = -34.5 + s * 0.70
-        sx1 = sx0 + 0.70
-        sz1 = 0.12 + (s + 1) * 0.12
-        parts["ashlar"].add_box_bounds(sx0, sx1, -16.0, 16.0, 0.0, sz1)
-        parts["brass"].add_box_bounds(sx0 - 0.015, sx0 + 0.065, -5.0, 5.0, sz1, sz1 + 0.032)
-
-    # Main upper plaza (X = -32.4..-10.2m, Z = 0.00..0.48m; ends cleanly at lower approach stair start)
-    parts["ashlar"].add_box_bounds(-32.4, -10.2, -16.0, 16.0, 0.0, 0.48)
-    # Flanking upper plaza aprons outside the grand staircase (X = -10.2..0.0m, Y = ±10.2..±16.0m)
-    for sy in (-1.0, 1.0):
-        y0, y1 = (10.2, 16.0) if sy > 0 else (-16.0, -10.2)
-        parts["ashlar"].add_box_bounds(-10.2, 0.0, y0, y1, 0.0, 0.48)
-
-    # Central dark-stone runner & white borders (strictly proud +0.04m / +0.06m above slab)
-    parts["dark_stone"].add_box_bounds(-48.4, -34.5, -4.6, 4.6, 0.12, 0.16)
-    parts["white_stone"].add_box_bounds(-48.4, -34.5, -5.1, -4.6, 0.12, 0.18)
-    parts["white_stone"].add_box_bounds(-48.4, -34.5, 4.6, 5.1, 0.12, 0.18)
-
-    parts["dark_stone"].add_box_bounds(-32.4, -10.2, -4.6, 4.6, 0.48, 0.52)
-    parts["white_stone"].add_box_bounds(-32.4, -10.2, -5.1, -4.6, 0.48, 0.54)
-    parts["white_stone"].add_box_bounds(-32.4, -10.2, 4.6, 5.1, 0.48, 0.54)
-
-    # Central Forecourt Astrolabe Compass Medallion (proud +0.04m above runner, brass rings +0.04m above disc)
-    parts["dark_stone"].add_disc_axis((-21.0, 0.0, 0.54), 6.2, 0.04, axis="Z", segments=20)
-    parts["brass"].add_ring_axis((-21.0, 0.0, 0.58), 6.2, 5.85, 0.04, axis="Z", segments=20)
-    parts["brass"].add_ring_axis((-21.0, 0.0, 0.58), 3.6, 3.35, 0.04, axis="Z", segments=20)
-
-    # Split transverse paving bands outside the central runner (zero coplanar overlap!)
-    for bx in (-42.0, -30.0, -12.0):
-        z_base = 0.12 if bx < -34.5 else 0.48
-        for sy in (-1.0, 1.0):
-            y0, y1 = (5.15, 15.15) if sy > 0 else (-15.15, -5.15)
-            parts["dark_stone"].add_box_bounds(bx - 0.55, bx + 0.55, y0, y1, z_base, z_base + 0.04)
-
-    # Symmetrical Perimeter Stone Balustrades
-    for sy in (-1.0, 1.0):
-        yw = sy * 15.6
-        parts["ashlar"].add_box_bounds(-48.4, -32.4, yw - 0.42, yw + 0.42, 0.12, 1.15)
-        parts["white_stone"].add_box_bounds(-48.4, -32.4, yw - 0.50, yw + 0.50, 1.15, 1.32)
-        parts["ashlar"].add_box_bounds(-32.4, 0.0, yw - 0.42, yw + 0.42, 0.48, 1.50)
-        parts["white_stone"].add_box_bounds(-32.4, 0.0, yw - 0.50, yw + 0.50, 1.50, 1.68)
-        for px in (-47.8, -40.0, -32.4, -24.0, -16.0, -8.0, -0.5):
-            pz = 0.12 if px < -32.5 else 0.48
-            parts["ashlar"].add_box_bounds(px - 0.58, px + 0.58, yw - 0.58, yw + 0.58, pz, pz + 1.55)
-            parts["brass"].add_box_bounds(px - 0.36, px + 0.36, yw - 0.36, yw + 0.36, pz + 1.55, pz + 1.76)
-
-    for sy in (-1.0, 1.0):
-        y0, y1 = (6.8, 15.6) if sy > 0 else (-15.6, -6.8)
-        parts["ashlar"].add_box_bounds(-48.4, -47.5, y0, y1, 0.12, 1.15)
-        parts["white_stone"].add_box_bounds(-48.48, -47.42, y0, y1, 1.15, 1.32)
-        py = sy * 7.3
-        parts["ashlar"].add_box_bounds(-48.3, -46.3, py - 1.0, py + 1.0, 0.0, 4.2)
-        parts["white_stone"].add_box_bounds(-48.45, -46.15, py - 1.15, py + 1.15, 4.2, 4.55)
-        parts["warm_glow"].add_box((-47.3, py, 3.2), (2.10, 0.75, 1.05))
-        parts["dark_bronze"].add_box((-47.3, py, 3.2), (2.16, 0.10, 1.08))
-        parts["teal_copper"].add_prism((-47.3, py, 4.55), 1.05, 0.12, 1.35, segments=4, rot_z=math.pi / 4.0)
-        parts["brass"].add_prism((-47.3, py, 5.85), 0.12, 0.03, 0.65, segments=6)
-        add_stone_lion_pedestal(parts, -44.2, py, z_base=0.12, facing_x=-1.0)
-
-    # Non-overlapping Lower Ceremonial Approach Stairs: 7 steps (X = -10.2..-4.6m, rise=0.20m, tread=0.80m)
-    n_low = 7
-    low_dx = 0.80
-    for i in range(n_low):
-        x0 = -10.2 + i * low_dx
-        z1 = 0.48 + (i + 1) * 0.20
-        parts["ashlar"].add_box_bounds(x0, x0 + low_dx, -10.2, 10.2, 0.0, z1)
-        parts["brass"].add_box_bounds(x0 - 0.015, x0 + 0.065, -4.6, 4.6, z1, z1 + 0.032)
-
-    # Mid Landing Terrace (X = -4.6..-2.8m, Z = 0.0..1.88m) + flanking terrace wings outside white steps
-    parts["ashlar"].add_box_bounds(-4.6, -2.8, -10.2, 10.2, 0.0, 1.88)
-    for sy in (-1.0, 1.0):
-        y0, y1 = (8.2, 10.2) if sy > 0 else (-10.2, -8.2)
-        parts["ashlar"].add_box_bounds(-2.8, 0.0, y0, y1, 0.0, 1.88)
-
-    # Non-overlapping 5-Step White-Stone Welcoming Portico Stairs (X = -2.8..0.0m, rise=0.20m, tread=0.56m)
-    for i in range(5):
-        x0 = -2.8 + i * 0.56
-        z1 = 1.88 + (i + 1) * 0.20
-        parts["white_stone"].add_box_bounds(x0, x0 + 0.56, -8.2, 8.2, 0.0, z1)
-        parts["brass"].add_box_bounds(x0 - 0.015, x0 + 0.065, -4.8, 4.8, z1, z1 + 0.032)
-
-    # Flanking Stair Cheek Walls, Guardian Stone Lions & 2 Pairs of Ceremonial Brazier Pillars (#FFAA38)
-    for sy in (-1.0, 1.0):
-        yc = sy * 10.8
-        parts["dark_stone"].add_box_bounds(-10.4, 0.0, yc - 0.60, yc + 0.60, 0.48, 2.75)
-        parts["white_stone"].add_box_bounds(-10.5, 0.0, yc - 0.72, yc + 0.72, 2.75, 3.00)
-        add_stone_lion_pedestal(parts, -12.0, yc, z_base=0.48, facing_x=-1.0)
-        # Hero Brazier Pillars solidly rooted on landing terrace (-3.5m, Y=±8.9m, Z=1.88m) & upper plaza (-14.8m)
-        add_ceremonial_brazier_pillar(parts, -3.5, sy * 8.9, z_base=1.88, height=3.6)
-        add_ceremonial_brazier_pillar(parts, -14.8, sy * 7.8, z_base=0.48, height=3.4)
-
-    # 2 Symmetrical Pairs of Ceremonial Flagpoles (West Forecourt X = -37.2m navy, X = -25.2m vermilion)
-    for sy in (-1.0, 1.0):
-        add_ceremonial_flagpole(parts, -37.2, sy * 8.6, z_base=0.12, height=13.0, banner_mat="banner_navy")
-        add_ceremonial_flagpole(parts, -25.2, sy * 8.6, z_base=0.48, height=13.6, banner_mat="banner_vermilion")
-
-    # 4 Pairs of Welcoming Obelisks
-    for ox, oz, oh in ((-40.5, 0.12, 9.2), (-30.0, 0.48, 10.0), (-20.0, 0.48, 10.8), (-10.5, 0.48, 11.6)):
-        for sy in (-1.0, 1.0):
-            oy = sy * 12.6
-            parts["dark_stone"].add_box((ox, oy, oz + 0.425), (2.7, 2.7, 0.95))
-            parts["ashlar"].add_box((ox, oy, oz + 1.45), (2.1, 2.1, 1.10))
-            parts["white_stone"].add_box((ox, oy, oz + 2.15), (2.3, 2.3, 0.30))
-            shaft_h = oh - 3.9
-            parts["ashlar"].add_prism((ox, oy, oz + 2.30), 1.02, 0.54, shaft_h, segments=4, rot_z=math.pi / 4.0)
-            z_col = oz + 2.30 + shaft_h
-            parts["brass"].add_box((ox, oy, z_col + 0.15), (0.90, 0.90, 0.30))
-            parts["warm_glow"].add_box((ox, oy, z_col + 0.62), (0.66, 0.66, 0.65))
-            parts["dark_bronze"].add_box((ox, oy, z_col + 0.62), (0.74, 0.12, 0.72))
-            parts["dark_bronze"].add_box((ox, oy, z_col + 0.62), (0.12, 0.74, 0.72))
-            parts["teal_copper"].add_prism((ox, oy, z_col + 0.95), 0.62, 0.03, 1.35, segments=4, rot_z=math.pi / 4.0)
-            parts["brass"].add_prism((ox, oy, z_col + 2.25), 0.08, 0.02, 0.65, segments=6)
-
-    # =======================================================================
-    # 2. TIER 1 — HEAVY BASE + MONUMENTAL DOUBLE BRONZE DOORS & ARCHED PORTICO
-    #    (Z = 0.0 -> 24.5m)
-    # =======================================================================
-    parts["dark_stone"].add_box_bounds(0.0, 32.0, -16.0, 16.0, 0.0, 2.58)
-    parts["white_stone"].add_box_bounds(-0.2, 32.2, -16.2, 16.2, 2.58, 2.88)
-
-    t1_h = 13.0
-    parts["dark_stone"].add_box_bounds(TX - t1_h - 0.3, TX + t1_h + 0.3, -t1_h - 0.3, t1_h + 0.3, 2.88, 8.2)
-    parts["red_brick"].add_box_bounds(TX - t1_h, TX + t1_h, -t1_h, t1_h, 8.2, 23.2)
-
-    for zb in (5.4, 8.2, 11.8, 15.4, 19.0, 22.4):
-        parts["white_stone"].add_box_bounds(
-            TX - t1_h - 0.25, TX + t1_h + 0.25,
-            -t1_h - 0.25, t1_h + 0.25,
-            zb, zb + 0.55,
-        )
-
-    # --- Monumental Arched Entrance Portico facing -X (Z = 2.88..13.2m) ---
-    px0, px1 = 0.2, 3.2
-    for sy in (-1.0, 1.0):
-        parts["dark_stone"].add_box_bounds(px0, px1, sy * 4.5, sy * 7.6, 2.88, 8.2)
-        parts["ashlar"].add_box_bounds(px0, px1, sy * 4.5, sy * 7.4, 8.2, 15.0)
-        parts["white_stone"].add_box_bounds(px0 - 0.18, px1 + 0.1, sy * 4.35, sy * 7.55, 14.4, 15.1)
-        for cy_off in (4.8, 6.4):
-            parts["ashlar"].add_prism((px0 - 0.35, sy * cy_off, 2.88), 0.52, 0.44, 11.2, segments=10)
-            parts["brass"].add_prism((px0 - 0.35, sy * cy_off, 14.08), 0.62, 0.52, 0.45, segments=10)
-
-    parts["red_brick"].add_box_bounds(px0, px1, -7.4, 7.4, 13.0, 15.4)
-    parts["white_stone"].add_box_bounds(px0 - 0.2, px1 + 0.1, -7.6, 7.6, 15.1, 15.7)
-    add_imperial_lintel_emblem(parts, x_face=px0 - 0.06, cy=0.0, cz=14.15)
-
-    # --- MONUMENTAL DOUBLE BRONZE DOORS WITH DEEP-RELIEF GEOMETRY & BRASS DOOR RINGS (Z = 2.88..8.2m) ---
-    # Upper warm-amber glowing arched transom window sits above Z = 8.2m -> 12.95m
-    parts["warm_glow"].add_box_bounds(2.55, 2.95, -4.45, 4.45, 8.15, 12.95)
-    # Massive dark-bronze double door leaves (Z = 2.88..8.20m, Y = -4.35..+4.35m)
-    parts["dark_bronze"].add_box_bounds(2.18, 2.68, -4.35, -0.07, 2.88, 8.20)
-    parts["dark_bronze"].add_box_bounds(2.18, 2.68, 0.07, 4.35, 2.88, 8.20)
-    # Gilded brass center meeting astragal & horizontal transom lintel bar
-    parts["brass"].add_box_bounds(2.06, 2.65, -0.08, 0.08, 2.88, 8.25)
-    parts["brass"].add_box_bounds(2.05, 2.68, -4.45, 4.45, 8.08, 8.38)
-    # Deep-relief geometric coffered panels & diamond reliefs on each door leaf
-    for sy in (-1.0, 1.0):
-        leaf_cy = sy * 2.20
-        # Outer gilded border frame on leaf
-        parts["ancient_bronze"].add_box((2.12, leaf_cy, 5.54), (0.14, 3.65, 4.65))
-        parts["dark_bronze"].add_box((2.08, leaf_cy, 5.54), (0.14, 3.25, 4.25))
-        # 3 vertical relief coffer tiers per leaf
-        for cz_p in (3.95, 5.54, 7.12):
-            parts["ancient_bronze"].add_box((2.03, leaf_cy, cz_p), (0.14, 2.80, 1.15))
-            parts["dark_bronze"].add_box((1.99, leaf_cy, cz_p), (0.14, 2.45, 0.85))
-            # Geometric diamond relief medallion inside each coffer
-            parts["ancient_bronze"].add_box((1.95, leaf_cy, cz_p), (0.14, 0.56, 0.56), rot_euler=(math.pi / 4.0, 0.0, 0.0))
-        # Oversized Brass Door Ring / Knocker cleanly proud of all relief panels (>= 0.05m clearance)
-        ring_y = sy * 0.95
-        parts["brass"].add_disc_axis((1.81, ring_y, 5.05), 0.34, 0.14, axis="X", segments=12)
-        parts["brass"].add_ring_axis((1.68, ring_y, 4.72), 0.44, 0.30, 0.10, axis="X", segments=16)
-
-    # Upper Arched Fanlight Lattice & Radial Spokes (Z = 8.2..13.0m)
-    for my in (-3.6, -2.4, -1.2, 0.0, 1.2, 2.4, 3.6):
-        parts["dark_bronze"].add_box_bounds(2.38, 2.62, my - 0.07, my + 0.07, 8.20, 13.0)
-    for mz in (9.6, 11.2):
-        parts["dark_bronze"].add_box_bounds(2.36, 2.62, -4.5, 4.5, mz - 0.08, mz + 0.08)
-    parts["dark_bronze"].add_ring_axis((2.32, 0.0, 9.4), 4.45, 4.18, 0.26, axis="X", segments=20)
-    parts["dark_bronze"].add_ring_axis((2.32, 0.0, 9.4), 2.45, 2.25, 0.22, axis="X", segments=20)
-    for k in range(7):
-        ang = math.radians(15.0 + k * 25.0)
-        parts["dark_bronze"].add_cylinder_between(
-            (2.34, 2.35 * math.cos(ang), 9.4 + 2.35 * math.sin(ang)),
-            (2.34, 4.30 * math.cos(ang), 9.4 + 4.30 * math.sin(ang)),
-            0.07, 0.07, segments=5,
-        )
-    parts["brass"].add_ring_axis((1.55, 0.0, 9.4), 4.68, 4.22, 0.56, axis="X", segments=20)
-
-    # Upturned Eastern Canopy over Entrance Portico
-    parts["dark_timber"].add_box_bounds(-1.0, 3.2, -8.0, 8.0, 15.4, 15.95)
-    parts["roof_tile"].add_box_bounds(-1.6, 3.2, -8.8, 8.8, 15.95, 16.45)
-    parts["roof_tile"].add_box((1.0, 0.0, 17.15), (3.6, 16.0, 1.5), rot_euler=(0.0, -0.35, 0.0))
-    parts["teal_trim"].add_box((-1.55, 0.0, 16.48), (0.28, 17.7, 0.26))
-
-    # Tier 1 Side Mullioned Windows
-    for sy in (-1.0, 1.0):
-        wy = sy * (t1_h + 0.06)
-        for wx in (TX - 6.8, TX, TX + 6.8):
-            add_mullioned_window(parts, (wx, wy, 13.5), width=2.4, height=6.8, normal_axis="Y", sign=sy, n_vert=1, n_horiz=3)
-
-    # 4 Corner Monumental Diagonal Flying Buttresses
-    for sx in (-1.0, 1.0):
-        for sy in (-1.0, 1.0):
-            px_out = TX + sx * 14.8
-            py_out = sy * 14.8
-            parts["dark_stone"].add_box((px_out, py_out, 7.6), (3.4, 3.4, 10.0))
-            parts["ashlar"].add_box((px_out, py_out, 17.2), (2.8, 2.8, 9.4))
-            parts["white_stone"].add_box((px_out, py_out, 12.6), (3.6, 3.6, 0.55))
-            parts["white_stone"].add_box((px_out, py_out, 21.9), (3.1, 3.1, 0.55))
-            parts["teal_copper"].add_prism((px_out, py_out, 22.2), 1.85, 0.14, 4.0, segments=4, rot_z=math.pi / 4.0)
-            parts["brass"].add_prism((px_out, py_out, 26.1), 0.16, 0.03, 1.8, segments=6)
-
-            parts["ashlar"].add_cylinder_between((TX + sx * 14.2, sy * 14.2, 18.5), (TX + sx * 10.5, sy * 10.5, 29.0), 0.85, 0.65, segments=6)
-            parts["ashlar"].add_cylinder_between((TX + sx * 14.2, sy * 14.2, 22.0), (TX + sx * 10.5, sy * 10.5, 34.0), 0.72, 0.55, segments=6)
-            parts["ashlar"].add_cylinder_between((TX + sx * 11.2, sy * 11.2, 38.0), (TX + sx * 8.6, sy * 8.6, 48.0), 0.62, 0.45, segments=6)
-
-    # Tier 1 Sweeping Pagoda Eave
-    parts["dark_timber"].add_box_bounds(TX - 13.8, TX + 13.8, -13.8, 13.8, 22.6, 23.3)
-    parts["roof_tile"].add_pagoda_eave(TX, TY, z_base=23.1, half_inner=11.0, half_outer=17.2, height=3.5, upturn=1.35, thickness=0.45)
-    parts["teal_trim"].add_box_bounds(TX - 17.3, TX + 17.3, -17.3, 17.3, 23.05, 23.28)
-
-    # =======================================================================
-    # 3. TIER 2 — SETBACK BALUSTRADE + PERISTYLE COLONNADE & MULLIONED WINDOWS
-    #    (Z = 25.6 -> 43.2m)
-    # =======================================================================
-    # Openwork Stone & Oxidized-Teal Balustrade + Corner Turret Pinnacles on Tier 2 Setback Terrace
-    add_openwork_tier_balustrade(parts, TX, TY, z_base=26.3, half_span=12.6, baluster_step=3.1, corner_pinnacles=True)
-
-    t2_core = 9.4
-    t2_col = 11.0
-    t2_z0, t2_z1 = 25.6, 41.8
-
-    parts["red_brick"].add_box_bounds(TX - t2_core, TX + t2_core, -t2_core, t2_core, t2_z0, t2_z1)
-    for zb in (28.6, 32.4, 36.2, 40.0):
-        parts["white_stone"].add_box_bounds(
-            TX - t2_core - 0.2, TX + t2_core + 0.2,
-            -t2_core - 0.2, t2_core + 0.2,
-            zb, zb + 0.50,
-        )
-
-    parts["white_stone"].add_box_bounds(TX - t2_col - 0.4, TX + t2_col + 0.4, -t2_col - 0.4, t2_col + 0.4, t2_z0, t2_z0 + 0.9)
-    parts["white_stone"].add_box_bounds(TX - t2_col - 0.4, TX + t2_col + 0.4, -t2_col - 0.4, t2_col + 0.4, t2_z1 - 1.1, t2_z1)
-    parts["red_brick"].add_box_bounds(TX - t2_col - 0.2, TX + t2_col + 0.2, -t2_col - 0.2, t2_col + 0.2, t2_z1 - 2.3, t2_z1 - 1.1)
-
-    for sx in (-1.0, 1.0):
-        for sy in (-1.0, 1.0):
-            parts["ashlar"].add_box((TX + sx * t2_col, sy * t2_col, (t2_z0 + t2_z1) * 0.5), (2.4, 2.4, t2_z1 - t2_z0))
-            parts["brass"].add_box((TX + sx * t2_col, sy * t2_col, t2_z1 + 0.2), (2.6, 2.6, 0.45))
-
-    col_offsets = (-6.4, -3.2, 0.0, 3.2, 6.4)
-    win_offsets = (-4.8, -1.6, 1.6, 4.8)
-    for sx in (-1.0, 1.0):
-        for cy_c in col_offsets:
-            parts["white_stone"].add_prism((TX + sx * t2_col, cy_c, t2_z0 + 0.9), 0.52, 0.45, t2_z1 - t2_z0 - 3.2, segments=6)
-        for cy_w in win_offsets:
-            add_mullioned_window(
-                parts, (TX + sx * (t2_core + 0.06), cy_w, 33.4),
-                width=1.65, height=9.6, normal_axis="X", sign=sx, n_vert=1, n_horiz=4, frame_mat="dark_bronze",
-            )
-    for sy in (-1.0, 1.0):
-        for cx_c in col_offsets:
-            parts["white_stone"].add_prism((TX + cx_c, sy * t2_col, t2_z0 + 0.9), 0.52, 0.45, t2_z1 - t2_z0 - 3.2, segments=6)
-        for cx_w in win_offsets:
-            add_mullioned_window(
-                parts, (TX + cx_w, sy * (t2_core + 0.06), 33.4),
-                width=1.65, height=9.6, normal_axis="Y", sign=sy, n_vert=1, n_horiz=4, frame_mat="dark_bronze",
-            )
-
-    # Tier 2 Sweeping Pagoda Eave
-    parts["dark_timber"].add_box_bounds(TX - 11.6, TX + 11.6, -11.6, 11.6, 41.3, 41.9)
-    parts["roof_tile"].add_pagoda_eave(TX, TY, z_base=41.7, half_inner=9.0, half_outer=14.6, height=3.1, upturn=1.20, thickness=0.42)
-    parts["teal_trim"].add_box_bounds(TX - 14.7, TX + 14.7, -14.7, 14.7, 41.65, 41.88)
-
-    # =======================================================================
-    # 4. TIER 3 — SETBACK BALUSTRADE + DOUBLE-EAVED PAVILION & 4-FACE CLOCKS
-    #    (Z = 44.0 -> 62.5m)
-    # =======================================================================
-    # Openwork Stone & Oxidized-Teal Balustrade + Corner Turret Pinnacles on Tier 3 Setback Terrace
-    add_openwork_tier_balustrade(parts, TX, TY, z_base=44.5, half_span=10.6, baluster_step=2.9, corner_pinnacles=True)
-
-    t3_h = 8.8
-    t3_z0, t3_z1 = 44.0, 60.4
-    parts["red_brick"].add_box_bounds(TX - t3_h, TX + t3_h, -t3_h, t3_h, t3_z0, t3_z1)
-    for zb in (45.2, 58.6):
-        parts["white_stone"].add_box_bounds(
-            TX - t3_h - 0.25, TX + t3_h + 0.25,
-            -t3_h - 0.25, t3_h + 0.25,
-            zb, zb + 0.60,
-        )
-
-    for sx in (-1.0, 1.0):
-        for sy in (-1.0, 1.0):
-            parts["ashlar"].add_box((TX + sx * (t3_h + 0.1), sy * (t3_h + 0.1), 52.2), (2.2, 2.2, 16.4))
-            parts["teal_copper"].add_box((TX + sx * (t3_h + 0.35), sy * (t3_h + 0.35), 52.2), (0.65, 0.65, 16.6))
-
-    clk_z = 52.2
-    add_astronomical_clock(parts, (TX - t3_h - 0.25, 0.0, clk_z), "X", -1.0, radius=6.2)
-    add_astronomical_clock(parts, (TX + t3_h + 0.25, 0.0, clk_z), "X", +1.0, radius=5.6)
-    add_astronomical_clock(parts, (TX, -t3_h - 0.25, clk_z),      "Y", -1.0, radius=5.6)
-    add_astronomical_clock(parts, (TX, +t3_h + 0.25, clk_z),      "Y", +1.0, radius=5.6)
-
-    parts["dark_timber"].add_box_bounds(TX - 9.4, TX + 9.4, -9.4, 9.4, 59.8, 60.4)
-    parts["teal_copper"].add_pagoda_eave(TX, TY, z_base=60.2, half_inner=7.4, half_outer=12.4, height=2.6, upturn=1.05, thickness=0.38)
-    parts["teal_trim"].add_pagoda_eave(TX, TY, z_base=62.4, half_inner=6.4, half_outer=10.2, height=2.0, upturn=0.80, thickness=0.32)
-
-    # =======================================================================
-    # 5. TIER 4 — OCTAGONAL OBSERVATORY & DUAL-TIER AIRSHIP MOORING RINGS / MASTS
-    #    (Z = 63.8 -> 82.0m)
-    # =======================================================================
-    t4_z0, t4_z1 = 63.8, 75.2
-    parts["red_brick"].add_prism((TX, TY, t4_z0), 7.2, 6.8, t4_z1 - t4_z0, segments=8, rot_z=math.pi / 8.0)
-    parts["white_stone"].add_prism((TX, TY, t4_z0), 7.45, 7.45, 0.65, segments=8, rot_z=math.pi / 8.0)
-    parts["white_stone"].add_prism((TX, TY, t4_z1 - 0.65), 7.15, 7.15, 0.65, segments=8, rot_z=math.pi / 8.0)
-
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        ca, sa = math.cos(ang), math.sin(ang)
-        add_angled_mullioned_slit(parts, TX + 6.55 * ca, TY + 6.55 * sa, 69.5, ang, width=1.85, height=8.2, n_horiz=3)
-        ang_c = ang + math.pi / 8.0
-        parts["iron"].add_cylinder_between(
-            (TX + 7.25 * math.cos(ang_c), TY + 7.25 * math.sin(ang_c), t4_z0),
-            (TX + 6.90 * math.cos(ang_c), TY + 6.90 * math.sin(ang_c), t4_z1),
-            0.38, 0.32, segments=6,
-        )
-
-    parts["teal_copper"].add_octagonal_eave(TX, TY, z_base=75.0, r_inner=5.5, r_outer=9.4, height=2.2, upturn=0.75, thickness=0.34)
-
-    # Tier 5 Upper Lantern Drum
-    parts["ashlar"].add_prism((TX, TY, 76.6), 5.35, 5.10, 6.6, segments=8, rot_z=math.pi / 8.0)
-    parts["teal_trim"].add_prism((TX, TY, 82.6), 5.65, 5.65, 0.72, segments=8, rot_z=math.pi / 8.0)
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        add_angled_mullioned_slit(parts, TX + 4.95 * math.cos(ang), TY + 4.95 * math.sin(ang), 79.8, ang, width=1.35, height=4.4, n_horiz=2)
-
-    # Dual-Tier Duralumin Mooring Rings & 6 Truss Masts
-    parts["duralumin"].add_ring_axis((TX, TY, 68.8), 9.2, 8.55, 0.55, axis="Z", segments=20)
-    parts["duralumin"].add_ring_axis((TX, TY, 79.2), 6.9, 6.35, 0.48, axis="Z", segments=20)
-    # Slender safety railings & perimeter amber warning lights around both airship mooring decks
-    parts["duralumin"].add_ring_axis((TX, TY, 69.92), 9.22, 9.10, 0.09, axis="Z", segments=16)
-    parts["duralumin"].add_ring_axis((TX, TY, 69.42), 9.20, 9.12, 0.07, axis="Z", segments=16)
-    parts["duralumin"].add_ring_axis((TX, TY, 80.22), 6.92, 6.80, 0.09, axis="Z", segments=14)
-
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        ca, sa = math.cos(ang), math.sin(ang)
-        parts["duralumin"].add_cylinder_between((TX + 6.8 * ca, TY + 6.8 * sa, 68.8), (TX + 8.8 * ca, TY + 8.8 * sa, 68.8), 0.20, 0.20, segments=6)
-        parts["duralumin"].add_cylinder_between((TX + 5.1 * ca, TY + 5.1 * sa, 79.2), (TX + 6.6 * ca, TY + 6.6 * sa, 79.2), 0.18, 0.18, segments=6)
-        # Safety railing stanchions & perimeter warning marker lights (offset +pi/8 on lower deck to clear mast roots)
-        ang_p = ang + math.pi / 8.0
-        cp, sp = math.cos(ang_p), math.sin(ang_p)
-        # Lower deck stanchion + warning light (R = 9.15m, Z = 69.0..70.18m)
-        parts["dark_bronze"].add_box((TX + 9.15 * cp, TY + 9.15 * sp, 69.52), (0.11, 0.11, 1.05))
-        parts["beacon_glow"].add_box((TX + 9.15 * cp, TY + 9.15 * sp, 70.14), (0.24, 0.24, 0.24))
-        # Upper deck stanchion + warning light (R = 6.85m, Z = 79.4..80.45m)
-        parts["dark_bronze"].add_box((TX + 6.85 * ca, TY + 6.85 * sa, 79.82), (0.10, 0.10, 0.96))
-        parts["beacon_glow"].add_box((TX + 6.85 * ca, TY + 6.85 * sa, 80.40), (0.22, 0.22, 0.22))
-
-    mast_configs = [
-        (90.0,   68.8, 17.5, 4.8, 8.8),
-        (-90.0,  68.8, 17.5, 4.8, 8.8),
-        (45.0,   79.2, 12.8, 4.0, 6.6),
-        (-45.0,  79.2, 12.8, 4.0, 6.6),
-        (135.0,  79.2, 11.5, 3.6, 6.6),
-        (-135.0, 79.2, 11.5, 3.6, 6.6),
-    ]
-    for ang_deg, z_root, reach, z_rise, r_start in mast_configs:
-        rad = math.radians(ang_deg)
-        dx, dy = math.cos(rad), math.sin(rad)
-        p_root = (TX + r_start * dx, TY + r_start * dy, z_root)
-        p_bot = (TX + (r_start - 1.2) * dx, TY + (r_start - 1.2) * dy, z_root - 3.0)
-        p_tip = (TX + (r_start + reach) * dx, TY + (r_start + reach) * dy, z_root + z_rise)
-        p_mid = (TX + (r_start + reach * 0.55) * dx, TY + (r_start + reach * 0.55) * dy, z_root + z_rise * 0.52)
-
-        # Structural duralumin lattice truss boom (main chord + upper tension stay + lower compression strut)
-        p_top_stay = (TX + (r_start - 1.0) * dx, TY + (r_start - 1.0) * dy, z_root + 3.6)
-        parts["duralumin"].add_cylinder_between(p_root, p_tip, 0.44, 0.20, segments=5)
-        parts["duralumin"].add_cylinder_between(p_bot, p_mid, 0.32, 0.22, segments=4)
-        parts["duralumin"].add_cylinder_between(p_top_stay, p_mid, 0.18, 0.14, segments=4)
-        parts["duralumin"].add_cylinder_between(p_bot, p_tip, 0.16, 0.11, segments=4)
-        px, py = -dy * 0.68, dx * 0.68
-        p_side_l = (p_root[0] + px, p_root[1] + py, p_root[2] - 0.45)
-        p_side_r = (p_root[0] - px, p_root[1] - py, p_root[2] - 0.45)
-        parts["duralumin"].add_cylinder_between(p_side_l, p_tip, 0.16, 0.11, segments=4)
-        parts["duralumin"].add_cylinder_between(p_side_r, p_tip, 0.16, 0.11, segments=4)
-        # 3 Structural truss rib collars spaced along boom length for unmistakable riveted girder silhouette
-        for frac in (0.28, 0.56, 0.80):
-            cx_f = p_root[0] + (p_tip[0] - p_root[0]) * frac
-            cy_f = p_root[1] + (p_tip[1] - p_root[1]) * frac
-            cz_f = p_root[2] + (p_tip[2] - p_root[2]) * frac
-            collar_s = 1.15 * (1.0 - 0.52 * frac)
-            parts["dark_bronze"].add_box((cx_f, cy_f, cz_f - 0.12), (collar_s, collar_s, collar_s * 0.78), rot_euler=(0.0, 0.0, rad))
-        # Brass docking collar + prominent glowing amber beacon orb at mast tip
-        parts["brass"].add_prism((p_tip[0], p_tip[1], p_tip[2] - 0.50), 0.82, 0.82, 0.96, segments=8)
-        parts["beacon_glow"].add_lathe_profile(
-            p_tip[0], p_tip[1],
-            [(0.0, p_tip[2] + 0.40), (0.58, p_tip[2] + 0.72), (0.64, p_tip[2] + 1.05), (0.48, p_tip[2] + 1.38), (0.0, p_tip[2] + 1.62)],
-            segments=8,
-        )
-
-    # =======================================================================
-    # 6. OXIDIZED TEAL DOME + GILDED WEATHERVANE & MULTI-RING LIGHTNING SPIRE (Z = 83.2 -> 100.0m)
-    # =======================================================================
-    dome_profile = [
-        (5.25, 83.2),
-        (5.60, 84.8),
-        (5.15, 86.8),
-        (4.15, 88.8),
-        (2.75, 90.6),
-        (1.65, 92.2),
-    ]
-    parts["teal_copper"].add_lathe_profile(TX, TY, dome_profile, segments=16, rot_z=math.pi / 16.0)
-
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        ca, sa = math.cos(ang), math.sin(ang)
-        for i in range(len(dome_profile) - 1):
-            r0, z0 = dome_profile[i]
-            r1, z1 = dome_profile[i + 1]
-            parts["brass"].add_cylinder_between(
-                (TX + (r0 + 0.14) * ca, TY + (r0 + 0.14) * sa, z0),
-                (TX + (r1 + 0.14) * ca, TY + (r1 + 0.14) * sa, z1),
-                0.19, 0.15, segments=6,
-            )
-    parts["brass"].add_ring_axis((TX, TY, 86.8), 5.30, 5.10, 0.18, axis="Z", segments=16)
-    parts["brass"].add_ring_axis((TX, TY, 89.7), 3.60, 3.40, 0.16, axis="Z", segments=16)
-
-    # Amber-Gold Aviation Beacon Lighthouse Lantern (Z = 92.2 -> 94.9m)
-    parts["beacon_glow"].add_prism((TX, TY, 92.2), 1.45, 1.35, 2.5, segments=12)
-    for k in range(8):
-        ang = k * (math.pi / 4.0)
-        parts["brass"].add_cylinder_between(
-            (TX + 1.52 * math.cos(ang), TY + 1.52 * math.sin(ang), 92.1),
-            (TX + 1.42 * math.cos(ang), TY + 1.42 * math.sin(ang), 94.8),
-            0.10, 0.09, segments=5,
-        )
-    parts["brass"].add_prism((TX, TY, 94.7), 1.75, 0.65, 0.85, segments=10)
-
-    # Multi-Ring Gilded Lightning Rod Spire reaching EXACT Z = 100.00m
-    parts["brass"].add_prism((TX, TY, 95.5), 0.42, 0.05, 4.08, segments=8)
-    for zr, rr in ((95.9, 1.05), (96.6, 0.86), (97.3, 0.68), (98.0, 0.50), (98.7, 0.34)):
-        parts["brass"].add_ring_axis((TX, TY, zr), rr, rr - 0.14, 0.14, axis="Z", segments=12)
-
-    # Elegant Gilded Weathervane (Z = 97.0m): Cardinal Cross-Arms + Sweeping Arrow-Crescent Vane
-    wv_z = 97.0
-    parts["brass"].add_cylinder_between((TX - 1.9, TY, wv_z), (TX + 1.9, TY, wv_z), 0.07, 0.07, segments=6)
-    parts["brass"].add_cylinder_between((TX, TY - 1.9, wv_z), (TX, TY + 1.9, wv_z), 0.07, 0.07, segments=6)
-    for dx, dy in ((-1.95, 0), (1.95, 0), (0, -1.95), (0, 1.95)):
-        parts["brass"].add_box((TX + dx, TY + dy, wv_z), (0.28, 0.28, 0.28), rot_euler=(0.0, 0.0, math.pi / 4.0))
-    # Sweeping main wind-arrow vane blade along Y (clearly readable in silhouette from -X!)
-    parts["brass"].add_cylinder_between((TX, TY - 2.35, wv_z + 0.72), (TX, TY + 2.35, wv_z + 0.72), 0.08, 0.08, segments=6)
-    # Arrowhead at +Y tip & decorative swallowtail fin at -Y tail
-    parts["brass"].add_box((TX, TY + 2.35, wv_z + 0.72), (0.10, 0.72, 0.52), rot_euler=(math.pi / 4.0, 0.0, 0.0))
-    parts["brass"].add_box((TX, TY - 2.05, wv_z + 0.72), (0.10, 1.05, 0.86))
-    parts["brass"].add_ring_axis((TX, TY, wv_z + 0.72), 0.52, 0.38, 0.10, axis="X", segments=12)
-
-    # Apex Aviation Beacon Finial Orb reaching EXACT Z = 100.00m
-    parts["beacon_glow"].add_prism((TX, TY, 99.55), 0.28, 0.02, 0.45, segments=8)
-
-    # =======================================================================
-    # Finalize Single Unified Multi-Material Mesh (UV Cleanup, Weld, Draw-Call Reduction)
-    # =======================================================================
-    combined_bm = bmesh.new()
-    used_materials = []
-    uv_scale = 0.25
-
-    for mat_name, builder in unique_builders.items():
-        bm_part = builder.bm
-        if len(bm_part.verts) == 0 or len(bm_part.faces) == 0:
-            bm_part.free()
-            continue
-        # Clean redundant vertices & degenerate geometry per material bucket before merging
-        bmesh.ops.remove_doubles(bm_part, verts=bm_part.verts[:], dist=1e-4)
-        bmesh.ops.dissolve_degenerate(bm_part, edges=bm_part.edges[:], dist=1e-4)
-        bmesh.ops.recalc_face_normals(bm_part, faces=bm_part.faces[:])
-
-        mat_idx = len(used_materials)
-        used_materials.append(builder.material)
-
-        # Copy cleaned geometry into combined_bm with assigned material_index
-        vert_map = [combined_bm.verts.new(v.co) for v in bm_part.verts]
-        bm_part.verts.index_update()
-        for f in bm_part.faces:
-            try:
-                nf = combined_bm.faces.new([vert_map[v.index] for v in f.verts])
-                nf.material_index = mat_idx
-            except ValueError:
-                pass
-        bm_part.free()
-
-    combined_bm.normal_update()
-    # Generate clean, continuous triplanar box-projected UVMap on unified mesh
-    uv_layer = combined_bm.loops.layers.uv.new("UVMap")
-    for face in combined_bm.faces:
+def apply_box_uvs(bm: bmesh.types.BMesh, scale: float = 0.25):
+    uv_layer = bm.loops.layers.uv.verify()
+    for face in bm.faces:
         n = face.normal
         ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
         for loop in face.loops:
             co = loop.vert.co
             if az >= ax and az >= ay:
-                u, v = co.x * uv_scale, co.y * uv_scale
+                u, v = co.x * scale, co.y * scale
             elif ax >= ay and ax >= az:
-                u, v = co.y * uv_scale, co.z * uv_scale
+                u, v = co.y * scale, co.z * scale
             else:
-                u, v = co.x * uv_scale, co.z * uv_scale
+                u, v = co.x * scale, co.z * scale
             loop[uv_layer].uv = (u, v)
 
-    mesh = bpy.data.meshes.new("ImperialTower_Mesh")
-    combined_bm.to_mesh(mesh)
-    combined_bm.free()
 
-    for mat in used_materials:
+def build_mesh_data(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale: float = 0.25, smooth: bool = False):
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    degen = [f for f in bm.faces if f.calc_area() < 1e-8]
+    if degen:
+        bmesh.ops.delete(bm, geom=degen, context="FACES")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.normal_update()
+    apply_box_uvs(bm, scale=uv_scale)
+    if smooth:
+        for f in bm.faces:
+            f.smooth = True
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for mat in materials:
         mesh.materials.append(mat)
+    return mesh
 
-    tower_obj = bpy.data.objects.new("ImperialTower", mesh)
-    col.objects.link(tower_obj)
-    objs = [tower_obj]
 
-    total_verts = len(mesh.vertices)
-    total_faces = len(mesh.polygons)
+def finalize_mesh(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale: float = 0.25, smooth: bool = False):
+    mesh = build_mesh_data(name, bm, materials, uv_scale=uv_scale, smooth=smooth)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.location = (0.0, 0.0, 0.0)
+    obj.rotation_euler = (0.0, 0.0, 0.0)
+    obj.scale = (1.0, 1.0, 1.0)
+    return obj
 
-    min_co = Vector((1e9, 1e9, 1e9))
-    max_co = Vector((-1e9, -1e9, -1e9))
-    for v in mesh.vertices:
-        co = v.co
-        min_co.x = min(min_co.x, co.x)
-        min_co.y = min(min_co.y, co.y)
-        min_co.z = min(min_co.z, co.z)
-        max_co.x = max(max_co.x, co.x)
-        max_co.y = max(max_co.y, co.y)
-        max_co.z = max(max_co.z, co.z)
+
+def add_box_g(bm: bmesh.types.BMesh, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, mat_idx: int = 0):
+    xa, xb = min(x0, x1), max(x0, x1)
+    ya, yb = min(y0, y1), max(y0, y1)
+    za, zb = min(z0, z1), max(z0, z1)
+    sx, sy, sz = xb - xa, zb - za, yb - ya
+    if sx <= 1e-5 or sy <= 1e-5 or sz <= 1e-5:
+        return
+    center_bl = to_bl(0.5 * (xa + xb), 0.5 * (ya + yb), 0.5 * (za + zb))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(center_bl) @ Matrix.Diagonal((sx, sy, sz, 1.0)))
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+
+
+def add_beam_between_g(bm: bmesh.types.BMesh, p0_g: tuple, p1_g: tuple, w: float, h: float, mat_idx: int = 0):
+    a = to_bl(*p0_g)
+    b = to_bl(*p1_g)
+    vec = b - a
+    length = vec.length
+    if length <= 1e-5:
+        return
+    z_axis = vec.normalized()
+    up_ref = Vector((0.0, 0.0, 1.0)) if abs(z_axis.z) < 0.95 else Vector((1.0, 0.0, 0.0))
+    x_axis = up_ref.cross(z_axis).normalized()
+    y_axis = z_axis.cross(x_axis).normalized()
+    rot = Matrix((
+        (x_axis.x, y_axis.x, z_axis.x, 0.0),
+        (x_axis.y, y_axis.y, z_axis.y, 0.0),
+        (x_axis.z, y_axis.z, z_axis.z, 0.0),
+        (0.0,      0.0,      0.0,      1.0),
+    ))
+    mid = 0.5 * (a + b)
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(mid) @ rot @ Matrix.Diagonal((w, h, length, 1.0)))
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+
+
+def add_cylinder_y(
+    bm: bmesh.types.BMesh,
+    gx: float, gz: float,
+    y0: float, y1: float,
+    r0: float, r1: float = None,
+    segments: int = 12,
+    mat_idx: int = 0,
+    smooth: bool = True,
+):
+    if r1 is None:
+        r1 = r0
+    h = abs(y1 - y0)
+    if h <= 1e-5:
+        return
+    ymid = 0.5 * (y0 + y1)
+    res = bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=segments,
+        radius1=r0,
+        radius2=r1,
+        depth=h,
+        matrix=Matrix.Translation(to_bl(gx, ymid, gz)),
+    )
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+            if smooth:
+                f.smooth = True
+
+
+def add_cylinder_between_g(
+    bm: bmesh.types.BMesh,
+    p0_g: tuple, p1_g: tuple,
+    r0: float, r1: float = None,
+    segments: int = 12,
+    mat_idx: int = 0,
+    smooth: bool = True,
+):
+    if r1 is None:
+        r1 = r0
+    a = to_bl(*p0_g)
+    b = to_bl(*p1_g)
+    vec = b - a
+    length = vec.length
+    if length <= 1e-5:
+        return
+    z_axis = vec.normalized()
+    up_ref = Vector((0.0, 0.0, 1.0)) if abs(z_axis.z) < 0.95 else Vector((1.0, 0.0, 0.0))
+    x_axis = up_ref.cross(z_axis).normalized()
+    y_axis = z_axis.cross(x_axis).normalized()
+    rot = Matrix((
+        (x_axis.x, y_axis.x, z_axis.x, 0.0),
+        (x_axis.y, y_axis.y, z_axis.y, 0.0),
+        (x_axis.z, y_axis.z, z_axis.z, 0.0),
+        (0.0,      0.0,      0.0,      1.0),
+    ))
+    mid = 0.5 * (a + b)
+    res = bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=segments,
+        radius1=r0,
+        radius2=r1,
+        depth=length,
+        matrix=Matrix.Translation(mid) @ rot,
+    )
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+            if smooth:
+                f.smooth = True
+
+
+def add_ring_y(bm: bmesh.types.BMesh, y: float, r_in: float, r_out: float, h: float, segments: int = 24, mat_idx: int = 0):
+    """Add a horizontal annular ring centered at (0, y, 0)."""
+    for k in range(segments):
+        a0 = k * (math.tau / segments)
+        a1 = (k + 1) * (math.tau / segments)
+        amid = 0.5 * (a0 + a1)
+        rmid = 0.5 * (r_in + r_out)
+        seg_len = 2.0 * rmid * math.sin(math.pi / segments) + 0.02
+        p0 = (math.cos(a0) * rmid, y, math.sin(a0) * rmid)
+        p1 = (math.cos(a1) * rmid, y, math.sin(a1) * rmid)
+        add_beam_between_g(bm, p0, p1, r_out - r_in, h, mat_idx=mat_idx)
+
+
+def add_arch_voussoirs_x(
+    bm: bmesh.types.BMesh,
+    x_front: float, depth: float,
+    y_spring: float, z_center: float,
+    radius: float,
+    n_stones: int = 9,
+    mat_idx: int = 1,
+    keystone_idx: int = 2,
+):
+    """Build semicircular radial stone voussoir arch facing -X (depth extends into +X)."""
+    for k in range(n_stones):
+        a0 = math.pi * (k / float(n_stones))
+        a1 = math.pi * ((k + 1) / float(n_stones))
+        amid = 0.5 * (a0 + a1)
+        is_key = (k == n_stones // 2)
+        thick = 0.72 if is_key else 0.52
+        ext = 0.16 if is_key else 0.0
+        r_mid = radius + thick * 0.5
+        p0 = (x_front - ext, y_spring + math.sin(a0) * r_mid, z_center + math.cos(a0) * r_mid)
+        p1 = (x_front - ext, y_spring + math.sin(a1) * r_mid, z_center + math.cos(a1) * r_mid)
+        # Shift center slightly inward into wall by depth/2
+        c0 = (p0[0] + depth * 0.5, p0[1], p0[2])
+        c1 = (p1[0] + depth * 0.5, p1[1], p1[2])
+        add_beam_between_g(bm, c0, c1, depth + ext, thick, mat_idx=keystone_idx if is_key else mat_idx)
+
+
+# ---------------------------------------------------------------------------
+# Tier 1: Abyss Granite Skirt (Y = -14..0m) + Base Podium & Grand Portico (Y = 0..16m)
+# ---------------------------------------------------------------------------
+
+def build_tier1_podium_and_portico(pal: dict):
+    mats = [
+        pal["granite"],      # 0: rusticated granite plinth & abyss skirt
+        pal["ashlar"],       # 1: ashlar stonework, columns, voussoirs
+        pal["sandstone"],    # 2: pale sandstone cornice, keystone, pediment trim
+        pal["bronze"],       # 3: monumental double bronze portal doors
+        pal["brass"],        # 4: brass door rings, window grilles, column collars
+        pal["iron"],         # 5: wrought-iron arch grilles
+        pal["window_glow"],  # 6: #FFDA93 warm backlit recessed windows
+    ]
+    bm = bmesh.new()
+
+    # 1A. Stepped Rusticated Granite Podium Skirt extending down to Y = -14.0m (anchoring into abyss)
+    skirt_tiers = [
+        (-14.0, -9.5, 17.8),
+        ( -9.5, -5.0, 16.4),
+        ( -5.0, -1.2, 15.0),
+        ( -1.2,  0.0, 14.0),
+    ]
+    for (y0, y1, hw) in skirt_tiers:
+        add_box_g(bm, -hw, hw, y0, y1, -hw, hw, mat_idx=0)
+        # Heavy battered granite corner buttresses
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                add_box_g(bm, sx * (hw - 2.4), sx * (hw + 0.55), y0, y1, sz * (hw - 2.4), sz * (hw + 0.55), mat_idx=0)
+        # Molded granite ledge at top of each stepped skirt tier
+        add_box_g(bm, -(hw + 0.35), hw + 0.35, y1 - 0.35, y1, -(hw + 0.35), hw + 0.35, mat_idx=1)
+
+    # 1B. Main Base Podium Core (Y = 0.0 .. 16.0m, ±12.8m)
+    pw = 12.8
+    add_box_g(bm, -pw, pw, 0.0, 14.8, -pw, pw, mat_idx=0)
+    # Rusticated horizontal granite ashlar bands (every 2.0m)
+    for ry in (1.8, 3.8, 5.8, 7.8, 9.8, 11.8, 13.6):
+        add_box_g(bm, -(pw + 0.16), pw + 0.16, ry, ry + 0.48, -(pw + 0.16), pw + 0.16, mat_idx=1)
+    # Corner pavilion pilasters projecting cleanly at all 4 corners
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            add_box_g(bm, sx * 9.8, sx * (pw + 0.55), 0.0, 15.2, sz * 9.8, sz * (pw + 0.55), mat_idx=1)
+            add_box_g(bm, sx * 9.6, sx * (pw + 0.78), 14.6, 15.6, sz * 9.6, sz * (pw + 0.78), mat_idx=2)
+
+    # Heavy projecting entablature cornice & balustrade crowning Tier 1 (Y = 14.8 .. 16.0m)
+    add_box_g(bm, -(pw + 0.95), pw + 0.95, 14.8, 15.55, -(pw + 0.95), pw + 0.95, mat_idx=2)
+    add_box_g(bm, -(pw + 1.25), pw + 1.25, 15.55, 16.0, -(pw + 1.25), pw + 1.25, mat_idx=1)
+
+    # 1C. Monumental Arched Ceremonial Entrance Portal & Pedimented Portico facing -X (towards S10 forecourt)
+    # Broad 5-step granite entrance stair projecting to X = -17.4m
+    for s in range(5):
+        sy0 = s * 0.24
+        sy1 = sy0 + 0.24
+        sx_out = -17.4 + s * 0.42
+        sw = 6.8 - s * 0.20
+        add_box_g(bm, sx_out, -pw, sy0, sy1, -sw, sw, mat_idx=1 if s % 2 == 0 else 2)
+
+    # Portico side cheek walls & 4 fluted classical columns (X = -15.2, Z = ±5.4, ±2.8)
+    for cz in (-5.2, -2.9, 2.9, 5.2):
+        # Square pedestal plinth + classical column shaft + capital
+        add_box_g(bm, -15.85, -14.55, 1.20, 2.80, cz - 0.65, cz + 0.65, mat_idx=1)
+        add_cylinder_y(bm, -15.20, cz, 2.80, 12.20, 0.48, 0.42, segments=12, mat_idx=2)
+        add_cylinder_y(bm, -15.20, cz, 2.80, 3.15, 0.56, 0.52, segments=12, mat_idx=4)  # brass base collar
+        add_box_g(bm, -15.85, -14.55, 12.20, 12.85, cz - 0.68, cz + 0.68, mat_idx=2)
+
+    # Portico architrave & triangular classical pediment (Y = 12.85 .. 16.0m, X = -15.9 .. -pw)
+    add_box_g(bm, -16.0, -pw, 12.85, 13.85, -6.4, 6.4, mat_idx=2)
+    # Stepped triangular pediment tympanum & raking cornice
+    for k in range(6):
+        t = k / 6.0
+        pz = 6.2 * (1.0 - t)
+        py0 = 13.85 + t * 2.05
+        py1 = py0 + 0.36
+        add_box_g(bm, -15.85, -pw, py0, py1, -pz, pz, mat_idx=1)
+    # Raking cornice beams
+    add_beam_between_g(bm, (-16.05, 13.95, -6.5), (-16.05, 16.05, 0.0), 0.55, 0.42, mat_idx=2)
+    add_beam_between_g(bm, (-16.05, 13.95,  6.5), (-16.05, 16.05, 0.0), 0.55, 0.42, mat_idx=2)
+
+    # Deep recessed ceremonial archway + radial voussoirs + monumental double bronze doors (Y = 1.2 .. 11.4m)
+    add_box_g(bm, -(pw + 0.25), -pw + 0.30, 1.20, 9.0, -2.55, -2.05, mat_idx=1)
+    add_box_g(bm, -(pw + 0.25), -pw + 0.30, 1.20, 9.0,  2.05,  2.55, mat_idx=1)
+    add_arch_voussoirs_x(bm, -(pw + 0.22), 0.55, 9.0, 0.0, 2.25, n_stones=9, mat_idx=1, keystone_idx=2)
+    # Monumental double bronze doors (slightly recessed into portal)
+    add_box_g(bm, -(pw + 0.06), -pw + 0.22, 1.20, 9.0, -2.05, 2.05, mat_idx=3)
+    # Center bronze astragal & coffered relief ribs + giant brass door rings
+    add_box_g(bm, -(pw + 0.14), -(pw + 0.04), 1.20, 9.0, -0.10, 0.10, mat_idx=4)
+    for dy in (3.0, 5.2, 7.4):
+        add_box_g(bm, -(pw + 0.12), -(pw + 0.04), dy, dy + 0.18, -1.95, 1.95, mat_idx=4)
+    for dz in (-0.90, 0.90):
+        add_cylinder_between_g(bm, (-(pw + 0.22), 3.9, dz), (-(pw + 0.10), 3.9, dz), 0.30, 0.30, segments=8, mat_idx=4)
+    # Glowing semicircular fanlight transom inside the arch
+    add_cylinder_between_g(bm, (-(pw + 0.08), 9.0, 0.0), (-pw + 0.18, 9.0, 0.0), 2.00, 2.00, segments=12, mat_idx=6)
+
+    # 1D. Brass-grilled recessed arched windows on all 4 podium facades
+    def add_podium_window(face_axis: str, sign: int, offset_along: float):
+        wy0, wy1 = 4.2, 10.6
+        hw_win = 1.05
+        if face_axis == "X":
+            xf = sign * (pw + 0.08)
+            add_box_g(bm, xf, xf - sign * 0.24, wy0, wy1, offset_along - hw_win, offset_along + hw_win, mat_idx=6)
+            # Stone surround & sill
+            add_box_g(bm, xf + sign * 0.18, xf - sign * 0.10, wy0 - 0.32, wy0, offset_along - hw_win - 0.25, offset_along + hw_win + 0.25, mat_idx=2)
+            add_box_g(bm, xf + sign * 0.14, xf - sign * 0.10, wy1, wy1 + 0.38, offset_along - hw_win - 0.22, offset_along + hw_win + 0.22, mat_idx=2)
+            # Brass grille bars
+            for gz in (-0.52, 0.0, 0.52):
+                add_box_g(bm, xf + sign * 0.06, xf - sign * 0.02, wy0, wy1, offset_along + gz - 0.04, offset_along + gz + 0.04, mat_idx=4)
+            for gy in (5.8, 7.4, 9.0):
+                add_box_g(bm, xf + sign * 0.06, xf - sign * 0.02, gy - 0.04, gy + 0.04, offset_along - hw_win, offset_along + hw_win, mat_idx=4)
+        else:
+            zf = sign * (pw + 0.08)
+            add_box_g(bm, offset_along - hw_win, offset_along + hw_win, wy0, wy1, zf, zf - sign * 0.24, mat_idx=6)
+            add_box_g(bm, offset_along - hw_win - 0.25, offset_along + hw_win + 0.25, wy0 - 0.32, wy0, zf + sign * 0.18, zf - sign * 0.10, mat_idx=2)
+            add_box_g(bm, offset_along - hw_win - 0.22, offset_along + hw_win + 0.22, wy1, wy1 + 0.38, zf + sign * 0.14, zf - sign * 0.10, mat_idx=2)
+            for gx in (-0.52, 0.0, 0.52):
+                add_box_g(bm, offset_along + gx - 0.04, offset_along + gx + 0.04, wy0, wy1, zf + sign * 0.06, zf - sign * 0.02, mat_idx=4)
+            for gy in (5.8, 7.4, 9.0):
+                add_box_g(bm, offset_along - hw_win, offset_along + hw_win, gy - 0.04, gy + 0.04, zf + sign * 0.06, zf - sign * 0.02, mat_idx=4)
+
+    for off in (-7.6, 7.6):
+        add_podium_window("X", -1, off)
+    for off in (-6.6, 0.0, 6.6):
+        add_podium_window("X", 1, off)
+        add_podium_window("Z", -1, off)
+        add_podium_window("Z", 1, off)
+
+    return finalize_mesh("Tower_Tier1_PodiumAndPortico", bm, mats, uv_scale=0.22)
+
+
+# ---------------------------------------------------------------------------
+# Tier 2: Tatsuno Crimson Brick & Pale Sandstone Banded Shaft (Y = 16..46m)
+# ---------------------------------------------------------------------------
+
+def build_tier2_masonry_shaft(pal: dict):
+    mats = [
+        pal["brick"],        # 0: Tatsuno crimson brick shaft
+        pal["sandstone"],    # 1: pale sandstone horizontal bands & stringcourses
+        pal["ashlar"],       # 2: chamfered corner buttresses & arched sills
+        pal["iron"],         # 3: tall recessed window mullions
+        pal["window_glow"],  # 4: #FFDA93 warm interior glow
+    ]
+    bm = bmesh.new()
+
+    # Slight classical setback at Y = 31.0m: lower half ±9.6m (Y=16..31), upper half ±9.1m (Y=31..46)
+    shaft_zones = [(16.0, 31.0, 9.6), (31.0, 46.0, 9.1)]
+    for (y0, y1, hw) in shaft_zones:
+        add_box_g(bm, -hw, hw, y0, y1, -hw, hw, mat_idx=0)
+        # Tatsuno pale sandstone horizontal stripe bands every 2.5m
+        by = y0 + 1.2
+        while by < y1 - 0.6:
+            add_box_g(bm, -(hw + 0.14), hw + 0.14, by, by + 0.36, -(hw + 0.14), hw + 0.14, mat_idx=1)
+            by += 2.5
+        # Stepped/chamfered corner masonry buttresses (2-step quoined piers at all 4 corners)
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                add_box_g(bm, sx * (hw - 1.9), sx * (hw + 0.55), y0, y1, sz * (hw - 1.9), sz * (hw + 0.55), mat_idx=2)
+                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0, y1, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
+        # Major stone stringcourse cornice at top of each zone
+        add_box_g(bm, -(hw + 0.65), hw + 0.65, y1 - 0.55, y1 + 0.05, -(hw + 0.65), hw + 0.65, mat_idx=1)
+
+        # Tall recessed arched fenestration bays on all 4 faces (3 bays per face)
+        wy0 = y0 + 2.0
+        wy1 = y1 - 2.2
+        for off in (-4.4, 0.0, 4.4):
+            # +X and -X faces
+            for sx in (-1, 1):
+                xf = sx * (hw + 0.06)
+                add_box_g(bm, xf, xf - sx * 0.22, wy0, wy1, off - 0.82, off + 0.82, mat_idx=4)
+                # Stone window surround piers, sill & arched crown header
+                add_box_g(bm, xf + sx * 0.18, xf - sx * 0.08, wy0 - 0.30, wy0, off - 1.05, off + 1.05, mat_idx=1)
+                add_box_g(bm, xf + sx * 0.16, xf - sx * 0.08, wy1, wy1 + 0.55, off - 1.00, off + 1.00, mat_idx=1)
+                add_box_g(bm, xf + sx * 0.18, xf - sx * 0.08, wy1 + 0.55, wy1 + 0.90, off - 0.65, off + 0.65, mat_idx=2)
+                # Wrought-iron vertical & horizontal muntins
+                add_box_g(bm, xf + sx * 0.05, xf - sx * 0.02, wy0, wy1, off - 0.04, off + 0.04, mat_idx=3)
+                for ty in (wy0 + 3.2, wy0 + 6.4, wy0 + 9.2):
+                    if ty < wy1 - 0.5:
+                        add_box_g(bm, xf + sx * 0.05, xf - sx * 0.02, ty - 0.04, ty + 0.04, off - 0.82, off + 0.82, mat_idx=3)
+            # +Z and -Z faces
+            for sz in (-1, 1):
+                zf = sz * (hw + 0.06)
+                add_box_g(bm, off - 0.82, off + 0.82, wy0, wy1, zf, zf - sz * 0.22, mat_idx=4)
+                add_box_g(bm, off - 1.05, off + 1.05, wy0 - 0.30, wy0, zf + sz * 0.18, zf - sz * 0.08, mat_idx=1)
+                add_box_g(bm, off - 1.00, off + 1.00, wy1, wy1 + 0.55, zf + sz * 0.16, zf - sz * 0.08, mat_idx=1)
+                add_box_g(bm, off - 0.65, off + 0.65, wy1 + 0.55, wy1 + 0.90, zf + sz * 0.18, zf - sz * 0.08, mat_idx=2)
+                add_box_g(bm, off - 0.04, off + 0.04, wy0, wy1, zf + sz * 0.05, zf - sz * 0.02, mat_idx=3)
+                for ty in (wy0 + 3.2, wy0 + 6.4, wy0 + 9.2):
+                    if ty < wy1 - 0.5:
+                        add_box_g(bm, off - 0.82, off + 0.82, ty - 0.04, ty + 0.04, zf + sz * 0.05, zf - sz * 0.02, mat_idx=3)
+
+    return finalize_mesh("Tower_Tier2_MasonryShaft", bm, mats, uv_scale=0.22)
+
+
+# ---------------------------------------------------------------------------
+# Tier 3: Belfry, 4-Face Illuminated Clock Stage (Ø6.2m, 16:30) & Corner Turrets (Y = 46..66m)
+# ---------------------------------------------------------------------------
+
+def build_clock_face_mesh(pal: dict):
+    """
+    Shared instanced Ø6.2m circular brass-rimmed clock face (local center (0,0,0),
+    facing -X; instanced 4 times around Y=57.0m on -X, +X, -Z, +Z).
+    Hands frozen at iconic 16:30!
+    """
+    mats = [
+        pal["brass"],       # 0: Ø6.2m molded brass rim & center boss
+        pal["clock_glow"],  # 1: #FFDA93 backlit ivory/amber dial
+        pal["iron"],        # 2: 12 Roman numeral tick markers & 16:30 hands
+    ]
+    bm = bmesh.new()
+    r_outer = 3.10   # Ø6.20m exact!
+    r_dial = 2.86
+
+    # Backlit circular clock dial (#FFDA93)
+    add_cylinder_between_g(bm, (-0.12, 0.0, 0.0), (0.14, 0.0, 0.0), r_dial, r_dial, segments=24, mat_idx=1, smooth=True)
+
+    # Outer brass bezel ring (24 segments)
+    n_seg = 24
+    r_ring_mid = 0.5 * (r_dial + r_outer)
+    for k in range(n_seg):
+        a0 = k * (math.tau / n_seg)
+        a1 = (k + 1) * (math.tau / n_seg)
+        p0 = (-0.18, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
+        p1 = (-0.18, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
+        add_beam_between_g(bm, p0, p1, 0.34, r_outer - r_dial + 0.06, mat_idx=0)
+
+    # 12 Roman numeral radial tick bars around dial perimeter
+    for h in range(12):
+        ang = h * (math.tau / 12.0)  # 0 = 12 o'clock (+Y), clockwise around -X face
+        is_card = (h % 3 == 0)
+        r_in = 2.18 if is_card else 2.34
+        r_out = 2.74
+        p0 = (-0.17, math.cos(ang) * r_in, math.sin(ang) * r_in)
+        p1 = (-0.17, math.cos(ang) * r_out, math.sin(ang) * r_out)
+        add_beam_between_g(bm, p0, p1, 0.10, 0.14 if is_card else 0.09, mat_idx=2)
+
+    # Center brass hub boss
+    add_cylinder_between_g(bm, (-0.28, 0.0, 0.0), (-0.10, 0.0, 0.0), 0.24, 0.24, segments=12, mat_idx=0)
+
+    # Iconic 16:30 Clock Hands:
+    # Hour hand at 4:30 -> 135 deg clockwise from 12 o'clock (+Y)
+    ang_hr = math.radians(135.0)
+    add_beam_between_g(bm, (-0.22, 0.0, 0.0), (-0.22, math.cos(ang_hr) * 1.75, math.sin(ang_hr) * 1.75), 0.08, 0.18, mat_idx=2)
+    # Minute hand at :30 -> 180 deg straight down (-Y)
+    add_beam_between_g(bm, (-0.25, 0.0, 0.0), (-0.25, -2.42, 0.0), 0.07, 0.13, mat_idx=2)
+
+    return build_mesh_data("Tower_ClockFace_Shared", bm, mats, uv_scale=0.5)
+
+
+def build_corner_turret_mesh(pal: dict):
+    """Shared instanced corner octagonal turret with ribbed copper cupola & brass finial."""
+    mats = [
+        pal["ashlar"],       # 0: octagonal stone shaft & cornice
+        pal["sandstone"],    # 1: decorative belt courses
+        pal["copper"],       # 2: patinated verdigris copper cupola
+        pal["brass"],        # 3: gilded cupola ribs & finial
+        pal["window_glow"],  # 4: glowing belfry slit core
+    ]
+    bm = bmesh.new()
+    # Local Y = 0..19.5m (placed at Y = 46.5m -> top at Y = 66.0m + 2.8m cupola spire)
+    add_cylinder_y(bm, 0.0, 0.0, 0.0, 12.0, 1.85, 1.75, segments=8, mat_idx=0, smooth=False)
+    for by in (0.4, 5.8, 11.6):
+        add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.02, 2.02, segments=8, mat_idx=1, smooth=False)
+    # Openwork upper turret lantern (Y = 12.0..16.2)
+    add_cylinder_y(bm, 0.0, 0.0, 12.0, 16.0, 1.15, 1.15, segments=8, mat_idx=4, smooth=False)
+    for k in range(8):
+        ang = k * (math.tau / 8.0)
+        add_cylinder_y(bm, math.cos(ang) * 1.62, math.sin(ang) * 1.62, 12.0, 16.2, 0.18, 0.16, segments=6, mat_idx=1)
+    add_cylinder_y(bm, 0.0, 0.0, 16.0, 16.7, 2.10, 2.15, segments=8, mat_idx=1, smooth=False)
+    # Ribbed verdigris copper ogee cupola (Y = 16.7..21.2)
+    cupola_pts = [(16.7, 1.95), (17.9, 1.72), (19.2, 1.15), (20.4, 0.45), (21.2, 0.12)]
+    for i in range(len(cupola_pts) - 1):
+        add_cylinder_y(bm, 0.0, 0.0, cupola_pts[i][0], cupola_pts[i + 1][0], cupola_pts[i][1], cupola_pts[i + 1][1], segments=8, mat_idx=2, smooth=False)
+    # Gilded brass finial
+    add_cylinder_y(bm, 0.0, 0.0, 21.2, 22.8, 0.14, 0.03, segments=6, mat_idx=3)
+    return build_mesh_data("Tower_CornerTurret_Shared", bm, mats, uv_scale=0.35)
+
+
+def build_tier3_belfry_and_clocks(pal: dict):
+    mats = [
+        pal["ashlar"],      # 0: belfry masonry & corbels
+        pal["sandstone"],   # 1: gallery deck, frieze & upper crown cornice
+        pal["brick"],       # 2: clock-stage brick infill panels
+        pal["iron"],        # 3: gallery wrought-iron balustrade
+    ]
+    bm = bmesh.new()
+
+    # Projecting stone corbel gallery at Y = 46.0 .. 48.5m (corbeled out to ±10.6m)
+    add_box_g(bm, -10.5, 10.5, 47.2, 48.4, -10.5, 10.5, mat_idx=1)
+    # Corbel brackets beneath gallery deck on all 4 sides
+    for off in (-7.2, -4.8, -2.4, 0.0, 2.4, 4.8, 7.2):
+        for s in (-1, 1):
+            add_beam_between_g(bm, (s * 9.1, 45.8, off), (s * 10.4, 47.3, off), 0.48, 0.65, mat_idx=0)
+            add_beam_between_g(bm, (off, 45.8, s * 9.1), (off, 47.3, s * 10.4), 0.48, 0.65, mat_idx=0)
+    # Openwork gallery railing (Y = 48.4 .. 49.8m)
+    for s in (-1, 1):
+        add_box_g(bm, s * 10.2, s * 10.5, 49.55, 49.85, -10.4, 10.4, mat_idx=1)
+        add_box_g(bm, -10.4, 10.4, 49.55, 49.85, s * 10.2, s * 10.5, mat_idx=1)
+
+    # Main Clock Stage Masonry Core (Y = 48.4 .. 66.0m, ±8.3m)
+    cw = 8.3
+    add_box_g(bm, -cw, cw, 48.4, 64.6, -cw, cw, mat_idx=2)
+    # Dressed ashlar clock-face framing surrounds & stone quoins
+    add_box_g(bm, -(cw + 0.25), cw + 0.25, 48.4, 52.0, -(cw + 0.25), cw + 0.25, mat_idx=0)
+    add_box_g(bm, -(cw + 0.25), cw + 0.25, 61.8, 64.8, -(cw + 0.25), cw + 0.25, mat_idx=0)
+    # Crown entablature cornice at Y = 64.8 .. 66.0m
+    add_box_g(bm, -(cw + 0.95), cw + 0.95, 64.8, 66.0, -(cw + 0.95), cw + 0.95, mat_idx=1)
+
+    body_obj = finalize_mesh("Tower_Tier3_BelfryStage", bm, mats, uv_scale=0.25)
+    objs = [body_obj]
+
+    # Instance 4 monumental Ø6.2m clock faces at Y = 57.0m on -X, +X, -Z, +Z
+    clock_mesh = build_clock_face_mesh(pal)
+    clock_configs = [
+        ("ClockFace_West",  (-cw - 0.12, 57.0, 0.0), 0.0),
+        ("ClockFace_East",  ( cw + 0.12, 57.0, 0.0), math.pi),
+        ("ClockFace_North", (0.0, 57.0, -cw - 0.12), -math.pi * 0.5),
+        ("ClockFace_South", (0.0, 57.0,  cw + 0.12),  math.pi * 0.5),
+    ]
+    for cname, pos_g, rot_z in clock_configs:
+        cobj = bpy.data.objects.new(cname, clock_mesh)
+        bpy.context.collection.objects.link(cobj)
+        cobj.location = to_bl(*pos_g)
+        cobj.rotation_euler = (0.0, 0.0, rot_z)
+        cobj.scale = (1.0, 1.0, 1.0)
+        objs.append(cobj)
+
+    # Instance 4 corner octagonal turrets at (±8.6, 46.5, ±8.6)
+    turret_mesh = build_corner_turret_mesh(pal)
+    for idx, (sx, sz) in enumerate([(-1, -1), (1, -1), (1, 1), (-1, 1)]):
+        tobj = bpy.data.objects.new(f"Tower_CornerTurret_{idx+1}", turret_mesh)
+        bpy.context.collection.objects.link(tobj)
+        tobj.location = to_bl(sx * 8.6, 46.5, sz * 8.6)
+        tobj.rotation_euler = (0.0, 0.0, 0.0)
+        tobj.scale = (1.0, 1.0, 1.0)
+        objs.append(tobj)
+
+    return objs
+
+
+# ---------------------------------------------------------------------------
+# Tier 4: Observation Lantern & Ribbed Patinated Copper Dome (Y = 66..84m)
+# ---------------------------------------------------------------------------
+
+def build_tier4_rotunda_and_dome(pal: dict):
+    mats = [
+        pal["ashlar"],       # 0: rotunda drum & classical columns
+        pal["sandstone"],    # 1: cornice rings & capitals
+        pal["copper"],       # 2: patinated verdigris copper dome (#2E6E65)
+        pal["brass"],        # 3: standing-seam dome ribs & dormer oculus rims
+        pal["iron"],         # 4: observation rotunda iron balustrade
+        pal["window_glow"],  # 5: #FFDA93 warm rotunda lantern & oculus glow
+    ]
+    bm = bmesh.new()
+
+    # 4A. Open Colonnaded Observation Rotunda (Y = 66.0 .. 73.2m)
+    add_cylinder_y(bm, 0.0, 0.0, 66.0, 67.2, 7.2, 7.0, segments=24, mat_idx=0)
+    # Inner warm glowing glazed rotunda lantern core
+    add_cylinder_y(bm, 0.0, 0.0, 67.2, 72.4, 4.6, 4.6, segments=16, mat_idx=5)
+    # 12 perimeter classical stone columns + wrought-iron observation railing
+    n_cols = 12
+    for k in range(n_cols):
+        ang = k * (math.tau / n_cols)
+        cx, cz = math.cos(ang) * 6.35, math.sin(ang) * 6.35
+        add_cylinder_y(bm, cx, cz, 67.2, 72.2, 0.36, 0.32, segments=8, mat_idx=0)
+        add_cylinder_y(bm, cx, cz, 72.1, 72.5, 0.48, 0.48, segments=8, mat_idx=1)
+    add_ring_y(bm, 68.3, 6.45, 6.75, 0.16, segments=24, mat_idx=4)
+    # Rotunda upper entablature drum (Y = 72.4 .. 73.6m)
+    add_cylinder_y(bm, 0.0, 0.0, 72.4, 73.6, 6.85, 6.65, segments=24, mat_idx=1)
+
+    # 4B. Ribbed Patinated Verdigris Copper Dome (Y = 73.6 .. 84.0m)
+    dome_profile = [
+        (73.6, 6.45),
+        (75.2, 6.25),
+        (77.0, 5.75),
+        (78.8, 4.95),
+        (80.6, 3.85),
+        (82.4, 2.55),
+        (83.6, 1.85),
+        (84.0, 2.05),  # crown collar lip
+    ]
+    for i in range(len(dome_profile) - 1):
+        y0, r0 = dome_profile[i]
+        y1, r1 = dome_profile[i + 1]
+        add_cylinder_y(bm, 0.0, 0.0, y0, y1, r0, r1, segments=24, mat_idx=2, smooth=True)
+
+    # 12 raised standing-seam brass/copper dome ribs following the curvature
+    for k in range(12):
+        ang = k * (math.tau / 12.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        for i in range(len(dome_profile) - 2):
+            y0, r0 = dome_profile[i]
+            y1, r1 = dome_profile[i + 1]
+            p0 = (ca * (r0 + 0.06), y0, sa * (r0 + 0.06))
+            p1 = (ca * (r1 + 0.06), y1, sa * (r1 + 0.06))
+            add_beam_between_g(bm, p0, p1, 0.14, 0.18, mat_idx=3)
+
+    # 4 projecting dormer oculus windows (+X, -X, +Z, -Z) at Y = 76.6m
+    for ang_deg in (0, 90, 180, 270):
+        ang = math.radians(ang_deg)
+        ca, sa = math.cos(ang), math.sin(ang)
+        p_in = (ca * 5.2, 76.6, sa * 5.2)
+        p_out = (ca * 6.35, 76.6, sa * 6.35)
+        add_cylinder_between_g(bm, p_in, p_out, 1.05, 1.05, segments=12, mat_idx=3)
+        add_cylinder_between_g(bm, (ca * 6.15, 76.6, sa * 6.15), (ca * 6.42, 76.6, sa * 6.42), 0.78, 0.78, segments=12, mat_idx=5)
+
+    return finalize_mesh("Tower_Tier4_RotundaAndCopperDome", bm, mats, uv_scale=0.30)
+
+
+# ---------------------------------------------------------------------------
+# Tier 5: Gilded Steel-Lattice Wireless Spire, Y=92m Mooring Ring & 100m Beacon
+# ---------------------------------------------------------------------------
+
+def build_tier5_wireless_spire(pal: dict):
+    mats = [
+        pal["iron"],         # 0: riveted tapered steel-lattice legs & X-bracing
+        pal["brass"],        # 1: gilded collar rings, Y=92m airship mooring gallery, finial
+        pal["beacon_glow"],  # 2: #FFDA93 100.0m apex amber beacon lantern
+    ]
+    bm = bmesh.new()
+
+    # Tapered 4-leg riveted steel-lattice wireless mast (Y = 84.0 .. 98.4m)
+    spire_levels = [
+        (84.0, 1.95),
+        (86.4, 1.62),
+        (89.0, 1.28),
+        (92.0, 0.96),
+        (95.0, 0.64),
+        (98.2, 0.34),
+    ]
+    n_legs = 4
+    for i in range(len(spire_levels) - 1):
+        y0, r0 = spire_levels[i]
+        y1, r1 = spire_levels[i + 1]
+        for k in range(n_legs):
+            a0 = k * (math.tau / n_legs) + math.pi * 0.25
+            a1 = (k + 1) * (math.tau / n_legs) + math.pi * 0.25
+            p00 = (math.cos(a0) * r0, y0, math.sin(a0) * r0)
+            p10 = (math.cos(a0) * r1, y1, math.sin(a0) * r1)
+            p01 = (math.cos(a1) * r0, y0, math.sin(a1) * r0)
+            p11 = (math.cos(a1) * r1, y1, math.sin(a1) * r1)
+            # Corner steel angle leg
+            add_beam_between_g(bm, p00, p10, 0.16, 0.16, mat_idx=0)
+            # Horizontal ring girt at top of bay
+            add_beam_between_g(bm, p10, p11, 0.11, 0.11, mat_idx=1)
+            # Riveted X-bracing diagonals
+            add_beam_between_g(bm, p00, p11, 0.08, 0.08, mat_idx=0)
+            add_beam_between_g(bm, p01, p10, 0.08, 0.08, mat_idx=0)
+
+    # Central wireless mast core tube
+    add_cylinder_y(bm, 0.0, 0.0, 84.0, 98.4, 0.42, 0.16, segments=8, mat_idx=0)
+
+    # Circular Brass Airship Mooring Gallery Ring at exact Y = 92.0m (R = 3.2m)
+    add_ring_y(bm, 92.0, 1.15, 3.25, 0.24, segments=24, mat_idx=1)
+    add_ring_y(bm, 93.15, 3.12, 3.25, 0.10, segments=24, mat_idx=1)  # safety handrail
+    for k in range(8):
+        ang = k * (math.tau / 8.0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        # Diagonal gusset bracket supporting mooring ring
+        add_beam_between_g(bm, (ca * 1.12, 90.2, sa * 1.12), (ca * 3.15, 91.92, sa * 3.15), 0.12, 0.14, mat_idx=0)
+        # Vertical railing stanchion
+        add_beam_between_g(bm, (ca * 3.18, 92.1, sa * 3.18), (ca * 3.18, 93.15, sa * 3.18), 0.07, 0.07, mat_idx=0)
+        # 4 cardinal brass mooring bollards
+        if k % 2 == 0:
+            add_cylinder_y(bm, ca * 2.80, sa * 2.80, 92.12, 92.65, 0.16, 0.14, segments=8, mat_idx=1)
+
+    # Warm Amber Beacon Lantern (#FFDA93) & Apex Tip at exact Y = 100.00m
+    add_cylinder_y(bm, 0.0, 0.0, 98.2, 98.55, 0.62, 0.56, segments=12, mat_idx=1)  # beacon gallery base
+    add_cylinder_y(bm, 0.0, 0.0, 98.55, 99.45, 0.46, 0.46, segments=12, mat_idx=2)  # glowing amber lantern
+    add_cylinder_y(bm, 0.0, 0.0, 99.45, 100.00, 0.48, 0.03, segments=12, mat_idx=1)  # exact 100.00m apex cap!
+
+    return finalize_mesh("Tower_Tier5_WirelessSpireAndBeacon", bm, mats, uv_scale=0.5)
+
+
+# ---------------------------------------------------------------------------
+# Smooth Colliders (-colonly)
+# ---------------------------------------------------------------------------
+
+def build_colliders(pal: dict):
+    mat_col = [pal["granite"]]  # reuse material so total <= 12
+    col_objs = []
+
+    # 1. Podium & abyss skirt collider (Y = -14.0 .. 16.0m)
+    bm_pod = bmesh.new()
+    add_box_g(bm_pod, -17.8, 17.8, -14.0, 0.0, -17.8, 17.8, mat_idx=0)
+    add_box_g(bm_pod, -13.2, 13.2, 0.0, 16.0, -13.2, 13.2, mat_idx=0)
+    add_box_g(bm_pod, -16.0, -13.0, 0.0, 16.0, -6.4, 6.4, mat_idx=0)  # portico bounding block
+    col_objs.append(finalize_mesh("TowerPodium-colonly", bm_pod, mat_col, uv_scale=0.2))
+
+    # 2. Main tower shaft collider (Y = 16.0 .. 66.0m)
+    bm_shaft = bmesh.new()
+    add_box_g(bm_shaft, -10.2, 10.2, 16.0, 66.0, -10.2, 10.2, mat_idx=0)
+    col_objs.append(finalize_mesh("TowerShaft-colonly", bm_shaft, mat_col, uv_scale=0.2))
+
+    return col_objs
+
+
+# ---------------------------------------------------------------------------
+# Verification & GLB Binary Inspection
+# ---------------------------------------------------------------------------
+
+def verify_exported_glb(glb_path: str):
+    assert os.path.exists(glb_path), f"GLB not found: {glb_path}"
+    size_bytes = os.path.getsize(glb_path)
+    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} exceeds 1.9 MB!"
+
+    with open(glb_path, "rb") as f:
+        magic, version, _length = struct.unpack("<4sII", f.read(12))
+        assert magic == b"glTF" and version == 2
+        chunk_len, chunk_type = struct.unpack("<I4s", f.read(8))
+        assert chunk_type == b"JSON"
+        gltf = json.loads(f.read(chunk_len).decode("utf-8"))
+
+    meshes = gltf.get("meshes", [])
+    accessors = gltf.get("accessors", [])
+    nodes = gltf.get("nodes", [])
+    mats = gltf.get("materials", [])
+    assert len(mats) <= MAX_MATERIALS, f"Material count {len(mats)} > {MAX_MATERIALS}"
+
+    gmin = [1e9, 1e9, 1e9]
+    gmax = [-1e9, -1e9, -1e9]
+    colonly = []
+    for node in nodes:
+        name = node.get("name", "")
+        if name.endswith("-colonly"):
+            colonly.append(name)
+        if "mesh" not in node:
+            continue
+        t = node.get("translation", [0.0, 0.0, 0.0])
+        for prim in meshes[node["mesh"]]["primitives"]:
+            pos = accessors[prim["attributes"]["POSITION"]]
+            for axis in range(3):
+                gmin[axis] = min(gmin[axis], pos["min"][axis] + t[axis])
+                gmax[axis] = max(gmax[axis], pos["max"][axis] + t[axis])
+
+    assert abs(gmin[1] - (-14.0)) < 1e-3, f"Min Y mismatch: {gmin[1]} != -14.0"
+    assert abs(gmax[1] - 100.0) < 1e-3, f"Max Y mismatch: {gmax[1]} != 100.0"
+    assert len(colonly) >= 2, "Expected -colonly colliders!"
+    return size_bytes, len(mats), gmin, gmax, colonly
+
+
+def clear_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def main():
+    clear_scene()
+    pal = create_palette()
+
+    visual_objs = []
+    visual_objs.append(build_tier1_podium_and_portico(pal))
+    visual_objs.append(build_tier2_masonry_shaft(pal))
+    visual_objs.extend(build_tier3_belfry_and_clocks(pal))
+    visual_objs.append(build_tier4_rotunda_and_dome(pal))
+    visual_objs.append(build_tier5_wireless_spire(pal))
+    col_objs = build_colliders(pal)
+
+    # Batch all visual meshes into a single static object (ImperialTower_Visual)
+    # to collapse draw calls from 55 -> <= 12 while keeping -colonly colliders separate.
+    for o in visual_objs:
+        if o.type == "MESH" and o.data.users > 1:
+            o.data = o.data.copy()
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in visual_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = visual_objs[0]
+    bpy.ops.object.join()
+    merged_visual = bpy.context.view_layer.objects.active
+    merged_visual.name = "ImperialTower_Visual"
+    merged_visual.data.name = "ImperialTower_Visual"
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    all_objs = [merged_visual] + col_objs
+
+    seen_meshes = set()
+    unique_tris = total_tris = total_verts = 0
+    for o in all_objs:
+        if o.type != "MESH":
+            continue
+        assert all(abs(s - 1.0) < 1e-5 for s in o.scale), f"Unapplied scale on {o.name}"
+        assert len(o.data.uv_layers) > 0, f"Missing UV layer on {o.name}"
+        bad_normals = sum(1 for p in o.data.polygons if p.normal.length < 0.9)
+        assert bad_normals == 0, f"Degenerate normals on {o.name}"
+        o.data.calc_loop_triangles()
+        t = len(o.data.loop_triangles)
+        v = len(o.data.vertices)
+        total_tris += t
+        total_verts += v
+        if o.data.name not in seen_meshes:
+            seen_meshes.add(o.data.name)
+            unique_tris += t
+            print(f"  [Mesh] {o.name:36s} | verts={v:5d} | tris={t:5d}")
 
     os.makedirs(os.path.dirname(OUTPUT_GLB), exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -1245,23 +904,20 @@ def build_imperial_tower():
         export_materials="EXPORT",
     )
 
-    size_bytes = os.path.getsize(OUTPUT_GLB)
-    degen_faces = sum(1 for poly in mesh.polygons if poly.area < 1e-6)
-    empty_slots = sum(1 for m in mesh.materials if m is None)
-    missing_uv = 0 if len(mesh.uv_layers) > 0 else 1
+    size_bytes, mat_count, gmin, gmax, colonly = verify_exported_glb(OUTPUT_GLB)
+    size_kb = size_bytes / 1024.0
+    size_mb = size_kb / 1024.0
 
-    print("=== ImperialTower.glb ROUND 12 FINAL SIZE-OPTIMIZED SUMMARY ===")
-    print(f"Nodes:     {len(objs)} (unified multi-material MeshInstance3D)")
-    print(f"Materials: {len(mesh.materials)} (empty_slots={empty_slots})")
-    print(f"Health:    degen_faces={degen_faces}, missing_uv={missing_uv}, scale_ok={tower_obj.scale == Vector((1,1,1))}")
-    print(f"Bridge3C:  min_x={min_co.x:.2f}m (world {175.0 + min_co.x:.2f}m <= 126.80m)")
-    print(f"Vertices:  {total_verts}")
-    print(f"Faces:     {total_faces}")
-    print(f"BBox Min:  ({min_co.x:.2f}, {min_co.y:.2f}, {min_co.z:.2f})")
-    print(f"BBox Max:  ({max_co.x:.2f}, {max_co.y:.2f}, {max_co.z:.2f})")
-    print(f"File Size: {size_bytes} bytes ({size_bytes / 1024.0:.1f} KB / {size_bytes / (1024.0 * 1024.0):.3f} MB)")
-    print(f"Output:    {OUTPUT_GLB}")
+    print("=" * 72)
+    print(f"EXPORTED   : {OUTPUT_GLB}")
+    print(f"SIZE       : {size_bytes} bytes ({size_kb:.1f} KB / {size_mb:.3f} MB) [PASS < 1.9 MB]")
+    print(f"TRIANGLES  : scene_total={total_tris} | unique_mesh={unique_tris} | total_verts={total_verts}")
+    print(f"MATERIALS  : {mat_count} (<= 12 PASS) | OBJECTS: {len(all_objs)} ({len(seen_meshes)} unique meshes)")
+    print(f"BOUNDS     : min={[round(x, 3) for x in gmin]} max={[round(x, 3) for x in gmax]}")
+    print(f"HEIGHT     : local Y = {gmin[1]:.2f}m .. +{gmax[1]:.2f}m (deck-to-apex = {gmax[1]:.2f}m)")
+    print(f"COLLIDERS  : {sorted(colonly)}")
+    print("=" * 72)
 
 
 if __name__ == "__main__":
-    build_imperial_tower()
+    main()

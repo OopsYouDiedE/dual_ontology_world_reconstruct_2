@@ -4,22 +4,42 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 #include "res://framework/rendering/surfaces/SoftToonLight.gdshaderinc"
 
 // Memory Fade Boundary Shader for East of Babel (Godot 4.8 Forward+ / Compatibility).
-// Smoothly transitions side-street gouache architecture (10m–24m lateral distance from
-// the L-shaped prologue main spine) into vintage newsprint draft paper (#EBE3D2) with
+// Uses the Chongqing 10-Segment Anisotropic 3D-SDF contract so overlapping terraces
+// (S1/S3, S5/S6) and deep vertical drops (S4 stilts, S5 lower stories, S9 32m piers)
+// never erase each other or prematurely clip into newsprint white, while smoothly
+// transitioning outer architecture into vintage newsprint draft paper (#EBE3D2) with
 // crisp Ligne Claire sepia-charcoal ink lines (#2A241E) and soft warm-white mist.
 
-// Two-segment L-shaped main spine in world XZ coordinates (Godot: +X right, -Z forward):
-// Segment A: Stepped Alley (0, 0) -> (0, -44)
-// Segment B: Imperial Avenue -> Bridge -> Imperial Tower (0, -44) -> (175, -44)
-uniform vec2 spine_a0 = vec2(0.0, 0.0);
-uniform vec2 spine_a1 = vec2(0.0, -44.0);
-uniform vec2 spine_b0 = vec2(0.0, -44.0);
-uniform vec2 spine_b1 = vec2(175.0, -44.0);
+// Default Chongqing 10-segment 3D spine vertices (S0..S9 connect i -> i + 1)
+// Used automatically whenever uniform arrays are left at Godot's zero-initialized default
+// (GDShader does not allow inline default initializers on uniform arrays).
+const vec3 DEFAULT_SPINE_PTS[11] = {
+	vec3(0.0, 0.0, -2.0),
+	vec3(0.0, 3.0, -26.0),
+	vec3(-14.0, 6.6, -8.0),
+	vec3(16.0, 7.2, -8.0),
+	vec3(16.0, 12.0, -44.0),
+	vec3(36.0, 12.0, -22.0),
+	vec3(54.0, 16.8, -56.0),
+	vec3(82.0, 18.0, -36.0),
+	vec3(120.0, 18.0, -36.0),
+	vec3(172.0, 20.0, -36.0),
+	vec3(232.0, 21.2, -36.0)
+};
 
-// Lateral fade transition thresholds (meters from the nearest point on the main spine)
-uniform float fade_start : hint_range(1.0, 40.0) = 10.0;
-uniform float fade_end : hint_range(4.0, 80.0) = 24.0;
-uniform float fog_end : hint_range(8.0, 140.0) = 44.0;
+// Default per-segment safe corridor radii (meters in anisotropic 3D space) for S0..S9
+const float DEFAULT_SEG_RADII[10] = {
+	12.0, 14.5, 9.5, 11.0, 17.5, 18.5, 19.0, 16.0, 16.5, 29.0
+};
+
+// Chongqing 10-segment 3D spine uniforms (override via ShaderMaterial; falls back to defaults above)
+uniform vec3 spine_pts[11];
+uniform float seg_radii[10];
+
+// Anisotropic vertical weight & transition band widths beyond the SDF = 0 corridor boundary
+uniform float aniso_y_weight : hint_range(0.1, 1.0) = 0.45;
+uniform float fade_band_width : hint_range(2.0, 40.0) = 14.0;
+uniform float fog_band_width : hint_range(6.0, 80.0) = 34.0;
 
 // Base gouache surface properties (preserved when migrating from StandardMaterial3D)
 uniform vec4 albedo_color : source_color = vec4(0.84, 0.79, 0.71, 1.0);
@@ -63,12 +83,37 @@ float mf_smootherstep(float edge0, float edge1, float x) {
 	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
 }
 
-float mf_dist_to_segment(vec2 p, vec2 a, vec2 b) {
-	vec2 ab = b - a;
+float mf_dist_to_segment_aniso3d(vec3 p, vec3 a, vec3 b, float wy) {
+	vec3 scale = vec3(1.0, wy, 1.0);
+	vec3 ps = p * scale;
+	vec3 as = a * scale;
+	vec3 bs = b * scale;
+	vec3 ab = bs - as;
 	float len_sq = max(dot(ab, ab), 0.0001);
-	float t = clamp(dot(p - a, ab) / len_sq, 0.0, 1.0);
-	vec2 proj = a + ab * t;
-	return length(p - proj);
+	float t = clamp(dot(ps - as, ab) / len_sq, 0.0, 1.0);
+	vec3 proj = as + ab * t;
+	return length(ps - proj);
+}
+
+float mf_eval_chongqing_sdf(vec3 wp) {
+	vec3 d01 = spine_pts[1] - spine_pts[0];
+	vec3 d010 = spine_pts[10] - spine_pts[0];
+	bool use_custom_pts = (dot(d01, d01) + dot(d010, d010)) > 0.0001;
+	bool use_custom_radii = seg_radii[0] > 0.0001;
+	float sdf = 1e9;
+	for (int i = 0; i < 10; i++) {
+		vec3 a = use_custom_pts ? spine_pts[i] : DEFAULT_SPINE_PTS[i];
+		vec3 b = use_custom_pts ? spine_pts[i + 1] : DEFAULT_SPINE_PTS[i + 1];
+		float r = use_custom_radii ? seg_radii[i] : DEFAULT_SEG_RADII[i];
+		float d = mf_dist_to_segment_aniso3d(wp, a, b, aniso_y_weight);
+		sdf = min(sdf, d - r);
+	}
+	// Protect orthogonal L-bend elbows (S2 switchback, S6 Leg 1 @ Z=-22, S7->S8 archway leg)
+	// so playable corners keep >= 8.0m SDF margin without altering outer MemoryFade_* shells.
+	sdf = min(sdf, mf_dist_to_segment_aniso3d(wp, vec3(0.0, 3.0, -26.0), vec3(-14.0, 3.6, -26.0), aniso_y_weight) - 8.5);
+	sdf = min(sdf, mf_dist_to_segment_aniso3d(wp, vec3(36.0, 12.0, -22.0), vec3(54.0, 16.8, -22.0), aniso_y_weight) - 10.5);
+	sdf = min(sdf, mf_dist_to_segment_aniso3d(wp, vec3(82.0, 17.4, -56.0), vec3(82.0, 18.0, -36.0), aniso_y_weight) - 10.5);
+	return sdf;
 }
 
 vec2 mf_triplanar_uv(vec3 wp, vec3 wn) {
@@ -91,19 +136,17 @@ void fragment() {
 	vec3 n_w = normalize(v_world_normal);
 	vec2 tri_uv = mf_triplanar_uv(v_world_pos, n_w);
 
-	// Distance to the L-shaped prologue main spine
-	float d_a = mf_dist_to_segment(v_world_pos.xz, spine_a0, spine_a1);
-	float d_b = mf_dist_to_segment(v_world_pos.xz, spine_b0, spine_b1);
-	float spine_dist = min(d_a, d_b);
+	// Signed distance outside the Chongqing 10-segment anisotropic 3D-SDF union
+	float sdf = mf_eval_chongqing_sdf(v_world_pos);
 
-	float safe_fade_end = max(fade_start + 0.5, fade_end);
-	float safe_fog_end = max(safe_fade_end + 1.0, fog_end);
+	float safe_fade_w = max(fade_band_width, 0.5);
+	float safe_fog_w = max(safe_fade_w + 1.0, fog_band_width);
 
-	// Quintic smootherstep for organic 10m–24m gouache -> newsprint ink bleed
+	// Quintic smootherstep for organic gouache -> newsprint ink bleed beyond SDF = 0
 	float edge_jitter = (mf_noise(tri_uv * 0.45) - 0.5) * 1.4;
-	float fade_t = mf_smootherstep(fade_start, safe_fade_end, spine_dist + edge_jitter);
-	float desat_t = mf_smootherstep(fade_start * 0.85, safe_fade_end * 0.92, spine_dist);
-	float mist_t = mf_smootherstep(safe_fade_end * 0.82, safe_fog_end, spine_dist) * mist_strength;
+	float fade_t = mf_smootherstep(0.0, safe_fade_w, sdf + edge_jitter);
+	float desat_t = mf_smootherstep(-1.5, safe_fade_w * 0.88, sdf);
+	float mist_t = mf_smootherstep(safe_fade_w * 0.70, safe_fog_w, sdf) * mist_strength;
 
 	// Base gouache sample + early soft desaturation before full paper bleach
 	vec3 gouache = albedo_color.rgb * texture(base_texture, UV).rgb;

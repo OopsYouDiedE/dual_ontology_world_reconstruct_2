@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""
-Round 12: TimberInn.glb — Clipping Fix (max_x <= +4.85m) & Refined East Asian Multi-Eave Timber Inn
-Target: /home/spark/dual_ontology_world_reconstruct_2/assets/architecture/prologue/TimberInn.glb
-Blender 5.3.0 -> Godot 4.8 (export_yup=True)
+"""Build TimberInn.glb — Chongqing Historical Prototype (巴渝穿斗式吊脚楼木构茶栈/客栈, 1890-1920).
 
-Coordinate contract (Blender local):
-  - Front facade faces +X (toward stepped alley; placed at world X = -7.4m -> max_x <= +4.85m clears X = -2.55m)
-  - Length along alley (Y): core 12.0m (-6.0 .. +6.0), eaves ~ -6.8 .. +6.8
-  - Depth (X): -4.0 .. +4.85m (hard clamped <= +4.85m)
-  - Ground base sits cleanly on Z = 0.0, peak ridge height = 14.0m
+Blender 5.3.0 headless script -> Godot 4.8 (export_yup=True).
+Repo:   /home/spark/dual_ontology_world_reconstruct_2
+Output: assets/architecture/prologue/TimberInn.glb
+
+Coordinate contract (Godot Y-up, local origin at ground base (0, 0, 0)):
+  - Front facade faces +X (compatible with PrologueImperialTower.gd placements)
+  - Body width (Z):  7.60m (-3.80 .. +3.80), flying eaves ~ -4.45 .. +4.45
+  - Body depth (X):  6.40m (-3.20 .. +3.20), cantilevered galleries & eaves to +4.05 (<= +4.85)
+  - Height above 0: ~10.82m across 3 stories + steep pitched double-eave roof
+  - Downward stilt foundation extension: Y = -3.60 .. 0.00m (cedar columns + mortised tie-beams)
+  - Exterior bounding collider: TimberInn_Exterior-colonly
+  - Budget: <= 12 PBR materials, GLB strictly < 1.6 MB, zero inverted normals.
 """
 
 import math
@@ -18,1321 +22,870 @@ import bmesh
 from mathutils import Matrix, Vector
 
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
-OUT_PATH = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "TimberInn.glb")
-MAX_X_LIMIT = 4.85
-MAX_FILE_BYTES = int(1.85 * 1024 * 1024)
+OUTPUT_PATH = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "TimberInn.glb")
+MAX_FILE_BYTES = int(1.6 * 1024 * 1024)
 
 
 # ---------------------------------------------------------------------------
-# Color & Material Helpers
+# Coordinate & Color Helpers: Godot (X right, Y up, Z back) -> Blender (X, -Z, Y)
 # ---------------------------------------------------------------------------
-def hex_to_linear_rgba(hex_str: str, alpha: float = 1.0):
-    hex_str = hex_str.lstrip("#")
-    r = int(hex_str[0:2], 16) / 255.0
-    g = int(hex_str[2:4], 16) / 255.0
-    b = int(hex_str[4:6], 16) / 255.0
-
-    def srgb_to_lin(c: float) -> float:
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-    return (srgb_to_lin(r), srgb_to_lin(g), srgb_to_lin(b), alpha)
 
 
-def make_pbr_mat(
+def g2b(gx: float, gy: float, gz: float) -> Vector:
+    return Vector((gx, -gz, gy))
+
+
+def srgb_to_linear(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_rgba(hex_str: str) -> tuple[float, float, float, float]:
+    h = hex_str.lstrip("#")
+    return (
+        srgb_to_linear(int(h[0:2], 16) / 255.0),
+        srgb_to_linear(int(h[2:4], 16) / 255.0),
+        srgb_to_linear(int(h[4:6], 16) / 255.0),
+        1.0,
+    )
+
+
+def clear_scene() -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def make_material(
     name: str,
     hex_color: str,
-    roughness: float = 0.75,
+    roughness: float = 0.80,
     metallic: float = 0.0,
     emission_hex: str | None = None,
     emission_strength: float = 0.0,
-):
+) -> bpy.types.Material:
     mat = bpy.data.materials.new(name=name)
-    if mat.node_tree is None:
-        mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = hex_to_linear_rgba(hex_color)
+    if bsdf is None:
+        bsdf = mat.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Base Color"].default_value = hex_rgba(hex_color)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     if emission_hex and emission_strength > 0.0:
-        bsdf.inputs["Emission Color"].default_value = hex_to_linear_rgba(emission_hex)
+        bsdf.inputs["Emission Color"].default_value = hex_rgba(emission_hex)
         bsdf.inputs["Emission Strength"].default_value = emission_strength
     return mat
 
 
-def create_materials():
+def create_materials() -> dict[str, bpy.types.Material]:
+    """11 curated Ligne Claire gouache PBR materials (strictly <= 12)."""
     return {
-        "stone": make_pbr_mat("Mat_AshlarStone", "#B8AFA2", roughness=0.86),
-        "dark_stone": make_pbr_mat("Mat_DarkStone", "#7A7268", roughness=0.88),
-        "plaster": make_pbr_mat("Mat_Plaster", "#DFD5C3", roughness=0.90),
-        "timber": make_pbr_mat("Mat_DarkTimber", "#3F2517", roughness=0.80),
-        "timber_weathered": make_pbr_mat("Mat_TimberWeathered", "#311C11", roughness=0.86),
-        "timber_light": make_pbr_mat("Mat_LightTimber", "#70482C", roughness=0.70),
-        "lacquer": make_pbr_mat("Mat_LacquerWood", "#24140E", roughness=0.28, metallic=0.06),
-        "tile": make_pbr_mat("Mat_RoofTile", "#2F3E4B", roughness=0.62, metallic=0.06),
-        "tile_weathered": make_pbr_mat("Mat_TileWeathered", "#26333E", roughness=0.68, metallic=0.04),
-        "tile_ridge": make_pbr_mat("Mat_RoofRidge", "#24313C", roughness=0.42, metallic=0.08),
-        "brass": make_pbr_mat("Mat_BrassTrim", "#CBA45C", roughness=0.25, metallic=0.88),
-        "bronze": make_pbr_mat("Mat_AgedBronze", "#6E5A44", roughness=0.42, metallic=0.78),
-        "iron": make_pbr_mat("Mat_WroughtIron", "#2B2E33", roughness=0.45, metallic=0.75),
-        "vermilion": make_pbr_mat("Mat_VermilionTassel", "#B54334", roughness=0.68),
-        "copper": make_pbr_mat("Mat_OxidizedCopper", "#4A7870", roughness=0.48, metallic=0.58),
-        "terracotta": make_pbr_mat("Mat_Terracotta", "#A65840", roughness=0.84),
-        "foliage": make_pbr_mat("Mat_FoliageGreen", "#566B4E", roughness=0.76),
-        "window_glow": make_pbr_mat(
-            "Mat_WindowGlow", "#FFC86E", roughness=0.28,
-            emission_hex="#FFC464", emission_strength=2.6,
-        ),
-        "lantern_amber": make_pbr_mat(
-            "Mat_LanternAmber", "#FFCC6E", roughness=0.34,
-            emission_hex="#FFB03B", emission_strength=4.4,
-        ),
-        "lantern_red": make_pbr_mat(
-            "Mat_LanternRed", "#D84532", roughness=0.36,
-            emission_hex="#EA522E", emission_strength=3.9,
+        "cedar": make_material("Mat_DarkCedar", "#3F2517", roughness=0.78, metallic=0.0),
+        "timber_warm": make_material("Mat_WarmTimber", "#6B442A", roughness=0.70, metallic=0.0),
+        "plaster": make_material("Mat_LimePlaster", "#E2D8C6", roughness=0.90, metallic=0.0),
+        "stone": make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0),
+        "stone_dark": make_material("Mat_DarkStone", "#6B655D", roughness=0.90, metallic=0.0),
+        "clay_tile": make_material("Mat_ClayTile", "#33414D", roughness=0.60, metallic=0.05),
+        "clay_ridge": make_material("Mat_ClayRidge", "#24303B", roughness=0.48, metallic=0.08),
+        "lacquer": make_material("Mat_LacquerPlaque", "#1F130E", roughness=0.30, metallic=0.05),
+        "brass": make_material("Mat_BrassGold", "#CBA45C", roughness=0.28, metallic=0.86),
+        "vermilion": make_material("Mat_VermilionSilk", "#B54334", roughness=0.62, metallic=0.0),
+        "warm_glow": make_material(
+            "Mat_WarmPaperGlow",
+            "#FFDA93",
+            roughness=0.25,
+            metallic=0.0,
+            emission_hex="#FFDA93",
+            emission_strength=3.0,
         ),
     }
 
 
 # ---------------------------------------------------------------------------
-# BMesh Geometry Collector (Box UVs + Outward Normals)
+# Godot-Space BMesh Builder
 # ---------------------------------------------------------------------------
-class MeshCollector:
-    def __init__(self, name: str, material):
+
+
+class GodotMeshBuilder:
+    def __init__(self, name: str, mats: dict[str, bpy.types.Material]):
         self.name = name
-        self.material = material
         self.bm = bmesh.new()
+        self.mats = mats
+        self.mat_keys: list[str] = []
+        self.mat_index: dict[str, int] = {}
 
-    def add_box(self, center, size, rot_euler=(0.0, 0.0, 0.0)):
-        sx, sy, sz = size
-        mat = (
-            Matrix.Translation(Vector(center))
-            @ Matrix.Rotation(rot_euler[2], 4, "Z")
-            @ Matrix.Rotation(rot_euler[1], 4, "Y")
-            @ Matrix.Rotation(rot_euler[0], 4, "X")
-            @ Matrix.Diagonal((sx, sy, sz, 1.0))
-        )
-        bmesh.ops.create_cube(self.bm, size=1.0, matrix=mat)
+    def _m_idx(self, mat_key: str) -> int:
+        if mat_key not in self.mat_index:
+            self.mat_index[mat_key] = len(self.mat_keys)
+            self.mat_keys.append(mat_key)
+        return self.mat_index[mat_key]
 
-    def add_box_minmax(self, x0, x1, y0, y1, z0, z1):
-        cx = 0.5 * (x0 + x1)
-        cy = 0.5 * (y0 + y1)
-        cz = 0.5 * (z0 + z1)
-        self.add_box((cx, cy, cz), (abs(x1 - x0), abs(y1 - y0), abs(z1 - z0)))
+    def add_box(
+        self,
+        x0: float,
+        x1: float,
+        y0: float,
+        y1: float,
+        z0: float,
+        z1: float,
+        mat_key: str,
+    ) -> None:
+        if abs(x1 - x0) < 1e-5 or abs(y1 - y0) < 1e-5 or abs(z1 - z0) < 1e-5:
+            return
+        bx0, bx1 = min(x0, x1), max(x0, x1)
+        by0, by1 = min(-z0, -z1), max(-z0, -z1)
+        bz0, bz1 = min(y0, y1), max(y0, y1)
+        center = Vector(((bx0 + bx1) * 0.5, (by0 + by1) * 0.5, (bz0 + bz1) * 0.5))
+        size = Vector((bx1 - bx0, by1 - by0, bz1 - bz0))
+        xform = Matrix.Translation(center) @ Matrix.Diagonal((size.x, size.y, size.z, 1.0))
+        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=xform)
+        m_idx = self._m_idx(mat_key)
+        verts = set(res["verts"])
+        for f in self.bm.faces:
+            if all(v in verts for v in f.verts):
+                f.material_index = m_idx
 
-    def add_beam_between(self, p0, p1, width, height):
-        v0 = Vector(p0)
-        v1 = Vector(p1)
-        delta = v1 - v0
-        length = delta.length
+    def add_cylinder(
+        self,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        radius: float,
+        segments: int,
+        mat_key: str,
+        radius2: float | None = None,
+    ) -> None:
+        b0 = g2b(*p0)
+        b1 = g2b(*p1)
+        d = b1 - b0
+        length = d.length
         if length < 1e-5:
             return
-        mid = 0.5 * (v0 + v1)
-        direction = delta.normalized()
-        up = Vector((0.0, 0.0, 1.0))
-        if abs(direction.dot(up)) > 0.99:
-            up = Vector((1.0, 0.0, 0.0))
-        right = direction.cross(up).normalized()
-        true_up = right.cross(direction).normalized()
-        rot = Matrix((
-            (direction.x, right.x, true_up.x, 0.0),
-            (direction.y, right.y, true_up.y, 0.0),
-            (direction.z, right.z, true_up.z, 0.0),
-            (0.0, 0.0, 0.0, 1.0),
-        ))
-        mat = Matrix.Translation(mid) @ rot @ Matrix.Diagonal((length, width, height, 1.0))
-        bmesh.ops.create_cube(self.bm, size=1.0, matrix=mat)
-
-    def add_prism_grid_shell(self, grid_top, grid_bot):
-        nu = len(grid_top)
-        nv = len(grid_top[0])
-        vtop = [[self.bm.verts.new(grid_top[i][j]) for j in range(nv)] for i in range(nu)]
-        vbot = [[self.bm.verts.new(grid_bot[i][j]) for j in range(nv)] for i in range(nu)]
-
-        for i in range(nu - 1):
-            for j in range(nv - 1):
-                self.bm.faces.new((vtop[i][j], vtop[i + 1][j], vtop[i + 1][j + 1], vtop[i][j + 1]))
-                self.bm.faces.new((vbot[i][j], vbot[i][j + 1], vbot[i + 1][j + 1], vbot[i + 1][j]))
-
-        for i in range(nu - 1):
-            self.bm.faces.new((vbot[i][0], vbot[i + 1][0], vtop[i + 1][0], vtop[i][0]))
-            self.bm.faces.new((vbot[i + 1][nv - 1], vbot[i][nv - 1], vtop[i][nv - 1], vtop[i + 1][nv - 1]))
-        for j in range(nv - 1):
-            self.bm.faces.new((vbot[0][j + 1], vbot[0][j], vtop[0][j], vtop[0][j + 1]))
-            self.bm.faces.new((vbot[nu - 1][j], vbot[nu - 1][j + 1], vtop[nu - 1][j + 1], vtop[nu - 1][j]))
-
-    def add_uv_sphere(self, center, radii, segments=8, ring_count=5, smooth=True):
-        rx, ry, rz = radii
-        mat = Matrix.Translation(Vector(center)) @ Matrix.Diagonal((rx, ry, rz, 1.0))
-        res = bmesh.ops.create_uvsphere(
-            self.bm, u_segments=segments, v_segments=ring_count, radius=1.0, matrix=mat
-        )
-        if smooth:
-            vset = set(res["verts"])
-            for f in self.bm.faces:
-                if all(v in vset for v in f.verts):
-                    f.smooth = True
-
-    def add_revolved_solid(self, center, profile_rz, segments=10, smooth=True):
-        """
-        Build a closed watertight revolved solid from profile_rz = [(r, z_offset), ...]
-        ordered from bottom to top (r > 0). Caps bottom and top cleanly.
-        """
-        cx, cy, cz = center
-        rings = []
-        for r, dz in profile_rz:
-            ring = []
-            for s in range(segments):
-                ang = 2.0 * math.pi * (s / segments)
-                v = self.bm.verts.new((cx + r * math.cos(ang), cy + r * math.sin(ang), cz + dz))
-                ring.append(v)
-            rings.append(ring)
-
-        created_faces = []
-        for ri in range(len(rings) - 1):
-            r0, r1 = rings[ri], rings[ri + 1]
-            for s in range(segments):
-                sn = (s + 1) % segments
-                f = self.bm.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
-                f.smooth = smooth
-                created_faces.append(f)
-
-        # Bottom & top caps
-        f_bot = self.bm.faces.new(list(reversed(rings[0])))
-        f_top = self.bm.faces.new(rings[-1])
-        f_bot.smooth = False
-        f_top.smooth = False
-
-    def add_torus_ring(self, center, major_r, minor_r, maj_seg=10, min_seg=5, rot_euler=(0.0, 0.0, 0.0), smooth=True):
-        """Build a closed slim torus ring (for lantern bamboo hoops & continuous copper chain links)."""
-        mat = (
-            Matrix.Translation(Vector(center))
-            @ Matrix.Rotation(rot_euler[2], 4, "Z")
-            @ Matrix.Rotation(rot_euler[1], 4, "Y")
-            @ Matrix.Rotation(rot_euler[0], 4, "X")
-        )
-        rings = []
-        for i in range(maj_seg):
-            theta = 2.0 * math.pi * (i / maj_seg)
-            ct, st = math.cos(theta), math.sin(theta)
-            ring = []
-            for j in range(min_seg):
-                phi = 2.0 * math.pi * (j / min_seg)
-                cp, sp = math.cos(phi), math.sin(phi)
-                rr = major_r + minor_r * cp
-                local_p = Vector((rr * ct, rr * st, minor_r * sp))
-                ring.append(self.bm.verts.new(mat @ local_p))
-            rings.append(ring)
-        for i in range(maj_seg):
-            inext = (i + 1) % maj_seg
-            for j in range(min_seg):
-                jnext = (j + 1) % min_seg
-                f = self.bm.faces.new((rings[i][j], rings[inext][j], rings[inext][jnext], rings[i][jnext]))
-                f.smooth = smooth
-
-    def add_tapered_cup(self, center, r_bot, r_top, depth, segments=6):
-        mat = Matrix.Translation(Vector(center))
-        bmesh.ops.create_cone(
-            self.bm,
-            cap_ends=True,
-            cap_tris=False,
-            segments=segments,
-            radius1=r_bot,
-            radius2=r_top,
-            depth=depth,
-            matrix=mat,
-        )
-
-    def add_cylinder(self, center, radius, depth, segments=7, rot_euler=(0.0, 0.0, 0.0)):
-        mat = (
-            Matrix.Translation(Vector(center))
-            @ Matrix.Rotation(rot_euler[2], 4, "Z")
-            @ Matrix.Rotation(rot_euler[1], 4, "Y")
-            @ Matrix.Rotation(rot_euler[0], 4, "X")
-        )
-        bmesh.ops.create_cone(
+        mid = (b0 + b1) * 0.5
+        rot = Vector((0.0, 0.0, 1.0)).rotation_difference(d.normalized())
+        xform = Matrix.Translation(mid) @ rot.to_matrix().to_4x4()
+        r2 = radius if radius2 is None else radius2
+        res = bmesh.ops.create_cone(
             self.bm,
             cap_ends=True,
             cap_tris=False,
             segments=segments,
             radius1=radius,
-            radius2=radius,
-            depth=depth,
-            matrix=mat,
+            radius2=r2,
+            depth=length,
+            matrix=xform,
         )
+        m_idx = self._m_idx(mat_key)
+        verts = set(res["verts"])
+        for f in self.bm.faces:
+            if all(v in verts for v in f.verts):
+                f.material_index = m_idx
 
-    def finalize(self, collection):
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-4)
-        # Clean loose edges and isolated vertices
-        loose_edges = [e for e in self.bm.edges if len(e.link_faces) == 0]
-        if loose_edges:
-            bmesh.ops.delete(self.bm, geom=loose_edges, context="EDGES_FACES")
-        loose_verts = [v for v in self.bm.verts if len(v.link_faces) == 0]
-        if loose_verts:
-            bmesh.ops.delete(self.bm, geom=loose_verts, context="VERTS")
+    def add_bar(
+        self,
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        width: float,
+        thick: float,
+        mat_key: str,
+        up_hint: tuple[float, float, float] = (0.0, 1.0, 0.0),
+    ) -> None:
+        b0 = g2b(*p0)
+        b1 = g2b(*p1)
+        d = b1 - b0
+        length = d.length
+        if length < 1e-5:
+            return
+        t_axis = d.normalized()
+        up_b = g2b(*up_hint).normalized()
+        if abs(t_axis.dot(up_b)) > 0.98:
+            up_b = Vector((1.0, 0.0, 0.0))
+        s_axis = t_axis.cross(up_b).normalized()
+        n_axis = s_axis.cross(t_axis).normalized()
+        mid = (b0 + b1) * 0.5
+        rot = Matrix((
+            (t_axis.x, s_axis.x, n_axis.x, 0.0),
+            (t_axis.y, s_axis.y, n_axis.y, 0.0),
+            (t_axis.z, s_axis.z, n_axis.z, 0.0),
+            (0.0, 0.0, 0.0, 1.0),
+        ))
+        xform = Matrix.Translation(mid) @ rot @ Matrix.Diagonal((length, width, thick, 1.0))
+        res = bmesh.ops.create_cube(self.bm, size=1.0, matrix=xform)
+        m_idx = self._m_idx(mat_key)
+        verts = set(res["verts"])
+        for f in self.bm.faces:
+            if all(v in verts for v in f.verts):
+                f.material_index = m_idx
+
+    def add_sphere(
+        self,
+        center_g: tuple[float, float, float],
+        radii: tuple[float, float, float],
+        mat_key: str,
+        u_segs: int = 10,
+        v_segs: int = 6,
+    ) -> None:
+        # radii in Godot (rx, ry, rz) -> Blender (rx, rz, ry)
+        xform = Matrix.Translation(g2b(*center_g)) @ Matrix.Diagonal((radii[0], radii[2], radii[1], 1.0))
+        res = bmesh.ops.create_uvsphere(
+            self.bm, u_segments=u_segs, v_segments=v_segs, radius=1.0, matrix=xform
+        )
+        m_idx = self._m_idx(mat_key)
+        verts = set(res["verts"])
+        for f in self.bm.faces:
+            if all(v in verts for v in f.verts):
+                f.material_index = m_idx
+
+    def add_curved_shell(
+        self,
+        grid_top_g: list[list[tuple[float, float, float]]],
+        thickness: float,
+        mat_key: str,
+    ) -> None:
+        """Watertight curved roof shell from a 2D grid of Godot top points, extruded downward by thickness."""
+        m_idx = self._m_idx(mat_key)
+        nu = len(grid_top_g)
+        nv = len(grid_top_g[0])
+        vt = [[self.bm.verts.new(g2b(*grid_top_g[i][j])) for j in range(nv)] for i in range(nu)]
+        vb = [
+            [self.bm.verts.new(g2b(grid_top_g[i][j][0], grid_top_g[i][j][1] - thickness, grid_top_g[i][j][2]))
+             for j in range(nv)]
+            for i in range(nu)
+        ]
+        for i in range(nu - 1):
+            for j in range(nv - 1):
+                f1 = self.bm.faces.new((vt[i][j], vt[i + 1][j], vt[i + 1][j + 1], vt[i][j + 1]))
+                f2 = self.bm.faces.new((vb[i][j], vb[i][j + 1], vb[i + 1][j + 1], vb[i + 1][j]))
+                f1.material_index = m_idx
+                f2.material_index = m_idx
+        for i in range(nu - 1):
+            f1 = self.bm.faces.new((vb[i][0], vb[i + 1][0], vt[i + 1][0], vt[i][0]))
+            f2 = self.bm.faces.new((vb[i + 1][nv - 1], vb[i][nv - 1], vt[i][nv - 1], vt[i + 1][nv - 1]))
+            f1.material_index = m_idx
+            f2.material_index = m_idx
+        for j in range(nv - 1):
+            f1 = self.bm.faces.new((vb[0][j + 1], vb[0][j], vt[0][j], vt[0][j + 1]))
+            f2 = self.bm.faces.new((vb[nu - 1][j], vb[nu - 1][j + 1], vt[nu - 1][j + 1], vt[nu - 1][j]))
+            f1.material_index = m_idx
+            f2.material_index = m_idx
+
+    def add_polygon_prism_z(
+        self,
+        xy_pts: list[tuple[float, float]],
+        z0: float,
+        z1: float,
+        mat_key: str,
+    ) -> None:
+        m_idx = self._m_idx(mat_key)
+        n = len(xy_pts)
+        v0 = [self.bm.verts.new(g2b(x, y, z0)) for (x, y) in xy_pts]
+        v1 = [self.bm.verts.new(g2b(x, y, z1)) for (x, y) in xy_pts]
+        f0 = self.bm.faces.new(v0)
+        f0.material_index = m_idx
+        f1 = self.bm.faces.new(list(reversed(v1)))
+        f1.material_index = m_idx
+        for i in range(n):
+            j = (i + 1) % n
+            fs = self.bm.faces.new([v0[i], v1[i], v1[j], v0[j]])
+            fs.material_index = m_idx
+
+    def to_mesh_data(self, uv_scale: float = 0.5) -> bpy.types.Mesh:
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
-        vol = self.bm.calc_volume()
-        assert vol > 0.0, f"{self.name}: inverted normals detected (signed volume={vol:.6f})"
-
         uv_layer = self.bm.loops.layers.uv.verify()
-        for face in self.bm.faces:
-            n = face.normal
+        for f in self.bm.faces:
+            n = f.normal
             ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
-            for loop in face.loops:
+            for loop in f.loops:
                 co = loop.vert.co
                 if az >= ax and az >= ay:
-                    u, v = co.x * 0.25, co.y * 0.25
-                elif ax >= ay and ax >= az:
-                    u, v = co.y * 0.25, co.z * 0.25
+                    u, v = co.x * uv_scale, co.y * uv_scale
+                elif ax >= ay:
+                    u, v = co.y * uv_scale, co.z * uv_scale
                 else:
-                    u, v = co.x * 0.25, co.z * 0.25
+                    u, v = co.x * uv_scale, co.z * uv_scale
                 loop[uv_layer].uv = (u, v)
 
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh)
         self.bm.free()
-        mesh.materials.append(self.material)
+        for k in self.mat_keys:
+            mesh.materials.append(self.mats[k])
+        mesh.update()
+        return mesh
 
+    def finalize_object(
+        self,
+        collection: bpy.types.Collection,
+        location_g: tuple[float, float, float] = (0.0, 0.0, 0.0),
+        uv_scale: float = 0.5,
+    ) -> bpy.types.Object:
+        mesh = self.to_mesh_data(uv_scale=uv_scale)
         obj = bpy.data.objects.new(self.name, mesh)
+        obj.location = g2b(*location_g)
         collection.objects.link(obj)
         return obj
 
 
 # ---------------------------------------------------------------------------
-# Architectural Modules (Tightened +X Envelope: Core Front = +3.10m, Max Eave <= +4.82m)
+# Architectural Dimensions (Chongqing 巴渝穿斗式吊脚楼木构茶栈, 1890-1920)
 # ---------------------------------------------------------------------------
-FRONT_X_12 = 3.10   # 1F & 2F main front wall X
-FRONT_X_3 = 2.86    # 3F inset front wall X
-BACK_X_12 = -4.00
-BACK_X_3 = -3.76
 
-
-def build_stone_plinth(stone: MeshCollector, dark_stone: MeshCollector):
-    """
-    Ashlar stone foundation extending down to Blender Z = -0.60m (Godot Y = -0.60m)
-    so the inn never floats on the sloped stepped alley, with >=0.01m offset between trims.
-    """
-    # Deep stone foundation skirt extending down to Z = -1.80m (Godot Y = -1.80m) for cam7 slope/mist-sea grounding
-    dark_stone.add_box_minmax(BACK_X_12 - 0.08, FRONT_X_12 + 0.26, -6.04, 6.04, -1.80, -1.48)
-    stone.add_box_minmax(BACK_X_12, FRONT_X_12 + 0.18, -5.95, 5.95, -1.48, 1.34)
-    # Deep masonry string-course band at Z = -0.85m + ground-line trim & upper plinth cap
-    dark_stone.add_box_minmax(BACK_X_12 - 0.05, FRONT_X_12 + 0.23, -6.00, 6.00, -0.92, -0.78)
-    dark_stone.add_box_minmax(BACK_X_12 - 0.05, FRONT_X_12 + 0.24, -6.00, 6.00, 0.00, 0.22)
-    dark_stone.add_box_minmax(BACK_X_12 - 0.05, FRONT_X_12 + 0.26, -6.00, 6.00, 1.34, 1.50)
-
-    # Ashlar relief stone bands along front plinth (0.04m proud of front plinth face)
-    for z_band in (0.58, 0.96):
-        dark_stone.add_box_minmax(FRONT_X_12 + 0.18, FRONT_X_12 + 0.23, -5.94, 4.70, z_band, z_band + 0.05)
-
-    # Corner stone pier on +Y/+X end (north-east buttress extended down to -1.80m)
-    dark_stone.add_box_minmax(2.20, 3.48, 4.68, 6.04, -1.80, -1.48)
-    stone.add_box_minmax(2.25, 3.42, 4.72, 5.95, -1.48, 4.12)
-    dark_stone.add_box_minmax(2.20, 3.48, 4.68, 6.00, 4.12, 4.34)
-    for z in (-0.8, 1.0, 2.0, 3.0):
-        dark_stone.add_box_minmax(2.22, 3.46, 4.70, 5.98, z, z + 0.08)
-
-    # Low stone entrance apron / curb along +X (extended to -1.80m, 0.02m clear of plinth face)
-    dark_stone.add_box_minmax(FRONT_X_12 + 0.20, 3.66, -5.82, 4.68, -1.80, -1.48)
-    stone.add_box_minmax(FRONT_X_12 + 0.20, 3.62, -5.80, 4.68, -1.48, 0.34)
-    dark_stone.add_box_minmax(FRONT_X_12 + 0.20, 3.66, -5.80, 4.68, 0.34, 0.42)
-
-
-def build_core_walls_and_timber_frame(
-    plaster: MeshCollector,
-    timber: MeshCollector,
-    timber_weathered: MeshCollector,
-    timber_light: MeshCollector,
-):
-    """3-story plaster core + exposed cedar post-and-beam skeleton."""
-    # Core plaster mass (recessed slightly behind front wall plane so windows have true 3D depth)
-    plaster.add_box_minmax(BACK_X_12 + 0.08, FRONT_X_12 - 0.12, -5.75, 5.75, 1.48, 7.15)
-    plaster.add_box_minmax(BACK_X_3 + 0.08, FRONT_X_3 - 0.12, -5.40, 5.40, 7.15, 10.45)
-
-    # Gable attic triangular infill under 3F roof
-    for y_sign in (-1.0, 1.0):
-        yc = y_sign * 5.25
-        plaster.add_box_minmax(-2.95, 2.05, yc - 0.13, yc + 0.13, 10.45, 11.45)
-        plaster.add_box_minmax(-2.00, 1.10, yc - 0.13, yc + 0.13, 11.45, 12.25)
-        plaster.add_box_minmax(-1.10, 0.20, yc - 0.13, yc + 0.13, 12.25, 12.78)
-        # Gable timber king-post & collar beam
-        timber.add_box_minmax(-0.52, -0.38, yc - 0.18, yc + 0.18, 10.45, 12.85)
-        timber.add_box_minmax(-2.20, 1.30, yc - 0.18, yc + 0.18, 11.38, 11.54)
-
-    # Vertical posts — 1F & 2F (subtle weathered tonal variation on alternating & lower posts)
-    y_posts_12 = [-5.75, -3.45, -1.15, 1.15, 3.45, 5.75]
-    for idx, yp in enumerate(y_posts_12):
-        post_col = timber_weathered if (idx % 2 == 0) else timber
-        post_col.add_box_minmax(FRONT_X_12 - 0.16, FRONT_X_12 + 0.14, yp - 0.14, yp + 0.14, 1.42, 7.20)
-        timber_weathered.add_box_minmax(BACK_X_12 - 0.06, BACK_X_12 + 0.22, yp - 0.14, yp + 0.14, 1.42, 7.20)
-    for xp in (-1.75, 0.65):
-        for ys in (-5.75, 5.75):
-            timber.add_box_minmax(xp - 0.13, xp + 0.13, ys - 0.14, ys + 0.14, 1.42, 7.20)
-
-    # Vertical posts — 3F
-    y_posts_3 = [-5.40, -3.24, -1.08, 1.08, 3.24, 5.40]
-    for yp in y_posts_3:
-        timber.add_box_minmax(FRONT_X_3 - 0.15, FRONT_X_3 + 0.13, yp - 0.13, yp + 0.13, 7.10, 10.50)
-        timber.add_box_minmax(BACK_X_3 - 0.06, BACK_X_3 + 0.20, yp - 0.13, yp + 0.13, 7.10, 10.50)
-    for xp in (-1.60, 0.60):
-        for ys in (-5.40, 5.40):
-            timber.add_box_minmax(xp - 0.12, xp + 0.12, ys - 0.13, ys + 0.13, 7.10, 10.50)
-
-    # Horizontal ring beams — 1F & 2F (lower damp-zone sill & 2F tie beam use weathered tone)
-    for b_idx, z_beam in enumerate((1.50, 3.64, 5.42, 7.08)):
-        beam_col = timber_weathered if (b_idx in (0, 2)) else timber
-        beam_col.add_box_minmax(FRONT_X_12 - 0.14, FRONT_X_12 + 0.18, -5.88, 5.88, z_beam - 0.13, z_beam + 0.13)
-        timber.add_box_minmax(BACK_X_12 - 0.08, BACK_X_12 + 0.22, -5.88, 5.88, z_beam - 0.13, z_beam + 0.13)
-        timber.add_box_minmax(BACK_X_12 - 0.06, FRONT_X_12 + 0.16, -5.88, -5.62, z_beam - 0.13, z_beam + 0.13)
-        timber.add_box_minmax(BACK_X_12 - 0.06, FRONT_X_12 + 0.16, 5.62, 5.88, z_beam - 0.13, z_beam + 0.13)
-
-    # Horizontal ring beams — 3F
-    for z_beam in (8.82, 10.38):
-        timber.add_box_minmax(FRONT_X_3 - 0.13, FRONT_X_3 + 0.16, -5.52, 5.52, z_beam - 0.12, z_beam + 0.12)
-        timber.add_box_minmax(BACK_X_3 - 0.08, BACK_X_3 + 0.20, -5.52, 5.52, z_beam - 0.12, z_beam + 0.12)
-        timber.add_box_minmax(BACK_X_3 - 0.06, FRONT_X_3 + 0.14, -5.52, -5.28, z_beam - 0.12, z_beam + 0.12)
-        timber.add_box_minmax(BACK_X_3 - 0.06, FRONT_X_3 + 0.14, 5.28, 5.52, z_beam - 0.12, z_beam + 0.12)
-
-    # Exposed lighter cedar beam ends along +X
-    for yp in y_posts_12:
-        timber_light.add_box_minmax(FRONT_X_12 + 0.12, FRONT_X_12 + 0.34, yp - 0.10, yp + 0.10, 3.54, 3.74)
-        timber_light.add_box_minmax(FRONT_X_12 + 0.12, FRONT_X_12 + 0.34, yp - 0.10, yp + 0.10, 6.98, 7.18)
-
-
-def add_recessed_lattice_window(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    window_glow: MeshCollector,
-    face_coord: float,
-    center_along: float,
-    z_bot: float,
-    width: float,
-    height: float,
-    cols: int = 4,
-    rows: int = 4,
-    facing: str = "+X",
-):
-    """
-    Deeply recessed glowing lattice window:
-      - Outer deep timber casing projects 0.14m forward and 0.10m back (total 0.24m reveal depth)
-      - Glowing #FFDA93 shoji pane sits recessed inside the casing (no surface pasting / z-fighting)
-      - Projecting sill & lintel drip cap + fine lattice mullions in front of the glowing pane
-    """
-    recess_in = 0.09
-    proj_out = 0.14
-    outer_t = 0.09
-    mullion_t = 0.04
-
-    if facing == "+X":
-        x_glow = face_coord - recess_in
-        x_out = face_coord + proj_out
-        # Recessed glowing pane (>=0.02m proud of plaster core at face_coord-0.12, inset behind mullions)
-        window_glow.add_box_minmax(
-            x_glow - 0.01, x_glow + 0.025,
-            center_along - width * 0.5 + outer_t * 0.6,
-            center_along + width * 0.5 - outer_t * 0.6,
-            z_bot + outer_t * 0.6, z_bot + height - outer_t * 0.6,
-        )
-        # Deep casing surround (jambs, sill, lintel)
-        timber.add_box_minmax(x_glow, x_out + 0.04, center_along - width * 0.5 - 0.04, center_along + width * 0.5 + 0.04, z_bot - 0.02, z_bot + outer_t)
-        timber.add_box_minmax(x_glow, x_out + 0.05, center_along - width * 0.5 - 0.05, center_along + width * 0.5 + 0.05, z_bot + height - outer_t, z_bot + height + 0.03)
-        timber.add_box_minmax(x_glow, x_out, center_along - width * 0.5, center_along - width * 0.5 + outer_t, z_bot, z_bot + height)
-        timber.add_box_minmax(x_glow, x_out, center_along + width * 0.5 - outer_t, center_along + width * 0.5, z_bot, z_bot + height)
-        # Inner sliding sash divider & mullions (proud of glowing pane by 0.09m)
-        x_mul0, x_mul1 = face_coord + 0.01, x_out - 0.03
-        for c in range(1, cols):
-            yc = (center_along - width * 0.5) + width * (c / cols)
-            t = mullion_t * (1.45 if c == cols // 2 else 1.0)
-            timber_light.add_box_minmax(x_mul0, x_mul1, yc - t * 0.5, yc + t * 0.5, z_bot + outer_t * 0.5, z_bot + height - outer_t * 0.5)
-        for r in range(1, rows):
-            zr = z_bot + height * (r / rows)
-            timber_light.add_box_minmax(x_mul0, x_mul1, center_along - width * 0.5 + outer_t * 0.5, center_along + width * 0.5 - outer_t * 0.5, zr - mullion_t * 0.5, zr + mullion_t * 0.5)
-
-    elif facing == "-Y":
-        # Plaster wall ends at face_coord; place glowing pane 0.018m proud of plaster and project deep casing outward
-        y_glow_back = face_coord - 0.018
-        y_glow_front = face_coord - 0.045
-        y_out = face_coord - 0.21
-        window_glow.add_box_minmax(
-            center_along - width * 0.5 + outer_t * 0.6,
-            center_along + width * 0.5 - outer_t * 0.6,
-            y_glow_front, y_glow_back,
-            z_bot + outer_t * 0.6, z_bot + height - outer_t * 0.6,
-        )
-        timber.add_box_minmax(center_along - width * 0.5 - 0.04, center_along + width * 0.5 + 0.04, y_out - 0.04, face_coord - 0.01, z_bot - 0.02, z_bot + outer_t)
-        timber.add_box_minmax(center_along - width * 0.5 - 0.05, center_along + width * 0.5 + 0.05, y_out - 0.05, face_coord - 0.01, z_bot + height - outer_t, z_bot + height + 0.03)
-        timber.add_box_minmax(center_along - width * 0.5, center_along - width * 0.5 + outer_t, y_out, face_coord - 0.01, z_bot, z_bot + height)
-        timber.add_box_minmax(center_along + width * 0.5 - outer_t, center_along + width * 0.5, y_out, face_coord - 0.01, z_bot, z_bot + height)
-        y_mul0, y_mul1 = y_out + 0.03, y_glow_front - 0.035
-        for c in range(1, cols):
-            xc = (center_along - width * 0.5) + width * (c / cols)
-            timber_light.add_box_minmax(xc - mullion_t * 0.5, xc + mullion_t * 0.5, y_mul0, y_mul1, z_bot + outer_t * 0.5, z_bot + height - outer_t * 0.5)
-        for r in range(1, rows):
-            zr = z_bot + height * (r / rows)
-            timber_light.add_box_minmax(center_along - width * 0.5 + outer_t * 0.5, center_along + width * 0.5 - outer_t * 0.5, y_mul0, y_mul1, zr - mullion_t * 0.5, zr + mullion_t * 0.5)
-
-
-def build_all_windows(timber: MeshCollector, timber_light: MeshCollector, window_glow: MeshCollector):
-    # 1F Front (+X) deeply recessed tea-house windows
-    for yc in (-4.6, -2.3, 0.0, 2.3):
-        add_recessed_lattice_window(timber, timber_light, window_glow, FRONT_X_12, yc, 1.68, 1.88, 1.72, cols=4, rows=3, facing="+X")
-
-    # 2F Front (+X) tall glowing lattice gallery windows (5 bays)
-    for yc in (-4.6, -2.3, 0.0, 2.3, 4.6):
-        add_recessed_lattice_window(timber, timber_light, window_glow, FRONT_X_12, yc, 4.02, 1.94, 2.60, cols=4, rows=5, facing="+X")
-
-    # 3F Front (+X) upper gallery glowing windows (5 bays)
-    for yc in (-4.32, -2.16, 0.0, 2.16, 4.32):
-        add_recessed_lattice_window(timber, timber_light, window_glow, FRONT_X_3, yc, 7.48, 1.82, 2.38, cols=4, rows=4, facing="+X")
-
-    # Side (-Y) gable glowing windows
-    add_recessed_lattice_window(timber, timber_light, window_glow, -5.75, -0.45, 4.35, 2.05, 1.78, cols=4, rows=4, facing="-Y")
-    add_recessed_lattice_window(timber, timber_light, window_glow, -5.40, -0.45, 7.75, 1.88, 1.70, cols=4, rows=4, facing="-Y")
-
-
-def add_ornate_railing_span(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    x_rail: float,
-    y0: float,
-    y1: float,
-    z_deck: float,
-    rail_h: float = 1.04,
-):
-    """
-    East Asian balcony railing combining vertical slats (竖棂格) with recessed geometric
-    fretwork / wanzi-inspired horizontal cross-bars (回纹/万字纹隔断).
-    """
-    # Top handrail, upper frieze rail, bottom kick rail
-    timber.add_box_minmax(x_rail - 0.10, x_rail + 0.02, y0, y1, z_deck + rail_h - 0.07, z_deck + rail_h)
-    timber.add_box_minmax(x_rail - 0.08, x_rail, y0, y1, z_deck + rail_h - 0.28, z_deck + rail_h - 0.22)
-    timber.add_box_minmax(x_rail - 0.08, x_rail, y0, y1, z_deck + 0.14, z_deck + 0.21)
-
-    # Vertical slats in lower zone (z + 0.20 .. z + rail_h - 0.26)
-    y_cur = y0 + 0.16
-    idx = 0
-    while y_cur < y1 - 0.10:
-        timber_light.add_box_minmax(
-            x_rail - 0.065, x_rail - 0.015,
-            y_cur - 0.022, y_cur + 0.022,
-            z_deck + 0.20, z_deck + rail_h - 0.25,
-        )
-        # Alternating geometric fretwork cross-blocks in upper frieze band (wanzi-style rhythm)
-        if idx % 2 == 0 and y_cur + 0.22 < y1 - 0.08:
-            timber_light.add_box_minmax(
-                x_rail - 0.065, x_rail - 0.015,
-                y_cur - 0.02, y_cur + 0.22,
-                z_deck + rail_h - 0.19, z_deck + rail_h - 0.14,
-            )
-            timber_light.add_box_minmax(
-                x_rail - 0.065, x_rail - 0.015,
-                y_cur - 0.02, y_cur + 0.025,
-                z_deck + rail_h - 0.24, z_deck + rail_h - 0.07,
-            )
-        y_cur += 0.21
-        idx += 1
-
-
-def build_balconies_and_exterior_stairs(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    brass: MeshCollector,
-):
-    """
-    2F Balcony (X: 3.10 -> 4.30m) & 3F Balcony (X: 2.86 -> 4.04m)
-    Exterior wooden staircase tucked strictly within X in [3.44, 4.30m] (zero alley clipping!).
-    """
-    # --- 2F Balcony (Z = 3.68, X up to 4.30m) ---
-    bal2_y0, bal2_y1 = -5.80, 4.68
-    bal2_x0, bal2_x1 = FRONT_X_12, 4.30
-    z2 = 3.68
-    timber_light.add_box_minmax(bal2_x0, bal2_x1, bal2_y0, bal2_y1, z2 - 0.14, z2)
-    timber.add_box_minmax(bal2_x1 - 0.12, bal2_x1 + 0.04, bal2_y0 - 0.06, bal2_y1 + 0.06, z2 - 0.22, z2 + 0.03)
-
-    brace_ys_2 = [-5.55, -3.45, -1.15, 1.15, 3.45, 4.55]
-    for yb in brace_ys_2:
-        timber.add_box_minmax(FRONT_X_12 - 0.08, bal2_x1 + 0.06, yb - 0.09, yb + 0.09, z2 - 0.24, z2 - 0.10)
-        # Diagonal knee brace (斜撑牛腿)
-        timber.add_beam_between((FRONT_X_12 + 0.04, yb, 2.38), (bal2_x1 - 0.10, yb, z2 - 0.18), width=0.13, height=0.15)
-        timber_light.add_beam_between((FRONT_X_12 + 0.04, yb, 2.96), (FRONT_X_12 + 0.62, yb, z2 - 0.18), width=0.09, height=0.11)
-
-    # 2F Ornate Railing (opening at Y in [-5.55, -4.45] for stair top landing)
-    add_ornate_railing_span(timber, timber_light, bal2_x1, -4.45, bal2_y1, z2, rail_h=1.04)
-    for yp in (-4.45, -3.45, -1.15, 1.15, 3.45, 4.62):
-        timber.add_box_minmax(bal2_x1 - 0.11, bal2_x1 + 0.03, yp - 0.07, yp + 0.07, z2, z2 + 1.12)
-        brass.add_box_minmax(bal2_x1 - 0.10, bal2_x1 + 0.02, yp - 0.06, yp + 0.06, z2 + 1.12, z2 + 1.18)
-        # Veranda support columns up to 2F pent-roof
-        if yp >= -3.5:
-            timber.add_box_minmax(bal2_x1 - 0.10, bal2_x1 + 0.02, yp - 0.06, yp + 0.06, z2 + 1.10, 6.72)
-
-    # 2F End return railings
-    for y_end in (bal2_y0 + 0.06, bal2_y1 - 0.06):
-        timber.add_box_minmax(bal2_x0, bal2_x1, y_end - 0.05, y_end + 0.05, z2 + 0.96, z2 + 1.04)
-        timber.add_box_minmax(bal2_x0, bal2_x1, y_end - 0.04, y_end + 0.04, z2 + 0.15, z2 + 0.22)
-        for xb in (3.35, 3.60, 3.85, 4.10):
-            timber_light.add_box_minmax(xb - 0.022, xb + 0.022, y_end - 0.03, y_end + 0.03, z2 + 0.20, z2 + 0.98)
-
-    # --- 3F Balcony (Z = 7.14, X up to 4.04m) ---
-    bal3_y0, bal3_y1 = -5.40, 5.40
-    bal3_x0, bal3_x1 = FRONT_X_3, 4.04
-    z3 = 7.14
-    timber_light.add_box_minmax(bal3_x0, bal3_x1, bal3_y0, bal3_y1, z3 - 0.14, z3)
-    timber.add_box_minmax(bal3_x1 - 0.12, bal3_x1 + 0.04, bal3_y0 - 0.06, bal3_y1 + 0.06, z3 - 0.22, z3 + 0.03)
-
-    brace_ys_3 = [-5.25, -3.24, -1.08, 1.08, 3.24, 5.25]
-    for yb in brace_ys_3:
-        timber.add_box_minmax(FRONT_X_3 - 0.06, bal3_x1 + 0.05, yb - 0.08, yb + 0.08, z3 - 0.22, z3 - 0.10)
-        timber.add_beam_between((FRONT_X_12 - 0.04, yb, 5.95), (bal3_x1 - 0.08, yb, z3 - 0.18), width=0.12, height=0.14)
-        timber.add_box_minmax(bal3_x1 - 0.10, bal3_x1 + 0.02, yb - 0.06, yb + 0.06, z3, 10.22)
-
-    add_ornate_railing_span(timber, timber_light, bal3_x1, bal3_y0, bal3_y1, z3, rail_h=1.02)
-    for y_end in (bal3_y0 + 0.06, bal3_y1 - 0.06):
-        timber.add_box_minmax(bal3_x0, bal3_x1, y_end - 0.05, y_end + 0.05, z3 + 0.94, z3 + 1.02)
-        timber.add_box_minmax(bal3_x0, bal3_x1, y_end - 0.04, y_end + 0.04, z3 + 0.15, z3 + 0.22)
-        for xb in (3.12, 3.38, 3.64, 3.88):
-            timber_light.add_box_minmax(xb - 0.022, xb + 0.022, y_end - 0.03, y_end + 0.03, z3 + 0.20, z3 + 0.96)
-
-    # --- Exterior Wooden Staircase (tucked tightly in X: 3.44 .. 4.30m, zero clipping!) ---
-    st_x0, st_x1 = 3.44, 4.30
-    st_y_bot, st_y_top = -0.85, -4.45
-    st_z_bot, st_z_top = 0.34, z2
-    n_steps = 15
-    for i in range(n_steps):
-        t0 = i / n_steps
-        t1 = (i + 1) / n_steps
-        ya = st_y_bot + (st_y_top - st_y_bot) * t0
-        yb = st_y_bot + (st_y_top - st_y_bot) * t1
-        zb = st_z_bot + (st_z_top - st_z_bot) * t1
-        timber_light.add_box_minmax(st_x0, st_x1, min(ya, yb), max(ya, yb), zb - 0.07, zb)
-
-    for xs in (st_x0 + 0.05, st_x1 - 0.05):
-        timber.add_beam_between((xs, st_y_bot, st_z_bot - 0.10), (xs, st_y_top, st_z_top - 0.12), width=0.09, height=0.20)
-    timber.add_beam_between((st_x1 - 0.04, st_y_bot, st_z_bot + 0.92), (st_x1 - 0.04, st_y_top, st_z_top + 0.96), width=0.08, height=0.08)
-    for k in range(6):
-        tk = k / 5.0
-        yk = st_y_bot + (st_y_top - st_y_bot) * tk
-        zk = st_z_bot + (st_z_top - st_z_bot) * tk
-        timber.add_box_minmax(st_x1 - 0.08, st_x1, yk - 0.04, yk + 0.04, zk, zk + 0.96)
-    for tk in (0.35, 0.72):
-        yk = st_y_bot + (st_y_top - st_y_bot) * tk
-        zk = st_z_bot + (st_z_top - st_z_bot) * tk
-        timber.add_box_minmax(st_x1 - 0.12, st_x1 - 0.01, yk - 0.06, yk + 0.06, -1.80, zk - 0.06)
-
-    # (Vertical shop signboards moved to dedicated build_vertical_signboards)
-
-
-def add_dougong_bracket_row(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    x_wall: float,
-    z_base: float,
-    y_positions,
-    proj: float = 0.48,
-):
-    """Add East Asian stacked dougong bracket sets (斗拱) under an eave."""
-    for y in y_positions:
-        # Base dou block (坐斗)
-        timber.add_box_minmax(x_wall, x_wall + 0.22, y - 0.13, y + 0.13, z_base - 0.14, z_base)
-        # First stepped gong arm (一跳华拱)
-        timber_light.add_box_minmax(x_wall + 0.06, x_wall + proj * 0.68, y - 0.08, y + 0.08, z_base, z_base + 0.11)
-        # Lateral cross-arm (泥道拱)
-        timber.add_box_minmax(x_wall + 0.10, x_wall + 0.24, y - 0.28, y + 0.28, z_base + 0.02, z_base + 0.12)
-        # Upper stepped ang/gong arm supporting eave purlin (二跳出挑)
-        timber_light.add_box_minmax(x_wall + 0.14, x_wall + proj, y - 0.07, y + 0.07, z_base + 0.11, z_base + 0.22)
-
-
-def build_curved_multi_eave_roofs(
-    tile: MeshCollector,
-    tile_weathered: MeshCollector,
-    tile_ridge: MeshCollector,
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    brass: MeshCollector,
-):
-    """
-    Three-tier East Asian slate blue-grey (#33414D) upturned roofs:
-      1) 3F Main hip-and-gable roof (Z = 10.22 .. 14.0m, front eave X <= +4.80m)
-      2) 2F Veranda pent-roof / eave skirt (腰檐, front eave X <= +4.78m)
-      3) 1F Lower tea-house eave canopy (X <= +4.42m)
-    Each features pronounced flying-eave corner curvature, standing tubular tile ribs (筒瓦楞线),
-    eave drip caps (瓦当), and under-eave dougong brackets + dense rafter sequences.
-    """
-    # ---- 1) 3F Main Upturned Roof ----
-    nu, nv = 8, 13
-    ridge_x = -0.45
-    ridge_z = 13.52
-    half_y = 6.38
-    thick = 0.15
-
-    for side in (1.0, -1.0):
-        # Front eave strictly <= 4.78m!
-        eave_x = 4.76 if side > 0 else -5.15
-        eave_z = 10.22
-        grid_top = []
-        grid_bot = []
-        for i in range(nu):
-            u = i / (nu - 1)
-            row_t, row_b = [], []
-            for j in range(nv):
-                v = -1.0 + 2.0 * (j / (nv - 1))
-                x = ridge_x + (eave_x - ridge_x) * u
-                # Graceful concave East Asian swoop + pronounced flying-eave corner kick
-                base_z = ridge_z + (eave_z - ridge_z) * (u ** 0.76)
-                eave_flare = 0.34 * (u ** 3.2)
-                corner_kick = 0.72 * (u ** 2.1) * (abs(v) ** 2.4)
-                z = base_z + eave_flare + corner_kick
-                y = v * (half_y + 0.42 * (u ** 2.2))
-                row_t.append(Vector((x, y, z)))
-                row_b.append(Vector((x, y, z - thick)))
-            grid_top.append(row_t)
-            grid_bot.append(row_b)
-        tile.add_prism_grid_shell(grid_top, grid_bot)
-
-        # Tubular ceramic tile ribs (筒瓦楞线) along every column + drip-edge end tiles (瓦当)
-        for j in range(nv):
-            for i in range(nu - 1):
-                p0 = grid_top[i][j] + Vector((0, 0, 0.045))
-                p1 = grid_top[i + 1][j] + Vector((0, 0, 0.045))
-                if j == 0 or j == nv - 1:
-                    # Bold upturned corner/gable hip ridge (垂脊/戗脊)
-                    tile_ridge.add_beam_between(p0 + Vector((0, 0, 0.06)), p1 + Vector((0, 0, 0.06)), width=0.18, height=0.16)
-                elif j % 2 == 0 or side > 0:
-                    rib_col = tile_weathered if (j % 3 == 0) else tile
-                    rib_col.add_beam_between(p0, p1, width=0.075, height=0.065)
-            # Decorative eave tile cap (瓦当) at the front drip edge
-            if side > 0:
-                pe = grid_top[-1][j]
-                tile_ridge.add_box((pe.x - 0.02, pe.y, pe.z - 0.03), (0.06, 0.14, 0.12))
-
-        # Exposed timber rafter sequence (椽子序列) & eave purlin under overhang
-        rafter_step = 1 if side > 0 else 2
-        for j in range(0, nv, rafter_step):
-            p_in = grid_bot[3][j] - Vector((0, 0, 0.04))
-            p_out = grid_bot[-1][j] - Vector((side * 0.18, 0, 0.05))
-            timber.add_beam_between(p_in, p_out, width=0.085, height=0.105)
-
-        if side > 0:
-            # Horizontal eave purlin (挑檐桁) running along Y under the rafters
-            for j in range(nv - 1):
-                p0 = grid_bot[-2][j] - Vector((0, 0, 0.14))
-                p1 = grid_bot[-2][j + 1] - Vector((0, 0, 0.14))
-                timber_light.add_beam_between(p0, p1, width=0.12, height=0.12)
-
-    # Dougong bracket row under 3F front eave
-    add_dougong_bracket_row(
-        timber, timber_light,
-        x_wall=FRONT_X_3 + 0.10, z_base=10.18,
-        y_positions=[-5.20, -3.24, -1.08, 1.08, 3.24, 5.20],
-        proj=0.68,
-    )
-
-    # Main ridge beam (正脊) + sculpted East Asian Chiwen ridge beasts (正脊吻兽) & central pearl
-    tile_ridge.add_box_minmax(ridge_x - 0.22, ridge_x + 0.22, -half_y + 0.28, half_y - 0.28, ridge_z - 0.06, ridge_z + 0.26)
-    # Central ridge ornament (火焰宝珠 silhouette)
-    tile_ridge.add_box((ridge_x, 0.0, ridge_z + 0.34), (0.26, 0.36, 0.20))
-    brass.add_uv_sphere((ridge_x, 0.0, ridge_z + 0.50), (0.10, 0.10, 0.13), segments=7, ring_count=4)
-
-    for ys in (-1.0, 1.0):
-        yf = ys * (half_y - 0.32)
-        # Chiwen base jaw gripping main ridge
-        tile_ridge.add_box((ridge_x, yf, ridge_z + 0.22), (0.34, 0.44, 0.30))
-        # Sweeping upright dragon-fish tail curving inward toward ridge center
-        tile_ridge.add_box((ridge_x, yf - ys * 0.10, ridge_z + 0.48), (0.28, 0.34, 0.32))
-        tile_ridge.add_box((ridge_x, yf - ys * 0.22, ridge_z + 0.70), (0.22, 0.26, 0.24))
-        # Outer serrated dorsal fin & horn curling outward/upward
-        tile_ridge.add_box((ridge_x, yf + ys * 0.16, ridge_z + 0.44), (0.20, 0.22, 0.26))
-        tile_ridge.add_box((ridge_x, yf + ys * 0.22, ridge_z + 0.62), (0.14, 0.16, 0.16))
-        # Brass sword-hilt pin (吻兽剑把) on top of chiwen
-        brass.add_box((ridge_x, yf - ys * 0.14, ridge_z + 0.84), (0.08, 0.09, 0.14))
-
-    # Corner flying-eave ridge beasts (垂脊仙人小兽) along the 4 upturned 3F corners & 2 front 2F corners
-    def add_corner_ridge_beasts(x_eave, y_eave, z_eave, dir_x_in, dir_y_in, scale=1.0):
-        # Leading immortal (仙人) right at the upturned corner tip
-        p_tip = Vector((x_eave, y_eave, z_eave))
-        d_in = Vector((dir_x_in, dir_y_in, -0.32)).normalized()
-        # Corner horn tip (翘角套兽)
-        tile_ridge.add_box(p_tip + Vector((0, 0, 0.11 * scale)), (0.14 * scale, 0.14 * scale, 0.20 * scale))
-        brass.add_box(p_tip + Vector((0, 0, 0.23 * scale)), (0.07 * scale, 0.07 * scale, 0.09 * scale))
-        # 3 ascending small roof beasts (走兽) stepping inward along the hip ridge
-        for k in range(1, 4):
-            pk = p_tip + d_in * (0.28 * k * scale) + Vector((0, 0, 0.16 * scale + 0.04 * k * scale))
-            sz = (0.12 - 0.012 * k) * scale
-            tile_ridge.add_box(pk, (sz, sz * 1.15, sz * 1.45))
-
-    # 3F front (+X) upturned corners (strictly <= 4.80m)
-    for ys in (-1.0, 1.0):
-        add_corner_ridge_beasts(4.68, ys * 6.68, 11.34, -0.82, -ys * 0.45, scale=1.0)
-        add_corner_ridge_beasts(-5.05, ys * 6.68, 11.34, 0.82, -ys * 0.45, scale=0.95)
-    # 2F front (+X) upturned veranda eave corners
-    for ys in (-1.0, 1.0):
-        add_corner_ridge_beasts(4.68, ys * 6.22, 7.16, -0.85, -ys * 0.35, scale=0.82)
-
-    # ---- 2) 2F Veranda Pent-Roof / Eave Skirt (腰檐, front eave X <= +4.78m) ----
-    p_nu, p_nv = 6, 13
-    grid_top, grid_bot = [], []
-    for i in range(p_nu):
-        u = i / (p_nu - 1)
-        rt, rb = [], []
-        for j in range(p_nv):
-            v = -1.0 + 2.0 * (j / (p_nv - 1))
-            x = (FRONT_X_3 + 0.04) + (4.76 - (FRONT_X_3 + 0.04)) * u
-            base_z = 7.26 - 0.72 * (u ** 0.82) + 0.22 * (u ** 2.8)
-            corner_kick = 0.36 * (u ** 2.0) * (abs(v) ** 2.4)
-            z = base_z + corner_kick
-            y = v * (6.10 + 0.24 * (u ** 2.0))
-            rt.append(Vector((x, y, z)))
-            rb.append(Vector((x, y, z - 0.12)))
-        grid_top.append(rt)
-        grid_bot.append(rb)
-    tile.add_prism_grid_shell(grid_top, grid_bot)
-
-    # 2F tubular tile ribs, hip ridges, and dense rafters
-    for j in range(p_nv):
-        for i in range(p_nu - 1):
-            p0 = grid_top[i][j] + Vector((0, 0, 0.04))
-            p1 = grid_top[i + 1][j] + Vector((0, 0, 0.04))
-            if j == 0 or j == p_nv - 1:
-                tile_ridge.add_beam_between(p0 + Vector((0, 0, 0.04)), p1 + Vector((0, 0, 0.04)), width=0.14, height=0.12)
-            else:
-                rib_col = tile_weathered if (j % 3 == 1) else tile
-                rib_col.add_beam_between(p0, p1, width=0.07, height=0.06)
-        # Under-eave rafter
-        timber.add_beam_between(grid_bot[0][j] - Vector((0, 0, 0.03)), grid_bot[-1][j] - Vector((0.14, 0, 0.04)), width=0.08, height=0.095)
-
-    # Dougong brackets under 2F veranda eave
-    add_dougong_bracket_row(
-        timber, timber_light,
-        x_wall=FRONT_X_12 + 0.10, z_base=6.88,
-        y_positions=[-5.50, -3.45, -1.15, 1.15, 3.45, 5.50],
-        proj=0.62,
-    )
-
-    # ---- 3) 1F Lower Eave Canopy (over ground tea-house entrance, Y in [-0.7, +4.65], X <= +4.42m) ----
-    g_nu, g_nv = 5, 9
-    g_top, g_bot = [], []
-    for i in range(g_nu):
-        u = i / (g_nu - 1)
-        rt, rb = [], []
-        for j in range(g_nv):
-            v = -1.0 + 2.0 * (j / (g_nv - 1))
-            x = (FRONT_X_12 + 0.02) + (4.40 - (FRONT_X_12 + 0.02)) * u
-            base_z = 3.66 - 0.50 * (u ** 0.85) + 0.14 * (u ** 2.6)
-            corner_kick = 0.18 * (u ** 2.0) * (abs(v) ** 2.4)
-            z = base_z + corner_kick
-            y = 1.95 + v * 2.68
-            rt.append(Vector((x, y, z)))
-            rb.append(Vector((x, y, z - 0.10)))
-        g_top.append(rt)
-        g_bot.append(rb)
-    tile.add_prism_grid_shell(g_top, g_bot)
-    for j in range(g_nv):
-        for i in range(g_nu - 1):
-            tile.add_beam_between(g_top[i][j] + Vector((0, 0, 0.035)), g_top[i + 1][j] + Vector((0, 0, 0.035)), width=0.065, height=0.05)
-        if j % 2 == 0:
-            timber.add_beam_between(g_bot[0][j] - Vector((0, 0, 0.03)), g_bot[-1][j] - Vector((0.10, 0, 0.03)), width=0.07, height=0.085)
-
-
-def build_hanging_lanterns(
-    lantern_amber: MeshCollector,
-    lantern_red: MeshCollector,
-    lacquer: MeshCollector,
-    iron: MeshCollector,
-    brass: MeshCollector,
-    vermilion: MeshCollector,
-):
-    """
-    Round 11: Handcrafted Taisho/East Asian paper lanterns under 3F, 2F, and 1F eaves.
-    Each lantern features:
-      - Stepped deep-lacquered wood top & bottom caps (深漆木上下盖帽)
-      - 3 delicate horizontal bamboo rib hoops (横向竹骨箍环) breaking up flat glow
-      - Smooth glowing oval paper body + brass knot bead & flared vermilion silk tassel
-    """
-    def add_lantern(x, y, z_hook, is_red=False, drop=0.36, rx=0.18, rz=0.24):
-        # Hanging cord + top brass bail loop
-        iron.add_cylinder((x, y, z_hook - drop * 0.5), radius=0.011, depth=drop, segments=6)
-        cz = z_hook - drop - rz
-        brass.add_torus_ring((x, y, cz + rz * 1.06), major_r=0.028, minor_r=0.007, maj_seg=6, min_seg=3, rot_euler=(math.pi * 0.5, 0.0, 0.0))
-
-        # Stepped deep-lacquered wood top & bottom caps (深漆木上下盖帽)
-        lacquer.add_cylinder((x, y, cz + rz * 0.90), radius=rx * 0.64, depth=0.048, segments=8)
-        lacquer.add_cylinder((x, y, cz + rz * 1.00), radius=rx * 0.42, depth=0.032, segments=8)
-        lacquer.add_cylinder((x, y, cz - rz * 0.90), radius=rx * 0.58, depth=0.048, segments=8)
-        lacquer.add_cylinder((x, y, cz - rz * 1.00), radius=rx * 0.36, depth=0.028, segments=8)
-
-        # 3 delicate horizontal bamboo rib hoops wrapping the paper belly (横向竹骨箍环)
-        for z_frac in (-0.48, 0.0, 0.48):
-            r_hoop = rx * math.sqrt(max(0.1, 1.0 - z_frac * z_frac)) + 0.006
-            lacquer.add_torus_ring((x, y, cz + rz * z_frac), major_r=r_hoop, minor_r=0.0075, maj_seg=8, min_seg=3, smooth=True)
-
-        # Brass collar, decorative gold knot bead & flared vermilion silk tassel (底部流苏)
-        brass.add_cylinder((x, y, cz - rz * 1.09), radius=0.036, depth=0.045, segments=6)
-        brass.add_uv_sphere((x, y, cz - rz * 1.24), (0.028, 0.028, 0.028), segments=6, ring_count=3)
-        vermilion.add_revolved_solid(
-            (x, y, cz - rz * 1.28),
-            [(0.040, -0.26), (0.028, -0.11), (0.015, 0.0)],
-            segments=6, smooth=True,
-        )
-
-        # Smooth glowing oval paper lantern body
-        target = lantern_red if is_red else lantern_amber
-        target.add_uv_sphere((x, y, cz), (rx, rx, rz), segments=8, ring_count=5, smooth=True)
-
-    # 3F Upper eave lantern row (X = 4.46m, alternating warm amber & red accents)
-    y_row_3 = [-5.2, -3.5, -1.8, 0.0, 1.8, 3.5, 5.2]
-    for idx, yl in enumerate(y_row_3):
-        lift = 0.45 * ((abs(yl) / 6.38) ** 2.4)
-        add_lantern(4.46, yl, 10.30 + lift, is_red=(idx in (0, 3, 6)), drop=0.38, rx=0.19, rz=0.25)
-
-    # 2F Mid veranda eave lantern row (X = 4.52m)
-    y_row_2 = [-5.0, -3.4, -1.7, 0.0, 1.7, 3.4, 5.0]
-    for idx, yl in enumerate(y_row_2):
-        lift = 0.24 * ((abs(yl) / 6.10) ** 2.4)
-        add_lantern(4.52, yl, 6.66 + lift, is_red=(idx in (1, 5)), drop=0.35, rx=0.18, rz=0.24)
-
-    # 1F Entrance canopy lanterns (X = 4.18m)
-    for idx, yl in enumerate((0.2, 1.95, 3.7)):
-        add_lantern(4.18, yl, 3.24, is_red=(idx == 1), drop=0.28, rx=0.16, rz=0.21)
-
-
-
-def build_vertical_signboards(
-    timber: MeshCollector,
-    brass: MeshCollector,
-    iron: MeshCollector,
-):
-    """
-    3 hanging traditional walnut & gold-trimmed vertical shop signboards (竖式商铺木招牌)
-    on the +X alley-facing facade (all strictly inside X <= +4.55m):
-      - 2F North-East grand tea-house plaque (4 gold glyph blocks)
-      - 2F South-East inn plaque above stairs (3 gold glyph blocks)
-      - 1F Entrance canopy street plaque (3 gold glyph blocks)
-    """
-    def add_signboard(x_center, y_center, z_bot, z_top, width_y, n_glyphs, bracket_x_wall):
-        board_t = 0.09
-        frame_w = 0.045
-        # Deep walnut main plank
-        timber.add_box_minmax(
-            x_center - board_t * 0.5, x_center + board_t * 0.5,
-            y_center - width_y * 0.5, y_center + width_y * 0.5,
-            z_bot, z_top,
-        )
-        # Carved top & bottom walnut header/footer caps
-        timber.add_box_minmax(
-            x_center - board_t * 0.7, x_center + board_t * 0.7,
-            y_center - width_y * 0.58, y_center + width_y * 0.58,
-            z_top - 0.07, z_top + 0.05,
-        )
-        timber.add_box_minmax(
-            x_center - board_t * 0.7, x_center + board_t * 0.7,
-            y_center - width_y * 0.58, y_center + width_y * 0.58,
-            z_bot - 0.05, z_bot + 0.07,
-        )
-        # Gold/brass inset border rails on both +X and -X faces
-        for sx in (-1.0, 1.0):
-            xf = x_center + sx * (board_t * 0.5 + 0.014)
-            brass.add_box_minmax(xf - 0.01, xf + 0.01, y_center - width_y * 0.46, y_center + width_y * 0.46, z_top - 0.11, z_top - 0.07)
-            brass.add_box_minmax(xf - 0.01, xf + 0.01, y_center - width_y * 0.46, y_center + width_y * 0.46, z_bot + 0.07, z_bot + 0.11)
-            brass.add_box_minmax(xf - 0.01, xf + 0.01, y_center - width_y * 0.46, y_center - width_y * 0.46 + frame_w * 0.6, z_bot + 0.08, z_top - 0.08)
-            brass.add_box_minmax(xf - 0.01, xf + 0.01, y_center + width_y * 0.46 - frame_w * 0.6, y_center + width_y * 0.46, z_bot + 0.08, z_top - 0.08)
-
-            # Raised gold-lacquer calligraphy glyph reliefs (金漆字块凸起)
-            inner_h = (z_top - z_bot) - 0.34
-            step_z = inner_h / max(1, n_glyphs)
-            for g in range(n_glyphs):
-                zg = (z_top - 0.17) - (g + 0.5) * step_z
-                gw = width_y * 0.50
-                gh = min(step_z * 0.62, width_y * 0.58)
-                # Stylized multi-stroke East Asian character silhouette (top bar, vertical stem, lower cross)
-                brass.add_box((xf, y_center, zg + gh * 0.30), (0.022, gw, 0.032))
-                brass.add_box((xf, y_center, zg), (0.022, 0.035, gh * 0.88))
-                brass.add_box((xf, y_center, zg - gh * 0.06), (0.022, gw * 0.78, 0.028))
-                brass.add_box((xf, y_center, zg - gh * 0.34), (0.022, gw * 0.92, 0.030))
-
-        # Wrought-iron hanging bracket arm & twin suspension hooks
-        iron.add_box_minmax(bracket_x_wall, x_center + 0.12, y_center - 0.03, y_center + 0.03, z_top + 0.18, z_top + 0.24)
-        iron.add_beam_between((bracket_x_wall, y_center, z_top - 0.16), (x_center + 0.04, y_center, z_top + 0.20), width=0.04, height=0.045)
-        for dy in (-width_y * 0.32, width_y * 0.32):
-            iron.add_cylinder((x_center, y_center + dy, z_top + 0.11), radius=0.014, depth=0.16, segments=6)
-
-    # 1) 2F North-East tall tea-house plaque
-    add_signboard(x_center=4.42, y_center=4.15, z_bot=4.45, z_top=6.25, width_y=0.46, n_glyphs=4, bracket_x_wall=4.00)
-    # 2) 2F South-East inn plaque near stairs
-    add_signboard(x_center=4.42, y_center=-3.85, z_bot=4.68, z_top=6.18, width_y=0.42, n_glyphs=3, bracket_x_wall=4.00)
-    # 3) 1F Ground street-level canopy plaque
-    add_signboard(x_center=4.02, y_center=0.95, z_bot=1.82, z_top=2.92, width_y=0.38, n_glyphs=3, bracket_x_wall=3.20)
-
-
-def build_copper_downspouts_and_rain_chains(
-    copper: MeshCollector,
-    bronze: MeshCollector,
-    iron: MeshCollector,
-    stone: MeshCollector,
-    dark_stone: MeshCollector,
-):
-    """
-    Oxidized verdigris copper downspouts (落水管) on building corners +
-    wabi-sabi copper rain chains (雨链 / kusari-doi) hanging from front +X flying-eave corners.
-    """
-    # 1) Corner vertical oxidized copper downspouts (front-south & rear-north/south corners)
-    downspout_specs = [
-        (FRONT_X_12 + 0.16, -5.82, 0.25, 6.85),   # Front-South corner (below 2F eave)
-        (BACK_X_12 - 0.08, -5.82, 0.25, 10.20),   # Rear-South full-height downspout
-        (BACK_X_12 - 0.08, 5.82, 0.25, 10.20),    # Rear-North full-height downspout
-    ]
-    for dx, dy, z0, z1 in downspout_specs:
-        # Main vertical copper pipe
-        copper.add_cylinder((dx, dy, 0.5 * (z0 + z1)), radius=0.062, depth=(z1 - z0), segments=8)
-        # Top collector hopper box (集水斗)
-        copper.add_tapered_cup((dx, dy, z1 + 0.10), r_bot=0.08, r_top=0.17, depth=0.26, segments=6)
-        # Bottom angled splash elbow
-        copper.add_box((dx + (0.08 if dx > 0 else -0.08), dy, z0 + 0.04), (0.20, 0.12, 0.11))
-        # Wrought-iron mounting straps along pipe
-        z_strap = z0 + 1.2
-        while z_strap < z1 - 0.5:
-            iron.add_cylinder((dx, dy, z_strap), radius=0.075, depth=0.055, segments=8)
-            z_strap += 2.1
-
-    # 2) Front +X refined lotus/tulip hammered oxidized copper rain chains (莲花/郁金香型铜雨链)
-    # Continuous linked slender bronze/copper rings + carved stone catch basin grounded to Z = -0.60m
-    tulip_profile = [
-        (0.016, -0.058),  # slim bottom drain spout
-        (0.036, -0.032),  # rounded lower tulip belly
-        (0.048,  0.004),  # full mid-belly curve
-        (0.046,  0.036),  # subtle waist constriction
-        (0.056,  0.056),  # flared lotus/tulip rolled rim
-    ]
-    basin_profile = [
-        (0.145, 0.00),
-        (0.205, 0.08),
-        (0.225, 0.19),
-        (0.210, 0.28),
-        (0.222, 0.31),  # carved stone bowl lip
-    ]
-    for ys in (-1.0, 1.0):
-        rx = 4.54
-        ry = ys * 5.92
-        z_top = 6.82
-        z_bot = 0.42
-        # Top eave bronze mounting hook
-        bronze.add_cylinder((rx, ry, z_top - 0.04), radius=0.018, depth=0.12, segments=7)
-
-        n_cups = 16
-        step_z = (z_top - z_bot - 0.24) / (n_cups - 1)
-        for k in range(n_cups):
-            zk = z_bot + 0.12 + step_z * k
-            # Smooth revolved tulip/lotus hammered oxidized copper cup
-            copper.add_revolved_solid((rx, ry, zk), tulip_profile, segments=8, smooth=True)
-            # Subtle bronze rolled rim accent wire
-            bronze.add_torus_ring((rx, ry, zk + 0.052), major_r=0.054, minor_r=0.005, maj_seg=8, min_seg=3, smooth=True)
-
-            # Continuous interlinked slender copper/bronze chain rings connecting cup k to cup k+1
-            if k < n_cups - 1:
-                z_span_start = zk + 0.050
-                z_span_end = zk + step_z - 0.050
-                # 2 continuous overlapping tall rings bridging the full gap cleanly
-                for r_idx in range(2):
-                    t = (r_idx + 0.5) / 2.0
-                    z_r = z_span_start + (z_span_end - z_span_start) * t
-                    yaw = 0.0 if ((k + r_idx) % 2 == 0) else (math.pi * 0.5)
-                    bronze.add_torus_ring(
-                        (rx, ry, z_r), major_r=0.044, minor_r=0.0065,
-                        maj_seg=7, min_seg=3, rot_euler=(math.pi * 0.5, 0.0, yaw), smooth=True,
-                    )
-
-        # Bottom chain anchor links dipping directly into the stone basin
-        for r_idx in range(2):
-            z_r = z_bot - 0.02 - r_idx * 0.072
-            yaw = 0.0 if (r_idx % 2 == 0) else (math.pi * 0.5)
-            bronze.add_torus_ring(
-                (rx, ry, z_r), major_r=0.036, minor_r=0.0065,
-                maj_seg=7, min_seg=3, rot_euler=(math.pi * 0.5, 0.0, yaw), smooth=True,
-            )
-
-        # Carved ashlar stone catch basin (接水石钵) with grounded pedestal down to Z = -0.60m
-        stone.add_revolved_solid((rx, ry, 0.0), basin_profile, segments=12, smooth=True)
-        # Dark wet stone interior recessed basin disc
-        dark_stone.add_cylinder((rx, ry, 0.25), radius=0.165, depth=0.05, segments=12)
-        # Grounded stone pedestal base extending down to Z = -0.60m (no floating on sloped alley!)
-        dark_stone.add_cylinder((rx, ry, -0.90), radius=0.155, depth=1.80, segments=10)
-
-
-
-def build_porch_lived_in_props(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-    plaster: MeshCollector,
-    brass: MeshCollector,
-    iron: MeshCollector,
-    vermilion: MeshCollector,
-    terracotta: MeshCollector,
-    foliage: MeshCollector,
-):
-    """
-    Round 5: HK/Chongqing old-street lived-in porch props (strictly within X <= +4.40m)
-    & 2F balcony corner terracotta potted plants.
-    """
-    # --- 1) Small Walnut Square Stool (胡桃木方凳) at (X=3.96, Y=0.38, Z=0.0) ---
-    sx, sy = 3.96, 0.38
-    stool_h = 0.46
-    # Seat top
-    timber_light.add_box_minmax(sx - 0.19, sx + 0.19, sy - 0.19, sy + 0.19, stool_h - 0.045, stool_h)
-    # 4 legs + stretchers
-    for dx in (-0.14, 0.14):
-        for dy in (-0.14, 0.14):
-            timber.add_box_minmax(sx + dx - 0.024, sx + dx + 0.024, sy + dy - 0.024, sy + dy + 0.024, 0.0, stool_h - 0.04)
-    timber.add_box_minmax(sx - 0.14, sx + 0.14, sy - 0.15, sy - 0.12, 0.14, 0.18)
-    timber.add_box_minmax(sx - 0.14, sx + 0.14, sy + 0.12, sy + 0.15, 0.14, 0.18)
-    timber.add_box_minmax(sx - 0.15, sx - 0.12, sy - 0.14, sy + 0.14, 0.14, 0.18)
-    timber.add_box_minmax(sx + 0.12, sx + 0.15, sy - 0.14, sy + 0.14, 0.14, 0.18)
-
-    # --- 2) Bamboo / Dark-Wood Umbrella Barrel (雨伞桶 + 折叠油纸伞) at (X=3.90, Y=1.18, Z=0.0) ---
-    ux, uy = 3.90, 1.18
-    timber_light.add_tapered_cup((ux, uy, 0.28), r_bot=0.14, r_top=0.165, depth=0.56, segments=8)
-    # Iron/brass barrel hoops
-    iron.add_cylinder((ux, uy, 0.14), radius=0.152, depth=0.035, segments=8)
-    brass.add_cylinder((ux, uy, 0.44), radius=0.168, depth=0.035, segments=8)
-    # 2 folded umbrellas leaning inside barrel
-    timber.add_beam_between((ux - 0.03, uy - 0.03, 0.20), (ux + 0.06, uy + 0.08, 0.84), width=0.028, height=0.028)
-    vermilion.add_beam_between((ux - 0.02, uy - 0.02, 0.34), (ux + 0.04, uy + 0.05, 0.72), width=0.065, height=0.065)
-    timber.add_beam_between((ux + 0.04, uy + 0.02, 0.20), (ux - 0.06, uy - 0.07, 0.80), width=0.026, height=0.026)
-    plaster.add_beam_between((ux + 0.03, uy + 0.01, 0.34), (ux - 0.04, uy - 0.05, 0.68), width=0.060, height=0.060)
-
-    # --- 3) Two Stacked Vintage Wooden Cargo Crates (叠放旧木货箱) at (X=3.98, Y=3.65, Z=0.0) ---
-    def add_crate(cx, cy, z_bot, sx_c, sy_c, sz_c, yaw=0.0):
-        # Inner slatted box
-        timber_light.add_box((cx, cy, z_bot + sz_c * 0.5), (sx_c - 0.04, sy_c - 0.04, sz_c - 0.04), rot_euler=(0.0, 0.0, yaw))
-        # Outer dark frame rails (top/bottom bands + corner battens)
-        timber.add_box((cx, cy, z_bot + 0.04), (sx_c, sy_c, 0.08), rot_euler=(0.0, 0.0, yaw))
-        timber.add_box((cx, cy, z_bot + sz_c - 0.04), (sx_c, sy_c, 0.08), rot_euler=(0.0, 0.0, yaw))
-        # Diagonal reinforcement slat on +X face (approximate for slight yaw)
-        cos_y, sin_y = math.cos(yaw), math.sin(yaw)
-        face_dx = (sx_c * 0.5 - 0.01)
-        p_a = (cx + face_dx * cos_y - (-sy_c * 0.38) * sin_y, cy + face_dx * sin_y + (-sy_c * 0.38) * cos_y, z_bot + 0.08)
-        p_b = (cx + face_dx * cos_y - (sy_c * 0.38) * sin_y, cy + face_dx * sin_y + (sy_c * 0.38) * cos_y, z_bot + sz_c - 0.08)
-        timber.add_beam_between(p_a, p_b, width=0.045, height=0.055)
-        # Iron corner clasp accents
-        iron.add_box((cx, cy, z_bot + sz_c - 0.04), (sx_c + 0.015, sy_c + 0.015, 0.03), rot_euler=(0.0, 0.0, yaw))
-
-    add_crate(3.98, 3.68, 0.0, 0.62, 0.72, 0.48, yaw=0.03)
-    add_crate(3.94, 3.64, 0.48, 0.48, 0.54, 0.40, yaw=-0.24)
-
-    # --- 4) Leaning Wood-Framed Menu Board (倚墙木框水牌菜单) at (X=3.54, Y=2.30, Z=0.42..1.52) ---
-    mx, my, mz = 3.54, 2.30, 0.96
-    tilt_y = -0.14  # leans gently back toward the wall (-X)
-    mw, mh = 0.58, 1.06
-    # Outer walnut frame
-    timber.add_box((mx, my, mz), (0.06, mw + 0.08, mh + 0.08), rot_euler=(0.0, tilt_y, 0.0))
-    # Warm ivory menu face cleanly proud on +X side (>=0.012m clearance from walnut frame)
-    plaster.add_box((mx + 0.036, my, mz), (0.020, mw - 0.04, mh - 0.06), rot_euler=(0.0, tilt_y, 0.0))
-    # Vermilion header title bar + dark ink text-row relief blocks (>=0.014m proud of ivory face)
-    vermilion.add_box((mx + 0.054, my, mz + 0.34), (0.016, mw - 0.14, 0.10), rot_euler=(0.0, tilt_y, 0.0))
-    for row_idx in range(5):
-        rz_off = 0.16 - row_idx * 0.145
-        row_w = (mw - 0.18) * (0.92 if row_idx % 2 == 0 else 0.76)
-        # Offset slightly in X along the tilt slope so it sits cleanly on the ivory face
-        rx_off = 0.056 - rz_off * math.sin(tilt_y)
-        timber.add_box((mx + rx_off, my, mz + rz_off), (0.014, row_w, 0.042), rot_euler=(0.0, tilt_y, 0.0))
-    # Short rear support foot
-    timber.add_box((mx + 0.14, my - 0.24, 0.46), (0.18, 0.04, 0.08))
-    timber.add_box((mx + 0.14, my + 0.24, 0.46), (0.18, 0.04, 0.08))
-
-    # --- 5) Two 2F Balcony Corner Terracotta Potted Plants (二楼木栏杆角位红陶绿植) ---
-    def add_potted_plant(px, py, z_deck, tall_style=True):
-        pot_h = 0.32 if tall_style else 0.26
-        r_bot = 0.13 if tall_style else 0.16
-        r_top = 0.19 if tall_style else 0.21
-        # Terracotta body & flared lip
-        terracotta.add_tapered_cup((px, py, z_deck + pot_h * 0.5), r_bot=r_bot, r_top=r_top, depth=pot_h, segments=8)
-        terracotta.add_cylinder((px, py, z_deck + pot_h - 0.025), radius=r_top + 0.02, depth=0.055, segments=8)
-        # Soil disc
-        timber.add_cylinder((px, py, z_deck + pot_h - 0.03), radius=r_top - 0.02, depth=0.04, segments=8)
-        # Woody stems + stylized clustered wabi-sabi foliage crowns
-        if tall_style:
-            timber.add_beam_between((px, py, z_deck + pot_h - 0.02), (px - 0.04, py + 0.03, z_deck + pot_h + 0.36), width=0.04, height=0.04)
-            timber.add_beam_between((px, py, z_deck + pot_h + 0.10), (px + 0.10, py - 0.06, z_deck + pot_h + 0.32), width=0.03, height=0.03)
-            foliage.add_uv_sphere((px - 0.04, py + 0.03, z_deck + pot_h + 0.44), (0.20, 0.20, 0.16), segments=7, ring_count=4)
-            foliage.add_uv_sphere((px + 0.11, py - 0.07, z_deck + pot_h + 0.34), (0.15, 0.15, 0.12), segments=7, ring_count=4)
-            foliage.add_uv_sphere((px - 0.10, py - 0.08, z_deck + pot_h + 0.26), (0.14, 0.14, 0.11), segments=7, ring_count=4)
+# Core body: width 7.60m along Z (-3.80 .. +3.80), depth 6.40m along X (-3.20 .. +3.20)
+X_BACK = -3.20
+X_MID_W = -1.00
+X_SHOP_WALL = +2.05   # Ground floor deep arcade shopfront recessed wall (1.15m arcade porch)
+X_FRONT = +3.20       # Ground floor arcade column line
+X_GAL2 = +3.72        # 2nd floor cantilevered gallery outer edge (+0.52m cantilever)
+X_GAL3 = +3.88        # 3rd floor cantilevered gallery outer edge (+0.68m cantilever)
+
+Z_COLS = [-3.80, -1.90, 0.00, +1.90, +3.80]  # 4 structural bays x 1.90m = 7.60m width
+X_COLS = [X_BACK, X_MID_W, +1.10, X_FRONT]   # 3 structural spans = 6.40m depth
+
+Y_STILT_BOT = -3.60   # Modular stilt foundation down to Y = -3.60m
+Y_GROUND = 0.00
+Y_F2 = 3.20           # 2nd floor slab elevation
+Y_F3 = 6.00           # 3rd floor slab elevation
+Y_EAVE = 8.45         # Main roof eave spring height
+Y_RIDGE = 10.68       # Main roof ridge center (end finials ~10.82m)
+
+COL_R = 0.100         # Ø200mm exposed dark cedar columns
+
+
+# ---------------------------------------------------------------------------
+# 1. Downward Modular Stilt Foundation (吊脚楼架空木柱与穿枋, Y = -3.60..0.00m)
+# ---------------------------------------------------------------------------
+
+
+def build_stilt_foundation(mb: GodotMeshBuilder) -> None:
+    # Stepped granite ground-level foundation beam / base plinth slab (Y = -0.35..0.00m)
+    mb.add_box(X_BACK - 0.12, X_FRONT + 0.12, -0.35, 0.00, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone")
+    mb.add_box(X_BACK - 0.16, X_FRONT + 0.16, -0.45, -0.35, Z_COLS[0] - 0.16, Z_COLS[-1] + 0.16, "stone_dark")
+
+    # Rear retaining rubble-stone apron under back half so hillside embed feels solid
+    mb.add_box(X_BACK - 0.08, X_MID_W, Y_STILT_BOT, -0.45, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "stone_dark")
+
+    # Exposed circular cedar stilt columns (Ø220mm) across the column grid down to Y = -3.60m
+    for xi, xc in enumerate(X_COLS):
+        for zi, zc in enumerate(Z_COLS):
+            # Skip interior buried columns inside rear stone core
+            if xi == 0 and 0 < zi < len(Z_COLS) - 1:
+                continue
+            mb.add_cylinder((xc, Y_STILT_BOT + 0.18, zc), (xc, -0.35, zc), radius=0.11, segments=8, mat_key="cedar")
+            # Bottom carved stone footing pad (磉墩) at Y = -3.60..-3.42m
+            mb.add_box(xc - 0.20, xc + 0.20, Y_STILT_BOT, Y_STILT_BOT + 0.18, zc - 0.20, zc + 0.20, "stone")
+
+    # Mortised horizontal tie-beams (穿枋) at Y = -1.25m and Y = -2.45m
+    for ty in (-1.25, -2.45):
+        # Along Z (front & mid column lines)
+        for xc in (X_MID_W, +1.10, X_FRONT):
+            mb.add_box(xc - 0.065, xc + 0.065, ty - 0.09, ty + 0.09, Z_COLS[0] - 0.18, Z_COLS[-1] + 0.18, "cedar")
+        # Along X (all 5 truss bents)
+        for zc in Z_COLS:
+            mb.add_box(X_MID_W, X_FRONT + 0.18, ty - 0.09, ty + 0.09, zc - 0.065, zc + 0.065, "cedar")
+
+    # Diagonal timber scissor braces (剪刀撑) on outer bays for earthquake/hillside bracing
+    for z0, z1 in [(Z_COLS[0], Z_COLS[1]), (Z_COLS[-2], Z_COLS[-1])]:
+        mb.add_bar((X_FRONT, -2.45, z0), (X_FRONT, -1.25, z1), width=0.075, thick=0.09, mat_key="cedar")
+        mb.add_bar((X_FRONT, -1.25, z0), (X_FRONT, -2.45, z1), width=0.075, thick=0.09, mat_key="cedar")
+    for zc in (Z_COLS[0], Z_COLS[-1]):
+        mb.add_bar((+1.10, -2.45, zc), (X_FRONT, -1.25, zc), width=0.075, thick=0.09, mat_key="cedar")
+        mb.add_bar((+1.10, -1.25, zc), (X_FRONT, -2.45, zc), width=0.075, thick=0.09, mat_key="cedar")
+
+
+# ---------------------------------------------------------------------------
+# 2. Chuan-Dou Timber Frame (穿斗式木构架), Plinths (磉墩), Plaster & Shopfront
+# ---------------------------------------------------------------------------
+
+
+def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
+    # A. Ground-floor carved stone plinth bases (磉墩) + exposed Ø200mm cedar columns
+    for xc in X_COLS:
+        for zc in Z_COLS:
+            # Only outer perimeter columns need full exterior plinths & shafts (saves tris)
+            is_perim = (xc in (X_BACK, X_FRONT)) or (zc in (Z_COLS[0], Z_COLS[-1]))
+            if not is_perim:
+                continue
+            # Carved stepped stone plinth (磉墩): square base + octagonal drum
+            mb.add_box(xc - 0.18, xc + 0.18, Y_GROUND, Y_GROUND + 0.12, zc - 0.18, zc + 0.18, "stone")
+            mb.add_cylinder((xc, Y_GROUND + 0.12, zc), (xc, Y_GROUND + 0.30, zc), radius=0.145, radius2=0.12, segments=8, mat_key="stone")
+            # Continuous Ø200mm dark cedar column rising through all 3 stories to eave plate
+            mb.add_cylinder((xc, Y_GROUND + 0.28, zc), (xc, Y_EAVE, zc), radius=COL_R, segments=8, mat_key="cedar")
+
+    # B. Recessed whitewashed lime-plaster infill walls (白灰夹壁墙) + horizontal timber lacing (穿枋)
+    # Ground floor recessed shopfront core (X = -3.12 .. +2.05, Z = -3.72 .. +3.72)
+    mb.add_box(X_BACK + 0.06, X_SHOP_WALL, Y_GROUND + 0.45, Y_F2 - 0.06, Z_COLS[0] + 0.06, Z_COLS[-1] - 0.06, "plaster")
+    # Ground floor stone wainscot dado (勒脚) around back & side walls
+    mb.add_box(X_BACK + 0.02, X_SHOP_WALL + 0.04, Y_GROUND, Y_GROUND + 0.55, Z_COLS[0] + 0.02, Z_COLS[-1] - 0.02, "stone")
+
+    # 2nd & 3rd floor main wall enclosures (recessed slightly inside exterior columns so columns & 穿枋 stand proud!)
+    mb.add_box(X_BACK + 0.07, X_FRONT - 0.08, Y_F2 + 0.08, Y_F3 - 0.06, Z_COLS[0] + 0.07, Z_COLS[-1] - 0.07, "plaster")
+    mb.add_box(X_BACK + 0.07, X_FRONT - 0.08, Y_F3 + 0.08, Y_EAVE - 0.06, Z_COLS[0] + 0.07, Z_COLS[-1] - 0.07, "plaster")
+
+    # Exposed horizontal timber lacing (穿枋) & floor ring beams around all 4 facades
+    lacing_ys = [0.58, 2.25, Y_F2, 4.15, 5.15, Y_F3, 6.95, 7.80, Y_EAVE - 0.08]
+    for ly in lacing_ys:
+        beam_h = 0.16 if ly in (Y_F2, Y_F3, Y_EAVE - 0.08) else 0.10
+        # Back (-X) wall lacing
+        mb.add_box(X_BACK - 0.05, X_BACK + 0.09, ly - beam_h * 0.5, ly + beam_h * 0.5, Z_COLS[0] - 0.06, Z_COLS[-1] + 0.06, "cedar")
+        # Side (-Z and +Z) gable wall lacing
+        for zc in (Z_COLS[0], Z_COLS[-1]):
+            x_end = X_FRONT + 0.06 if ly >= Y_F2 else X_SHOP_WALL + 0.06
+            mb.add_box(X_BACK - 0.06, x_end, ly - beam_h * 0.5, ly + beam_h * 0.5, zc - 0.07, zc + 0.07, "cedar")
+        # Front (+X) wall lacing (above ground arcade)
+        if ly >= Y_F2:
+            mb.add_box(X_FRONT - 0.09, X_FRONT + 0.05, ly - beam_h * 0.5, ly + beam_h * 0.5, Z_COLS[0] - 0.06, Z_COLS[-1] + 0.06, "cedar")
+
+    # C. Deep Ground-Floor Arcade Shopfront (X = +2.05 .. +3.20) with Removable Plank Shutters (排门板)
+    # Stone arcade threshold step & interior timber floor
+    mb.add_box(X_SHOP_WALL, X_FRONT + 0.18, Y_GROUND, Y_GROUND + 0.14, Z_COLS[0] - 0.10, Z_COLS[-1] + 0.10, "stone")
+    # Overhead arcade lintel beam (额枋) & timber ceiling joists
+    mb.add_box(X_FRONT - 0.12, X_FRONT + 0.12, Y_F2 - 0.32, Y_F2 - 0.06, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "cedar")
+    mb.add_box(X_SHOP_WALL, X_FRONT, Y_F2 - 0.16, Y_F2, Z_COLS[0], Z_COLS[-1], "timber_warm")
+
+    # Removable wooden plank shutters (排门板) along the recessed shopfront wall (X = +2.05)
+    # Outer bays (bays 0 & 3) closed with slotted plank shutters; central 2 bays open welcoming tea-house entrance!
+    for bay_i in range(4):
+        zb0, zb1 = Z_COLS[bay_i] + 0.12, Z_COLS[bay_i + 1] - 0.12
+        # Top & bottom wooden shutter tracks (门槽)
+        mb.add_box(X_SHOP_WALL - 0.02, X_SHOP_WALL + 0.12, Y_GROUND + 0.14, Y_GROUND + 0.22, zb0, zb1, "cedar")
+        mb.add_box(X_SHOP_WALL - 0.02, X_SHOP_WALL + 0.12, Y_F2 - 0.58, Y_F2 - 0.46, zb0, zb1, "cedar")
+        # Transom lattice light above every bay (warm #FFDA93 glow)
+        mb.add_box(X_SHOP_WALL - 0.02, X_SHOP_WALL + 0.03, Y_F2 - 0.46, Y_F2 - 0.16, zb0 + 0.04, zb1 - 0.04, "warm_glow")
+        for k in range(5):
+            mz = zb0 + 0.06 + k * ((zb1 - zb0 - 0.12) / 4.0)
+            mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.07, Y_F2 - 0.46, Y_F2 - 0.16, mz - 0.018, mz + 0.018, "timber_warm")
+
+        if bay_i in (0, 3):
+            # 6 removable vertical plank shutters (排门板) slotted in track with horizontal battens
+            n_planks = 6
+            pw = (zb1 - zb0) / n_planks
+            for p in range(n_planks):
+                pz0 = zb0 + p * pw + 0.008
+                pz1 = zb0 + (p + 1) * pw - 0.008
+                mb.add_box(X_SHOP_WALL + 0.01, X_SHOP_WALL + 0.065, Y_GROUND + 0.22, Y_F2 - 0.58, pz0, pz1, "timber_warm")
+            for by in (0.65, 1.45, 2.25):
+                mb.add_box(X_SHOP_WALL + 0.055, X_SHOP_WALL + 0.095, by - 0.04, by + 0.04, zb0 + 0.04, zb1 - 0.04, "cedar")
         else:
-            timber.add_beam_between((px, py, z_deck + pot_h - 0.02), (px + 0.06, py + 0.04, z_deck + pot_h + 0.26), width=0.045, height=0.045)
-            foliage.add_uv_sphere((px + 0.08, py + 0.05, z_deck + pot_h + 0.32), (0.22, 0.19, 0.13), segments=7, ring_count=4)
-            foliage.add_uv_sphere((px - 0.09, py - 0.04, z_deck + pot_h + 0.24), (0.16, 0.16, 0.11), segments=7, ring_count=4)
+            # Open central tea-house bays: warm glowing interior screen + stacked removed shutter planks leaning aside + low tea counter
+            mb.add_box(X_SHOP_WALL - 0.12, X_SHOP_WALL - 0.04, Y_GROUND + 0.14, Y_F2 - 0.58, zb0, zb1, "warm_glow")
+            # Interior latticed shoji/paper screen mullions
+            for k in range(4):
+                mz = zb0 + 0.15 + k * ((zb1 - zb0 - 0.30) / 3.0)
+                mb.add_box(X_SHOP_WALL - 0.05, X_SHOP_WALL + 0.01, Y_GROUND + 0.14, Y_F2 - 0.58, mz - 0.02, mz + 0.02, "cedar")
+            for by in (0.95, 1.75):
+                mb.add_box(X_SHOP_WALL - 0.05, X_SHOP_WALL + 0.01, by - 0.02, by + 0.02, zb0, zb1, "cedar")
+            # Tea-house wooden counter bar in bay 1
+            if bay_i == 1:
+                mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.52, Y_GROUND + 0.14, Y_GROUND + 1.02, zb0 + 0.08, zb1 - 0.08, "cedar")
+                mb.add_box(X_SHOP_WALL, X_SHOP_WALL + 0.58, Y_GROUND + 1.02, Y_GROUND + 1.09, zb0 + 0.04, zb1 - 0.04, "timber_warm")
 
-    # Placed neatly inside 2F balcony corners (X=3.86, well inside bal2_x1=4.30m)
-    add_potted_plant(3.86, 4.26, 3.68, tall_style=True)
-    add_potted_plant(3.86, -4.08, 3.68, tall_style=False)
+    # D. Stepped Cantilevered Floor Beams (挑枋) & 2nd/3rd Floor Balustrade Corridors (美人靠)
+    for floor_y, gal_x, story_h in [(Y_F2, X_GAL2, 2.80), (Y_F3, X_GAL3, 2.45)]:
+        # Stepped cantilevered beams (挑枋) projecting out from each of the 5 truss bents
+        for zc in Z_COLS:
+            # Upper cantilevered floor beam
+            mb.add_box(X_FRONT - 0.30, gal_x + 0.12, floor_y - 0.18, floor_y, zc - 0.08, zc + 0.08, "cedar")
+            # Lower stepped bolster beam (托枋)
+            mb.add_box(X_FRONT - 0.15, gal_x - 0.18, floor_y - 0.34, floor_y - 0.18, zc - 0.075, zc + 0.075, "timber_warm")
+            # Outer gallery corner/bay wood posts rising to next eave
+            mb.add_cylinder((gal_x - 0.08, floor_y, zc), (gal_x - 0.08, floor_y + story_h, zc), radius=0.075, segments=8, mat_key="cedar")
 
+        # Gallery timber floor deck + fascia board
+        mb.add_box(X_FRONT - 0.08, gal_x, floor_y - 0.06, floor_y + 0.04, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "timber_warm")
+        mb.add_box(gal_x - 0.04, gal_x + 0.04, floor_y - 0.16, floor_y + 0.06, Z_COLS[0] - 0.10, Z_COLS[-1] + 0.10, "cedar")
 
+        # 美人靠 (Curved-back wooden bench balustrade) & carved balusters along +X gallery
+        y_seat = floor_y + 0.44
+        y_rail = floor_y + 1.06
+        for bay_i in range(4):
+            zb0, zb1 = Z_COLS[bay_i] + 0.08, Z_COLS[bay_i + 1] - 0.08
+            # Horizontal bench seat plank
+            mb.add_box(gal_x - 0.38, gal_x - 0.04, y_seat - 0.04, y_seat, zb0, zb1, "timber_warm")
+            # Slanted outward-leaning backrest rails (美人靠 signature silhouette!)
+            mb.add_bar((gal_x - 0.06, y_seat, zb0), (gal_x + 0.14, y_rail, zb0), width=0.055, thick=0.055, mat_key="cedar")
+            mb.add_bar((gal_x - 0.06, y_seat, zb1), (gal_x + 0.14, y_rail, zb1), width=0.055, thick=0.055, mat_key="cedar")
+            # Top curved handrail bar & mid backrest rail
+            mb.add_box(gal_x + 0.10, gal_x + 0.19, y_rail - 0.05, y_rail + 0.02, zb0 - 0.04, zb1 + 0.04, "cedar")
+            mb.add_box(gal_x + 0.01, gal_x + 0.08, y_seat + 0.28, y_seat + 0.34, zb0, zb1, "timber_warm")
+            # Carved vertical balusters (6 per bay)
+            for k in range(6):
+                bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
+                mb.add_bar((gal_x - 0.05, floor_y + 0.04, bz), (gal_x - 0.05, y_seat, bz), width=0.032, thick=0.032, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.04, y_seat, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
 
-def build_eave_queti_brackets(
-    timber: MeshCollector,
-    timber_light: MeshCollector,
-):
-    """
-    Round 9: Delicate deep-walnut Queti (雀替木托) diagonal & stepped corner brackets
-    at +X veranda and wall beam-column junctions (strictly inside X <= +4.35m).
-    """
-    def add_queti_pair(x_col, y_col, z_beam, span_y=0.34, drop_z=0.30, thick_x=0.075, dirs=(-1.0, 1.0)):
-        for dy_sign in dirs:
-            # Diagonal walnut brace (斜撑雀替)
-            p0 = (x_col, y_col + dy_sign * 0.05, z_beam - drop_z)
-            p1 = (x_col, y_col + dy_sign * span_y, z_beam - 0.04)
-            timber.add_beam_between(p0, p1, width=thick_x, height=0.075)
-            # Upper stepped carved shoulder block (雀替托木)
-            timber.add_box_minmax(
-                x_col - thick_x * 0.55, x_col + thick_x * 0.55,
-                min(y_col + dy_sign * 0.05, y_col + dy_sign * (span_y * 0.72)),
-                max(y_col + dy_sign * 0.05, y_col + dy_sign * (span_y * 0.72)),
-                z_beam - 0.13, z_beam - 0.02,
-            )
-            # Subtle lighter cedar inner scroll accent
-            timber_light.add_box_minmax(
-                x_col - thick_x * 0.38, x_col + thick_x * 0.38,
-                min(y_col + dy_sign * 0.06, y_col + dy_sign * (span_y * 0.42)),
-                max(y_col + dy_sign * 0.06, y_col + dy_sign * (span_y * 0.42)),
-                z_beam - drop_z * 0.68, z_beam - 0.12,
-            )
+        # Return end railings on -Z and +Z gallery ends
+        for z_end in (Z_COLS[0], Z_COLS[-1]):
+            mb.add_box(X_FRONT, gal_x, y_rail - 0.05, y_rail, z_end - 0.04, z_end + 0.04, "cedar")
+            mb.add_box(X_FRONT, gal_x, floor_y + 0.12, floor_y + 0.18, z_end - 0.035, z_end + 0.035, "cedar")
+            for k in range(3):
+                bx = X_FRONT + 0.14 + k * ((gal_x - X_FRONT - 0.28) / 2.0)
+                mb.add_box(bx - 0.018, bx + 0.018, floor_y + 0.18, y_rail - 0.05, z_end - 0.018, z_end + 0.018, "timber_warm")
 
-    # 3F +X veranda columns meeting 3F eave purlin (X = 3.98m, Z = 10.18m)
-    y_cols_3 = [-5.25, -3.24, -1.08, 1.08, 3.24, 5.25]
-    for i, yc in enumerate(y_cols_3):
-        dirs = (1.0,) if i == 0 else ((-1.0,) if i == len(y_cols_3) - 1 else (-1.0, 1.0))
-        add_queti_pair(3.98, yc, 10.18, span_y=0.34, drop_z=0.30, thick_x=0.072, dirs=dirs)
-
-    # 2F +X veranda columns meeting 2F pent-roof beam (X = 4.24m, Z = 6.68m)
-    y_cols_2 = [-3.45, -1.15, 1.15, 3.45, 4.62]
-    for i, yc in enumerate(y_cols_2):
-        dirs = (1.0,) if i == 0 else ((-1.0,) if i == len(y_cols_2) - 1 else (-1.0, 1.0))
-        add_queti_pair(4.24, yc, 6.68, span_y=0.34, drop_z=0.30, thick_x=0.075, dirs=dirs)
-
-    # 1F +X main wall posts meeting 2F ring beam (X = 3.16m, Z = 3.52m)
-    y_cols_1 = [-3.45, -1.15, 1.15, 3.45]
-    for yc in y_cols_1:
-        add_queti_pair(3.16, yc, 3.52, span_y=0.30, drop_z=0.26, thick_x=0.080, dirs=(-1.0, 1.0))
+    # E. Exposed Chuan-Dou Gable Trusses (穿斗山墙: king-post 中柱, side posts 瓜柱, 穿枋, & 悬鱼)
+    x_ridge = 0.15
+    for z_gable, out_s in [(Z_COLS[0], -1.0), (Z_COLS[-1], +1.0)]:
+        # Whitewashed gable triangle infill
+        pts_gable = [
+            (X_BACK + 0.07, Y_EAVE - 0.08),
+            (X_FRONT - 0.07, Y_EAVE - 0.08),
+            (x_ridge, Y_RIDGE - 0.12),
+        ]
+        mb.add_polygon_prism_z(pts_gable, z_gable - 0.08 if out_s > 0 else z_gable + 0.04,
+                               z_gable - 0.04 if out_s > 0 else z_gable + 0.08, "plaster")
+        # Exposed Chuan-Dou vertical king-post (中柱) & stepped side posts (瓜柱)
+        for px in (X_MID_W, x_ridge, +1.50):
+            t_roof = 1.0 - abs(px - x_ridge) / max(abs(X_FRONT - x_ridge), abs(X_BACK - x_ridge))
+            y_top = Y_EAVE + t_roof * (Y_RIDGE - Y_EAVE) - 0.10
+            mb.add_box(px - 0.065, px + 0.065, Y_EAVE - 0.10, y_top, z_gable - 0.07, z_gable + 0.07, "cedar")
+        # Horizontal gable 穿枋 tie-beam halfway up triangle
+        mb.add_box(X_MID_W - 0.65, +1.85, Y_EAVE + 0.90, Y_EAVE + 1.04, z_gable - 0.075, z_gable + 0.075, "cedar")
+        # Hanging carved gable pendant (悬鱼) under the gable apex!
+        z_fish = z_gable + out_s * 0.56
+        mb.add_box(x_ridge - 0.14, x_ridge + 0.14, Y_RIDGE - 0.95, Y_RIDGE - 0.25, z_fish - 0.035, z_fish + 0.035, "timber_warm")
+        mb.add_box(x_ridge - 0.22, x_ridge + 0.22, Y_RIDGE - 0.68, Y_RIDGE - 0.45, z_fish - 0.04, z_fish + 0.04, "brass")
 
 
 # ---------------------------------------------------------------------------
-# Main Entry
+# 3. Steep Pitched Double-Eave Roof (翘角飞檐 + 小青瓦 + 滴水)
 # ---------------------------------------------------------------------------
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    root_col = bpy.context.scene.collection
 
+
+def _build_curved_tile_slope(
+    mb: GodotMeshBuilder,
+    x_top: float,
+    y_top: float,
+    x_eave: float,
+    y_eave: float,
+    z0: float,
+    z1: float,
+    sag: float = 0.22,
+    corner_lift: float = 0.44,
+    tile_pitch: float = 0.28,
+    nu: int = 8,
+    nv: int = 12,
+) -> None:
+    """Build one concave curved Bayu roof slope with upturned flying corners, 小青瓦 ribs & 滴水 drip tiles."""
+    z_mid = 0.5 * (z0 + z1)
+    half_z = 0.5 * (z1 - z0)
+
+    def surf_pt(u: float, v: float) -> tuple[float, float, float]:
+        # u in [0, 1] from ridge (0) to eave (1); v in [0, 1] along Z from z0 to z1
+        z = z0 + v * (z1 - z0)
+        z_edge = abs(z - z_mid) / max(half_z, 1e-4)  # 0 at center, 1 at gable ends
+        # Flying corner sweep: lifts up sharply near eave (u->1) AND gable ends (z_edge->1)
+        flare_x = 0.22 * (u ** 2) * (max(0.0, z_edge - 0.65) / 0.35) ** 2
+        x = x_top + u * (x_eave - x_top) + (flare_x if x_eave > x_top else -flare_x)
+        # Concave 举折 roof sag + upturned flying eave corner lift
+        y_lin = y_top + u * (y_eave - y_top)
+        y_sag = -sag * math.sin(math.pi * u)
+        y_corner = corner_lift * (u ** 2.2) * (max(0.0, z_edge - 0.60) / 0.40) ** 2.0
+        # Slight upward curve at ridge ends too
+        y_ridge_lift = 0.14 * (1.0 - u) * (max(0.0, z_edge - 0.70) / 0.30) ** 2.0
+        return (x, y_lin + y_sag + y_corner + y_ridge_lift, z)
+
+    grid = [[surf_pt(i / nu, j / nv) for j in range(nv + 1)] for i in range(nu + 1)]
+    mb.add_curved_shell(grid, thickness=0.11, mat_key="clay_tile")
+
+    # Layered cylindrical grey clay tile ridges (小青瓦 筒瓦 ribs) + 滴水 drip tiles at eave
+    n_ribs = max(4, int((z1 - z0) / tile_pitch))
+    for k in range(n_ribs + 1):
+        v = k / n_ribs
+        # Follow slope in 4 crisp segments per rib
+        for seg in range(4):
+            p0 = surf_pt(seg / 4.0, v)
+            p1 = surf_pt((seg + 1) / 4.0, v)
+            mb.add_bar(
+                (p0[0], p0[1] + 0.025, p0[2]),
+                (p1[0], p1[1] + 0.025, p1[2]),
+                width=0.055, thick=0.048, mat_key="clay_ridge",
+            )
+        # 滴水 (drip tile tooth) & round eave end-cap (瓦当) at eave edge (u=1.0)
+        pe = surf_pt(1.0, v)
+        sign_x = 1.0 if x_eave > x_top else -1.0
+        mb.add_box(
+            pe[0] - 0.03, pe[0] + sign_x * 0.06,
+            pe[1] - 0.09, pe[1] + 0.03,
+            pe[2] - 0.045, pe[2] + 0.045,
+            "clay_ridge",
+        )
+
+
+def build_double_eave_roofs(mb: GodotMeshBuilder) -> None:
+    x_ridge = 0.15
+    z_eave0, z_eave1 = -4.48, +4.48
+
+    # 1. Main Steep Pitched Roof (Front +X slope & Rear -X slope) with upturned flying eaves (翘角飞檐)
+    _build_curved_tile_slope(
+        mb, x_top=x_ridge, y_top=Y_RIDGE, x_eave=+4.02, y_eave=Y_EAVE - 0.15,
+        z0=z_eave0, z1=z_eave1, sag=0.22, corner_lift=0.46, tile_pitch=0.30,
+    )
+    _build_curved_tile_slope(
+        mb, x_top=x_ridge, y_top=Y_RIDGE, x_eave=-3.82, y_eave=Y_EAVE - 0.15,
+        z0=z_eave0, z1=z_eave1, sag=0.22, corner_lift=0.46, tile_pitch=0.30,
+    )
+
+    # Main raised tiled ridge (正脊) + upturned gable ridge finials (翘吻)
+    n_r = 10
+    for s in range(n_r):
+        v0 = s / n_r
+        v1 = (s + 1) / n_r
+        z_a = z_eave0 + v0 * (z_eave1 - z_eave0)
+        z_b = z_eave0 + v1 * (z_eave1 - z_eave0)
+        ea = max(0.0, abs(z_a) / 4.48 - 0.70) / 0.30
+        eb = max(0.0, abs(z_b) / 4.48 - 0.70) / 0.30
+        ya = Y_RIDGE + 0.14 * (ea ** 2) + 0.08
+        yb = Y_RIDGE + 0.14 * (eb ** 2) + 0.08
+        mb.add_bar((x_ridge, ya, z_a), (x_ridge, yb, z_b), width=0.22, thick=0.22, mat_key="clay_ridge")
+    # Upturned dragon/scroll ridge end finials (max Y = ~10.82m!)
+    for z_end in (z_eave0 + 0.10, z_eave1 - 0.10):
+        mb.add_box(x_ridge - 0.12, x_ridge + 0.12, Y_RIDGE + 0.05, Y_RIDGE + 0.34, z_end - 0.14, z_end + 0.14, "clay_ridge")
+
+    # 2. Double-Eave Lower Skirts (下檐 above Ground Arcade & 腰檐 above 2nd Floor Gallery)
+    # Ground floor arcade eave skirt (Y = 3.72 -> 3.22, projecting to X = +4.00)
+    _build_curved_tile_slope(
+        mb, x_top=X_FRONT - 0.05, y_top=Y_F2 + 0.52, x_eave=+4.02, y_eave=Y_F2 - 0.02,
+        z0=-4.22, z1=+4.22, sag=0.08, corner_lift=0.22, tile_pitch=0.32, nu=4, nv=10,
+    )
+    # 2nd floor gallery eave skirt (Y = 6.45 -> 6.02, projecting to X = +4.04)
+    _build_curved_tile_slope(
+        mb, x_top=X_GAL2 - 0.15, y_top=Y_F3 + 0.44, x_eave=+4.05, y_eave=Y_F3 - 0.02,
+        z0=-4.22, z1=+4.22, sag=0.06, corner_lift=0.20, tile_pitch=0.32, nu=4, nv=10,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 4. Instanced Details: 冰裂纹 & 万字纹 Lattice Windows, 雀替 Brackets, Plaque & Lanterns
+# ---------------------------------------------------------------------------
+
+
+def build_instanced_details(
+    mb_static: GodotMeshBuilder,
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> list[bpy.types.Object]:
+    objs: list[bpy.types.Object] = []
+
+    # A. Instanced 冰裂纹 (Ice-Crackle) Lattice Window (local 1.32m wide Z x 1.38m tall Y)
+    mb_ice = GodotMeshBuilder("TimberInn_WindowIceCrackle_Mesh", mats)
+    w_hz, w_hy = 0.66, 0.69
+    # Outer frame + glowing #FFDA93 paper backing
+    mb_ice.add_box(-0.04, 0.04, -w_hy, -w_hy + 0.065, -w_hz, w_hz, "cedar")
+    mb_ice.add_box(-0.04, 0.04, w_hy - 0.065, w_hy, -w_hz, w_hz, "cedar")
+    mb_ice.add_box(-0.04, 0.04, -w_hy, w_hy, -w_hz, -w_hz + 0.065, "cedar")
+    mb_ice.add_box(-0.04, 0.04, -w_hy, w_hy, w_hz - 0.065, w_hz, "cedar")
+    mb_ice.add_box(-0.03, 0.00, -w_hy + 0.05, w_hy - 0.05, -w_hz + 0.05, w_hz - 0.05, "warm_glow")
+    # Authentic asymmetric 冰裂纹 polygonal ice-crackle mullion segments
+    ice_edges = [
+        ((-0.60, -0.15), (-0.18, +0.12)),
+        ((-0.18, +0.12), (+0.26, +0.28)),
+        ((+0.26, +0.28), (+0.60, +0.08)),
+        ((-0.18, +0.12), (-0.34, +0.62)),
+        ((-0.18, +0.12), (+0.05, -0.30)),
+        ((+0.05, -0.30), (-0.42, -0.62)),
+        ((+0.05, -0.30), (+0.48, -0.48)),
+        ((+0.48, -0.48), (+0.60, -0.62)),
+        ((+0.26, +0.28), (+0.14, +0.62)),
+        ((+0.26, +0.28), (+0.48, -0.48)),
+        ((-0.60, +0.34), (-0.28, +0.36)),
+        ((+0.05, -0.30), (-0.12, -0.62)),
+    ]
+    for (z0, y0), (z1, y1) in ice_edges:
+        mb_ice.add_bar((0.022, y0, z0), (0.022, y1, z1), width=0.024, thick=0.024, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
+    mesh_ice = mb_ice.to_mesh_data()
+
+    # B. Instanced 万字纹 (Wanzi / Key-Fret) Lattice Window (local 1.32m wide Z x 1.38m tall Y)
+    mb_wz = GodotMeshBuilder("TimberInn_WindowWanzi_Mesh", mats)
+    mb_wz.add_box(-0.04, 0.04, -w_hy, -w_hy + 0.065, -w_hz, w_hz, "cedar")
+    mb_wz.add_box(-0.04, 0.04, w_hy - 0.065, w_hy, -w_hz, w_hz, "cedar")
+    mb_wz.add_box(-0.04, 0.04, -w_hy, w_hy, -w_hz, -w_hz + 0.065, "cedar")
+    mb_wz.add_box(-0.04, 0.04, -w_hy, w_hy, w_hz - 0.065, w_hz, "cedar")
+    mb_wz.add_box(-0.03, 0.00, -w_hy + 0.05, w_hy - 0.05, -w_hz + 0.05, w_hz - 0.05, "warm_glow")
+    # Center cross + 4 corner interlocking key-fret (万字纹) arms
+    mb_wz.add_box(0.01, 0.035, -w_hy + 0.06, w_hy - 0.06, -0.016, 0.016, "timber_warm")
+    mb_wz.add_box(0.01, 0.035, -0.016, 0.016, -w_hz + 0.06, w_hz - 0.06, "timber_warm")
+    for sz in (-1.0, +1.0):
+        for sy in (-1.0, +1.0):
+            cz, cy = sz * 0.31, sy * 0.32
+            # Inner geometric key-fret box & hook bars
+            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy + 0.14, cz - 0.14, cz - 0.115, "timber_warm")
+            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy + 0.14, cz + 0.115, cz + 0.14, "timber_warm")
+            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy - 0.115, cz - 0.14, cz + 0.14, "timber_warm")
+            mb_wz.add_box(0.01, 0.035, cy + 0.115, cy + 0.14, cz - 0.14, cz + 0.14, "timber_warm")
+            # Connecting arm to outer frame
+            mb_wz.add_box(0.01, 0.035, cy - 0.015, cy + 0.015, cz + sz * 0.14, sz * (w_hz - 0.06), "timber_warm")
+            mb_wz.add_box(0.01, 0.035, cy + sy * 0.14, sy * (w_hy - 0.06), cz - 0.015, cz + 0.015, "timber_warm")
+    mesh_wz = mb_wz.to_mesh_data()
+
+    # Place alternating 冰裂纹 & 万字纹 windows across 2nd & 3rd floor front (+X) & rear (-X) bays
+    bay_centers_z = [-2.85, -0.95, +0.95, +2.85]
+    win_idx = 0
+    for fi, fy in enumerate([Y_F2 + 1.48, Y_F3 + 1.28]):
+        for bi, bz in enumerate(bay_centers_z):
+            use_ice = ((fi + bi) % 2 == 0)
+            w_mesh = mesh_ice if use_ice else mesh_wz
+            # Front facade (+X)
+            win_idx += 1
+            o_wf = bpy.data.objects.new(f"TimberInn_LatticeWin_{win_idx:02d}", w_mesh)
+            o_wf.location = g2b(X_FRONT - 0.06, fy, bz)
+            col.objects.link(o_wf)
+            objs.append(o_wf)
+            # Rear facade (-X) on outer bays
+            if bi in (0, 3):
+                win_idx += 1
+                o_wb = bpy.data.objects.new(f"TimberInn_LatticeWin_{win_idx:02d}", w_mesh)
+                o_wb.location = g2b(X_BACK + 0.06, fy, bz)
+                o_wb.rotation_euler = (0.0, 0.0, math.pi)
+                col.objects.link(o_wb)
+                objs.append(o_wb)
+
+    # C. Instanced Carved Wood Brackets (雀替) under arcade & gallery lintels
+    mb_qt = GodotMeshBuilder("TimberInn_QuetiBracket_Mesh", mats)
+    # Stepped carved cloud-scroll knee bracket (local origin at column-lintel corner, extending along +Z)
+    mb_qt.add_box(-0.045, 0.045, -0.10, 0.00, 0.00, 0.46, "timber_warm")
+    mb_qt.add_box(-0.040, 0.040, -0.22, -0.10, 0.00, 0.32, "timber_warm")
+    mb_qt.add_box(-0.035, 0.035, -0.34, -0.22, 0.00, 0.18, "timber_warm")
+    mb_qt.add_bar((0.0, -0.34, 0.04), (0.0, -0.04, 0.44), width=0.055, thick=0.055, mat_key="cedar", up_hint=(1.0, 0.0, 0.0))
+    mesh_qt = mb_qt.to_mesh_data()
+
+    qt_idx = 0
+    for qx, qy in [(X_FRONT, Y_F2 - 0.30), (X_GAL2 - 0.08, Y_F3 - 0.08), (X_GAL3 - 0.08, Y_EAVE - 0.14)]:
+        for ci, zc in enumerate(Z_COLS):
+            if ci < len(Z_COLS) - 1:
+                qt_idx += 1
+                o_q = bpy.data.objects.new(f"TimberInn_Queti_{qt_idx:02d}", mesh_qt)
+                o_q.location = g2b(qx, qy, zc + 0.08)
+                col.objects.link(o_q)
+                objs.append(o_q)
+            if ci > 0:
+                qt_idx += 1
+                o_q = bpy.data.objects.new(f"TimberInn_Queti_{qt_idx:02d}", mesh_qt)
+                o_q.location = g2b(qx, qy, zc - 0.08)
+                o_q.rotation_euler = (0.0, 0.0, math.pi)
+                col.objects.link(o_q)
+                objs.append(o_q)
+
+    # D. Hanging Carved Wooden Plaques (茶栈横匾 & 竖匾)
+    # Horizontal main shopfront plaque centered above ground arcade (X=+3.32, Y=2.82, Z=0.0)
+    mb_static.add_box(X_FRONT + 0.08, X_FRONT + 0.18, Y_F2 - 0.68, Y_F2 - 0.14, -1.15, +1.15, "lacquer")
+    # Carved brass/gold outer frame molding
+    mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.70, Y_F2 - 0.64, -1.18, +1.18, "brass")
+    mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.18, Y_F2 - 0.12, -1.18, +1.18, "brass")
+    mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.70, Y_F2 - 0.12, -1.18, -1.12, "brass")
+    mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.70, Y_F2 - 0.12, +1.12, +1.18, "brass")
+    # Stylized carved gold relief calligraphy glyph blocks (4 characters)
+    for cz in (-0.72, -0.24, +0.24, +0.72):
+        mb_static.add_box(X_FRONT + 0.18, X_FRONT + 0.205, Y_F2 - 0.54, Y_F2 - 0.28, cz - 0.11, cz + 0.11, "brass")
+    # Vertical hanging signboard suspended from 2nd floor corner bracket (Z = +3.92)
+    mb_static.add_box(X_GAL2 - 0.06, X_GAL2 + 0.34, Y_F3 - 0.28, Y_F3 - 0.20, Z_COLS[-1] + 0.02, Z_COLS[-1] + 0.10, "cedar")
+    mb_static.add_box(X_GAL2 + 0.10, X_GAL2 + 0.22, Y_F2 + 0.75, Y_F3 - 0.28, Z_COLS[-1] + 0.02, Z_COLS[-1] + 0.10, "lacquer")
+    mb_static.add_box(X_GAL2 + 0.09, X_GAL2 + 0.23, Y_F2 + 0.72, Y_F2 + 0.78, Z_COLS[-1] + 0.01, Z_COLS[-1] + 0.11, "brass")
+    mb_static.add_box(X_GAL2 + 0.09, X_GAL2 + 0.23, Y_F3 - 0.31, Y_F3 - 0.25, Z_COLS[-1] + 0.01, Z_COLS[-1] + 0.11, "brass")
+
+    # E. Instanced Silk/Paper Lanterns (#FFDA93 Emissive Glow)
+    mb_lan = GodotMeshBuilder("TimberInn_Lantern_Mesh", mats)
+    # Local origin at suspension hook (top)
+    mb_lan.add_cylinder((0.0, 0.0, 0.0), (0.0, -0.22, 0.0), radius=0.010, segments=6, mat_key="cedar")
+    mb_lan.add_cylinder((0.0, -0.20, 0.0), (0.0, -0.26, 0.0), radius=0.09, segments=10, mat_key="brass")
+    mb_lan.add_sphere((0.0, -0.46, 0.0), radii=(0.18, 0.22, 0.18), mat_key="warm_glow", u_segs=10, v_segs=6)
+    # Equatorial vermilion silk band & bottom brass cap + tassel
+    mb_lan.add_cylinder((0.0, -0.48, 0.0), (0.0, -0.44, 0.0), radius=0.186, segments=10, mat_key="vermilion")
+    mb_lan.add_cylinder((0.0, -0.66, 0.0), (0.0, -0.71, 0.0), radius=0.085, segments=10, mat_key="brass")
+    mb_lan.add_cylinder((0.0, -0.71, 0.0), (0.0, -0.94, 0.0), radius=0.025, radius2=0.008, segments=6, mat_key="vermilion")
+    mesh_lan = mb_lan.to_mesh_data()
+
+    lantern_positions = [
+        (X_FRONT + 0.42, Y_F2 - 0.02, -1.90),
+        (X_FRONT + 0.42, Y_F2 - 0.02, +1.90),
+        (X_GAL2 + 0.22, Y_F3 - 0.02, -3.70),
+        (X_GAL2 + 0.22, Y_F3 - 0.02, +3.70),
+        (X_GAL3 + 0.12, Y_EAVE - 0.12, -1.90),
+        (X_GAL3 + 0.12, Y_EAVE - 0.12, +1.90),
+    ]
+    for idx, pos in enumerate(lantern_positions):
+        o_l = bpy.data.objects.new(f"TimberInn_Lantern_{idx+1:02d}", mesh_lan)
+        o_l.location = g2b(*pos)
+        col.objects.link(o_l)
+        objs.append(o_l)
+
+    return objs
+
+
+# ---------------------------------------------------------------------------
+# 5. Clean Exterior Bounding Collider (-colonly)
+# ---------------------------------------------------------------------------
+
+
+def build_exterior_collider(
+    mats: dict[str, bpy.types.Material],
+    col: bpy.types.Collection,
+) -> bpy.types.Object:
+    mb_col = GodotMeshBuilder("TimberInn_Exterior-colonly", mats)
+    # Main 3-story building envelope (ground arcade recessed cleanly so player walks right beside columns)
+    mb_col.add_box(X_BACK - 0.12, X_FRONT + 0.12, Y_STILT_BOT, Y_F2, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone_dark")
+    mb_col.add_box(X_BACK - 0.12, X_GAL3 + 0.15, Y_F2, Y_EAVE, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone_dark")
+    # Pitched roof prism envelope
+    pts_roof = [
+        (X_BACK - 0.45, Y_EAVE),
+        (X_GAL3 + 0.18, Y_EAVE),
+        (0.15, Y_RIDGE + 0.16),
+    ]
+    mb_col.add_polygon_prism_z(pts_roof, -4.35, +4.35, "stone_dark")
+    return mb_col.finalize_object(col)
+
+
+# ---------------------------------------------------------------------------
+# Main Build, Export & Verification
+# ---------------------------------------------------------------------------
+
+
+def main() -> None:
+    clear_scene()
     mats = create_materials()
+    col = bpy.context.scene.collection
 
-    collectors = {
-        "StonePlinth": MeshCollector("TimberInn_StonePlinth", mats["stone"]),
-        "StoneTrim": MeshCollector("TimberInn_StoneTrim", mats["dark_stone"]),
-        "PlasterWalls": MeshCollector("TimberInn_PlasterWalls", mats["plaster"]),
-        "TimberFrame": MeshCollector("TimberInn_TimberFrame", mats["timber"]),
-        "TimberWeathered": MeshCollector("TimberInn_TimberWeathered", mats["timber_weathered"]),
-        "TimberLight": MeshCollector("TimberInn_TimberLight", mats["timber_light"]),
-        "LacquerWood": MeshCollector("TimberInn_LacquerWood", mats["lacquer"]),
-        "RoofTiles": MeshCollector("TimberInn_RoofTiles", mats["tile"]),
-        "TileWeathered": MeshCollector("TimberInn_TileWeathered", mats["tile_weathered"]),
-        "RoofRidges": MeshCollector("TimberInn_RoofRidges", mats["tile_ridge"]),
-        "BrassTrim": MeshCollector("TimberInn_BrassTrim", mats["brass"]),
-        "AgedBronze": MeshCollector("TimberInn_AgedBronze", mats["bronze"]),
-        "IronHardware": MeshCollector("TimberInn_IronHardware", mats["iron"]),
-        "VermilionTassels": MeshCollector("TimberInn_VermilionTassels", mats["vermilion"]),
-        "OxidizedCopper": MeshCollector("TimberInn_OxidizedCopper", mats["copper"]),
-        "TerracottaPots": MeshCollector("TimberInn_TerracottaPots", mats["terracotta"]),
-        "BalconyFoliage": MeshCollector("TimberInn_BalconyFoliage", mats["foliage"]),
-        "WindowGlow": MeshCollector("TimberInn_WindowGlow", mats["window_glow"]),
-        "LanternAmber": MeshCollector("TimberInn_LanternAmber", mats["lantern_amber"]),
-        "LanternRed": MeshCollector("TimberInn_LanternRed", mats["lantern_red"]),
-    }
+    mb_arch = GodotMeshBuilder("TimberInn_ChuanDouArchitecture", mats)
+    build_stilt_foundation(mb_arch)
+    build_chuandou_frame_and_walls(mb_arch)
+    build_double_eave_roofs(mb_arch)
 
-    build_stone_plinth(collectors["StonePlinth"], collectors["StoneTrim"])
-    build_core_walls_and_timber_frame(
-        collectors["PlasterWalls"],
-        collectors["TimberFrame"],
-        collectors["TimberWeathered"],
-        collectors["TimberLight"],
-    )
-    build_all_windows(
-        collectors["TimberFrame"], collectors["TimberLight"], collectors["WindowGlow"]
-    )
-    build_balconies_and_exterior_stairs(
-        collectors["TimberFrame"], collectors["TimberLight"], collectors["BrassTrim"]
-    )
-    build_curved_multi_eave_roofs(
-        collectors["RoofTiles"],
-        collectors["TileWeathered"],
-        collectors["RoofRidges"],
-        collectors["TimberFrame"],
-        collectors["TimberLight"],
-        collectors["BrassTrim"],
-    )
-    build_hanging_lanterns(
-        collectors["LanternAmber"],
-        collectors["LanternRed"],
-        collectors["LacquerWood"],
-        collectors["IronHardware"],
-        collectors["BrassTrim"],
-        collectors["VermilionTassels"],
-    )
-    build_vertical_signboards(
-        collectors["TimberFrame"],
-        collectors["BrassTrim"],
-        collectors["IronHardware"],
-    )
-    build_copper_downspouts_and_rain_chains(
-        collectors["OxidizedCopper"],
-        collectors["AgedBronze"],
-        collectors["IronHardware"],
-        collectors["StonePlinth"],
-        collectors["StoneTrim"],
-    )
-    build_porch_lived_in_props(
-        collectors["TimberFrame"],
-        collectors["TimberLight"],
-        collectors["PlasterWalls"],
-        collectors["BrassTrim"],
-        collectors["IronHardware"],
-        collectors["VermilionTassels"],
-        collectors["TerracottaPots"],
-        collectors["BalconyFoliage"],
-    )
-    build_eave_queti_brackets(
-        collectors["TimberFrame"],
-        collectors["TimberLight"],
-    )
+    inst_objs = build_instanced_details(mb_arch, mats, col)
+    obj_arch = mb_arch.finalize_object(col)
+    obj_col = build_exterior_collider(mats, col)
 
-    objs = [c.finalize(root_col) for c in collectors.values()]
-
+    # Round 4 Draw-Call Consolidation: merge all visual meshes into one static object
+    # (TimberInn_Visual) so glTF emits <= 12 primitive batches (1 per material) while
+    # keeping TimberInn_Exterior-colonly as a separate collider object.
     bpy.context.view_layer.update()
-    total_verts = 0
-    total_faces = 0
-    total_tris = 0
-    min_co = Vector((1e9, 1e9, 1e9))
-    max_co = Vector((-1e9, -1e9, -1e9))
+    for o in inst_objs:
+        if o.data.users > 1:
+            o.data = o.data.copy()
 
-    for obj in objs:
-        obj.location = (0.0, 0.0, 0.0)
-        obj.rotation_euler = (0.0, 0.0, 0.0)
-        obj.scale = (1.0, 1.0, 1.0)
-        me = obj.data
-        total_verts += len(me.vertices)
-        total_faces += len(me.polygons)
-        for p in me.polygons:
-            total_tris += max(1, len(p.vertices) - 2)
-        for v in me.vertices:
-            co = v.co
-            min_co.x = min(min_co.x, co.x)
-            min_co.y = min(min_co.y, co.y)
-            min_co.z = min(min_co.z, co.z)
-            max_co.x = max(max_co.x, co.x)
-            max_co.y = max(max_co.y, co.y)
-            max_co.z = max(max_co.z, co.z)
-        assert len(me.uv_layers) == 1, f"{obj.name}: expected 1 UV layer, got {len(me.uv_layers)}"
-        assert len(me.materials) == 1 and me.materials[0] is not None, f"{obj.name}: invalid material slots"
+    bpy.ops.object.select_all(action="DESELECT")
+    obj_arch.select_set(True)
+    for o in inst_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obj_arch
+    bpy.ops.object.join()
 
-    # Hard verification gates (Blender Z == Godot Y after export_yup=True)
-    assert max_co.x <= MAX_X_LIMIT, f"CLIPPING VIOLATION: max_x={max_co.x:.4f} > {MAX_X_LIMIT}"
-    assert min_co.z <= -1.75, f"SKIRT VIOLATION: min_z(Godot min_y)={min_co.z:.4f} > -1.75"
+    obj_arch.name = "TimberInn_Visual"
+    obj_arch.data.name = "TimberInn_Visual"
+    bpy.ops.object.select_all(action="DESELECT")
+    obj_arch.select_set(True)
+    bpy.context.view_layer.objects.active = obj_arch
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    # Clean up orphaned mesh datablocks from pre-join instanced meshes
+    for m in list(bpy.data.meshes):
+        if m.users == 0:
+            bpy.data.meshes.remove(m)
+
+    all_objs = [obj_arch, obj_col]
+
+    # Purge unused materials
+    used_mats = {m for o in all_objs for m in o.data.materials if m is not None}
+    for m in list(bpy.data.materials):
+        if m not in used_mats:
+            bpy.data.materials.remove(m)
+
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     bpy.ops.export_scene.gltf(
-        filepath=OUT_PATH,
+        filepath=OUTPUT_PATH,
         export_format="GLB",
         export_yup=True,
         export_apply=True,
@@ -1340,18 +893,44 @@ def main():
         export_materials="EXPORT",
     )
 
-    size_bytes = os.path.getsize(OUT_PATH)
-    assert size_bytes < MAX_FILE_BYTES, f"SIZE VIOLATION: {size_bytes} bytes >= {MAX_FILE_BYTES}"
+    # Mandatory Verification
+    total_tris = 0
+    unique_tris = 0
+    min_g = [1e9, 1e9, 1e9]
+    max_g = [-1e9, -1e9, -1e9]
+    seen_meshes = set()
+    for o in all_objs:
+        mesh = o.data
+        mesh.calc_loop_triangles()
+        t = len(mesh.loop_triangles)
+        total_tris += t
+        if mesh not in seen_meshes:
+            unique_tris += t
+            seen_meshes.add(mesh)
+        mw = o.matrix_world
+        for v in mesh.vertices:
+            w = mw @ v.co
+            gx, gy, gz = w.x, w.z, -w.y
+            min_g[0], max_g[0] = min(min_g[0], gx), max(max_g[0], gx)
+            min_g[1], max_g[1] = min(min_g[1], gy), max(max_g[1], gy)
+            min_g[2], max_g[2] = min(min_g[2], gz), max(max_g[2], gz)
 
-    print("=== TimberInn.glb Round 12 Export Summary ===")
-    print(f"Output:         {OUT_PATH}")
-    print(f"Nodes/Meshes:   {len(objs)} | Materials: {len(bpy.data.materials)} | UV+Clean: PASS")
-    print(f"Vertices:       {total_verts}")
-    print(f"Faces:          {total_faces} (Tris: {total_tris})")
-    print(f"Blender BBox:   X[{min_co.x:.3f}, {max_co.x:.3f}] Y[{min_co.y:.3f}, {max_co.y:.3f}] Z[{min_co.z:.3f}, {max_co.z:.3f}]")
-    print(f"Godot Y-Up BBox: X[{min_co.x:.3f}, {max_co.x:.3f}] Y[{min_co.z:.3f}, {max_co.z:.3f}] Z[{-max_co.y:.3f}, {-min_co.y:.3f}]")
-    print(f"Gates:          max_x={max_co.x:.3f}m <= +{MAX_X_LIMIT:.2f}m [PASS] | min_y={min_co.z:.3f}m <= -1.75m [PASS]")
-    print(f"Size:           {size_bytes} bytes ({size_bytes / 1024.0:.1f} KB / {size_bytes / (1024.0 * 1024.0):.2f} MB) [Gate < 1.85 MB: PASS]")
+    file_size = os.path.getsize(OUTPUT_PATH)
+    print("=== TimberInn.glb Chongqing Historical Upgrade Verification ===")
+    print(f"Output:           {OUTPUT_PATH}")
+    print(f"File Size:        {file_size:,} bytes ({file_size / 1024.0:.2f} KB | {file_size / (1024.0 * 1024.0):.3f} MB)")
+    print(f"Triangles:        {total_tris:,} instanced ({unique_tris:,} unique across {len(seen_meshes)} meshes)")
+    print(f"Materials:        {len(used_mats)} (limit <= 12)")
+    print(f"Godot BBox X:     [{min_g[0]:.3f}, {max_g[0]:.3f}] (depth {max_g[0] - min_g[0]:.2f}m)")
+    print(f"Godot BBox Y:     [{min_g[1]:.3f}, {max_g[1]:.3f}] (stilt {min_g[1]:.2f}m .. ridge {max_g[1]:.2f}m)")
+    print(f"Godot BBox Z:     [{min_g[2]:.3f}, {max_g[2]:.3f}] (width {max_g[2] - min_g[2]:.2f}m)")
+
+    assert os.path.exists(OUTPUT_PATH), "TimberInn.glb missing!"
+    assert file_size < MAX_FILE_BYTES, f"TimberInn.glb exceeds 1.6 MB: {file_size}"
+    assert len(used_mats) <= 12, f"Too many materials: {len(used_mats)} > 12"
+    assert min_g[1] <= -3.59, f"Stilt foundation did not reach Y=-3.6m: {min_g[1]}"
+    assert max_g[0] <= 4.85, f"Front overhang exceeds +4.85m alley clearance: {max_g[0]}"
+    print("ALL VERIFICATION ASSERTIONS PASSED.")
 
 
 if __name__ == "__main__":

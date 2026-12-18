@@ -1,25 +1,33 @@
 """
-Blender 5.3.0 Procedural Modeling Script — Round 12
-Asset: Stepped Alley & Que'er's Window Ledge (SteppedAlleyKit.glb)
+Blender 5.3.0 Procedural Modeling Script — Round 2 / Worker 7 (R2-2)
+Asset: S1 Chongqing Historical Stepped Alley (SteppedAlleyKit.glb)
 Repo:  /home/spark/dual_ontology_world_reconstruct_2
-Spec:  tools/prologue_modeling/SCENE_SPEC.md
+Spec:  SCENE_SPEC_CHONGQING_HISTORICAL.md (十八梯 / 山城巷 1890-1920)
 
-Round 6 Upgrades (3C Walkability & Zero-Floating Audit):
-  1. Hard 3C stair & walkway assertions (PlayerFeelProfile.gd: stair_max_height=0.38m;
-     safe rise <= 0.25m, tread run >= 0.40m, clear width >= 3.40m).
-  2. Anti-snagging continuous sub-treads & sub-slabs (max seam relief <= 8mm,
-     seamless risers, zero toe-catching gaps).
-  3. Top Crest Landing extended seamlessly to Y=42.2m (Godot Z=-42.2m) to bridge
-     cleanly into ArchwayGate.glb with solid closed foundation down to Z=-0.45m.
-  4. Zero-floating precision seating for Que'er's ledge props (pot, wax-sealed
-     envelope, brass key resting accurately across envelope corner onto stone sill)
-     and all 6 instanced gas street lamp bases seated flush on parapet/pier caps.
-  5. Outward normal, UV, transform, and < 1.9 MB GLB verification assertions.
+Exact S1 Coordinate Contract (Baked in Godot World Coordinates, origin (0,0,0)):
+  - Export uses export_yup=True: Blender (bx, by, bz) -> Godot (bx, bz, -by)
+  - Runs (0, 0.0, -2.0) -> (0, 3.0, -26.0): 24.0m along -Z, +3.000m climb.
+  - Clear walkable width: 3.60m (X = -1.80 .. +1.80) between stone curbing.
+  - Exact key elevations:
+      Z = -2.0  -> Y = 0.000m (Start landing; spawn & airship gaze-up spot)
+      Z = -8.0  -> Y = 0.750m (S3 OverpassBridge at Y=6.6..7.2m -> >=5.41m headroom)
+      Z = -26.0 -> Y = 3.000m (Top crest landing meeting S2 TimberInn turn)
+  - 20 hand-chiseled bluestone steps (150mm rise x 340mm run = 3.000m climb,
+    split 5 + 7 + 8), side 220mm stone drainage gutters (明沟) with slotted
+    cast-iron grates, stepped ashlar plinth walls (石坎), recessed shopfront
+    thresholds with timber lintels, Que'er's carved bluestone window sill,
+    forged-iron wall lantern brackets (#FFDA93), stone mooring rings, and
+    drainage spouts.
+  - Overhead sky corridor above Z = -2..-14 strictly open for unobstructed
+    sightline from (0, 1.65, -2.5) up to airship P0 (-2.5, 27.5, -24.0).
+  - Smooth -colonly colliders: continuous ramp walkway + flanking curb/wall barriers.
+  - Budget: < 1.6 MB GLB, <= 12 PBR materials, zero inverted normals.
 """
 
+import json
 import math
 import os
-import random
+import struct
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
@@ -27,16 +35,97 @@ from mathutils import Matrix, Vector
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
 OUTPUT_GLB = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "SteppedAlleyKit.glb")
 
-# 3C Walkability Hard Constants
-MAX_SAFE_STEP_RISE = 0.25
-MIN_SAFE_TREAD_RUN = 0.40
-MIN_CLEAR_WIDTH = 3.40
-HANDRAIL_PROTRUSION_EACH_SIDE = 0.105
-MAX_GLB_BYTES = int(1.85 * 1024 * 1024)
+# ---------------------------------------------------------------------------
+# Master S1 Geometry Constants (Godot World Coords: +X Right, +Y Up, -Z Fwd)
+# ---------------------------------------------------------------------------
+
+Z_START = -2.0
+Z_END = -26.0
+Y_START = 0.0
+Y_END = 3.0
+
+CLEAR_HALF_W = 1.80        # 3.60m clear walkable width (X = -1.80 .. +1.80)
+GUTTER_W = 0.220           # 220mm side stone drainage gutters (明沟)
+GUTTER_OUTER_X = CLEAR_HALF_W + GUTTER_W  # 2.02m
+CURB_OUTER_X = 2.20        # Low stepped retaining curb (石坎)
+WALL_OUTER_X = 2.75        # Flanking ashlar plinth wall outer back
+
+RISER_H = 0.150            # 150mm rise
+TREAD_D = 0.340            # 340mm run -> atan(0.15/0.34) = 23.806 deg
+RAMP_ANGLE_DEG = math.degrees(math.atan2(RISER_H, TREAD_D))
+
+# Longitudinal profile along -Z (24.0m total, 20 risers = +3.000m climb):
+#   Start Landing   : -2.00  .. -5.60  (3.60m, Y = 0.000)
+#   Flight 1 (5)    : -5.60  .. -7.30  (1.70m, Y = 0.000 -> 0.750)
+#   Bridge Landing  : -7.30  .. -10.50 (3.20m, Y = 0.750; exact Y=0.75 at Z=-8.0)
+#   Flight 2 (7)    : -10.50 .. -12.88 (2.38m, Y = 0.750 -> 1.800)
+#   Mid Window Land : -12.88 .. -18.08 (5.20m, Y = 1.800; Que'er's ledge @ Z=-15.48)
+#   Flight 3 (8)    : -18.08 .. -20.80 (2.72m, Y = 1.800 -> 3.000)
+#   Top Crest Land  : -20.80 .. -26.00 (5.20m, Y = 3.000)
+FLIGHTS = [
+    ("Flight1", -5.60,  -7.30,  0.00, 0.75, 5),
+    ("Flight2", -10.50, -12.88, 0.75, 1.80, 7),
+    ("Flight3", -18.08, -20.80, 1.80, 3.00, 8),
+]
+
+PROFILE_SEGS = [
+    # (z0, z1, y0, y1, is_ramp)
+    (-2.00,  -5.60,  0.00, 0.00, False),
+    (-5.60,  -7.30,  0.00, 0.75, True),
+    (-7.30,  -10.50, 0.75, 0.75, False),
+    (-10.50, -12.88, 0.75, 1.80, True),
+    (-12.88, -18.08, 1.80, 1.80, False),
+    (-18.08, -20.80, 1.80, 3.00, True),
+    (-20.80, -26.00, 3.00, 3.00, False),
+]
+
+# Smooth monotonic collider profile (max slope 0.30 -> <= 0.15m per 0.5m step,
+# exact Y=0.000 @ Z=-2.0, Y=0.750 @ Z=-8.0, Y=1.800 @ Z=-15.48, Y=3.000 @ Z=-26.0)
+COLLIDER_WALK_PTS = [
+    (-2.00,  0.000),
+    (-4.90,  0.000),
+    (-7.40,  0.750),   # 0.75 / 2.50 = 0.300 slope
+    (-10.20, 0.750),   # flat bridge landing (Z=-8.0 -> exact Y=0.750m)
+    (-13.70, 1.800),   # 1.05 / 3.50 = 0.300 slope
+    (-17.40, 1.800),   # flat mid window landing (Que'er's ledge @ Z=-15.48)
+    (-21.40, 3.000),   # 1.20 / 4.00 = 0.300 slope
+    (-26.00, 3.000),   # flat top crest landing & S1->S2 west exit
+]
+
+WEST_EXIT_Z_START = -23.00  # Wide unobstructed west opening for Z in [-26.2, -23.0]
+
+MAX_GLB_BYTES = int(1.6 * 1024 * 1024)  # Strictly < 1.6 MB
+MAX_MATERIALS = 12
 
 
 # ---------------------------------------------------------------------------
-# Helpers: Colors, Materials, BMesh Primitives, Box-Projected UVs
+# Coordinate & Profile Helpers
+# ---------------------------------------------------------------------------
+
+def to_bl(gx: float, gy: float, gz: float) -> Vector:
+    """Convert Godot world (X, Y, Z) to Blender (X, -Z, Y) for export_yup=True."""
+    return Vector((gx, -gz, gy))
+
+
+def alley_y(gz: float) -> float:
+    """Continuous walkway top surface elevation Y(Z) in Godot world space."""
+    if gz >= -5.60:
+        return 0.00
+    if gz >= -7.30:
+        return 0.00 + ((-5.60 - gz) / 1.70) * 0.75
+    if gz >= -10.50:
+        return 0.75
+    if gz >= -12.88:
+        return 0.75 + ((-10.50 - gz) / 2.38) * 1.05
+    if gz >= -18.08:
+        return 1.80
+    if gz >= -20.80:
+        return 1.80 + ((-18.08 - gz) / 2.72) * 1.20
+    return 3.00
+
+
+# ---------------------------------------------------------------------------
+# Materials (11 Clean PBR Materials <= 12)
 # ---------------------------------------------------------------------------
 
 def srgb_to_linear(hex_str: str):
@@ -69,109 +158,29 @@ def make_material(
 
 
 def create_palette():
-    return {
-        # Rough-hewn vertical ashlar masonry (matte Roughness 0.90)
-        "stone_main": make_material("Mat_AshlarStone", "#A8A094", roughness=0.90, metallic=0.0),
-        "stone_coping": make_material("Mat_CopingStone", "#C2B9AA", roughness=0.84, metallic=0.0),
-        "stone_cool": make_material("Mat_AshlarStoneCool", "#9A9287", roughness=0.90, metallic=0.0),
-        "stone_dark": make_material("Mat_MortarDarkStone", "#6E685F", roughness=0.90, metallic=0.0),
-        # Hand-worn window sill & foot-worn stair tread bluestone (subtle satin sheen Roughness 0.70)
-        "stone_tread_main": make_material("Mat_WornBluestoneTread", "#A8A094", roughness=0.70, metallic=0.0),
-        "stone_tread_cool": make_material("Mat_WornBluestoneCool", "#9A9287", roughness=0.70, metallic=0.0),
-        "stone_sill_worn": make_material("Mat_WornWindowSillStone", "#C2B9AA", roughness=0.70, metallic=0.0),
-
-        "plaster": make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86, metallic=0.0),
-        "plaster_warm_bounce": make_material(
-            "Mat_InteriorWarmReflect",
-            "#DFC9A4",
-            roughness=0.82,
-            metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.65,
+    pal = {
+        "bluestone":   make_material("Mat_BluestoneTread", "#8B9194", roughness=0.72),
+        "ashlar":      make_material("Mat_AshlarStone", "#B4ABA0", roughness=0.90),
+        "stone_dark":  make_material("Mat_DarkStoneCurb", "#777067", roughness=0.90),
+        "plaster":     make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86),
+        "timber_dark": make_material("Mat_DarkCedar", "#4A2E1E", roughness=0.74),
+        "timber_beam": make_material("Mat_LightTimber", "#6B442A", roughness=0.68),
+        "teal_wood":   make_material("Mat_TealShutter", "#4C7A72", roughness=0.52, metallic=0.16),
+        "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.45, metallic=0.75),
+        "brass":       make_material("Mat_BrassTrim", "#CBA45C", roughness=0.32, metallic=0.85),
+        "drain_void":  make_material("Mat_DrainVoid", "#181A1C", roughness=0.95),
+        "warm_glow":   make_material(
+            "Mat_WarmEmissive", "#FFDA93", roughness=0.26, metallic=0.0,
+            emission_hex="#FFDA93", emission_strength=3.0,
         ),
-        "plaster_side_soft": make_material(
-            "Mat_InteriorSidePlaster",
-            "#D8C19E",
-            roughness=0.84,
-            metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.28,
-        ),
-        "timber_dark": make_material("Mat_DarkTimber", "#4A2E1E", roughness=0.72, metallic=0.0),
-        "timber_beam": make_material("Mat_LightTimber", "#6B442A", roughness=0.66, metallic=0.0),
-        "roof_tile": make_material("Mat_RoofTile", "#33414D", roughness=0.58, metallic=0.05),
-        "teal_shutter": make_material("Mat_TealCopper", "#4C7A72", roughness=0.52, metallic=0.16),
-        "teal_trim": make_material("Mat_TealTrim", "#355C56", roughness=0.48, metallic=0.20),
-
-        "brass": make_material("Mat_BrassTrim", "#D6B15E", roughness=0.20, metallic=0.92),
-        "iron": make_material("Mat_WroughtIron", "#2B2E33", roughness=0.44, metallic=0.78),
-        "drain_void": make_material("Mat_DrainDarkVoid", "#141618", roughness=0.95, metallic=0.0),
-
-        "lamp_gas_gold": make_material(
-            "Mat_GasLampWarmGold",
-            "#FFBA52",
-            roughness=0.24,
-            metallic=0.0,
-            emission_hex="#FFBA52",
-            emission_strength=4.5,
-        ),
-        "interior_amber": make_material(
-            "Mat_InteriorAmberGlow",
-            "#FFBE55",
-            roughness=0.26,
-            metallic=0.0,
-            emission_hex="#FFBE55",
-            emission_strength=8.0,
-        ),
-        "shoji_paper": make_material(
-            "Mat_WarmShojiPaper",
-            "#EAD3A8",
-            roughness=0.72,
-            metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.75,
-        ),
-
-        "book_red": make_material("Mat_BookTerracotta", "#964232", roughness=0.74, metallic=0.0),
-        "book_navy": make_material("Mat_BookIndigo", "#31465E", roughness=0.72, metallic=0.0),
-        "book_ochre": make_material("Mat_BookOchre", "#C29248", roughness=0.70, metallic=0.0),
-        "porcelain_white": make_material("Mat_PorcelainBase", "#ECE9E1", roughness=0.22, metallic=0.0),
-        "porcelain_blue": make_material("Mat_PorcelainCobalt", "#2D5288", roughness=0.24, metallic=0.0),
-        "terracotta_pot": make_material("Mat_GlazedTerracotta", "#B86446", roughness=0.38, metallic=0.0),
-        "celadon_glaze": make_material("Mat_CeladonGlaze", "#6D9685", roughness=0.28, metallic=0.0),
-        "soil_dark": make_material("Mat_PottingSoil", "#3A2C23", roughness=0.95, metallic=0.0),
-        "envelope_cream": make_material("Mat_EnvelopeParchment", "#F2E6CC", roughness=0.76, metallic=0.0),
-        "envelope_fold": make_material("Mat_EnvelopeCrease", "#D9C7A3", roughness=0.82, metallic=0.0),
-        "wax_vermilion": make_material("Mat_WaxSealVermilion", "#BE2E24", roughness=0.32, metallic=0.0),
-
-        # Round 11: subtle sandstone variation & fine base moss seam (matte R=0.90-0.92)
-        "stone_sand_warm": make_material("Mat_SandstoneWarm", "#B3A38E", roughness=0.90, metallic=0.0),
-        "stone_sand_buff": make_material("Mat_SandstoneBuff", "#9E9180", roughness=0.90, metallic=0.0),
-        "moss_seam": make_material("Mat_StoneMossSeam", "#4B5D38", roughness=0.92, metallic=0.0),
-
-        # Round 11: interior study & narrative prop accents
-        "silk_crimson": make_material("Mat_SilkCrimson", "#7E1E24", roughness=0.56, metallic=0.0),
-        "tray_cloth": make_material("Mat_TrayLinenCloth", "#DFD3BE", roughness=0.84, metallic=0.0),
-        "newsprint_aged": make_material("Mat_AgedNewsprint", "#E3D5B8", roughness=0.84, metallic=0.0),
-        "scroll_parchment": make_material("Mat_ScrollParchment", "#EADBC0", roughness=0.78, metallic=0.0),
-        "curtain_cream": make_material(
-            "Mat_CurtainSoftCream",
-            "#EFE6D4",
-            roughness=0.82,
-            metallic=0.0,
-            emission_hex="#E8C896",
-            emission_strength=0.18,
-        ),
-
-        # Round 11: natural olive / moss / sage vine tones & delicate flower buds
-        "vine_stem": make_material("Mat_VineStem", "#3B442A", roughness=0.84, metallic=0.0),
-        "leaf_deep": make_material("Mat_LeafOliveDeep", "#4A5E36", roughness=0.68, metallic=0.0),
-        "leaf_bright": make_material("Mat_LeafMossWarm", "#5F7343", roughness=0.64, metallic=0.0),
-        "leaf_sage": make_material("Mat_LeafTenderSage", "#738552", roughness=0.60, metallic=0.0),
-        "blossom_ivory": make_material("Mat_BlossomWarmIvory", "#F4EBD6", roughness=0.52, metallic=0.0),
-        "blossom_gold": make_material("Mat_BlossomPaleGold", "#E2B75B", roughness=0.46, metallic=0.0),
     }
+    assert len(pal) <= MAX_MATERIALS
+    return pal
 
+
+# ---------------------------------------------------------------------------
+# BMesh Helpers (Godot World Coords -> Blender Coords)
+# ---------------------------------------------------------------------------
 
 def apply_box_uvs(bm: bmesh.types.BMesh, scale: float = 0.5):
     uv_layer = bm.loops.layers.uv.verify()
@@ -218,1387 +227,594 @@ def finalize_mesh(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale: f
     return obj
 
 
-def add_box(
-    bm: bmesh.types.BMesh,
-    center,
-    size,
-    mat_idx: int = 0,
-    bevel: float = 0.0,
-    bevel_segs: int = 1,
-    rot_euler=None,
-    matrix_override=None,
-    top_bevel_only: bool = False,
-):
-    sx, sy, sz = size
-    if sx <= 1e-5 or sy <= 1e-5 or sz <= 1e-5:
-        return
-    if matrix_override is not None:
-        mat = matrix_override
-    else:
-        mat = Matrix.Translation(Vector(center))
-        if rot_euler is not None:
-            rx, ry, rz = rot_euler
-            mat = mat @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(ry, 4, "Y") @ Matrix.Rotation(rx, 4, "X")
-    scale_m = Matrix.Diagonal((sx, sy, sz, 1.0))
-    res = bmesh.ops.create_cube(bm, size=1.0, matrix=mat @ scale_m)
-    vert_set = set(res["verts"])
-    faces = [f for f in bm.faces if all(v in vert_set for v in f.verts)]
-    for f in faces:
-        f.material_index = mat_idx
-    if bevel > 0.0:
-        if top_bevel_only:
-            z_mid = center[2]
-            edges = list({
-                e for f in faces for e in f.edges
-                if (e.verts[0].co.z > z_mid and e.verts[1].co.z > z_mid)
-            })
-        else:
-            edges = list({e for f in faces for e in f.edges})
-        bev = bmesh.ops.bevel(
-            bm,
-            geom=edges,
-            offset=bevel,
-            offset_type="OFFSET",
-            segments=bevel_segs,
-            profile=0.5,
-            affect="EDGES",
-            clamp_overlap=True,
-        )
-        for f in bev.get("faces", []):
-            f.material_index = mat_idx
-
-
-def add_box_minmax(
+def add_box_g(
     bm: bmesh.types.BMesh,
     x0: float, x1: float,
     y0: float, y1: float,
     z0: float, z1: float,
     mat_idx: int = 0,
     bevel: float = 0.0,
-    top_bevel_only: bool = False,
 ):
-    cx = 0.5 * (x0 + x1)
-    cy = 0.5 * (y0 + y1)
-    cz = 0.5 * (z0 + z1)
-    add_box(bm, (cx, cy, cz), (abs(x1 - x0), abs(y1 - y0), abs(z1 - z0)), mat_idx=mat_idx, bevel=bevel, top_bevel_only=top_bevel_only)
-
-
-def add_cylinder(
-    bm: bmesh.types.BMesh,
-    center,
-    radius1: float,
-    radius2: float,
-    depth: float,
-    segments: int = 8,
-    mat_idx: int = 0,
-    rot_euler=None,
-    smooth: bool = False,
-    matrix_override=None,
-):
-    if matrix_override is not None:
-        mat = matrix_override
-    else:
-        mat = Matrix.Translation(Vector(center))
-        if rot_euler is not None:
-            rx, ry, rz = rot_euler
-            mat = mat @ Matrix.Rotation(rz, 4, "Z") @ Matrix.Rotation(ry, 4, "Y") @ Matrix.Rotation(rx, 4, "X")
-    res = bmesh.ops.create_cone(
-        bm,
-        cap_ends=True,
-        cap_tris=False,
-        segments=segments,
-        radius1=radius1,
-        radius2=radius2,
-        depth=depth,
-        matrix=mat,
-    )
-    vert_set = set(res["verts"])
-    for f in bm.faces:
-        if all(v in vert_set for v in f.verts):
-            f.material_index = mat_idx
-            if smooth:
-                f.smooth = True
-
-
-def add_tube_segment(bm: bmesh.types.BMesh, p0: Vector, p1: Vector, radius: float, segments: int = 8, mat_idx: int = 0, smooth: bool = True):
-    seg = p1 - p0
-    length = seg.length
-    if length < 1e-5:
+    xa, xb = min(x0, x1), max(x0, x1)
+    ya, yb = min(y0, y1), max(y0, y1)
+    za, zb = min(z0, z1), max(z0, z1)
+    sx, sy, sz = xb - xa, zb - za, yb - ya
+    if sx <= 1e-5 or sy <= 1e-5 or sz <= 1e-5:
         return
-    mid = 0.5 * (p0 + p1)
-    q = Vector((0, 0, 1)).rotation_difference(seg.normalized())
-    e = q.to_euler()
-    add_cylinder(bm, mid, radius, radius, length, segments=segments, mat_idx=mat_idx, rot_euler=(e.x, e.y, e.z), smooth=smooth)
+    center_bl = to_bl(0.5 * (xa + xb), 0.5 * (ya + yb), 0.5 * (za + zb))
+    mat = Matrix.Translation(center_bl) @ Matrix.Diagonal((sx, sy, sz, 1.0))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=mat)
+    vset = set(res["verts"])
+    faces = [f for f in bm.faces if all(v in vset for v in f.verts)]
+    for f in faces:
+        f.material_index = mat_idx
+    if bevel > 0.0:
+        edges = list({e for f in faces for e in f.edges})
+        b_res = bmesh.ops.bevel(
+            bm,
+            geom=edges,
+            offset=bevel,
+            segments=1,
+            affect="EDGES",
+            clamp_overlap=True,
+        )
+        for f in b_res.get("faces", []):
+            f.material_index = mat_idx
 
 
-def add_sloped_wall_segment(
-    bm: bmesh.types.BMesh,
-    x0: float, x1: float,
-    y0: float, y1: float,
-    z_bot0: float, z_top0: float,
-    z_bot1: float, z_top1: float,
-    mat_idx: int = 0,
-):
-    v0 = bm.verts.new((x0, y0, z_bot0))
-    v1 = bm.verts.new((x1, y0, z_bot0))
-    v2 = bm.verts.new((x1, y1, z_bot1))
-    v3 = bm.verts.new((x0, y1, z_bot1))
-    v4 = bm.verts.new((x0, y0, z_top0))
-    v5 = bm.verts.new((x1, y0, z_top0))
-    v6 = bm.verts.new((x1, y1, z_top1))
-    v7 = bm.verts.new((x0, y1, z_top1))
-
-    quads = [
-        (v0, v3, v2, v1),
-        (v4, v5, v6, v7),
-        (v0, v1, v5, v4),
-        (v2, v3, v7, v6),
-        (v0, v4, v7, v3),
-        (v1, v2, v6, v5),
-    ]
-    for q in quads:
+def add_quad_prism_g(bm: bmesh.types.BMesh, corners_g: list, mat_idx: int = 0):
+    verts = [bm.verts.new(to_bl(*p)) for p in corners_g]
+    for idxs in [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]:
         try:
-            f = bm.faces.new(q)
+            f = bm.faces.new([verts[i] for i in idxs])
             f.material_index = mat_idx
         except ValueError:
             pass
 
 
+def add_sloped_slab_g(
+    bm: bmesh.types.BMesh,
+    x0: float, x1: float,
+    z0: float, z1: float,
+    y0_top: float, y1_top: float,
+    thickness: float,
+    mat_idx: int = 0,
+):
+    corners = [
+        (x0, y0_top - thickness, z0),
+        (x1, y0_top - thickness, z0),
+        (x1, y1_top - thickness, z1),
+        (x0, y1_top - thickness, z1),
+        (x0, y0_top, z0),
+        (x1, y0_top, z0),
+        (x1, y1_top, z1),
+        (x0, y1_top, z1),
+    ]
+    add_quad_prism_g(bm, corners, mat_idx=mat_idx)
+
+
+def add_continuous_strip_g(
+    bm: bmesh.types.BMesh,
+    x0: float,
+    x1: float,
+    profile_pts: list,
+    thickness: float,
+    y_offset: float = 0.0,
+    mat_idx: int = 0,
+):
+    """Build a single watertight 2-manifold ribbon along [(z, y), ...] with zero internal caps."""
+    xa, xb = min(x0, x1), max(x0, x1)
+    n = len(profile_pts)
+    assert n >= 2
+    rings = []
+    for (gz, gy) in profile_pts:
+        yt = gy + y_offset
+        yb = yt - thickness
+        # 4 verts per cross-section: [0]=bot_left, [1]=bot_right, [2]=top_right, [3]=top_left
+        rings.append([
+            bm.verts.new(to_bl(xa, yb, gz)),
+            bm.verts.new(to_bl(xb, yb, gz)),
+            bm.verts.new(to_bl(xb, yt, gz)),
+            bm.verts.new(to_bl(xa, yt, gz)),
+        ])
+    # Longitudinal quad strips (no internal faces!)
+    for i in range(n - 1):
+        r0, r1 = rings[i], rings[i + 1]
+        for (a, b, c, d) in [
+            (r0[3], r0[2], r1[2], r1[3]),  # top
+            (r0[0], r1[0], r1[1], r0[1]),  # bottom
+            (r0[0], r0[3], r1[3], r1[0]),  # west (-X)
+            (r0[1], r1[1], r1[2], r0[2]),  # east (+X)
+        ]:
+            f = bm.faces.new([a, b, c, d])
+            f.material_index = mat_idx
+    # End caps only at start and end
+    f_start = bm.faces.new([rings[0][0], rings[0][1], rings[0][2], rings[0][3]])
+    f_start.material_index = mat_idx
+    f_end = bm.faces.new([rings[-1][3], rings[-1][2], rings[-1][1], rings[-1][0]])
+    f_end.material_index = mat_idx
+
+
+def add_beam_between_g(bm: bmesh.types.BMesh, p0_g: tuple, p1_g: tuple, w: float, h: float, mat_idx: int = 0):
+    a = to_bl(*p0_g)
+    b = to_bl(*p1_g)
+    vec = b - a
+    length = vec.length
+    if length <= 1e-5:
+        return
+    z_axis = vec.normalized()
+    up_ref = Vector((0.0, 0.0, 1.0)) if abs(z_axis.z) < 0.95 else Vector((1.0, 0.0, 0.0))
+    x_axis = up_ref.cross(z_axis).normalized()
+    y_axis = z_axis.cross(x_axis).normalized()
+    rot = Matrix((
+        (x_axis.x, y_axis.x, z_axis.x, 0.0),
+        (x_axis.y, y_axis.y, z_axis.y, 0.0),
+        (x_axis.z, y_axis.z, z_axis.z, 0.0),
+        (0.0,      0.0,      0.0,      1.0),
+    ))
+    mid = 0.5 * (a + b)
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(mid) @ rot @ Matrix.Diagonal((w, h, length, 1.0)))
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+
+
+def add_cylinder_between_g(
+    bm: bmesh.types.BMesh,
+    p0_g: tuple,
+    p1_g: tuple,
+    r0: float,
+    r1: float = None,
+    segments: int = 8,
+    mat_idx: int = 0,
+    smooth: bool = True,
+):
+    if r1 is None:
+        r1 = r0
+    a = to_bl(*p0_g)
+    b = to_bl(*p1_g)
+    vec = b - a
+    length = vec.length
+    if length <= 1e-5:
+        return
+    z_axis = vec.normalized()
+    up_ref = Vector((0.0, 0.0, 1.0)) if abs(z_axis.z) < 0.95 else Vector((1.0, 0.0, 0.0))
+    x_axis = up_ref.cross(z_axis).normalized()
+    y_axis = z_axis.cross(x_axis).normalized()
+    rot = Matrix((
+        (x_axis.x, y_axis.x, z_axis.x, 0.0),
+        (x_axis.y, y_axis.y, z_axis.y, 0.0),
+        (x_axis.z, y_axis.z, z_axis.z, 0.0),
+        (0.0,      0.0,      0.0,      1.0),
+    ))
+    mid = 0.5 * (a + b)
+    res = bmesh.ops.create_cone(
+        bm,
+        cap_ends=True,
+        cap_tris=False,
+        segments=segments,
+        radius1=r0,
+        radius2=r1,
+        depth=length,
+        matrix=Matrix.Translation(mid) @ rot,
+    )
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+            if smooth:
+                f.smooth = True
+
+
 # ---------------------------------------------------------------------------
-# 1. Walkway, Landings & Stone Stair Flights (3C Anti-Snagging Audited)
+# 1. Bluestone Steps (青石条石梯坎), Landings & Side Drainage Gutters (明沟)
 # ---------------------------------------------------------------------------
 
-def build_walkway_and_stairs(pal, audit_log: dict):
+def build_bluestone_steps_and_gutters(pal: dict):
+    mats = [
+        pal["bluestone"],   # 0: hand-chiseled bluestone treads & flagstones
+        pal["ashlar"],      # 1: alternating sandstone/ashlar flagstones
+        pal["stone_dark"],  # 2: foundation / gutter cheeks / stepped curbs
+        pal["drain_void"],  # 3: recessed gutter trough void
+        pal["iron"],        # 4: slotted cast-iron drain grates
+    ]
     bm = bmesh.new()
-    mats = [pal["stone_tread_main"], pal["stone_sill_worn"], pal["stone_tread_cool"], pal["stone_dark"]]
 
-    def add_paving_grid(label: str, y_start, y_end, z_top, half_w, z_base=-0.45):
-        # Continuous closed solid masonry foundation right up to z_top - 0.008m (8mm shallow mortar seams, zero foot-snag!)
-        add_box_minmax(bm, -half_w - 0.12, half_w + 0.12, y_start, y_end, z_base, z_top - 0.008, mat_idx=3)
-        # Side drainage curb strips (gentle 8mm shallow channel)
-        for s in (-1.0, 1.0):
-            gx0 = s * (half_w - 0.22)
-            gx1 = s * half_w
-            add_box_minmax(bm, min(gx0, gx1), max(gx0, gx1), y_start, y_end, z_top - 0.030, z_top - 0.008, mat_idx=3)
-        inner_w = (half_w - 0.22) * 2.0
-        rows = max(1, int(round((y_end - y_start) / 1.0)))
-        dy = (y_end - y_start) / rows
-        for r in range(rows):
-            ry0 = y_start + r * dy + 0.006
-            ry1 = y_start + (r + 1) * dy - 0.006
-            splits = [0.0, 0.31, 0.68, 1.0] if (r % 2 == 0) else [0.0, 0.22, 0.52, 0.79, 1.0]
+    # Solid closed foundation base down to Y = -0.55m across entire 24.0m run
+    for (z0, z1, y0, y1, is_ramp) in PROFILE_SEGS:
+        # Solid structural base under walkway & gutters
+        corners = [
+            (-CURB_OUTER_X, -0.55, z0),
+            ( CURB_OUTER_X, -0.55, z0),
+            ( CURB_OUTER_X, -0.55, z1),
+            (-CURB_OUTER_X, -0.55, z1),
+            (-CURB_OUTER_X, y0 - 0.05, z0),
+            ( CURB_OUTER_X, y0 - 0.05, z0),
+            ( CURB_OUTER_X, y1 - 0.05, z1),
+            (-CURB_OUTER_X, y1 - 0.05, z1),
+        ]
+        add_quad_prism_g(bm, corners, mat_idx=2)
+
+        if not is_ramp:
+            # Coursed bluestone flagstones across 3.60m clear width (X = -1.80..+1.80)
+            seg_len = abs(z1 - z0)
+            n_rows = max(2, int(round(seg_len / 0.60)))
+            dz = (z1 - z0) / n_rows
+            for r in range(n_rows):
+                rz0 = z0 + r * dz
+                rz1 = z0 + (r + 1) * dz
+                # Staggered 3-slab or 4-slab running bond across X = -1.80..+1.80
+                splits = [-1.80, -0.68, 0.58, 1.80] if (r % 2 == 0) else [-1.80, -0.92, 0.05, 0.96, 1.80]
+                for c in range(len(splits) - 1):
+                    xa = splits[c] + 0.004
+                    xb = splits[c + 1] - 0.004
+                    # Subtle organic hand-chiseled variation (±2.5mm)
+                    wear = 0.0025 * math.sin(r * 2.1 + c * 1.7)
+                    m_idx = 0 if ((r + c) % 3 != 0) else 1
+                    add_box_g(bm, xa, xb, y0 - 0.055, y0 + wear, rz0 - 0.004, rz1 + 0.004, mat_idx=m_idx, bevel=0.006)
+
+    # 20 exact hand-chiseled beveled bluestone steps (150mm x 340mm, split 5 + 7 + 8)
+    total_steps = 0
+    for (fname, fz0, fz1, fy0, fy1, count) in FLIGHTS:
+        assert abs((fy1 - fy0) - count * RISER_H) < 1e-6, f"{fname} rise mismatch"
+        assert abs((fz0 - fz1) - count * TREAD_D) < 1e-6, f"{fname} run mismatch"
+        for s in range(count):
+            sz0 = fz0 - s * TREAD_D
+            sz1 = sz0 - TREAD_D
+            sy_bot = fy0 + s * RISER_H
+            sy_top = sy_bot + RISER_H
+            # 3 staggered chiseled bluestone bars per tread (错缝条石) with 10mm beveled front bullnose
+            splits = [-1.80, -0.62, 0.64, 1.80] if (s % 2 == 0) else [-1.80, -0.96, 0.24, 1.80]
             for c in range(len(splits) - 1):
-                rx0 = -inner_w * 0.5 + splits[c] * inner_w + 0.006
-                rx1 = -inner_w * 0.5 + splits[c + 1] * inner_w - 0.006
-                m_idx = 0 if ((r + c) % 3 != 2) else 2
-                if (r * 3 + c) % 5 == 0:
-                    m_idx = 1
-                add_box_minmax(bm, rx0, rx1, ry0, ry1, z_top - 0.045, z_top, mat_idx=m_idx, bevel=0.011, top_bevel_only=True)
-        audit_log["landings"].append({
-            "name": label,
-            "y_range": (y_start, y_end),
-            "z_top": z_top,
-            "z_base": z_base,
-            "width": 2.0 * half_w,
-            "seam_depth": 0.008,
-        })
+                xa = splits[c] + 0.003
+                xb = splits[c + 1] - 0.003
+                # Subtle worn center dip (-3mm near alley center X=0)
+                xc = 0.5 * (xa + xb)
+                wear = -0.003 * max(0.0, 1.0 - abs(xc) / 1.4) + 0.0015 * math.sin(s * 1.9 + c * 2.3)
+                m_idx = 0 if ((s + c) % 4 != 0) else 1
+                add_box_g(bm, xa, xb, sy_bot - 0.015, sy_top + wear, sz0 + 0.010, sz1, mat_idx=m_idx, bevel=0.009)
+            total_steps += 1
+    assert total_steps == 20, f"Expected 20 steps, got {total_steps}"
 
-    # Start Landing: Y=0.0..6.0m, Z=0.0m, width=3.8m
-    add_paving_grid("StartLanding", 0.0, 6.0, 0.0, 1.9)
-
-    def add_stair_flight(label: str, y_start, y_end, z_start, z_end, n_steps, half_w):
-        run = (y_end - y_start) / n_steps
-        rise = (z_end - z_start) / n_steps
-        clear_w = 2.0 * half_w - 2.0 * HANDRAIL_PROTRUSION_EACH_SIDE
-        # Hard 3C walkability assertions!
-        assert rise <= MAX_SAFE_STEP_RISE + 1e-6, f"{label} rise {rise:.4f}m > {MAX_SAFE_STEP_RISE}m"
-        assert run >= MIN_SAFE_TREAD_RUN - 1e-6, f"{label} run {run:.4f}m < {MIN_SAFE_TREAD_RUN}m"
-        assert clear_w >= MIN_CLEAR_WIDTH - 1e-6, f"{label} clear width {clear_w:.3f}m < {MIN_CLEAR_WIDTH}m"
-
-        # Continuous sloped solid masonry core down to Z=-0.45m
-        add_sloped_wall_segment(bm, -half_w - 0.12, half_w + 0.12, y_start, y_end, -0.45, z_start - 0.02, -0.45, z_end - 0.08, mat_idx=3)
-        patterns = [
-            [0.0, 0.34, 0.69, 1.0],
-            [0.0, 0.46, 1.0],
-            [0.0, 0.27, 0.62, 1.0],
-            [0.0, 0.54, 1.0],
-        ]
-        for i in range(n_steps):
-            y0 = y_start + i * run
-            y1 = y0 + run
-            z_bot = z_start + i * rise
-            z_top = z_start + (i + 1) * rise
-            # Solid full-width riser + continuous sub-tread core up to z_top - 0.008m (zero foot-snag gap!)
-            add_box_minmax(bm, -half_w, half_w, y0, y1 + 0.015, max(-0.05, z_bot - 0.06), z_top - 0.008, mat_idx=3)
-            # Beveled overhanging stone tread slabs with shallow 8mm / 10mm-wide anti-snag seams
-            pat = patterns[i % len(patterns)]
-            for s_i in range(len(pat) - 1):
-                sx0 = -half_w + pat[s_i] * (2.0 * half_w) + 0.005
-                sx1 = -half_w + pat[s_i + 1] * (2.0 * half_w) - 0.005
-                m_idx = 1 if ((i + s_i) % 4 == 0) else (2 if ((i + s_i) % 3 == 2) else 0)
-                add_box_minmax(bm, sx0, sx1, y0 - 0.018, y1 + 0.008, z_top - 0.052, z_top, mat_idx=m_idx, bevel=0.011, top_bevel_only=True)
-
-        audit_log["flights"].append({
-            "name": label,
-            "y_range": (y_start, y_end),
-            "z_range": (z_start, z_end),
-            "steps": n_steps,
-            "rise_m": rise,
-            "run_m": run,
-            "gross_width_m": 2.0 * half_w,
-            "clear_width_m": clear_w,
-            "seam_depth_m": 0.008,
-        })
-
-    # Flight 1: Y=6.0..16.0m (Godot Z=-6..-16m), Z=0.0..2.4m, 15 steps
-    add_stair_flight("Flight1", 6.0, 16.0, 0.0, 2.4, 15, 1.9)
-    # Mid Window Landing: Y=16.0..24.0m (Godot Z=-16..-24m), Z=2.4m, width=4.2m
-    add_paving_grid("MidWindowLanding", 16.0, 24.0, 2.4, 2.1)
-    # Flight 2: Y=24.0..36.0m (Godot Z=-24..-36m), Z=2.4..5.4m, 18 steps
-    add_stair_flight("Flight2", 24.0, 36.0, 2.4, 5.4, 18, 2.0)
-    # Top Crest Landing: Y=36.0..42.2m (Godot Z=-36..-42.2m seamless into ArchwayGate!), Z=5.4m, width=4.0m
-    add_paving_grid("TopCrestLanding", 36.0, 42.2, 5.4, 2.0)
-
-    return finalize_mesh("Alley_Walkway_Stairs", bm, mats, uv_scale=0.5)
-
-
-# ---------------------------------------------------------------------------
-# 2. Thick Ashlar Parapet Walls, Coping Stones & Lower-Alley Lantern Niche
-# ---------------------------------------------------------------------------
-
-def build_parapet_walls(pal):
-    bm_wall = bmesh.new()
-    bm_cope = bmesh.new()
-    mats = [pal["stone_main"], pal["stone_coping"], pal["stone_cool"], pal["stone_dark"]]
-
-    wall_t = 0.62
-    cope_overhang = 0.065
-    cope_h = 0.14
-
-    def add_flat_wall(side: float, inner_x: float, y0: float, y1: float, z_floor: float, wall_h: float, with_coping: bool = True):
-        x_in = side * inner_x
-        x_out = side * (inner_x + wall_t)
-        xa, xb = min(x_in, x_out), max(x_in, x_out)
-        add_box_minmax(bm_wall, xa, xb, y0, y1, -0.45, z_floor + wall_h - cope_h - 0.04, mat_idx=0)
-        px_in = side * (inner_x - 0.035)
-        add_box_minmax(bm_wall, min(px_in, x_out), max(px_in, x_out), y0, y1, z_floor - 0.02, z_floor + 0.22, mat_idx=3)
-        add_box_minmax(bm_wall, xa - 0.025, xb + 0.025, y0, y1, z_floor + wall_h - cope_h - 0.055, z_floor + wall_h - cope_h, mat_idx=3)
-
-        num_courses = max(2, int(round((wall_h - cope_h - 0.28) / 0.34)))
-        ch = (wall_h - cope_h - 0.28) / num_courses
-        for ci in range(num_courses):
-            cz0 = z_floor + 0.24 + ci * ch + 0.013
-            cz1 = z_floor + 0.24 + (ci + 1) * ch - 0.013
-            n_seg = max(1, int(round((y1 - y0) / 1.55)))
-            dy = (y1 - y0) / n_seg
-            for si in range(n_seg):
-                sy0 = y0 + si * dy + 0.015
-                sy1 = y0 + (si + 1) * dy - 0.015
-                relief_x = side * (inner_x - 0.026)
-                m_idx = 2 if ((ci + si) % 2 == 1) else 0
-                add_box_minmax(bm_wall, min(relief_x, x_in), max(relief_x, x_in), sy0, sy1, cz0, cz1, mat_idx=m_idx)
-
-        if with_coping:
-            cxa = xa - cope_overhang
-            cxb = xb + cope_overhang
-            n_cap = max(1, int(round((y1 - y0) / 1.45)))
-            dyc = (y1 - y0) / n_cap
-            for k in range(n_cap):
-                cy0 = y0 + k * dyc + 0.009
-                cy1 = y0 + (k + 1) * dyc - 0.009
-                add_box_minmax(bm_cope, cxa, cxb, cy0, cy1, z_floor + wall_h - cope_h, z_floor + wall_h, mat_idx=1, bevel=0.024, top_bevel_only=True)
-
-    def add_stepped_sloped_wall(side: float, inner_x: float, y0: float, y1: float, z0: float, z1: float, wall_h: float, tiers: int):
-        x_in = side * inner_x
-        x_out = side * (inner_x + wall_t)
-        xa, xb = min(x_in, x_out), max(x_in, x_out)
-        add_sloped_wall_segment(bm_wall, xa, xb, y0, y1, -0.45, z0 + wall_h - cope_h - 0.04, -0.45, z1 + wall_h - cope_h - 0.04, mat_idx=0)
-        add_sloped_wall_segment(bm_wall, xa - 0.025, xb + 0.025, y0, y1, z0 + wall_h - cope_h - 0.055, z0 + wall_h - cope_h, z1 + wall_h - cope_h - 0.055, z1 + wall_h - cope_h, mat_idx=3)
-        add_sloped_wall_segment(
-            bm_cope,
-            xa - cope_overhang, xb + cope_overhang,
-            y0, y1,
-            z0 + wall_h - cope_h, z0 + wall_h - 0.03,
-            z1 + wall_h - cope_h, z1 + wall_h - 0.03,
-            mat_idx=1,
-        )
-        add_sloped_wall_segment(
-            bm_cope,
-            xa - cope_overhang + 0.04, xb + cope_overhang - 0.04,
-            y0, y1,
-            z0 + wall_h - 0.03, z0 + wall_h + 0.01,
-            z1 + wall_h - 0.03, z1 + wall_h + 0.01,
-            mat_idx=1,
-        )
-        dy = (y1 - y0) / tiers
-        dz = (z1 - z0) / tiers
-        for t in range(tiers + 1):
-            py = y0 + t * dy
-            pz = z0 + t * dz + wall_h
-            pier_w = 0.38
-            p_in = side * (inner_x - 0.06)
-            p_out = side * (inner_x + wall_t + 0.06)
-            add_box_minmax(bm_wall, min(p_in, p_out), max(p_in, p_out), py - pier_w * 0.5, py + pier_w * 0.5, -0.45, pz + 0.06, mat_idx=2)
-            add_box_minmax(
-                bm_cope,
-                min(p_in, p_out) - 0.045, max(p_in, p_out) + 0.045,
-                py - pier_w * 0.5 - 0.045, py + pier_w * 0.5 + 0.045,
-                pz + 0.06, pz + 0.19,
-                mat_idx=1, bevel=0.022, top_bevel_only=True,
-            )
-
-    # Start Landing Y=0..6m (Left side has recessed stone lantern niche at Y=4.35..5.15m)
-    add_flat_wall(1.0, 1.9, 0.0, 6.0, 0.0, 1.15)
-    add_flat_wall(-1.0, 1.9, 0.0, 4.35, 0.0, 1.15, with_coping=False)
-    add_flat_wall(-1.0, 1.9, 5.15, 6.0, 0.0, 1.15, with_coping=False)
-    for k in range(4):
-        cy0 = k * 1.5 + 0.009
-        cy1 = (k + 1) * 1.5 - 0.009
-        add_box_minmax(bm_cope, -2.52 - cope_overhang, -1.90 + cope_overhang, cy0, cy1, 1.15 - cope_h, 1.15, mat_idx=1, bevel=0.024)
-
-    # Recessed Carved Stone Lantern Niche
-    add_box_minmax(bm_wall, -2.52, -1.90, 4.35, 5.15, -0.45, 0.34, mat_idx=0)
-    add_box_minmax(bm_wall, -2.52, -2.28, 4.35, 5.15, 0.34, 1.01, mat_idx=3)
-    add_box_minmax(bm_cope, -2.30, -1.82, 4.30, 5.20, 0.30, 0.38, mat_idx=1, bevel=0.014)
-    add_box_minmax(bm_cope, -2.02, -1.86, 4.32, 4.44, 0.38, 0.94, mat_idx=1, bevel=0.010)
-    add_box_minmax(bm_cope, -2.02, -1.86, 5.06, 5.18, 0.38, 0.94, mat_idx=1, bevel=0.010)
-    add_box_minmax(bm_cope, -2.32, -1.84, 4.30, 5.20, 0.92, 1.01, mat_idx=1, bevel=0.012)
-    add_box_minmax(bm_wall, -2.28, -1.94, 4.42, 4.54, 0.82, 0.92, mat_idx=2)
-    add_box_minmax(bm_wall, -2.28, -1.94, 4.96, 5.08, 0.82, 0.92, mat_idx=2)
-
+    # Side 220mm stone drainage gutters (明沟) & low stepped retaining curbs (石坎)
     for side in (-1.0, 1.0):
-        add_stepped_sloped_wall(side, 1.9, 6.0, 16.0, 0.0, 2.4, 1.15, tiers=2)
+        gx_in = side * CLEAR_HALF_W       # ±1.80
+        gx_out = side * GUTTER_OUTER_X    # ±2.02
+        cx_out = side * CURB_OUTER_X      # ±2.20
+        for (z0, z1, y0, y1, _is_ramp) in PROFILE_SEGS:
+            # Recessed dark gutter trough
+            add_sloped_slab_g(bm, min(gx_in, gx_out), max(gx_in, gx_out), z0, z1, y0 - 0.045, y1 - 0.045, 0.14, mat_idx=3)
+            # Inner & outer stone gutter cheek lips
+            lip_a = gx_in + side * 0.028
+            lip_b = gx_out - side * 0.028
+            add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
+            add_sloped_slab_g(bm, min(lip_b, gx_out), max(lip_b, gx_out), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
 
-    add_flat_wall(1.0, 2.1, 16.0, 24.0, 2.4, 1.15)
-    add_flat_wall(-1.0, 2.1, 16.0, 17.6, 2.4, 1.15)
-    add_flat_wall(-1.0, 2.1, 22.4, 24.0, 2.4, 1.15)
+            # Low stepped retaining curb (石坎) outside gutter (height +0.24m);
+            # open cleanly on West side for Z < WEST_EXIT_Z_START (S1->S2 west exit)
+            if side < 0.0 and z1 < WEST_EXIT_Z_START:
+                if z0 > WEST_EXIT_Z_START:
+                    t_cut = (WEST_EXIT_Z_START - z0) / (z1 - z0)
+                    y_cut = y0 + t_cut * (y1 - y0)
+                    add_sloped_slab_g(bm, min(gx_out, cx_out), max(gx_out, cx_out), z0, WEST_EXIT_Z_START, y0 + 0.24, y_cut + 0.24, 0.34, mat_idx=2)
+            else:
+                add_sloped_slab_g(bm, min(gx_out, cx_out), max(gx_out, cx_out), z0, z1, y0 + 0.24, y1 + 0.24, 0.34, mat_idx=2)
 
-    for side in (-1.0, 1.0):
-        xa = min(side * 1.9, side * 2.72)
-        xb = max(side * 1.9, side * 2.72)
-        add_box_minmax(bm_wall, xa, xb, 15.7, 16.25, -0.45, 2.4 + 1.25, mat_idx=0)
-        add_box_minmax(bm_cope, xa - 0.045, xb + 0.045, 15.65, 16.30, 2.4 + 1.25, 2.4 + 1.40, mat_idx=1, bevel=0.022)
-
-    for side in (-1.0, 1.0):
-        add_stepped_sloped_wall(side, 2.0, 24.0, 36.0, 2.4, 5.4, 1.18, tiers=3)
-
-    # Top Crest Landing Y=36.0..42.2m (seamless parapet bridge into ArchwayGate!)
-    for side in (-1.0, 1.0):
-        add_flat_wall(side, 2.0, 36.0, 42.2, 5.4, 1.32)
-        q_in = side * 1.92
-        q_out = side * 2.74
-        add_box_minmax(bm_wall, min(q_in, q_out), max(q_in, q_out), 41.45, 42.20, -0.45, 5.4 + 1.50, mat_idx=0)
-        add_box_minmax(bm_cope, min(q_in, q_out) - 0.05, max(q_in, q_out) + 0.05, 41.40, 42.25, 5.4 + 1.50, 5.4 + 1.66, mat_idx=1, bevel=0.026)
-
-    o1 = finalize_mesh("Alley_Parapet_Walls", bm_wall, mats, uv_scale=0.5)
-    o2 = finalize_mesh("Alley_Coping_Trim", bm_cope, mats, uv_scale=0.5)
-    return o1, o2
-
-
-# ---------------------------------------------------------------------------
-# 3. Que'er's Iconic Stone Ledge + Warm Interior + Zero-Floating Props + Vines
-# ---------------------------------------------------------------------------
-
-def build_queer_window_ledge(pal, audit_log: dict):
-    # --- A. Carved Stone Masonry Ledge ---
-    bm_stone = bmesh.new()
-    stone_mats = [
-        pal["stone_main"],       # 0
-        pal["stone_coping"],     # 1
-        pal["stone_cool"],       # 2
-        pal["stone_dark"],       # 3
-        pal["stone_sill_worn"],  # 4
-        pal["stone_sand_warm"],  # 5
-        pal["stone_sand_buff"],  # 6
-        pal["moss_seam"],        # 7
-    ]
-
-    add_box_minmax(bm_stone, -4.10, -2.06, 17.6, 22.4, -0.45, 3.38, mat_idx=3)
-    add_box_minmax(bm_stone, -3.10, -1.94, 17.56, 22.44, 3.33, 3.42, mat_idx=3)
-
-    # Round 11: Multi-tone sandstone ashlar courses + fine damp moss tucked into base mortar seams
-    stone_rng = random.Random(1911)
-    sandstone_cycle = [0, 5, 2, 6, 0, 5, 6, 2]
-    course_z = [2.42, 2.66, 2.90, 3.13, 3.34]
-    for ci in range(len(course_z) - 1):
-        z0 = course_z[ci] + 0.011
-        z1 = course_z[ci + 1] - 0.011
-        n_blocks = 7 if (ci % 2 == 0) else 6
-        dy = (22.36 - 17.64) / n_blocks
-        for bi in range(n_blocks):
-            by0 = 17.64 + bi * dy + 0.013
-            by1 = 17.64 + (bi + 1) * dy - 0.013
-            bx_front = -1.968 - stone_rng.uniform(0.0, 0.022)
-            m_idx = sandstone_cycle[(ci * 3 + bi * 2 + (ci % 2)) % len(sandstone_cycle)]
-            add_box_minmax(bm_stone, -2.10, bx_front, by0, by1, z0, z1, mat_idx=m_idx, bevel=0.012)
-            # Fine moss tucked into lower-course vertical mortar seams
-            if ci == 0 and bi < n_blocks - 1 and (bi % 2 == 0):
-                add_box_minmax(bm_stone, -2.05, -1.985, by1 - 0.002, by1 + 0.028, z0, z0 + 0.14, mat_idx=7)
-    # Ultra-fine horizontal moss seam along the damp plinth base (Z=2.40..2.432m) and first mortar line (Z=2.648..2.668m)
-    for my0, my1 in [(17.75, 18.95), (19.25, 20.65), (20.95, 22.20)]:
-        add_box_minmax(bm_stone, -2.05, -1.976, my0, my1, 2.400, 2.430, mat_idx=7)
-    for my0, my1 in [(17.90, 18.65), (19.55, 20.30), (21.20, 21.85)]:
-        add_box_minmax(bm_stone, -2.05, -1.986, my0, my1, 2.650, 2.668, mat_idx=7)
-
-    sill_blocks = 5
-    sdy = (22.50 - 17.50) / sill_blocks
-    for k in range(sill_blocks):
-        sy0 = 17.50 + k * sdy + 0.009
-        sy1 = 17.50 + (k + 1) * sdy - 0.009
-        add_box_minmax(bm_stone, -2.55, -1.72, sy0, sy1, 3.42, 3.55, mat_idx=4, bevel=0.026)
-
-    for py0, py1 in [(17.60, 18.25), (21.75, 22.40)]:
-        add_box_minmax(bm_stone, -4.10, -2.12, py0, py1, 3.55, 6.10, mat_idx=0)
-        for qz in range(5):
-            qz0 = 3.60 + qz * 0.48
-            add_box_minmax(bm_stone, -2.18, -2.05, py0 - 0.02, py1 + 0.02, qz0, qz0 + 0.24, mat_idx=1, bevel=0.010)
-
-    obj_ledge = finalize_mesh("Queer_Stone_Ledge", bm_stone, stone_mats, uv_scale=0.5)
-
-    # --- B. Warmly Illuminated 1.8m Recessed Interior Room ---
-    bm_int = bmesh.new()
-    int_mats = [
-        pal["timber_dark"],          # 0
-        pal["timber_beam"],          # 1
-        pal["plaster_warm_bounce"],  # 2
-        pal["plaster_side_soft"],    # 3
-        pal["interior_amber"],       # 4
-        pal["brass"],                # 5
-        pal["book_red"],             # 6
-        pal["book_navy"],            # 7
-        pal["book_ochre"],           # 8
-        pal["porcelain_white"],      # 9
-        pal["porcelain_blue"],       # 10
-        pal["iron"],                 # 11 (wrought-iron hanging lantern chain & clock hands)
-        pal["newsprint_aged"],       # 12
-        pal["scroll_parchment"],     # 13
-        pal["silk_crimson"],         # 14
-        pal["curtain_cream"],        # 15
-        pal["envelope_cream"],       # 16 (clock dial)
-    ]
-
-    add_box_minmax(bm_int, -4.02, -2.20, 18.10, 21.90, 3.50, 3.58, mat_idx=0)
-    add_box_minmax(bm_int, -4.12, -3.96, 18.00, 22.00, 3.55, 6.08, mat_idx=2)
-    add_box_minmax(bm_int, -4.05, -2.20, 18.00, 18.14, 3.55, 6.08, mat_idx=3)
-    add_box_minmax(bm_int, -4.05, -2.20, 21.86, 22.00, 3.55, 6.08, mat_idx=3)
-    add_box_minmax(bm_int, -3.98, -2.20, 18.14, 18.20, 3.58, 4.45, mat_idx=0)
-    add_box_minmax(bm_int, -3.98, -2.20, 21.80, 21.86, 3.58, 4.45, mat_idx=0)
-    add_box_minmax(bm_int, -3.96, -3.90, 18.14, 21.86, 3.58, 4.10, mat_idx=0)
-    add_box_minmax(bm_int, -4.12, -2.18, 18.00, 22.00, 5.96, 6.12, mat_idx=0)
-    for by in (18.85, 19.65, 20.45, 21.25):
-        add_box_minmax(bm_int, -3.96, -2.22, by - 0.06, by + 0.06, 5.82, 5.96, mat_idx=1)
-
-    sh_x0, sh_x1 = -3.90, -3.42
-    sh_y0, sh_y1 = 18.75, 21.35
-    sh_z0, sh_z1 = 3.58, 5.68
-    add_box_minmax(bm_int, sh_x0, sh_x1, sh_y0, sh_y0 + 0.06, sh_z0, sh_z1, mat_idx=0)
-    add_box_minmax(bm_int, sh_x0, sh_x1, sh_y1 - 0.06, sh_y1, sh_z0, sh_z1, mat_idx=0)
-    add_box_minmax(bm_int, sh_x0, sh_x1, sh_y0, sh_y1, sh_z0, sh_z0 + 0.08, mat_idx=0)
-    add_box_minmax(bm_int, sh_x0, sh_x1, sh_y0, sh_y1, sh_z1 - 0.07, sh_z1, mat_idx=0)
-    for dy in (19.62, 20.48):
-        add_box_minmax(bm_int, sh_x0 + 0.02, sh_x1 - 0.02, dy - 0.025, dy + 0.025, sh_z0 + 0.08, sh_z1 - 0.07, mat_idx=1)
-    for sz in (4.06, 4.52, 4.98, 5.36):
-        add_box_minmax(bm_int, sh_x0 + 0.02, sh_x1 - 0.01, sh_y0 + 0.05, sh_y1 - 0.05, sz - 0.02, sz + 0.02, mat_idx=1)
-
-    book_cols = [6, 7, 8, 6, 8, 7]
-    bx = -3.66
-    for bi in range(9):
-        by = 18.88 + bi * 0.072
-        bh = 0.24 + (bi % 3) * 0.04
-        add_box_minmax(bm_int, bx - 0.11, bx + 0.11, by, by + 0.055, 4.54, 4.54 + bh, mat_idx=book_cols[bi % len(book_cols)])
-    for bi in range(8):
-        by = 20.56 + bi * 0.078
-        bh = 0.22 + ((bi + 1) % 3) * 0.045
-        add_box_minmax(bm_int, bx - 0.11, bx + 0.11, by, by + 0.06, 4.08, 4.08 + bh, mat_idx=book_cols[(bi + 2) % len(book_cols)])
-    for stack_y, stack_z, count in [(19.95, 4.54, 4), (20.22, 4.54, 3), (19.18, 5.00, 3), (20.85, 4.54, 4)]:
-        for k in range(count):
-            bz = stack_z + k * 0.046
-            add_box(
-                bm_int,
-                (-3.64, stack_y, bz + 0.022),
-                (0.22, 0.28 - k * 0.012, 0.042),
-                mat_idx=book_cols[(k + count) % len(book_cols)],
-                rot_euler=(0.0, 0.0, 0.08 * (k - 1)),
-            )
-
-    vx, vy, vz = -3.56, 20.08, 4.08
-    add_cylinder(bm_int, (vx, vy, vz + 0.04), 0.075, 0.115, 0.08, segments=10, mat_idx=9, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.13), 0.115, 0.125, 0.10, segments=10, mat_idx=10, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.22), 0.125, 0.065, 0.08, segments=10, mat_idx=9, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.29), 0.055, 0.072, 0.07, segments=10, mat_idx=10, smooth=True)
-
-    add_cylinder(bm_int, (-3.60, 19.92, 5.08), 0.065, 0.085, 0.15, segments=8, mat_idx=9, smooth=True)
-    add_cylinder(bm_int, (-3.60, 19.92, 5.10), 0.088, 0.088, 0.05, segments=8, mat_idx=10, smooth=True)
-    add_cylinder(bm_int, (-3.60, 20.22, 5.06), 0.045, 0.018, 0.12, segments=8, mat_idx=5, smooth=True)
-
-    add_box_minmax(bm_int, -3.18, -2.56, 20.42, 21.55, 4.22, 4.28, mat_idx=1)
-    for lx in (-3.12, -2.62):
-        for ly in (20.48, 21.48):
-            add_box_minmax(bm_int, lx - 0.03, lx + 0.03, ly - 0.03, ly + 0.03, 3.58, 4.22, mat_idx=0)
-    add_box(bm_int, (-2.84, 20.72, 4.30), (0.24, 0.30, 0.042), mat_idx=6, rot_euler=(0, 0, 0.15))
-    add_box(bm_int, (-2.84, 20.72, 4.34), (0.21, 0.27, 0.038), mat_idx=7, rot_euler=(0, 0, -0.08))
-
-    dx, dy, dz = -2.88, 21.12, 4.28
-    add_cylinder(bm_int, (dx, dy, dz + 0.025), 0.095, 0.070, 0.05, segments=10, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (dx, dy, dz + 0.14), 0.022, 0.016, 0.20, segments=8, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (dx, dy, dz + 0.30), 0.155, 0.075, 0.17, segments=12, mat_idx=4, smooth=True)
-    add_cylinder(bm_int, (dx, dy, dz + 0.40), 0.032, 0.010, 0.05, segments=8, mat_idx=5, smooth=True)
-
-    lx, ly = -2.80, 20.12
-    # Wrought-iron ceiling rose & brass collar
-    add_cylinder(bm_int, (lx, ly, 5.935), 0.068, 0.046, 0.045, segments=8, mat_idx=11, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 5.902), 0.026, 0.018, 0.024, segments=8, mat_idx=5, smooth=True)
-    # 11 interlocking wrought-iron chain links (alternating 0° / 90° around Z) from Z=5.88m down to Z=5.38m
-    n_links = 11
-    link_h = 0.058
-    link_w = 0.028
-    wire_t = 0.0055
-    for li in range(n_links):
-        cz = 5.88 - li * 0.048
-        rot_z = 0.0 if (li % 2 == 0) else (math.pi * 0.5)
-        lm = Matrix.Translation((lx, ly, cz)) @ Matrix.Rotation(rot_z, 4, "Z")
-        # Left & right vertical link arms
-        for sx in (-link_w * 0.5, link_w * 0.5):
-            add_box(bm_int, (0, 0, 0), (wire_t, wire_t, link_h - wire_t), mat_idx=11, matrix_override=lm @ Matrix.Translation((sx, 0.0, 0.0)))
-        # Top & bottom link crossbars
-        for sz in (-link_h * 0.5 + wire_t * 0.5, link_h * 0.5 - wire_t * 0.5):
-            add_box(bm_int, (0, 0, 0), (link_w + wire_t, wire_t, wire_t), mat_idx=11, matrix_override=lm @ Matrix.Translation((0.0, 0.0, sz)))
-    # Lower wrought-iron bail ring & brass finial hook into lantern cap
-    add_cylinder(bm_int, (lx, ly, 5.362), 0.024, 0.032, 0.026, segments=8, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 5.32), 0.16, 0.10, 0.055, segments=10, mat_idx=0, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 4.94), 0.10, 0.16, 0.055, segments=10, mat_idx=0, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 5.13), 0.148, 0.148, 0.34, segments=12, mat_idx=4, smooth=True)
-    for k in range(6):
-        ang = k * (math.tau / 6.0)
-        rx = lx + math.cos(ang) * 0.155
-        ry = ly + math.sin(ang) * 0.155
-        add_cylinder(bm_int, (rx, ry, 5.13), 0.008, 0.008, 0.35, segments=4, mat_idx=0)
-    add_cylinder(bm_int, (lx, ly, 4.86), 0.024, 0.006, 0.11, segments=6, mat_idx=5, smooth=True)
-
-    # Round 11 Interior Additions: Old newspapers, tied scrolls, brass teapot, mantel clock & left cream curtain edge
-    # 1) Folded old newspaper stacks (on lower-left shelf & reading desk)
-    for k in range(5):
-        add_box(
-            bm_int,
-            (-3.62, 19.22, 4.10 + k * 0.018),
-            (0.24, 0.30, 0.014),
-            mat_idx=12,
-            rot_euler=(0.0, 0.0, 0.05 * (k - 2)),
-        )
-    for k in range(4):
-        add_box(
-            bm_int,
-            (-2.90, 20.55, 4.29 + k * 0.016),
-            (0.22, 0.28, 0.012),
-            mat_idx=12,
-            rot_euler=(0.0, 0.0, -0.10 + 0.06 * k),
-        )
-
-    # 2) Rolled parchment scrolls tied with dark crimson ribbons (middle-right shelf & desk)
-    scroll_rot = (0.0, math.radians(90.0), math.radians(14.0))
-    for sy_off, sz_off in [(20.34, 5.025), (20.41, 5.025), (20.375, 5.075)]:
-        add_cylinder(bm_int, (-3.62, sy_off, sz_off), 0.024, 0.024, 0.30, segments=8, mat_idx=13, rot_euler=scroll_rot, smooth=True)
-        add_cylinder(bm_int, (-3.62, sy_off, sz_off), 0.0265, 0.0265, 0.022, segments=8, mat_idx=14, rot_euler=scroll_rot, smooth=True)
-    # Desk scroll
-    desk_scroll_rot = (0.0, math.radians(90.0), math.radians(-22.0))
-    add_cylinder(bm_int, (-2.76, 21.34, 4.305), 0.022, 0.022, 0.28, segments=8, mat_idx=13, rot_euler=desk_scroll_rot, smooth=True)
-    add_cylinder(bm_int, (-2.76, 21.34, 4.305), 0.0245, 0.0245, 0.020, segments=8, mat_idx=14, rot_euler=desk_scroll_rot, smooth=True)
-
-    # 3) Vintage Brass Teapot on middle shelf (clearly visible through central open bay)
-    tx, ty, tz = -3.58, 19.72, 4.54
-    add_cylinder(bm_int, (tx, ty, tz + 0.025), 0.060, 0.088, 0.05, segments=10, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (tx, ty, tz + 0.080), 0.088, 0.084, 0.06, segments=10, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (tx, ty, tz + 0.130), 0.084, 0.048, 0.045, segments=10, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (tx, ty, tz + 0.162), 0.050, 0.022, 0.024, segments=10, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (tx, ty, tz + 0.182), 0.015, 0.015, 0.020, segments=8, mat_idx=5, smooth=True)
-    # Teapot curved spout (+Y) & C-handle (-Y)
-    add_tube_segment(bm_int, Vector((tx, ty + 0.075, tz + 0.065)), Vector((tx, ty + 0.145, tz + 0.135)), 0.013, segments=6, mat_idx=5, smooth=True)
-    add_tube_segment(bm_int, Vector((tx, ty - 0.072, tz + 0.125)), Vector((tx, ty - 0.135, tz + 0.105)), 0.010, segments=6, mat_idx=5, smooth=True)
-    add_tube_segment(bm_int, Vector((tx, ty - 0.135, tz + 0.105)), Vector((tx, ty - 0.130, tz + 0.055)), 0.010, segments=6, mat_idx=5, smooth=True)
-    add_tube_segment(bm_int, Vector((tx, ty - 0.130, tz + 0.055)), Vector((tx, ty - 0.072, tz + 0.045)), 0.010, segments=6, mat_idx=5, smooth=True)
-
-    # 4) Arch-Topped Mantel Clock on upper-center shelf (Z=5.00m, Y=20.06m)
-    cx_k, cy_k, cz_k = -3.60, 20.08, 5.00
-    add_box_minmax(bm_int, cx_k - 0.07, cx_k + 0.07, cy_k - 0.115, cy_k + 0.115, cz_k, cz_k + 0.030, mat_idx=0, bevel=0.006)
-    add_box_minmax(bm_int, cx_k - 0.06, cx_k + 0.06, cy_k - 0.095, cy_k + 0.095, cz_k + 0.030, cz_k + 0.210, mat_idx=0)
-    add_cylinder(bm_int, (cx_k, cy_k, cz_k + 0.210), 0.095, 0.095, 0.120, segments=10, mat_idx=0, rot_euler=(0.0, math.radians(90.0), 0.0), smooth=True)
-    # Brass bezel & cream dial facing +X toward the window
-    add_cylinder(bm_int, (cx_k + 0.062, cy_k, cz_k + 0.165), 0.066, 0.066, 0.014, segments=12, mat_idx=5, rot_euler=(0.0, math.radians(90.0), 0.0), smooth=True)
-    add_cylinder(bm_int, (cx_k + 0.066, cy_k, cz_k + 0.165), 0.056, 0.056, 0.010, segments=12, mat_idx=16, rot_euler=(0.0, math.radians(90.0), 0.0), smooth=True)
-    add_box(bm_int, (cx_k + 0.073, cy_k + 0.012, cz_k + 0.180), (0.005, 0.006, 0.036), mat_idx=11, rot_euler=(math.radians(28.0), 0.0, 0.0))
-    add_box(bm_int, (cx_k + 0.073, cy_k - 0.016, cz_k + 0.168), (0.005, 0.028, 0.006), mat_idx=11, rot_euler=(math.radians(-18.0), 0.0, 0.0))
-
-    # 5) Soft Light-Cream Curtain Edge draped gently inside the left edge of the central window opening
-    curt_z_levels = [3.62, 3.92, 4.24, 4.60, 5.00, 5.38]
-    # Soft gathered profile: fuller at top & bottom, cinched gracefully at tie-back waist Z=4.24m
-    curt_widths = [0.28, 0.24, 0.16, 0.23, 0.28, 0.30]
-    n_pleats = 5
-    for zi in range(len(curt_z_levels) - 1):
-        z0_c, z1_c = curt_z_levels[zi], curt_z_levels[zi + 1]
-        w0_c, w1_c = curt_widths[zi], curt_widths[zi + 1]
-        for pi in range(n_pleats):
-            t0 = pi / n_pleats
-            t1 = (pi + 1) / n_pleats
-            y00 = 19.31 + t0 * w0_c
-            y01 = 19.31 + t1 * w0_c
-            y10 = 19.31 + t0 * w1_c
-            y11 = 19.31 + t1 * w1_c
-            # Gentle sinusoidal pleat ripple in X
-            x_base = -2.38
-            dx0 = 0.032 * math.sin(pi * math.pi) + (0.022 if (pi % 2 == 0) else -0.022)
-            dx1 = 0.032 * math.sin((pi + 1) * math.pi) + (0.022 if ((pi + 1) % 2 == 0) else -0.022)
-            # Thin closed ribbon strip for each pleat panel (manifold, 14mm thick)
-            add_sloped_wall_segment(
-                bm_int,
-                x_base + min(dx0, dx1) - 0.007,
-                x_base + max(dx0, dx1) + 0.007,
-                min(y00, y10),
-                max(y01, y11),
-                z0_c, z1_c,
-                z0_c, z1_c,
-                mat_idx=15,
-            )
-    # Delicate crimson tie-back band at waist Z=4.24m
-    add_box_minmax(bm_int, -2.43, -2.33, 19.30, 19.49, 4.21, 4.26, mat_idx=14, bevel=0.004)
-
-    obj_int = finalize_mesh("Queer_Interior_Room", bm_int, int_mats, uv_scale=0.6)
-
-    # --- C. Hero Narrative Props (Round 11: Mid-Right Brass Tray + Tilted Wax Letter + Tasseled Ornate Brass Key) ---
-    bm_props = bmesh.new()
-    prop_mats = [
-        pal["terracotta_pot"],  # 0
-        pal["celadon_glaze"],   # 1
-        pal["soil_dark"],       # 2
-        pal["leaf_deep"],       # 3
-        pal["leaf_bright"],     # 4
-        pal["blossom_ivory"],   # 5
-        pal["blossom_gold"],    # 6
-        pal["envelope_cream"],  # 7
-        pal["envelope_fold"],   # 8
-        pal["wax_vermilion"],   # 9
-        pal["brass"],           # 10
-        pal["silk_crimson"],    # 11
-        pal["tray_cloth"],      # 12
-    ]
-
-    sill_z = 3.550
-
-    def add_folded_leaf_3d(bm_t, origin: Vector, rot_m: Matrix, length: float, width: float, mat_idx: int):
-        """6-vertex closed 3D curved teardrop leaf (zero blocky squares, 100% manifold)."""
-        v_base = bm_t.verts.new(origin)
-        v_top = bm_t.verts.new(origin + rot_m @ Vector((0.0, length * 0.44, length * 0.08)))
-        v_bot = bm_t.verts.new(origin + rot_m @ Vector((0.0, length * 0.44, length * 0.04)))
-        v_l = bm_t.verts.new(origin + rot_m @ Vector((-width * 0.5, length * 0.38, length * 0.02)))
-        v_r = bm_t.verts.new(origin + rot_m @ Vector((width * 0.5, length * 0.38, length * 0.02)))
-        v_tip = bm_t.verts.new(origin + rot_m @ Vector((0.0, length, -length * 0.10)))
-        tris = [
-            (v_base, v_r, v_top), (v_base, v_top, v_l),
-            (v_top, v_r, v_tip), (v_top, v_tip, v_l),
-            (v_base, v_bot, v_r), (v_base, v_l, v_bot),
-            (v_bot, v_tip, v_r), (v_bot, v_l, v_tip),
-        ]
-        for tri in tris:
-            try:
-                f = bm_t.faces.new(tri)
-                f.material_index = mat_idx
-            except ValueError:
-                pass
-
-    def add_flower_bud_3d(bm_t, base_p: Vector, rot_m: Matrix, radius: float, height: float, mat_idx: int):
-        """6-vertex closed slender teardrop flower bud."""
-        v0 = bm_t.verts.new(base_p)
-        ring = [
-            bm_t.verts.new(base_p + rot_m @ Vector((radius, 0.0, height * 0.38))),
-            bm_t.verts.new(base_p + rot_m @ Vector((0.0, radius, height * 0.38))),
-            bm_t.verts.new(base_p + rot_m @ Vector((-radius, 0.0, height * 0.38))),
-            bm_t.verts.new(base_p + rot_m @ Vector((0.0, -radius, height * 0.38))),
-        ]
-        vt = bm_t.verts.new(base_p + rot_m @ Vector((0.0, 0.0, height)))
-        for k in range(4):
-            kn = (k + 1) % 4
-            for tri in [(v0, ring[kn], ring[k]), (ring[k], ring[kn], vt)]:
-                try:
-                    f = bm_t.faces.new(tri)
-                    f.material_index = mat_idx
-                except ValueError:
-                    pass
-
-    # 1) Glazed Terracotta / Celadon Potted Plant on left sill (seated 2mm into sill_z -> zero gap)
-    px, py, pz = -1.96, 19.04, sill_z - 0.002
-    add_cylinder(bm_props, (px, py, pz + 0.012), 0.092, 0.108, 0.024, segments=12, mat_idx=0, smooth=True)
-    add_cylinder(bm_props, (px, py, pz + 0.092), 0.070, 0.102, 0.150, segments=12, mat_idx=0, smooth=True)
-    add_cylinder(bm_props, (px, py, pz + 0.178), 0.106, 0.112, 0.034, segments=12, mat_idx=1, smooth=True)
-    add_cylinder(bm_props, (px, py, pz + 0.168), 0.094, 0.094, 0.012, segments=10, mat_idx=2, smooth=True)
-    pot_rng = random.Random(1911)
-    for k in range(16):
-        ang = k * (math.tau / 16.0) + pot_rng.uniform(-0.14, 0.14)
-        tilt = pot_rng.uniform(0.35, 0.95)
-        l_len = pot_rng.uniform(0.085, 0.135)
-        base_p = Vector((px + math.cos(ang) * 0.024, py + math.sin(ang) * 0.024, pz + 0.174))
-        rm = Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(tilt, 4, "X")
-        add_folded_leaf_3d(bm_props, base_p, rm, l_len, l_len * 0.42, 4 if (k % 2 == 0) else 3)
-    for k in range(5):
-        ang = k * (math.tau / 5.0) + 0.35
-        tip = Vector((px + math.cos(ang) * 0.052, py + math.sin(ang) * 0.052, pz + 0.28 + (k % 2) * 0.035))
-        base = Vector((px + math.cos(ang) * 0.014, py + math.sin(ang) * 0.014, pz + 0.174))
-        add_tube_segment(bm_props, base, tip, 0.0042, segments=5, mat_idx=3, smooth=True)
-        rm = Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(0.28, 4, "X")
-        add_flower_bud_3d(bm_props, tip, rm, 0.014, 0.028, 5 if (k % 2 == 0) else 6)
-    audit_log["grounding"].append(("TerracottaPot", pz, sill_z))
-
-    # 2) Hero Brass Presentation Tray + Tilted Linen Pad on mid-right sill (X=-1.89m, Y=20.28m, Godot Z=-20.28m)
-    #    Positioned in the unobstructed mid-right zone facing +X toward the Detective & cam2!
-    tray_x, tray_y, tray_z = -1.89, 20.28, sill_z - 0.0015
-    tray_yaw = math.radians(-12.0)
-    tray_m = Matrix.Translation((tray_x, tray_y, tray_z)) @ Matrix.Rotation(tray_yaw, 4, "Z")
-    # Flat brass base plate + raised beveled rim + 4 tiny brass corner feet
-    add_box(bm_props, (0, 0, 0), (0.240, 0.360, 0.010), mat_idx=10, matrix_override=tray_m @ Matrix.Translation((0.0, 0.0, 0.008)))
-    for sx in (-0.116, 0.116):
-        add_box(bm_props, (0, 0, 0), (0.012, 0.366, 0.020), mat_idx=10, matrix_override=tray_m @ Matrix.Translation((sx, 0.0, 0.014)))
-    for sy in (-0.176, 0.176):
-        add_box(bm_props, (0, 0, 0), (0.244, 0.012, 0.020), mat_idx=10, matrix_override=tray_m @ Matrix.Translation((0.0, sy, 0.014)))
-    for fx in (-0.095, 0.095):
-        for fy in (-0.145, 0.145):
-            add_cylinder(bm_props, (0, 0, 0), 0.012, 0.010, 0.008, segments=8, mat_idx=10, smooth=True, matrix_override=tray_m @ Matrix.Translation((fx, fy, 0.004)))
-    # Gently tilted linen presentation cushion inside tray (+14° toward +X camera so letter & key read at a glance!)
-    tilt_rad = math.radians(14.0)
-    pad_m = tray_m @ Matrix.Translation((0.0, 0.0, 0.032)) @ Matrix.Rotation(tilt_rad, 4, "Y")
-    # Wedge support under tilted cloth so zero gap is visible from any angle
-    add_box(bm_props, (0, 0, 0), (0.205, 0.325, 0.026), mat_idx=12, matrix_override=tray_m @ Matrix.Translation((-0.006, 0.0, 0.022)))
-    add_box(bm_props, (0, 0, 0), (0.210, 0.330, 0.014), mat_idx=12, matrix_override=pad_m)
-    audit_log["grounding"].append(("BrassTray", tray_z, sill_z))
-
-    # 3) Tilted Cream Parchment Wax-Sealed Envelope resting flush on the tilted linen pad
-    env_local_m = pad_m @ Matrix.Translation((-0.008, -0.042, 0.014)) @ Matrix.Rotation(math.radians(10.0), 4, "Z")
-    env_h = 0.014
-    add_box(bm_props, (0, 0, 0), (0.165, 0.245, env_h), mat_idx=7, matrix_override=env_local_m)
-    for sgn in (-1.0, 1.0):
-        flap_m = (
-            env_local_m
-            @ Matrix.Translation((0.024, sgn * 0.056, env_h * 0.5 + 0.0018))
-            @ Matrix.Rotation(sgn * math.radians(33.0), 4, "Z")
-        )
-        add_box(bm_props, (0, 0, 0), (0.012, 0.140, 0.004), mat_idx=8, matrix_override=flap_m)
-    # Raised vermilion wax seal (prominent focal point!)
-    seal_m = env_local_m @ Matrix.Translation((-0.012, -0.004, env_h * 0.5 + 0.004))
-    add_cylinder(bm_props, (0, 0, 0), 0.034, 0.031, 0.009, segments=14, mat_idx=9, smooth=True, matrix_override=seal_m)
-    add_cylinder(bm_props, (0, 0, 0), 0.023, 0.023, 0.013, segments=12, mat_idx=9, smooth=True, matrix_override=seal_m)
-    audit_log["grounding"].append(("WaxEnvelopeOnTray", tray_z + 0.0005, sill_z))
-
-    # 4) Enlarged, Elevated Ornate Brass Key (~0.19m) with Dark Crimson Silk Tassel resting on the tilted tray & envelope!
-    key_m = (
-        pad_m
-        @ Matrix.Translation((0.026, 0.068, 0.026))
-        @ Matrix.Rotation(math.radians(-26.0), 4, "Z")
-    )
-    bow_center = Vector((0.0, -0.062, 0.0))
-    bow_r = 0.033
-    n_bow = 14
-    for k in range(n_bow):
-        a0 = k * (math.tau / n_bow)
-        a1 = (k + 1) * (math.tau / n_bow)
-        p0 = key_m @ (bow_center + Vector((math.cos(a0) * bow_r, math.sin(a0) * bow_r, 0.0)))
-        p1 = key_m @ (bow_center + Vector((math.cos(a1) * bow_r, math.sin(a1) * bow_r, 0.0)))
-        add_tube_segment(bm_props, p0, p1, 0.0068, segments=6, mat_idx=10, smooth=True)
-    # Carved quatrefoil floral finials around the bow
-    for bx_o, by_o in [(-0.035, -0.062), (0.035, -0.062), (0.0, -0.097), (0.0, -0.062)]:
-        rad = 0.011 if (bx_o != 0 or by_o != -0.062) else 0.014
-        add_cylinder(bm_props, (0, 0, 0), rad, rad, 0.011, segments=8, mat_idx=10, smooth=True, matrix_override=key_m @ Matrix.Translation((bx_o, by_o, 0.0)))
-    # Barrel shaft & decorative turned collars
-    shaft_p0 = key_m @ Vector((0.0, -0.028, 0.0))
-    shaft_p1 = key_m @ Vector((0.0, 0.096, 0.0))
-    add_tube_segment(bm_props, shaft_p0, shaft_p1, 0.0074, segments=8, mat_idx=10, smooth=True)
-    for cy in (-0.022, -0.005, 0.044):
-        col_m = key_m @ Matrix.Translation((0.0, cy, 0.0)) @ Matrix.Rotation(math.radians(90.0), 4, "X")
-        add_cylinder(bm_props, (0, 0, 0), 0.0125, 0.0125, 0.0085, segments=8, mat_idx=10, smooth=True, matrix_override=col_m)
-    # Intricate carved bit & teeth
-    add_box(bm_props, (0, 0, 0), (0.022, 0.042, 0.0085), mat_idx=10, matrix_override=key_m @ Matrix.Translation((0.014, 0.074, 0.0)))
-    for ty, tx_len in [(0.058, 0.026), (0.074, 0.019), (0.089, 0.028)]:
-        add_box(bm_props, (0, 0, 0), (tx_len, 0.0088, 0.0088), mat_idx=10, matrix_override=key_m @ Matrix.Translation((0.021 + tx_len * 0.4, ty, 0.0)))
-
-    # Dark Crimson Silk Tassel looped from the ornate key bow and draping across the front-right edge of the brass tray!
-    cord_pts = [
-        key_m @ Vector((0.0, -0.097, 0.0)),
-        key_m @ Vector((0.032, -0.125, -0.004)),
-        key_m @ Vector((0.068, -0.132, -0.010)),
-        key_m @ Vector((0.096, -0.118, -0.014)),
-    ]
-    for ci in range(len(cord_pts) - 1):
-        add_tube_segment(bm_props, cord_pts[ci], cord_pts[ci + 1], 0.0042, segments=6, mat_idx=11, smooth=True)
-    tassel_base = cord_pts[-1]
-    tassel_dir = (cord_pts[-1] - cord_pts[-2]).normalized()
-    tassel_q = Vector((0, 0, 1)).rotation_difference(tassel_dir)
-    tassel_e = tassel_q.to_euler()
-    # Brass tassel cap + crimson silk knot + gracefully splayed silk fringe
-    add_cylinder(bm_props, tassel_base, 0.0095, 0.0085, 0.014, segments=8, mat_idx=10, rot_euler=(tassel_e.x, tassel_e.y, tassel_e.z), smooth=True)
-    fringe_mid = tassel_base + tassel_dir * 0.042
-    add_cylinder(bm_props, fringe_mid, 0.010, 0.022, 0.072, segments=10, mat_idx=11, rot_euler=(tassel_e.x, tassel_e.y, tassel_e.z), smooth=True)
-    audit_log["grounding"].append(("BrassKeyOnTray", tray_z + 0.0005, sill_z))
-
-    obj_props = finalize_mesh("Queer_Ledge_Props", bm_props, prop_mats, uv_scale=3.0)
-
-    # --- D. Window Frame, Chinese Geometric Hui-zi-ge Lattice & Tiled Mini-Eave ---
-    bm_win = bmesh.new()
-    win_mats = [
-        pal["timber_dark"],   # 0
-        pal["timber_beam"],   # 1
-        pal["teal_trim"],     # 2
-        pal["shoji_paper"],   # 3
-        pal["roof_tile"],     # 4
-    ]
-
-    add_box_minmax(bm_win, -2.55, -2.12, 18.22, 21.78, 3.55, 3.63, mat_idx=0)
-    for py in (18.28, 19.32, 20.68, 21.72):
-        add_box_minmax(bm_win, -2.36, -2.14, py - 0.055, py + 0.055, 3.60, 5.95, mat_idx=0)
-    add_box_minmax(bm_win, -2.38, -2.12, 18.22, 21.78, 5.36, 5.46, mat_idx=0)
-    add_box_minmax(bm_win, -2.44, -2.04, 18.00, 22.00, 5.90, 6.08, mat_idx=0)
-
-    add_sloped_wall_segment(bm_win, -2.45, -1.68, 17.70, 22.30, 6.08, 6.26, 6.08, 6.26, mat_idx=4)
-    n_ribs = 14
-    for ri in range(n_ribs):
-        ry = 17.85 + ri * ((22.15 - 17.85) / (n_ribs - 1))
-        add_box_minmax(bm_win, -2.40, -1.66, ry - 0.030, ry + 0.030, 6.22, 6.29, mat_idx=4)
-
-    def add_huizige_lattice(y_min: float, y_max: float, z_min: float, z_max: float, x_center: float, with_paper: bool = True):
-        t_x = 0.036
-        bar = 0.025
-        if with_paper:
-            add_box_minmax(bm_win, x_center - t_x - 0.012, x_center - t_x, y_min + 0.01, y_max - 0.01, z_min + 0.01, z_max - 0.01, mat_idx=3)
-        add_box_minmax(bm_win, x_center - t_x, x_center + t_x, y_min, y_max, z_min, z_min + bar * 1.3, mat_idx=1)
-        add_box_minmax(bm_win, x_center - t_x, x_center + t_x, y_min, y_max, z_max - bar * 1.3, z_max, mat_idx=1)
-        add_box_minmax(bm_win, x_center - t_x, x_center + t_x, y_min, y_min + bar * 1.3, z_min, z_max, mat_idx=1)
-        add_box_minmax(bm_win, x_center - t_x, x_center + t_x, y_max - bar * 1.3, y_max, z_min, z_max, mat_idx=1)
-
-        cols = max(2, int(round((y_max - y_min) / 0.30)))
-        rows = max(2, int(round((z_max - z_min) / 0.30)))
-        dy = (y_max - y_min) / cols
-        dz = (z_max - z_min) / rows
-
-        for c in range(1, cols):
-            yy = y_min + c * dy
-            add_box_minmax(bm_win, x_center - t_x * 0.8, x_center + t_x * 0.8, yy - bar * 0.5, yy + bar * 0.5, z_min, z_max, mat_idx=1)
-        for r in range(1, rows):
-            zz = z_min + r * dz
-            add_box_minmax(bm_win, x_center - t_x * 0.8, x_center + t_x * 0.8, y_min, y_max, zz - bar * 0.5, zz + bar * 0.5, mat_idx=1)
-
-        for c in range(cols):
-            for r in range(rows):
-                cy0 = y_min + c * dy + dy * 0.23
-                cy1 = y_min + (c + 1) * dy - dy * 0.23
-                cz0 = z_min + r * dz + dz * 0.23
-                cz1 = z_min + (r + 1) * dz - dz * 0.23
-                add_box_minmax(bm_win, x_center - t_x * 0.65, x_center + t_x * 0.65, cy0, cy1, cz0, cz0 + bar * 0.8, mat_idx=1)
-                add_box_minmax(bm_win, x_center - t_x * 0.65, x_center + t_x * 0.65, cy0, cy1, cz1 - bar * 0.8, cz1, mat_idx=1)
-                add_box_minmax(bm_win, x_center - t_x * 0.65, x_center + t_x * 0.65, cy0, cy0 + bar * 0.8, cz0, cz1, mat_idx=1)
-                add_box_minmax(bm_win, x_center - t_x * 0.65, x_center + t_x * 0.65, cy1 - bar * 0.8, cy1, cz0, cz1, mat_idx=1)
-                mid_y = 0.5 * (cy0 + cy1)
-                add_box_minmax(bm_win, x_center - t_x * 0.65, x_center + t_x * 0.65, mid_y - bar * 0.4, mid_y + bar * 0.4, z_min + r * dz, cz0, mat_idx=1)
-
-    for by0, by1 in [(18.34, 19.26), (20.74, 21.66)]:
-        add_box_minmax(bm_win, -2.30, -2.18, by0, by1, 3.63, 4.30, mat_idx=0)
-        add_box_minmax(bm_win, -2.28, -2.15, by0 + 0.08, by1 - 0.08, 3.72, 4.21, mat_idx=2, bevel=0.008)
-        add_huizige_lattice(by0, by1, 4.30, 5.36, -2.23, with_paper=True)
-
-    add_huizige_lattice(18.34, 19.26, 5.46, 5.90, -2.23, with_paper=True)
-    add_huizige_lattice(19.38, 20.62, 5.46, 5.90, -2.23, with_paper=False)
-    add_huizige_lattice(20.74, 21.66, 5.46, 5.90, -2.23, with_paper=True)
-
-    obj_win = finalize_mesh("Queer_Window_Frame_Lattice", bm_win, win_mats, uv_scale=0.8)
-
-    # --- E. Oxidized Teal-Copper Double Louvered Shutters + Brass Hinges ---
-    bm_shut = bmesh.new()
-    bm_brass = bmesh.new()
-    shut_mats = [pal["teal_shutter"], pal["teal_trim"]]
-    brass_mats = [pal["brass"]]
-
-    def add_shutter_leaf(hinge_pos: Vector, swing_angle_rad: float, direction_sign: float):
-        w = 0.66
-        h = 1.72
-        t = 0.056
-        rot_m = Matrix.Translation(hinge_pos) @ Matrix.Rotation(swing_angle_rad, 4, "Z")
-
-        def add_local_box(bm_target, lx0, lx1, ly0, ly1, lz0, lz1, mat_idx=0, bevel=0.0, ry=0.0):
-            if direction_sign < 0:
-                ly0, ly1 = -ly1, -ly0
-            cx, cy, cz = 0.5 * (lx0 + lx1), 0.5 * (ly0 + ly1), 0.5 * (lz0 + lz1)
-            sx, sy, sz = abs(lx1 - lx0), abs(ly1 - ly0), abs(lz1 - lz0)
-            local_m = Matrix.Translation((cx, cy, cz))
-            if ry != 0.0:
-                local_m = local_m @ Matrix.Rotation(ry, 4, "Y")
-            m = rot_m @ local_m @ Matrix.Diagonal((sx, sy, sz, 1.0))
-            res = bmesh.ops.create_cube(bm_target, size=1.0, matrix=m)
-            vset = set(res["verts"])
-            faces = [f for f in bm_target.faces if all(v in vset for v in f.verts)]
-            for f in faces:
-                f.material_index = mat_idx
-            if bevel > 0.0:
-                edges = list({e for f in faces for e in f.edges})
-                bev = bmesh.ops.bevel(bm_target, geom=edges, offset=bevel, segments=1, affect="EDGES", clamp_overlap=True)
-                for f in bev.get("faces", []):
-                    f.material_index = mat_idx
-
-        stile = 0.075
-        add_local_box(bm_shut, -t * 0.5, t * 0.5, 0.0, stile, 0.0, h, mat_idx=1, bevel=0.005)
-        add_local_box(bm_shut, -t * 0.5, t * 0.5, w - stile, w, 0.0, h, mat_idx=1, bevel=0.005)
-        add_local_box(bm_shut, -t * 0.5, t * 0.5, stile, w - stile, 0.0, 0.09, mat_idx=1, bevel=0.005)
-        add_local_box(bm_shut, -t * 0.5, t * 0.5, stile, w - stile, 0.62, 0.70, mat_idx=1, bevel=0.005)
-        add_local_box(bm_shut, -t * 0.5, t * 0.5, stile, w - stile, h - 0.09, h, mat_idx=1, bevel=0.005)
-
-        add_local_box(bm_shut, -t * 0.25, t * 0.25, stile, w - stile, 0.09, 0.62, mat_idx=0)
-        add_local_box(bm_shut, -t * 0.36, t * 0.36, stile + 0.06, w - stile - 0.06, 0.16, 0.55, mat_idx=0, bevel=0.005)
-
-        n_slats = 11
-        z_start, z_end = 0.73, h - 0.11
-        dz = (z_end - z_start) / n_slats
-        for si in range(n_slats):
-            sz = z_start + (si + 0.5) * dz
-            add_local_box(
-                bm_shut,
-                -0.022, 0.022,
-                stile - 0.005, w - stile + 0.005,
-                sz - 0.009, sz + 0.009,
-                mat_idx=0, ry=math.radians(28.0),
-            )
-
-        for hz in (0.30, 1.38):
-            add_local_box(bm_brass, t * 0.45, t * 0.66, -0.012, 0.17, hz - 0.044, hz + 0.044, mat_idx=0)
-            add_local_box(bm_brass, -0.020, t * 0.74, -0.024, 0.024, hz - 0.058, hz + 0.058, mat_idx=0)
-            for ry_riv in (0.065, 0.135):
-                add_local_box(bm_brass, t * 0.65, t * 0.78, ry_riv - 0.010, ry_riv + 0.010, hz - 0.010, hz + 0.010, mat_idx=0)
-        add_local_box(bm_brass, t * 0.48, t * 0.85, w - 0.09, w - 0.04, 0.78, 0.92, mat_idx=0)
-
-    add_shutter_leaf(Vector((-2.13, 19.32, 3.63)), math.radians(122.0), direction_sign=+1.0)
-    add_shutter_leaf(Vector((-2.13, 20.68, 3.63)), math.radians(-126.0), direction_sign=-1.0)
-
-    obj_shut = finalize_mesh("Queer_Teal_Shutters", bm_shut, shut_mats, uv_scale=1.0)
-    obj_brass = finalize_mesh("Queer_Brass_Hinges", bm_brass, brass_mats, uv_scale=2.0)
-
-    # --- F. Round 12 Lush Organic Curved Vines + 3~4-Leaf Pointed Teardrop Clusters + Warm Ivory Florets ---
-    bm_vine = bmesh.new()
-    vine_mats = [
-        pal["vine_stem"],      # 0
-        pal["leaf_deep"],      # 1 (deep olive)
-        pal["leaf_bright"],    # 2 (warm moss)
-        pal["leaf_sage"],      # 3 (tender sage)
-        pal["blossom_ivory"],  # 4
-        pal["blossom_gold"],   # 5
-    ]
-    rng = random.Random(1912)
-
-    def add_teardrop_leaf_5v(origin: Vector, rot_m: Matrix, length: float, width: float, mat_idx: int):
-        """5-vertex closed slender pointed teardrop leaf (6 tris, 100% manifold, catches soft rim light)."""
-        v_base = bm_vine.verts.new(origin)
-        v_mid = bm_vine.verts.new(origin + rot_m @ Vector((0.0, length * 0.42, length * 0.11)))
-        v_l = bm_vine.verts.new(origin + rot_m @ Vector((-width * 0.5, length * 0.36, -length * 0.01)))
-        v_r = bm_vine.verts.new(origin + rot_m @ Vector((width * 0.5, length * 0.36, -length * 0.01)))
-        v_tip = bm_vine.verts.new(origin + rot_m @ Vector((0.0, length, -length * 0.12)))
-        tris = [
-            (v_base, v_r, v_mid),
-            (v_base, v_mid, v_l),
-            (v_mid, v_r, v_tip),
-            (v_mid, v_tip, v_l),
-            (v_base, v_l, v_r),
-            (v_l, v_tip, v_r),
-        ]
-        for tri in tris:
-            try:
-                f = bm_vine.faces.new(tri)
-                f.material_index = mat_idx
-            except ValueError:
-                pass
-
-    def add_leaf_rosette(node_pos: Vector, base_yaw: float, leaf_scale: float, count: int):
-        """Lush natural cluster of 3~4 small pointed teardrop leaves fanning outward toward the alley."""
-        for k in range(count):
-            spread = (k - 0.5 * (count - 1)) * 0.68 + rng.uniform(-0.18, 0.18)
-            yaw = base_yaw + spread
-            pitch = rng.uniform(-0.55, 0.35)
-            roll = rng.uniform(-0.45, 0.45)
-            rm = (
-                Matrix.Rotation(yaw, 4, "Z")
-                @ Matrix.Rotation(roll, 4, "Y")
-                @ Matrix.Rotation(pitch, 4, "X")
-            )
-            jitter = Vector((rng.uniform(-0.012, 0.018), rng.uniform(-0.018, 0.018), rng.uniform(-0.014, 0.014)))
-            l_len = leaf_scale * rng.uniform(0.84, 1.18)
-            m_idx = rng.choices([1, 2, 3], weights=[0.42, 0.38, 0.20])[0]
-            add_teardrop_leaf_5v(node_pos + jitter, rm, l_len, l_len * 0.48, m_idx)
-
-    def add_floret_cluster(pos: Vector, yaw_base: float):
-        """Scattered dainty warm-ivory flower buds (2 ivory + 1 pale-gold center)."""
-        for k in range(3):
-            ang = yaw_base + k * (math.tau / 3.0) + rng.uniform(-0.2, 0.2)
-            off = Vector((math.cos(ang) * 0.014 + 0.012, math.sin(ang) * 0.014, rng.uniform(-0.008, 0.008)))
-            rm = Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(0.55 + rng.uniform(-0.18, 0.18), 4, "X")
-            m_i = 5 if k == 2 else 4
-            add_flower_bud_3d(bm_vine, pos + off, rm, 0.0095, 0.024, m_i)
-
-    def catmull_subdivide(ctrl_pts: list, steps_per_seg: int = 2) -> list:
-        pts = [Vector(p) for p in ctrl_pts]
-        if len(pts) < 2:
-            return pts
-        ext = [pts[0] + (pts[0] - pts[1])] + pts + [pts[-1] + (pts[-1] - pts[-2])]
-        out = []
-        for i in range(1, len(ext) - 2):
-            p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
-            for s in range(steps_per_seg):
-                t = s / steps_per_seg
-                t2, t3 = t * t, t * t * t
-                q = 0.5 * (
-                    (2.0 * p1)
-                    + (-p0 + p2) * t
-                    + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2
-                    + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+            # Slotted cast-iron drainage grates every 0.32m along gutter
+            seg_len = abs(z1 - z0)
+            n_grates = max(2, int(round(seg_len / 0.32)))
+            for k in range(n_grates):
+                t = (k + 0.5) / n_grates
+                gz = z0 + t * (z1 - z0)
+                gy = y0 + t * (y1 - y0)
+                add_box_g(
+                    bm,
+                    min(gx_in, gx_out) + 0.022,
+                    max(gx_in, gx_out) - 0.022,
+                    gy - 0.040, gy - 0.008,
+                    gz + 0.055, gz - 0.055,
+                    mat_idx=4,
                 )
-                out.append(q)
-        out.append(pts[-1])
-        return out
 
-    def add_organic_vine(ctrl_pts: list, root_r: float = 0.011, clusters_per_seg: int = 2, blossom_prob: float = 0.28):
-        pts = catmull_subdivide(ctrl_pts, steps_per_seg=2)
-        n_segs = len(pts) - 1
-        for i in range(n_segs):
-            p0, p1 = pts[i], pts[i + 1]
-            frac = i / max(1, n_segs)
-            r0 = root_r * (1.0 - 0.65 * frac)
-            r1 = root_r * (1.0 - 0.65 * ((i + 1) / max(1, n_segs)))
-            seg = p1 - p0
-            if seg.length < 1e-4:
-                continue
-            mid = 0.5 * (p0 + p1)
-            q = Vector((0, 0, 1)).rotation_difference(seg.normalized())
-            e = q.to_euler()
-            add_cylinder(bm_vine, mid, r0, r1, seg.length * 1.04, segments=4, mat_idx=0, rot_euler=(e.x, e.y, e.z), smooth=True)
+    # Flush bluestone threshold apron for S1->S2 west exit (Z in [-26.0, -23.0], Y = 3.00m)
+    add_box_g(bm, -WALL_OUTER_X, -GUTTER_OUTER_X, -0.55, 2.94, WEST_EXIT_Z_START, Z_END, mat_idx=2)
+    for r in range(5):
+        rz0 = WEST_EXIT_Z_START - r * 0.60
+        rz1 = rz0 - 0.60
+        m_idx = 0 if (r % 2 == 0) else 1
+        add_box_g(bm, -WALL_OUTER_X, -CLEAR_HALF_W, 2.94, 3.00, rz0 - 0.004, rz1 + 0.004, mat_idx=m_idx, bevel=0.006)
 
-            # Lush 3~4-leaf rosettes along main curved vine, angled generally outward (+X -> yaw around -pi/2)
-            for c_i in range(clusters_per_seg):
-                t = (c_i + 0.5) / clusters_per_seg
-                lp = p0.lerp(p1, t) + Vector((rng.uniform(0.0, 0.024), rng.uniform(-0.025, 0.025), rng.uniform(-0.020, 0.020)))
-                out_yaw = -math.pi * 0.5 + rng.uniform(-0.95, 0.95)
-                l_scale = rng.uniform(0.056, 0.078) * (1.0 - 0.20 * frac)
-                add_leaf_rosette(lp, out_yaw, l_scale, count=rng.choice([3, 4]))
-                if rng.random() < blossom_prob:
-                    add_floret_cluster(lp + Vector((0.020, rng.uniform(-0.02, 0.02), rng.uniform(-0.015, 0.015))), out_yaw)
-
-            # Short side branching tendril with terminal 3-leaf tuft every 2 segments
-            if i > 0 and i % 2 == 1:
-                twig_dir = Vector((rng.uniform(0.02, 0.06), rng.uniform(-0.11, 0.11), rng.uniform(-0.13, -0.04)))
-                tp1 = mid + twig_dir
-                add_tube_segment(bm_vine, mid, tp1, max(0.0030, r1 * 0.62), segments=4, mat_idx=0, smooth=True)
-                add_leaf_rosette(tp1, -math.pi * 0.5 + rng.uniform(-0.8, 0.8), rng.uniform(0.048, 0.066), count=3)
-                if rng.random() < blossom_prob + 0.10:
-                    add_floret_cluster(tp1 + Vector((0.012, 0.0, 0.005)), rng.uniform(0.0, math.tau))
-
-    # Left sill cascading vines (rich natural drapery framing south end of window ledge)
-    add_organic_vine([
-        (-2.06, 18.28, 3.74),
-        (-1.74, 18.12, 3.56),
-        (-1.69, 17.95, 3.22),
-        (-1.78, 17.86, 2.84),
-        (-1.87, 17.78, 2.48),
-    ], root_r=0.011, clusters_per_seg=2, blossom_prob=0.30)
-
-    add_organic_vine([
-        (-2.05, 18.62, 3.63),
-        (-1.72, 18.48, 3.48),
-        (-1.73, 18.36, 3.12),
-        (-1.82, 18.26, 2.74),
-        (-1.89, 18.20, 2.46),
-    ], root_r=0.010, clusters_per_seg=2, blossom_prob=0.28)
-
-    add_organic_vine([
-        (-1.90, 17.64, 3.58),
-        (-1.75, 17.56, 3.28),
-        (-1.82, 17.50, 2.90),
-    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.25)
-
-    # Mid-left delicate under-sill tendril (frames wall beneath terracotta pot without touching props)
-    add_organic_vine([
-        (-1.82, 18.92, 3.46),
-        (-1.75, 18.84, 3.18),
-        (-1.83, 18.78, 2.82),
-    ], root_r=0.009, clusters_per_seg=2, blossom_prob=0.26)
-
-    # Right sill cascading vines (gracefully framing north of the brass tray at Y=20.28 without obscuring it!)
-    add_organic_vine([
-        (-1.82, 20.72, 3.54),
-        (-1.69, 20.82, 3.38),
-        (-1.70, 20.90, 3.10),
-        (-1.76, 20.95, 2.80),
-        (-1.84, 20.98, 2.54),
-    ], root_r=0.010, clusters_per_seg=2, blossom_prob=0.30)
-
-    add_organic_vine([
-        (-1.86, 21.38, 3.52),
-        (-1.74, 21.48, 3.24),
-        (-1.81, 21.54, 2.86),
-    ], root_r=0.009, clusters_per_seg=2, blossom_prob=0.24)
-
-    # Eave-draping vines framing the top corners of the window
-    add_organic_vine([
-        (-1.72, 18.08, 6.08),
-        (-1.66, 18.28, 5.66),
-        (-1.73, 18.50, 5.24),
-        (-1.80, 18.64, 4.88),
-    ], root_r=0.010, clusters_per_seg=2, blossom_prob=0.24)
-
-    add_organic_vine([
-        (-1.76, 18.78, 6.08),
-        (-1.69, 18.96, 5.72),
-        (-1.76, 19.12, 5.38),
-    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.22)
-
-    add_organic_vine([
-        (-1.76, 22.15, 6.06),
-        (-1.72, 22.02, 5.65),
-        (-1.80, 21.95, 5.28),
-    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.20)
-
-    obj_vines = finalize_mesh("Queer_Vines_Foliage", bm_vine, vine_mats, uv_scale=2.0)
-    return obj_ledge, obj_int, obj_props, obj_win, obj_shut, obj_brass, obj_vines
+    return finalize_mesh("Alley_BluestoneStepsAndGutters", bm, mats, uv_scale=0.5)
 
 
 # ---------------------------------------------------------------------------
-# 4. Instanced Storm Drain Grates, Stair Handrails & Lower-Alley Niche Lantern
+# 2. Stepped Ashlar Plinth Walls, Recessed Shopfront Thresholds & Que'er's Ledge
 # ---------------------------------------------------------------------------
 
-def build_alley_ironwork(pal):
-    bm_grate = bmesh.new()
-    grate_mats = [pal["iron"], pal["drain_void"]]
-    gw, gl, gh = 0.34, 0.56, 0.026
-    add_box_minmax(bm_grate, -gw * 0.46, gw * 0.46, -gl * 0.46, gl * 0.46, -gh, -0.008, mat_idx=1)
-    fw = 0.036
-    add_box_minmax(bm_grate, -gw * 0.5, -gw * 0.5 + fw, -gl * 0.5, gl * 0.5, -gh * 0.8, 0.004, mat_idx=0)
-    add_box_minmax(bm_grate, gw * 0.5 - fw, gw * 0.5, -gl * 0.5, gl * 0.5, -gh * 0.8, 0.004, mat_idx=0)
-    add_box_minmax(bm_grate, -gw * 0.5 + fw, gw * 0.5 - fw, -gl * 0.5, -gl * 0.5 + fw, -gh * 0.8, 0.004, mat_idx=0)
-    add_box_minmax(bm_grate, -gw * 0.5 + fw, gw * 0.5 - fw, gl * 0.5 - fw, gl * 0.5, -gh * 0.8, 0.004, mat_idx=0)
-    n_bars = 7
-    for bi in range(n_bars):
-        by = -gl * 0.40 + bi * ((gl * 0.80) / (n_bars - 1))
-        add_box_minmax(bm_grate, -gw * 0.5 + fw, gw * 0.5 - fw, by - 0.013, by + 0.013, -0.010, 0.003, mat_idx=0)
-    add_box_minmax(bm_grate, -0.012, 0.012, -gl * 0.46, gl * 0.46, -0.012, 0.001, mat_idx=0)
-
-    grate_mesh = build_mesh_data("Storm_Drain_Grate_Shared", bm_grate, grate_mats, uv_scale=2.0)
-
-    grate_placements = [
-        ("DrainGrate_Start_L", (-1.70,  5.52, -0.008)),
-        ("DrainGrate_Start_R", (+1.70,  5.52, -0.008)),
-        ("DrainGrate_Mid_L",   (-1.90, 16.48,  2.392)),
-        ("DrainGrate_Mid_R",   (+1.90, 23.52,  2.392)),
-        ("DrainGrate_Top_L",   (-1.80, 36.48,  5.392)),
-        ("DrainGrate_Top_R",   (+1.80, 41.00,  5.392)),
+def build_flanking_walls_and_thresholds(pal: dict):
+    """
+    Historically grounded 1900s Chongqing stepped ashlar stone plinth walls &
+    recessed shopfront thresholds with timber lintels, strictly outside |X| >= 2.20m
+    so overhead sky corridor above Z=-2..-14 stays 100% open to the sky!
+    """
+    mats = [
+        pal["ashlar"],       # 0: coursed ashlar stone plinth wall
+        pal["stone_dark"],   # 1: stone coping, plinth base & drainage spouts
+        pal["bluestone"],    # 2: threshold steps & Que'er's carved sill
+        pal["plaster"],      # 3: upper aged shikkui plaster band
+        pal["timber_dark"],  # 4: heavy timber lintels, jambs & lattice bars
+        pal["timber_beam"],  # 5: recessed shopfront plank doors
+        pal["teal_wood"],    # 6: oxidized teal louvered shutters (Que'er's window)
+        pal["warm_glow"],    # 7: #FFDA93 warm emissive transom / window glow
     ]
-    grate_objs = []
-    for name, loc in grate_placements:
-        obj = bpy.data.objects.new(name, grate_mesh)
-        bpy.context.collection.objects.link(obj)
-        obj.location = loc
-        obj.rotation_euler = (0.0, 0.0, 0.0)
-        obj.scale = (1.0, 1.0, 1.0)
-        grate_objs.append(obj)
-
-    bm_rail = bmesh.new()
-    rail_mats = [pal["iron"], pal["brass"], pal["lamp_gas_gold"]]
-
-    def add_flight_handrail(side: float, wall_x: float, y0: float, y1: float, z0: float, z1: float, n_brackets: int):
-        rail_h = 0.88
-        offset = HANDRAIL_PROTRUSION_EACH_SIDE
-        rx = side * (wall_x - offset)
-        wx = side * (wall_x - 0.005)
-        p_start = Vector((rx, y0 + 0.12, z0 + rail_h))
-        p_end = Vector((rx, y1 - 0.12, z1 + rail_h))
-
-        add_tube_segment(bm_rail, p_start, p_end, 0.022, segments=8, mat_idx=0, smooth=True)
-        p_start_wall = Vector((wx, y0 + 0.12, z0 + rail_h))
-        p_end_wall = Vector((wx, y1 - 0.12, z1 + rail_h))
-        add_tube_segment(bm_rail, p_start, p_start_wall, 0.020, segments=8, mat_idx=0, smooth=True)
-        add_tube_segment(bm_rail, p_end, p_end_wall, 0.020, segments=8, mat_idx=0, smooth=True)
-
-        rot_wall = (0.0, math.radians(90.0), 0.0)
-        add_cylinder(bm_rail, p_start_wall, 0.044, 0.036, 0.020, segments=8, mat_idx=1, rot_euler=rot_wall, smooth=True)
-        add_cylinder(bm_rail, p_end_wall, 0.044, 0.036, 0.020, segments=8, mat_idx=1, rot_euler=rot_wall, smooth=True)
-
-        for k in range(n_brackets):
-            t = (k + 0.5) / n_brackets
-            rp = p_start.lerp(p_end, t)
-            wp = Vector((wx, rp.y, rp.z - 0.065))
-            elbow = Vector((rx, rp.y, rp.z - 0.065))
-            add_cylinder(bm_rail, wp, 0.040, 0.032, 0.018, segments=8, mat_idx=1, rot_euler=rot_wall, smooth=True)
-            add_tube_segment(bm_rail, wp, elbow, 0.012, segments=6, mat_idx=1, smooth=True)
-            add_tube_segment(bm_rail, elbow, rp, 0.012, segments=6, mat_idx=1, smooth=True)
-            add_cylinder(bm_rail, rp, 0.028, 0.028, 0.036, segments=8, mat_idx=1, rot_euler=(math.radians(90.0), 0.0, 0.0), smooth=True)
-
-    for side in (-1.0, 1.0):
-        add_flight_handrail(side, 1.90, 6.0, 16.0, 0.0, 2.4, n_brackets=4)
-    for side in (-1.0, 1.0):
-        add_flight_handrail(side, 2.00, 24.0, 36.0, 2.4, 5.4, n_brackets=5)
-
-    # Niche mini lantern seated flush on niche sill Z=0.38m (sunk 2mm to 0.378m)
-    nx, ny, nz = -2.08, 4.75, 0.378
-    add_cylinder(bm_rail, (nx, ny, nz + 0.02), 0.105, 0.090, 0.04, segments=6, mat_idx=0)
-    add_cylinder(bm_rail, (nx, ny, nz + 0.05), 0.095, 0.095, 0.02, segments=6, mat_idx=1)
-    add_cylinder(bm_rail, (nx, ny, nz + 0.18), 0.082, 0.095, 0.24, segments=6, mat_idx=2)
-    for k in range(6):
-        ang = k * (math.tau / 6.0)
-        add_cylinder(bm_rail, (nx + math.cos(ang) * 0.092, ny + math.sin(ang) * 0.092, nz + 0.18), 0.008, 0.009, 0.25, segments=4, mat_idx=0)
-    add_cylinder(bm_rail, (nx, ny, nz + 0.33), 0.125, 0.055, 0.07, segments=6, mat_idx=0)
-    add_cylinder(bm_rail, (nx, ny, nz + 0.39), 0.030, 0.012, 0.05, segments=6, mat_idx=1, smooth=True)
-    add_cylinder(bm_rail, (nx, ny, nz + 0.47), 0.008, 0.008, 0.14, segments=5, mat_idx=1, smooth=True)
-
-    obj_rails = finalize_mesh("Alley_Iron_Handrails", bm_rail, rail_mats, uv_scale=1.5)
-    return grate_objs, obj_rails
-
-
-# ---------------------------------------------------------------------------
-# 5. Instanced Vintage Cast-Iron Gas Street Lamps (100% Flush Seated on Piers/Coping)
-# ---------------------------------------------------------------------------
-
-def build_gas_street_lamps(pal, audit_log: dict):
     bm = bmesh.new()
-    mats = [pal["iron"], pal["brass"], pal["lamp_gas_gold"]]
 
-    post_h = 2.40
-    # Base plinth bottom at exact local Z=0.0
-    add_cylinder(bm, (0, 0, 0.06), 0.19, 0.16, 0.12, segments=8, mat_idx=0)
-    add_cylinder(bm, (0, 0, 0.17), 0.15, 0.115, 0.10, segments=8, mat_idx=0)
-    add_cylinder(bm, (0, 0, 0.34), 0.11, 0.072, 0.24, segments=8, mat_idx=0, smooth=True)
-    add_cylinder(bm, (0, 0, 0.47), 0.090, 0.090, 0.042, segments=8, mat_idx=1, smooth=True)
+    # Flanking stepped ashlar plinth walls along West (-X) and East (+X)
+    # 8 modular 3.0m bays from Z = -2.0 to -26.0
+    n_bays = 8
+    bay_len = 3.0
+    # Bays where we carve recessed shopfront thresholds (side, bay_idx):
+    #   West bay 0 (Z=-2..-5): shopfront threshold
+    #   East bay 2 (Z=-8..-11): shopfront threshold
+    #   West bay 4 (Z=-14..-17): Que'er's carved window ledge (Y=1.80 -> sill at Y=2.95)
+    #   East bay 6 (Z=-20..-23): shopfront threshold
+    #   West bay 7 (Z=-23..-26): WIDE OPEN S1->S2 west exit (unobstructed for Y >= 2.8m)
+    shop_bays = {(-1, 0), (1, 2), (1, 6)}
+    queer_bay = (-1, 4)
 
-    col_h = post_h - 0.96
-    add_cylinder(bm, (0, 0, 0.49 + col_h * 0.5), 0.062, 0.042, col_h, segments=8, mat_idx=0, smooth=True)
-    add_cylinder(bm, (0, 0, 0.49 + col_h * 0.48), 0.064, 0.064, 0.036, segments=8, mat_idx=1, smooth=True)
+    for side in (-1, 1):
+        x_face = side * CURB_OUTER_X   # ±2.20
+        x_back = side * WALL_OUTER_X   # ±2.75
+        xa, xb = min(x_face, x_back), max(x_face, x_back)
 
-    ring_z = 0.49 + col_h - 0.10
-    add_cylinder(bm, (0, 0, ring_z), 0.078, 0.078, 0.048, segments=8, mat_idx=1, smooth=True)
-    add_box(bm, (0, 0, ring_z - 0.10), (0.44, 0.028, 0.028), mat_idx=0)
-    for sx in (-0.22, 0.22):
-        add_cylinder(bm, (sx, 0, ring_z - 0.10), 0.026, 0.026, 0.046, segments=6, mat_idx=1, smooth=True)
+        for b in range(n_bays):
+            bz0 = Z_START - b * bay_len
+            bz1 = bz0 - bay_len
+            bz_mid = 0.5 * (bz0 + bz1)
+            by_base = alley_y(bz_mid)
 
-    lan_base_z = 0.49 + col_h
-    for k in range(4):
-        ang = k * (math.tau / 4.0) + math.pi * 0.25
-        ca, sa = math.cos(ang), math.sin(ang)
-        pts = [
-            Vector((ca * 0.048, sa * 0.048, lan_base_z - 0.24)),
-            Vector((ca * 0.145, sa * 0.145, lan_base_z - 0.17)),
-            Vector((ca * 0.195, sa * 0.195, lan_base_z - 0.06)),
-            Vector((ca * 0.145, sa * 0.145, lan_base_z + 0.05)),
-        ]
-        for i in range(len(pts) - 1):
-            add_tube_segment(bm, pts[i], pts[i + 1], 0.0115, segments=5, mat_idx=0, smooth=True)
-        add_cylinder(bm, (ca * 0.18, sa * 0.18, lan_base_z - 0.14), 0.022, 0.022, 0.024, segments=6, mat_idx=1, smooth=True)
+            # Keep wall height modest (2.85m above alley_y) -> max Y <= 5.85m, ZERO overhead obstruction!
+            wall_top = by_base + 2.85
+            plinth_top = by_base + 1.15
 
-    add_cylinder(bm, (0, 0, lan_base_z + 0.04), 0.055, 0.155, 0.08, segments=6, mat_idx=0)
-    glass_h = 0.34
-    glass_z = lan_base_z + 0.08 + glass_h * 0.5
-    add_cylinder(bm, (0, 0, glass_z), 0.125, 0.168, glass_h, segments=6, mat_idx=2)
+            # West bay 7 (Z=-23.0..-26.0): leave wide open for S1->S2 west exit;
+            # place clean south-jamb framing pilaster strictly at Z >= -23.00
+            if side == -1 and b == 7:
+                add_box_g(bm, x_face - side * 0.06, x_face + side * 0.14, -0.55, wall_top + 0.16, bz0 + 0.28, bz0, mat_idx=1)
+                continue
 
-    for k in range(6):
-        ang = k * (math.tau / 6.0)
-        rx = math.cos(ang) * 0.156
-        ry = math.sin(ang) * 0.156
-        add_cylinder(bm, (rx, ry, glass_z), 0.010, 0.012, glass_h + 0.02, segments=4, mat_idx=0)
-    add_cylinder(bm, (0, 0, lan_base_z + 0.085), 0.145, 0.145, 0.026, segments=6, mat_idx=1)
-    add_cylinder(bm, (0, 0, lan_base_z + 0.08 + glass_h), 0.184, 0.184, 0.028, segments=6, mat_idx=1)
+            if (side, b) in shop_bays:
+                # Recessed shopfront threshold (1.50m clear opening centered in 3.0m bay)
+                z_open0 = bz_mid + 0.78
+                z_open1 = bz_mid - 0.78
+                # Left & right ashlar pier cheeks
+                add_box_g(bm, xa, xb, -0.55, wall_top, bz0, z_open0, mat_idx=0)
+                add_box_g(bm, xa, xb, -0.55, wall_top, z_open1, bz1, mat_idx=0)
+                # Recessed stone threshold step
+                add_box_g(bm, xa, xb, by_base - 0.05, by_base + 0.16, z_open0, z_open1, mat_idx=2, bevel=0.008)
+                # Heavy timber lintel (木过梁) & vertical jamb posts
+                lintel_y0 = by_base + 2.22
+                lintel_y1 = by_base + 2.44
+                add_box_g(bm, xa - side * 0.03 if side < 0 else xa, xb + side * 0.03 if side > 0 else xb, lintel_y0, lintel_y1, z_open0 + 0.18, z_open1 - 0.18, mat_idx=4)
+                add_box_g(bm, x_face, x_face + side * 0.14, by_base + 0.14, lintel_y0, z_open0, z_open0 - 0.12, mat_idx=4)
+                add_box_g(bm, x_face, x_face + side * 0.14, by_base + 0.14, lintel_y0, z_open1 + 0.12, z_open1, mat_idx=4)
+                # Upper plaster fascia above lintel + stone coping
+                add_box_g(bm, xa, xb, lintel_y1, wall_top, z_open0, z_open1, mat_idx=3)
+                # Recessed plank timber shopfront door (set back 0.28m into wall)
+                x_door = x_face + side * 0.28
+                add_box_g(bm, x_door, x_door + side * 0.08, by_base + 0.16, by_base + 1.82, z_open0 - 0.10, z_open1 + 0.10, mat_idx=5)
+                # Center door stile & warm glowing transom above door
+                add_box_g(bm, x_door - side * 0.02, x_door + side * 0.06, by_base + 0.16, by_base + 1.82, bz_mid + 0.03, bz_mid - 0.03, mat_idx=4)
+                add_box_g(bm, x_door, x_door + side * 0.06, by_base + 1.82, lintel_y0, z_open0 - 0.10, z_open1 + 0.10, mat_idx=7)
+                # Transom vertical muntins
+                for mz in (-0.42, 0.0, 0.42):
+                    add_box_g(bm, x_door - side * 0.02, x_door + side * 0.03, by_base + 1.82, lintel_y0, bz_mid + mz + 0.018, bz_mid + mz - 0.018, mat_idx=4)
 
-    cap_z = lan_base_z + 0.08 + glass_h
-    add_cylinder(bm, (0, 0, cap_z + 0.055), 0.215, 0.105, 0.11, segments=6, mat_idx=0)
-    add_cylinder(bm, (0, 0, cap_z + 0.14), 0.082, 0.028, 0.08, segments=6, mat_idx=1, smooth=True)
-    add_cylinder(bm, (0, 0, cap_z + 0.22), 0.016, 0.004, 0.10, segments=6, mat_idx=1, smooth=True)
+            elif (side, b) == queer_bay:
+                # Mid Window Landing — Que'er's Carved Bluestone Sill & Teal Shuttered Lattice Window
+                z_win0 = bz_mid + 0.85
+                z_win1 = bz_mid - 0.85
+                sill_y = by_base + 1.12  # 1.80 + 1.12 = 2.92m
+                win_top = sill_y + 1.32
+                # Solid ashlar lower plinth below sill + flanking cheeks
+                add_box_g(bm, xa, xb, -0.55, sill_y, bz0, bz1, mat_idx=0)
+                add_box_g(bm, xa, xb, sill_y, wall_top, bz0, z_win0, mat_idx=3)
+                add_box_g(bm, xa, xb, sill_y, wall_top, z_win1, bz1, mat_idx=3)
+                add_box_g(bm, xa, xb, win_top, wall_top, z_win0, z_win1, mat_idx=3)
+                # Carved protruding bluestone window sill + twin stone corbels
+                add_box_g(bm, x_face + 0.18, x_back, sill_y - 0.08, sill_y + 0.06, z_win0 + 0.14, z_win1 - 0.14, mat_idx=2, bevel=0.010)
+                for cz in (z_win0 - 0.12, z_win1 + 0.12):
+                    add_box_g(bm, x_face + 0.14, x_face - 0.04, sill_y - 0.24, sill_y - 0.06, cz + 0.08, cz - 0.08, mat_idx=1)
+                # Warm glowing recessed window pane + dark timber frame + ice-crackle bars
+                x_pane = x_face - 0.20
+                add_box_g(bm, x_pane, x_pane - 0.05, sill_y + 0.06, win_top - 0.06, z_win0 - 0.06, z_win1 + 0.06, mat_idx=7)
+                # Outer timber frame & diagonal 冰裂纹 lattice bars
+                add_box_g(bm, x_face - 0.04, x_pane - 0.02, win_top - 0.09, win_top + 0.06, z_win0 + 0.12, z_win1 - 0.12, mat_idx=4)
+                add_beam_between_g(bm, (x_pane + 0.03, sill_y + 0.10, bz_mid), (x_pane + 0.03, win_top - 0.10, bz_mid), 0.03, 0.03, mat_idx=4)
+                add_beam_between_g(bm, (x_pane + 0.03, sill_y + 0.55, z_win0 - 0.08), (x_pane + 0.03, sill_y + 0.90, bz_mid), 0.024, 0.024, mat_idx=4)
+                add_beam_between_g(bm, (x_pane + 0.03, sill_y + 0.90, bz_mid), (x_pane + 0.03, sill_y + 0.48, z_win1 + 0.08), 0.024, 0.024, mat_idx=4)
+                add_beam_between_g(bm, (x_pane + 0.03, sill_y + 0.12, bz_mid + 0.40), (x_pane + 0.03, sill_y + 1.20, bz_mid - 0.35), 0.024, 0.024, mat_idx=4)
+                # Open oxidized teal shutters flanking the window
+                add_box_g(bm, x_face + 0.04, x_face - 0.04, sill_y + 0.06, win_top - 0.04, z_win0 + 0.42, z_win0 + 0.02, mat_idx=6)
+                add_box_g(bm, x_face + 0.04, x_face - 0.04, sill_y + 0.06, win_top - 0.04, z_win1 - 0.02, z_win1 - 0.42, mat_idx=6)
 
-    lamp_mesh = build_mesh_data("Gas_Street_Lamp_Shared", bm, mats, uv_scale=1.5)
+            else:
+                # Standard stepped ashlar plinth wall (lower stone plinth + upper aged plaster + coping)
+                add_box_g(bm, xa, xb, -0.55, plinth_top, bz0, bz1, mat_idx=0)
+                add_box_g(bm, xa, xb, plinth_top, wall_top, bz0, bz1, mat_idx=3)
+                # Recessed ashlar course molding at plinth top
+                add_box_g(bm, x_face - side * 0.03, x_face + side * 0.06, plinth_top - 0.05, plinth_top + 0.05, bz0, bz1, mat_idx=1)
 
-    # Exact support top heights (each seated 4mm into stone cap for guaranteed zero floating!):
-    #   Crest Parapet (Y=39.8m): 5.40 + 1.32 = 6.72m
-    #   Mid Flight-2 Pier (Y=24.0m): 2.40 + 1.18 + 0.19 = 3.77m
-    #   Start Flight-1 Pier (Y=6.0m): 0.00 + 1.15 + 0.19 = 1.34m
-    placements = [
-        ("GasLamp_Crest_L", (-2.31, 39.8, 6.716), 6.72),
-        ("GasLamp_Crest_R", (+2.31, 39.8, 6.716), 6.72),
-        ("GasLamp_Mid_L",   (-2.31, 24.0, 3.766), 3.77),
-        ("GasLamp_Mid_R",   (+2.31, 24.0, 3.766), 3.77),
-        ("GasLamp_Start_L", (-2.21,  6.0, 1.336), 1.34),
-        ("GasLamp_Start_R", (+2.21,  6.0, 1.336), 1.34),
+            # Dressed stone coping cap along wall top
+            add_box_g(bm, xa - 0.04, xb + 0.04, wall_top, wall_top + 0.12, bz0, bz1, mat_idx=1, bevel=0.008)
+
+            # Vertical stone pilaster pier at bay boundary
+            add_box_g(bm, x_face - side * 0.06, x_face + side * 0.14, -0.55, wall_top + 0.16, bz0 + 0.14, bz0 - 0.14, mat_idx=1)
+
+            # Carved stone drainage spout (石水嘴) emptying into gutter every other bay
+            if b % 2 == 1:
+                sp_y = by_base + 0.42
+                sp_z = bz_mid + 0.85
+                add_box_g(bm, x_face - side * 0.16, x_face + side * 0.08, sp_y - 0.045, sp_y + 0.045, sp_z + 0.055, sp_z - 0.055, mat_idx=1)
+
+    return finalize_mesh("Alley_FlankingWallsAndThresholds", bm, mats, uv_scale=0.45)
+
+
+# ---------------------------------------------------------------------------
+# 3. Props: Forged-Iron Wall Lantern Brackets (#FFDA93) & Stone Mooring Rings
+# ---------------------------------------------------------------------------
+
+def build_wall_lanterns(pal: dict):
+    """6 instanced forged-iron wall lantern brackets with #FFDA93 warm globes."""
+    mats = [
+        pal["iron"],       # 0: forged-iron backplate, scroll bracket & cap
+        pal["brass"],      # 1: brass collar ring & finial
+        pal["warm_glow"],  # 2: #FFDA93 warm emissive globe
     ]
-    lamp_objs = []
-    for name, loc, support_z in placements:
-        obj = bpy.data.objects.new(name, lamp_mesh)
+    bm = bmesh.new()
+
+    # Local origin at wall mount point, projecting toward +X (scaled/rotated for West vs East wall)
+    add_box_g(bm, -0.02, 0.04, -0.20, 0.20, -0.065, 0.065, mat_idx=0)
+    add_beam_between_g(bm, (0.02, 0.13, 0.0), (0.38, 0.13, 0.0), 0.030, 0.030, mat_idx=0)
+    add_beam_between_g(bm, (0.02, -0.14, 0.0), (0.28, 0.13, 0.0), 0.024, 0.024, mat_idx=0)
+    add_cylinder_between_g(bm, (0.36, 0.13, 0.0), (0.36, 0.03, 0.0), 0.014, 0.014, segments=6, mat_idx=1)
+
+    # Hexagonal lantern hood + glowing globe + bottom finial
+    lx = 0.36
+    add_cylinder_between_g(bm, (lx, -0.05, 0.0), (lx, 0.03, 0.0), 0.150, 0.055, segments=6, mat_idx=0, smooth=False)
+    add_cylinder_between_g(bm, (lx, -0.30, 0.0), (lx, -0.05, 0.0), 0.090, 0.122, segments=6, mat_idx=2, smooth=False)
+    add_cylinder_between_g(bm, (lx, -0.33, 0.0), (lx, -0.29, 0.0), 0.105, 0.105, segments=6, mat_idx=1, smooth=False)
+    add_cylinder_between_g(bm, (lx, -0.39, 0.0), (lx, -0.33, 0.0), 0.018, 0.065, segments=6, mat_idx=0, smooth=False)
+
+    lantern_mesh = build_mesh_data("AlleyWallLantern_Shared", bm, mats, uv_scale=1.5)
+    placements = [
+        (-1, -4.0), (1, -6.2), (-1, -11.4), (1, -14.2), (-1, -20.0), (1, -23.6),
+    ]
+    objs = []
+    for idx, (side, lz) in enumerate(placements):
+        ly = alley_y(lz) + 2.30
+        obj = bpy.data.objects.new(f"AlleyWallLantern_{idx+1:02d}", lantern_mesh)
         bpy.context.collection.objects.link(obj)
-        obj.location = loc
-        obj.rotation_euler = (0.0, 0.0, 0.0)
+        obj.location = to_bl(side * CURB_OUTER_X, ly, lz)
+        # Local lantern projects +X; on East wall (side=+1) rotate 180 deg around Blender Z (Godot Y)
+        obj.rotation_euler = (0.0, 0.0, 0.0 if side < 0 else math.pi)
         obj.scale = (1.0, 1.0, 1.0)
-        lamp_objs.append(obj)
-        audit_log["grounding"].append((name, loc[2], support_z))
-    return lamp_objs
+        objs.append(obj)
+    return objs
+
+
+def build_mooring_rings(pal: dict):
+    """Instanced carved stone tie-blocks with wrought-iron mooring rings (拴马环)."""
+    mats = [
+        pal["stone_dark"],  # 0: carved stone boss block
+        pal["iron"],        # 1: wrought-iron staple & ring
+    ]
+    bm = bmesh.new()
+    # Boss block at local origin, projecting toward +X
+    add_box_g(bm, -0.04, 0.06, -0.09, 0.09, -0.09, 0.09, mat_idx=0)
+    add_box_g(bm, 0.04, 0.11, -0.02, 0.02, -0.02, 0.02, mat_idx=1)
+    # 8-segment octagonal wrought-iron ring hanging down from staple
+    r_ring = 0.065
+    cx, cy = 0.10, -0.055
+    for k in range(8):
+        a0 = k * (math.tau / 8.0)
+        a1 = (k + 1) * (math.tau / 8.0)
+        p0 = (cx, cy + math.cos(a0) * r_ring, math.sin(a0) * r_ring)
+        p1 = (cx, cy + math.cos(a1) * r_ring, math.sin(a1) * r_ring)
+        add_beam_between_g(bm, p0, p1, 0.014, 0.014, mat_idx=1)
+
+    ring_mesh = build_mesh_data("StoneMooringRing_Shared", bm, mats, uv_scale=2.0)
+    placements = [(-1, -3.2), (1, -9.2), (-1, -13.6), (1, -19.2), (-1, -21.8)]
+    objs = []
+    for idx, (side, rz) in enumerate(placements):
+        ry = alley_y(rz) + 0.72
+        obj = bpy.data.objects.new(f"StoneMooringRing_{idx+1:02d}", ring_mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location = to_bl(side * CURB_OUTER_X, ry, rz)
+        obj.rotation_euler = (0.0, 0.0, 0.0 if side < 0 else math.pi)
+        obj.scale = (1.0, 1.0, 1.0)
+        objs.append(obj)
+    return objs
 
 
 # ---------------------------------------------------------------------------
-# 6. Full 3C Walkability, Grounding & Normal Audit
+# 4. Smooth Colliders (-colonly)
 # ---------------------------------------------------------------------------
 
-def run_3c_audit(all_objs: list, audit_log: dict, pal: dict):
-    print("\n" + "=" * 72)
-    print("3C WALKABILITY, GROUNDING & GEOMETRY AUDIT")
-    print("=" * 72)
+def build_smooth_colliders(pal: dict):
+    """
+    Godot -colonly collision-only meshes:
+      1. AlleyWalkwayRamp-colonly : continuous flat + 23.81 deg smooth ramp walkway
+      2. AlleyWestWall-colonly    : smooth west curb & wall barrier
+      3. AlleyEastWall-colonly    : smooth east curb & wall barrier
+    """
+    mat_col = [pal["stone_dark"]]  # reuse existing material to stay <= 12 PBR materials
+    col_objs = []
 
-    for fl in audit_log["flights"]:
-        assert fl["rise_m"] <= MAX_SAFE_STEP_RISE + 1e-6
-        assert fl["run_m"] >= MIN_SAFE_TREAD_RUN - 1e-6
-        assert fl["clear_width_m"] >= MIN_CLEAR_WIDTH - 1e-6
-        print(
-            f"  [PASS STAIR] {fl['name']:8s} | steps={fl['steps']:2d} | "
-            f"rise={fl['rise_m']:.4f}m (<=0.25m) | run={fl['run_m']:.4f}m (>=0.40m) | "
-            f"clear_w={fl['clear_width_m']:.2f}m (>=3.40m) | seam={fl['seam_depth_m']*1000:.0f}mm"
-        )
+    # 1. Continuous smooth watertight walkway + ramp slab (X = -2.02 .. +2.02,
+    #    monotonic <= 0.15m delta per 0.5m, exact Y=0 @ Z=-2, Y=0.75 @ Z=-8, Y=3.0 @ Z=-26)
+    bm_walk = bmesh.new()
+    add_continuous_strip_g(bm_walk, -GUTTER_OUTER_X, GUTTER_OUTER_X, COLLIDER_WALK_PTS, thickness=0.30, y_offset=0.0, mat_idx=0)
+    # Flush west-exit threshold apron (Z in [-26.0, -23.0], X in [-2.75, -2.025], Y=2.70..3.00)
+    add_box_g(bm_walk, -WALL_OUTER_X, -GUTTER_OUTER_X - 0.005, 2.70, 3.00, WEST_EXIT_Z_START, Z_END, mat_idx=0)
+    col_objs.append(finalize_mesh("AlleyWalkwayRamp-colonly", bm_walk, mat_col, uv_scale=0.5))
 
-    for ld in audit_log["landings"]:
-        assert ld["z_base"] <= -0.40, f"{ld['name']} base not closed solid!"
-        assert ld["width"] >= MIN_CLEAR_WIDTH, f"{ld['name']} too narrow!"
-        print(
-            f"  [PASS LAND ] {ld['name']:16s} | Y={ld['y_range'][0]:4.1f}..{ld['y_range'][1]:4.1f}m | "
-            f"Z={ld['z_top']:4.2f}m (base {ld['z_base']:.2f}m) | width={ld['width']:.2f}m"
-        )
+    # 2. West curb/wall barrier: stops cleanly at Z = -23.00 so S1->S2 west exit
+    #    Z in [-26.2, -23.0] is wide open and unobstructed for Y >= 2.8m
+    west_wall_pts = [pt for pt in COLLIDER_WALK_PTS if pt[0] >= WEST_EXIT_Z_START]
+    if west_wall_pts[-1][0] > WEST_EXIT_Z_START:
+        west_wall_pts.append((WEST_EXIT_Z_START, 3.000))
+    bm_west = bmesh.new()
+    add_continuous_strip_g(bm_west, -WALL_OUTER_X, -GUTTER_OUTER_X, west_wall_pts, thickness=3.50, y_offset=3.20, mat_idx=0)
+    col_objs.append(finalize_mesh("AlleyWestWall-colonly", bm_west, mat_col, uv_scale=0.5))
 
-    for prop_name, base_z, support_z in audit_log["grounding"]:
-        delta = base_z - support_z
-        assert -0.008 <= delta <= 0.002, f"Floating/buried prop {prop_name}: base={base_z:.4f}, support={support_z:.4f}"
-        print(f"  [PASS SEAT ] {prop_name:18s} | base_Z={base_z:.4f}m | support_Z={support_z:.4f}m | delta={delta*1000:+.1f}mm")
+    # 3. East curb/wall barrier (full length Z = -2.0 .. -26.0, watertight strip)
+    bm_east = bmesh.new()
+    add_continuous_strip_g(bm_east, GUTTER_OUTER_X, WALL_OUTER_X, COLLIDER_WALK_PTS, thickness=3.50, y_offset=3.20, mat_idx=0)
+    col_objs.append(finalize_mesh("AlleyEastWall-colonly", bm_east, mat_col, uv_scale=0.5))
 
-    checked = set()
-    for o in all_objs:
-        if o.type != "MESH" or o.data.name in checked:
-            continue
-        checked.add(o.data.name)
-        assert all(abs(s - 1.0) < 1e-5 for s in o.scale), f"Unapplied scale on {o.name}"
-        assert len(o.data.uv_layers) > 0, f"Missing UV layer on {o.name}"
-        bad_normals = sum(1 for p in o.data.polygons if p.normal.length < 0.9)
-        assert bad_normals == 0, f"Degenerate normals ({bad_normals}) on {o.name}"
-    print(f"  [PASS MESH ] {len(checked)} unique meshes verified: outward normals, valid UVs, scale=(1,1,1)")
-
-    # Round 7 PBR Roughness / Metallic contrast audit
-    def _pbr(mat_key):
-        bsdf = pal[mat_key].node_tree.nodes.get("Principled BSDF")
-        return bsdf.inputs["Roughness"].default_value, bsdf.inputs["Metallic"].default_value
-
-    r_sill, _ = _pbr("stone_sill_worn")
-    r_tread, _ = _pbr("stone_tread_main")
-    r_wall, _ = _pbr("stone_main")
-    r_brass, m_brass = _pbr("brass")
-    r_wax, _ = _pbr("wax_vermilion")
-    assert abs(r_sill - 0.70) < 1e-4 and abs(r_tread - 0.70) < 1e-4
-    assert abs(r_wall - 0.90) < 1e-4
-    assert abs(m_brass - 0.92) < 1e-4 and abs(r_brass - 0.20) < 1e-4
-    assert abs(r_wax - 0.32) < 1e-4
-    print(
-        f"  [PASS PBR  ] WornSill/Tread R={r_sill:.2f} vs RoughWall R={r_wall:.2f} | "
-        f"Brass M={m_brass:.2f}/R={r_brass:.2f} | WaxSeal R={r_wax:.2f}"
-    )
-    print("=" * 72 + "\n")
+    return col_objs
 
 
 # ---------------------------------------------------------------------------
-# Main Pipeline
+# 5. Verification & GLB Binary Inspection
 # ---------------------------------------------------------------------------
+
+def verify_exported_glb(glb_path: str):
+    assert os.path.exists(glb_path), f"GLB not found: {glb_path}"
+    size_bytes = os.path.getsize(glb_path)
+    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} exceeds 1.6 MB!"
+
+    with open(glb_path, "rb") as f:
+        magic, version, _length = struct.unpack("<4sII", f.read(12))
+        assert magic == b"glTF" and version == 2
+        chunk_len, chunk_type = struct.unpack("<I4s", f.read(8))
+        assert chunk_type == b"JSON"
+        gltf = json.loads(f.read(chunk_len).decode("utf-8"))
+
+    meshes = gltf.get("meshes", [])
+    accessors = gltf.get("accessors", [])
+    nodes = gltf.get("nodes", [])
+    mats = gltf.get("materials", [])
+    assert len(mats) <= MAX_MATERIALS, f"Material count {len(mats)} exceeds {MAX_MATERIALS}!"
+
+    collider_bounds = {}
+    for node in nodes:
+        name = node.get("name", "")
+        if name.endswith("-colonly"):
+            prim = meshes[node["mesh"]]["primitives"][0]
+            pos = accessors[prim["attributes"]["POSITION"]]
+            collider_bounds[name] = (pos["min"], pos["max"])
+
+    assert "AlleyWalkwayRamp-colonly" in collider_bounds
+    wmin, wmax = collider_bounds["AlleyWalkwayRamp-colonly"]
+    assert abs(wmax[2] - (-2.0)) < 1e-4, f"Start Z mismatch: {wmax[2]}"
+    assert abs(wmin[2] - (-26.0)) < 1e-4, f"End Z mismatch: {wmin[2]}"
+    assert abs(wmax[1] - 3.0) < 1e-4, f"End Y mismatch: {wmax[1]}"
+    assert abs(wmin[1] - (-0.30)) < 1e-4, f"Start slab bottom Y mismatch: {wmin[1]}"
+    return size_bytes, len(mats), collider_bounds
+
 
 def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -1607,44 +823,65 @@ def clear_scene():
 def main():
     clear_scene()
     pal = create_palette()
-    audit_log = {"flights": [], "landings": [], "grounding": []}
 
-    static_objs = []
-    static_objs.append(build_walkway_and_stairs(pal, audit_log))
-    static_objs.extend(build_parapet_walls(pal))
-    static_objs.extend(build_queer_window_ledge(pal, audit_log))
-    grate_objs, obj_rails = build_alley_ironwork(pal)
-    static_objs.append(obj_rails)
-    lamp_objs = build_gas_street_lamps(pal, audit_log)
+    # Verify exact S1 coordinate contract before building
+    assert abs(alley_y(-2.0) - 0.00) < 1e-6
+    assert abs(alley_y(-8.0) - 0.75) < 1e-6
+    assert abs(alley_y(-26.0) - 3.00) < 1e-6
+
+    visual_objs = []
+    visual_objs.append(build_bluestone_steps_and_gutters(pal))
+    visual_objs.append(build_flanking_walls_and_thresholds(pal))
+    visual_objs.extend(build_wall_lanterns(pal))
+    visual_objs.extend(build_mooring_rings(pal))
+    col_objs = build_smooth_colliders(pal)
+
+    # Round 5 Draw-Call Batching: merge all visual meshes into a single static
+    # SteppedAlleyKit_Visual object (<= 12 draw calls, 1 per material) while
+    # keeping all 3 -colonly collider objects separate.
+    bpy.context.view_layer.update()
+    for o in visual_objs:
+        if o.data.users > 1:
+            o.data = o.data.copy()
 
     bpy.ops.object.select_all(action="DESELECT")
-    for o in static_objs:
+    for o in visual_objs:
         o.select_set(True)
+    main_vis = visual_objs[0]
+    bpy.context.view_layer.objects.active = main_vis
+    bpy.ops.object.join()
+
+    main_vis.name = "SteppedAlleyKit_Visual"
+    main_vis.data.name = "SteppedAlleyKit_Visual"
+    bpy.ops.object.select_all(action="DESELECT")
+    main_vis.select_set(True)
+    bpy.context.view_layer.objects.active = main_vis
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    all_objs = static_objs + grate_objs + lamp_objs
-    run_3c_audit(all_objs, audit_log, pal)
+    for m in list(bpy.data.meshes):
+        if m.users == 0:
+            bpy.data.meshes.remove(m)
+
+    all_objs = [main_vis] + col_objs
 
     seen_meshes = set()
-    unique_verts = unique_faces = unique_tris = 0
-    total_verts = total_faces = total_tris = 0
+    unique_tris = total_tris = total_verts = 0
     for o in all_objs:
-        if o.type == "MESH":
-            o.data.calc_loop_triangles()
-            v = len(o.data.vertices)
-            f = len(o.data.polygons)
-            t = len(o.data.loop_triangles)
-            total_verts += v
-            total_faces += f
-            total_tris += t
-            if o.data.name not in seen_meshes:
-                seen_meshes.add(o.data.name)
-                unique_verts += v
-                unique_faces += f
-                unique_tris += t
-                print(f"  [Mesh] {o.name:28s} | verts={v:5d} | faces={f:5d} | tris={t:5d}")
-            else:
-                print(f"  [Inst] {o.name:28s} -> {o.data.name}")
+        if o.type != "MESH":
+            continue
+        assert all(abs(s - 1.0) < 1e-5 for s in o.scale), f"Unapplied scale on {o.name}"
+        assert len(o.data.uv_layers) > 0, f"Missing UV layer on {o.name}"
+        bad_normals = sum(1 for p in o.data.polygons if p.normal.length < 0.9)
+        assert bad_normals == 0, f"Degenerate normals on {o.name}"
+        o.data.calc_loop_triangles()
+        t = len(o.data.loop_triangles)
+        v = len(o.data.vertices)
+        total_tris += t
+        total_verts += v
+        if o.data.name not in seen_meshes:
+            seen_meshes.add(o.data.name)
+            unique_tris += t
+            print(f"  [Mesh] {o.name:32s} | verts={v:5d} | tris={t:5d}")
 
     os.makedirs(os.path.dirname(OUTPUT_GLB), exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -1656,15 +893,19 @@ def main():
         export_materials="EXPORT",
     )
 
-    size_bytes = os.path.getsize(OUTPUT_GLB)
-    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} exceeds 1.85 MB limit!"
+    size_bytes, mat_count, collider_bounds = verify_exported_glb(OUTPUT_GLB)
     size_kb = size_bytes / 1024.0
+    size_mb = size_kb / 1024.0
+
     print("=" * 72)
-    print(f"EXPORTED: {OUTPUT_GLB}")
-    print(f"NODES   : {len(all_objs)} objects ({len(seen_meshes)} unique meshes) | MATERIALS: {len(bpy.data.materials)}")
-    print(f"UNIQUE  : verts={unique_verts}, faces={unique_faces}, tris={unique_tris}")
-    print(f"SCENE   : verts={total_verts}, faces={total_faces}, tris={total_tris}")
-    print(f"SIZE    : {size_bytes} bytes ({size_kb:.1f} KB / {size_kb/1024.0:.3f} MB) [PASS < 1.85 MB]")
+    print(f"EXPORTED   : {OUTPUT_GLB}")
+    print(f"SIZE       : {size_bytes} bytes ({size_kb:.1f} KB / {size_mb:.3f} MB) [PASS < 1.6 MB]")
+    print(f"TRIANGLES  : scene_total={total_tris} | unique_mesh={unique_tris} | total_verts={total_verts}")
+    print(f"MATERIALS  : {mat_count} (<= 12 PASS) | OBJECTS: {len(all_objs)} ({len(seen_meshes)} unique meshes)")
+    print(f"KEY ELEV   : Z=-2.0 -> Y={alley_y(-2.0):.3f}m | Z=-8.0 -> Y={alley_y(-8.0):.3f}m | Z=-26.0 -> Y={alley_y(-26.0):.3f}m")
+    print(f"RAMP ANGLE : {RAMP_ANGLE_DEG:.2f} deg (20 risers @ 150mm x 340mm = +3.000m climb)")
+    for cname, (bmin, bmax) in sorted(collider_bounds.items()):
+        print(f"COLLIDER   : {cname:26s} | min={bmin} max={bmax}")
     print("=" * 72)
 
 

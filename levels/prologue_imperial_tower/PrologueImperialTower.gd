@@ -888,7 +888,7 @@ func _setup_audit_cameras() -> void:
 		cam.position = spec["pos"]
 		cam.fov = float(spec["fov"])
 		cam.near = 0.1
-		cam.far = 600.0
+		cam.far = 1800.0
 		cam.look_at(spec["target"], Vector3.UP)
 		_audit_cameras.append(cam)
 

@@ -84,6 +84,7 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	var counter := StreetCounter.new()
 	counter.bind(player, inventory)
 	stage.add_child(counter)
+	player.camera.far = Player.FAR_INDOOR * 3.0
 	player.camera.make_current()
 	_player = player
 	_hud = hud

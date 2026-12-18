@@ -19,6 +19,8 @@ func _run() -> void:
 	root.add_child(level)
 	level.process_mode = Node.PROCESS_MODE_DISABLED
 	var label := "paint" if level.painted_city else "plain"
+	if level.night_city:
+		label = "night"
 	if args.has("--repeat"):
 		label += "_repeat"
 	print(Engine.get_version_info(), RenderingServer.get_current_rendering_method())

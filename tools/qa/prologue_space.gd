@@ -54,6 +54,9 @@ func _run() -> void:
 		level.free()
 		quit(1)
 		return
+	issues.append_array(Placement.passage(city, legs, path))
+	var district := level.get_node_or_null("Architecture/BasinDistrict")
+	report["district_houses"] = district.get_meta(&"houses") if district else 0
 	for index in range(1, 8):
 		var cam: Camera3D = level.get_audit_camera(index)
 		var view := city.frame(cam)

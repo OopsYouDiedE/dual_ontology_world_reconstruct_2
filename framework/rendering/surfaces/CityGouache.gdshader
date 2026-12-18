@@ -9,7 +9,10 @@ uniform float power = 0.0;
 uniform float metal = 0.0;
 uniform float tooth = 0.8;
 uniform float reflectance = 0.5;
-uniform int finish = 0; // 1 masonry, 2 timber, 3 leaf, 4 luminous glass, 5 stone
+uniform int finish = 0; // 1 masonry, 2 timber, 3 leaf, 4 luminous glass, 5 stone, 6 vertex-coloured street metalwork
+uniform bool night = false;
+uniform vec3 lamp_feet[40];
+uniform int lamp_count = 0;
 uniform bool vertex_tint = false;
 uniform sampler2D base_map : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
 varying vec3 pos;
@@ -72,14 +75,28 @@ void fragment() {
 		paint = mix(vec3(0.036,0.112,0.17), vec3(0.42,0.66,0.72), pane) + reflection * 0.14;
 		shine *= mix(0.055 + smoothstep(0.54, 0.78, pane) * 0.48, 1.0, globe);
 	}
+	if (night && finish == 4) {
+		float occupied = step(0.30,grain(floor(p / vec2(2.5,3.25))));
+		shine = mix(shine, max(shine, power * 0.72), occupied);
+	}
 	paint *= 1.0 + stain;
 	ALBEDO = paint;
-	METALLIC = metal;
-	ROUGHNESS = clamp(tooth + stain * 0.15, 0.08, 1.0);
+	METALLIC = finish == 6 ? UV2.x : metal;
+	ROUGHNESS = clamp((finish == 6 ? UV2.y : tooth) + stain * 0.15, 0.08, 1.0);
 	SPECULAR = reflectance;
 	// Cool reflected skylight and warm contact bounce, even under covered stairs.
-	EMISSION = glow * shine + vec3(0.014,0.025,0.052) * (0.8 + 0.4 * broad)
-		+ paint * vec3(0.11,0.095,0.09) * max(-facing.y,0.0);
+	EMISSION = glow * shine * (night ? vec3(1.55,0.97,0.55) : vec3(1.0))
+		+ (night ? vec3(0.004,0.009,0.024) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
+		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-facing.y,0.0);
+	if (night && pos.y < 26.0 && pos.y > 0.0 && pos.x < 210.0) {
+		float bounce = 0.0;
+		for (int i = 0; i < lamp_count; i++) {
+			vec3 v = (pos - lamp_feet[i])*vec3(1.0,1.14,1.0);
+			float w = max(0.0, 1.0-dot(v,v)/24.0);
+			bounce += w*w;
+		}
+		EMISSION += (paint + 0.065) * vec3(0.97,0.39,0.105) * bounce * (0.52 + 0.64*broad);
+	}
 }
 
 void light() {

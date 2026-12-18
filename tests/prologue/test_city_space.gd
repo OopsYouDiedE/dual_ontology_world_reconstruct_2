@@ -27,6 +27,9 @@ func _geometry() -> void:
 	floor_mesh.size = Vector3(5, 0.2, 5)
 	city.add_mesh("Architecture/KuixingPlaza/Deck", floor_mesh, Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.1))
 	check(city.build(), "support BVH")
+	var test_path := PackedVector3Array([Vector3.LEFT,Vector3.RIGHT])
+	var legs := [{"offset":0,"count":2}]
+	check(Placement.passage(city,legs,test_path).is_empty(), "clear visible passage")
 	var item := {"id": "MMI_HangingClothSign_Banner[0]", "xf": Transform3D.IDENTITY}
 	city.props.append(item)
 	check(Placement.inspect(city, []).is_empty(), "banner seated")
@@ -38,6 +41,8 @@ func _geometry() -> void:
 	city.add_mesh("upper", floor_mesh, Transform3D(Basis.IDENTITY, y * 5.0))
 	check(city.build() and city.cast(y * 8, -y).id == "upper", "upper deck occludes lower deck")
 	check(city.cast(y * 2, -y).id.ends_with("Deck"), "lower deck remains visible from under bridge")
+	city.add_mesh("low lintel", floor_mesh, Transform3D(Basis.IDENTITY, y * 1.5))
+	check(city.build() and not Placement.passage(city,legs,test_path).is_empty(), "visual-only lintel blocks passage")
 	var scan := City.new()
 	var panel := QuadMesh.new()
 	panel.size = Vector2(3, 2)
@@ -72,9 +77,50 @@ func _box(parent: Node, pos: Vector3, size: Vector3) -> void:
 	parent.add_child(col)
 
 
+func _junctions() -> void:
+	var level := Level.instantiate()
+	root.add_child(level)
+	await physics_frame
+	await physics_frame
+	var space: PhysicsDirectSpaceState3D = level.get_world_3d().direct_space_state
+	var city := City.new()
+	city.collect(level)
+	check(city.build(), "junction geometry")
+	var district := level.get_node("Architecture/BasinDistrict") as MeshInstance3D
+	check(district.get_meta(&"houses") > 150 and district.get_aabb().end.x < 121, "lower city stops before tower axis")
+	var env: Environment = level.get_node("WorldEnvironment").environment
+	check(level.night_city and env.sky.sky_material.get_shader_parameter(&"night"), "night preview by default")
+	level._process(5.0)
+	check(env.fog_light_color.b > env.fog_light_color.r and env.ambient_light_energy < 0.56, "altitude cannot restore daylight")
+	# Independent probes at vulnerable returns; both the top rail and a
+	# physical barrier must intersect the same outward ray within 20 cm.
+	for point: Vector3 in [
+		Vector3(0.9,4.10,-27.65),Vector3(16.85,8.30,-6.35),Vector3(15.3,13.10,-46.59),
+		Vector3(34.5,13.10,-20.08),Vector3(53.1,17.90,-58.42),Vector3(68,18.31,-53.60),
+		Vector3(75.2,19.10,-36.14),Vector3(80,19.10,-28.94),Vector3(99,19.28,-48.35),
+		Vector3(119.86,19.27,-42),Vector3(119.86,19.27,-30),Vector3(172.15,21.10,-44),
+		Vector3(172.15,21.10,-28),Vector3(204,22.05,-48),Vector3(204,22.05,-24),
+	]:
+		var ray := (Vector3.RIGHT if point.x > 115 else Vector3.BACK)*0.52
+		var physical := space.intersect_ray(PhysicsRayQueryParameters3D.create(point-ray,point+ray,1))
+		var visible := city.cast(point-ray,point+ray)
+		check(physical and visible and physical.position.distance_to(visible.position) < 0.20, "guard aligned at %s" % point)
+	for p: Vector3 in [Vector3(0,0,-1),Vector3(16.8,7.2,-7),Vector3(15,12,-45),
+		Vector3(34,12,-21),Vector3(54,16.8,-23.975),Vector3(53,16.8,-57),
+		Vector3(77,18,-44),Vector3(87,18.18,-44),Vector3(80,18,-33)]:
+		var top := p + Vector3.UP*1.75
+		var bottom := p - Vector3.UP*0.1
+		var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(top,bottom,1))
+		var deck := city.cast(top,bottom)
+		check(ground and deck and ground.position.distance_to(p)<0.03 and deck.position.distance_to(p)<0.03, "floor and headroom %s" % p)
+	level.free()
+	await physics_frame
+
+
 func _run() -> void:
 	_geometry()
 	_materials()
+	await _junctions()
 	var body := StaticBody3D.new()
 	_box(body, Vector3(0, -0.1, 0), Vector3(6, 0.2, 5))
 	_box(body, Vector3.UP, Vector3(0.6, 2, 0.6))

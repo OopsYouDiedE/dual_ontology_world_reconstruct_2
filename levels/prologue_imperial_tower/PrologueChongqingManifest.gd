@@ -89,35 +89,61 @@ static func fit_joints(architecture: Node3D) -> void:
 		if p.x >= 28.0 and p.z >= 6.99 and absf(p.y - 1.20) < 0.001:
 			p.y -= 0.006
 		return p
+	# The north-west arcade was authored for a single arch. Keep the three
+	# bays but fit their front and rear to the full triple gate (local X 7.60).
+	var arcade := func(p: Vector3) -> Vector3:
+		if p.x >= 2.95 and p.x < 12.8 and p.z < -6.58 and p.y > 0.175:
+			p.x = 12.8 + (p.x - 12.8) * (12.8 - 7.9) / (12.8 - 3.2)
+		return p
 	# Stone surrounds sit in front of the render; the timber frame is inset.
 	var render := func(p: Vector3) -> Vector3:
+		p = arcade.call(p)
 		if absf(absf(p.z) - 7.2) < 0.001:
 			p.z += signf(p.z) * 0.012
 		return p
 	var timber := func(p: Vector3) -> Vector3:
-		return p + Vector3.RIGHT * 0.006
+		return arcade.call(p) + Vector3.RIGHT * 0.006
 	var lintel := func(p: Vector3) -> Vector3:
 		if absf(absf(p.x) - 2.20) < 0.001:
 			p.x -= signf(p.x) * 0.015
 		return p
+	var cliff := func(p: Vector3) -> Vector3:
+		# The last 3 m slice of the cliff continued into the hall despite
+		# the physics wall stopping at the threshold. Retract the rock face.
+		if p.x > 18.4 and p.z < -40.5 and p.y > 9.0:
+			p.z = -40.5 + (p.z + 40.5) * 0.052
+		return p
 	var ledge := func(p: Vector3) -> Vector3:
+		p = cliff.call(p)
 		if absf(p.x - 12.7) < 0.001 and p.y < 6.0:
 			p.x -= 0.035
 		return p
 	var profiles := {
 		"SteppedAlleyKit_Visual": {"Mat_DarkCedar": lintel},
-		"CliffBoardwalk_Visual": {"Mat_SandstoneStrataB": ledge},
+		"CliffBoardwalk_Visual": {"Mat_SandstoneStrataA": cliff, "Mat_SandstoneStrataB": ledge, "Mat_MortarDarkStone": cliff},
+		"S2SwitchbackStairs_Visual": {}, "OverpassBridge_Visual": {}, "KuixingPlaza": {},
 		"ImperialAvenue_Visual": {"Mat_AgedPlaster": render, "Mat_DarkTimber": timber},
 		"S7CornerTeaPlaza_Visual": {"Mat_GraniteWarm": apron, "Mat_GraniteBluestone": apron},
 	}
 	for node: MeshInstance3D in architecture.find_children("*", "MeshInstance3D", true, false):
 		if not profiles.has(node.name) or not node.mesh is ArrayMesh:
 			continue
+		if node.name == &"ImperialAvenue_Visual":
+			for key in ["Mat_GraniteCurbLight", "Mat_CastIron", "Mat_LampGlowWarm", "Mat_BrassTrim", "Mat_TatsunoRedBrick", "Mat_OxidizedTealRoof"]:
+				profiles[node.name][key] = arcade
+		# Apertures are in each source mesh's own coordinates, not world space.
 		var cut := AABB()
+		if node.name == &"S2SwitchbackStairs_Visual":
+			cut = AABB(Vector3(-1.47, -0.1, 1.39), Vector3(1.85, 4.7, 0.53))
+		if node.name == &"OverpassBridge_Visual":
+			cut = AABB(Vector3(-15.14, -0.225, -1.80), Vector3(3.06, 3.01, 0.31))
+		if node.name == &"KuixingPlaza":
+			# Two lamp piers and the old south return stood inside S6's steps.
+			cut = AABB(Vector3(38.85, 11.996, -26.15), Vector3(5.3, 3.9, 4.4))
 		if node.name == &"S7CornerTeaPlaza_Visual":
 			if not architecture.has_node("ImperialAvenueKit"):
 				continue
-			cut = AABB(Vector3(31.90, 1.19, 15.0), Vector3(0.60, 0.60, 5.1))
+			cut = AABB(Vector3(31.90, 1.19, 6.99), Vector3(0.60, 0.60, 13.1))
 		node.mesh = preload("res://world/structure/StreetJoint.gd").fit(node.mesh, profiles[node.name], cut)
 
 
@@ -222,12 +248,12 @@ static func build_s10_forecourt(parent: Node3D) -> Node3D:
 		mat_granite,
 		ramp_ang,
 	)
-	# Central dressed-sandstone ceremonial runner strip (+12mm proud, zero Z-fighting)
+	# Central dressed-sandstone ceremonial runner strip (+18mm proud, zero Z-fighting)
 	_add_mesh_box(
 		root,
 		"S10_RampRunner",
-		Vector3(ramp_len, 0.024, 6.4),
-		Vector3(ramp_cx, 20.6 + 0.012, center_z),
+		Vector3(ramp_len, 0.018, 2.30),
+		Vector3(ramp_cx, 20.6 + 0.009, center_z),
 		mat_runner,
 		ramp_ang,
 	)
@@ -244,6 +270,9 @@ static func build_s10_forecourt(parent: Node3D) -> Node3D:
 	# North & South stone balustrades + rhythmic piers along the ramp
 	for sz in [-1.0, 1.0]:
 		var bz: float = center_z + sz * 10.65
+		var edge_z: float = center_z + sz * 1.265
+		_add_mesh_box(root, "RampBorder", Vector3(ramp_len, 0.022, 0.23), Vector3(188,20.611,edge_z), mat_balustrade, ramp_ang)
+		_add_mesh_box(root, "ApronBorder", Vector3(14, 0.022, 0.23), Vector3(211,21.211,edge_z), mat_balustrade)
 		var side_tag := "North" if sz < 0.0 else "South"
 		_add_mesh_box(
 			root,
@@ -278,8 +307,8 @@ static func build_s10_forecourt(parent: Node3D) -> Node3D:
 	_add_mesh_box(
 		root,
 		"S10_ForecourtRunner",
-		Vector3(13.6, 0.024, 8.0),
-		Vector3(211.0, 21.212, center_z),
+		Vector3(14.0, 0.018, 2.30),
+		Vector3(211.0, 21.209, center_z),
 		mat_runner,
 	)
 	_add_mesh_box(

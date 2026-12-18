@@ -3,6 +3,10 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 
 #include "res://framework/rendering/surfaces/SoftToonLight.gdshaderinc"
 
+#include "res://framework/rendering/surfaces/DistrictFinish.gdshaderinc"
+uniform bool dwelling = false;
+uniform bool night = false;
+
 // Memory Fade Boundary Shader for East of Babel (Godot 4.8 Forward+ / Compatibility).
 // Uses the Chongqing 10-Segment Anisotropic 3D-SDF contract so overlapping terraces
 // (S1/S3, S5/S6) and deep vertical drops (S4 stilts, S5 lower stories, S9 32m piers)
@@ -150,6 +154,10 @@ void fragment() {
 
 	// Base gouache sample + early soft desaturation before full paper bleach
 	vec3 gouache = albedo_color.rgb * texture(base_texture, UV).rgb;
+	vec3 windows = vec3(0.0);
+	if (dwelling) {
+		gouache = district_finish(UV, UV2, COLOR.rgb*COLOR.rgb, night, windows);
+	}
 	float luma = dot(gouache, vec3(0.299, 0.587, 0.114));
 	vec3 warm_wash = mix(gouache, paper_color.rgb * mix(0.72, 1.04, luma), desat_t * 0.55);
 
@@ -187,6 +195,9 @@ void fragment() {
 	vec3 final_albedo = mix(warm_wash, sketch_surface, fade_t);
 	final_albedo = mix(final_albedo, mist_color.rgb, mist_t);
 
+	if (dwelling) {
+		final_albedo = mix(gouache,final_albedo,0.48*fade_t);
+	}
 	ALBEDO = final_albedo;
 	ROUGHNESS = mix(base_roughness, 0.96, fade_t);
 	METALLIC = mix(base_metallic, 0.0, fade_t);
@@ -195,4 +206,7 @@ void fragment() {
 	// Soft luminous lift so newsprint blank space and warm-white mist stay airy rather than muddy
 	float lift = clamp(fade_t * paper_unlit_lift + mist_t * 0.46, 0.0, 0.85);
 	EMISSION = mix(final_albedo, mist_color.rgb, mist_t * 0.65) * lift * (1.0 - ink_mask * 0.88);
+	if (night) {
+		EMISSION = EMISSION * vec3(0.012,0.03,0.095) + windows * (1.0-0.64*mist_t);
+	}
 }

@@ -25,9 +25,10 @@ func add_mesh(label: String, mesh: Mesh, xf: Transform3D) -> void:
 
 
 func collect(level: Node3D) -> void:
-	for node: MeshInstance3D in level.get_node("Architecture").find_children("*", "MeshInstance3D", true, false):
-		if node.mesh and node.is_visible_in_tree() and not node.is_queued_for_deletion():
-			add_mesh(str(level.get_path_to(node)), node.mesh, node.global_transform)
+	for district in ["Architecture", "MemoryFadeBoundary"]:
+		for node: MeshInstance3D in level.get_node(district).find_children("*", "MeshInstance3D", true, false):
+			if node.mesh and node.is_visible_in_tree() and not node.is_queued_for_deletion():
+				add_mesh(str(level.get_path_to(node)), node.mesh, node.global_transform)
 	for node: MultiMeshInstance3D in level.get_node("UrbanBotanicalProps").find_children("*", "MultiMeshInstance3D", false, false):
 		var mm := node.multimesh
 		var transforms: Array = mm.get_meta(&"placements")

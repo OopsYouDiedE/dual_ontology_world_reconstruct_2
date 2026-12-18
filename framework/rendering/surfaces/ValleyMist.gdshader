@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;
 // Three finite basin planes dissolve at their edges; brush islands stay put
 // in world space instead of following the camera or swimming over the route.
+uniform bool night = false;
 uniform float opacity = 0.7;
 varying vec3 world;
 void vertex() {
@@ -22,5 +23,6 @@ void fragment() {
 	float bank = smoothstep(0.46,0.52,mist);
 	vec2 border = min(UV, 1.0 - UV);
 	ALBEDO = mix(vec3(0.32,0.49,0.69),vec3(1.40,1.24,1.07), 0.60 * mist + 0.40 * bank);
+	if (night) { ALBEDO *= vec3(0.033,0.059,0.132); }
 	ALPHA = opacity * smoothstep(0.0,0.24,min(border.x, border.y)) * (0.57 + 0.43 * bank);
 }

@@ -137,7 +137,7 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 
 ## Smoothly adapts ambient light energy, fog density, and sky horizon warmth as player climbs T0 (Y=0m) -> T4 (Y=21.2m).
 ## Pass delta <= 0.0 to snap immediately to the target altitude mood.
-static func update_altitude_mood(env: Environment, player_y: float, delta: float) -> void:
+static func update_altitude_mood(env: Environment, player_y: float, delta: float, night := false) -> void:
 	if env == null:
 		return
 
@@ -149,6 +149,12 @@ static func update_altitude_mood(env: Environment, player_y: float, delta: float
 	var target_height_density: float = lerpf(FOG_HEIGHT_DENSITY_T0, FOG_HEIGHT_DENSITY_T4, t)
 	var target_fog_color: Color = FOG_COLOR_T0.lerp(FOG_COLOR_T4, t)
 	var target_horizon: Color = SKY_HORIZON_T0.lerp(SKY_HORIZON_T4, t)
+
+	if night:
+		target_ambient = lerpf(0.38, 0.52, t)
+		target_fog_density = lerpf(0.0032, 0.0020, t)
+		target_fog_color = Color("435888").lerp(Color("41588a"), t)
+		target_horizon = Color("6a6b99").lerp(Color("59679e"), t)
 
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, target_ambient, weight)
 	env.fog_density = lerpf(env.fog_density, target_fog_density, weight)

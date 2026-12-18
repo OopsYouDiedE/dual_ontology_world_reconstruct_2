@@ -1,4 +1,5 @@
 shader_type sky;
+uniform bool night = false;
 uniform vec3 horizon : source_color = vec3(0.99,0.84,0.67);
 
 float hash(vec2 p) {
@@ -14,6 +15,9 @@ void sky() {
 	float h = EYEDIR.y;
 	vec3 blue = mix(vec3(0.17,0.65,1.18),vec3(0.025,0.16,0.55),smoothstep(0.12,0.87,h));
 	vec3 day = mix(horizon * 1.45,blue,smoothstep(-0.10,0.31,h));
+	if (night) {
+		day = mix(horizon*0.76,vec3(0.006,0.013,0.06),smoothstep(-0.09,0.52,h));
+	}
 	if (!AT_CUBEMAP_PASS && h > 0.0) {
 		vec2 p = EYEDIR.xz * 2.65 / (h + 0.21) + vec2(3.4,7.5);
 		float shape = 0.0;
@@ -27,6 +31,20 @@ void sky() {
 		float billow = smoothstep(0.63,0.68,shape + 0.038 * h);
 		vec3 cloud = mix(vec3(0.65,0.77,1.08),vec3(2.55,2.08,1.63),billow);
 		cloud += vec3(1.7,1.35,0.75) * (1.0 - smoothstep(0.57,0.596,shape));
+		if (night) {
+			vec2 stars = EYEDIR.xz * 168.0 / (h+0.34);
+			vec2 cell = floor(stars);
+			vec2 jitter = vec2(hash(cell),hash(cell+9.0))*0.74+0.13;
+			float pin = 1.0-smoothstep(0.0,0.26,length(fract(stars)-jitter));
+			day += vec3(1.14,1.4,2.1)*step(0.982,hash(cell+30.0))*pin*smoothstep(0.12,0.62,h);
+			float moon = distance(EYEDIR,normalize(vec3(1.0,0.565,-0.44)));
+			day += vec3(0.24,0.41,0.71)*exp(-moon*8.0);
+			float maria = noise2d(EYEDIR.xy*52.0)*0.52+noise2d(EYEDIR.yz*88.0)*0.48;
+			day += mix(vec3(2.6,2.34,1.95),vec3(1.18,1.24,1.32),smoothstep(0.55,0.64,maria))*(1.0-smoothstep(0.060,0.063,moon));
+			cloud = mix(vec3(0.026,0.042,0.106),vec3(0.062,0.097,0.205),billow);
+			cloud += vec3(0.086,0.148,0.232)*(1.0-smoothstep(0.57,0.593,shape));
+			edge *= 0.88*smoothstep(0.07,0.22,moon);
+		}
 		day = mix(day,cloud,edge * smoothstep(0.01,0.16,h));
 	}
 	// Atmospheric perspective: three receding ridges, sampled on a circle so
@@ -42,8 +60,14 @@ void sky() {
 			float veil = smoothstep(0.0,0.22,ridge-h);
 			vec3 rock = mix(vec3(0.57,0.66,0.83),vec3(0.105,0.26,0.38),layer*0.5);
 			vec3 haze = mix(vec3(0.91,0.84,0.81),vec3(0.51,0.68,0.82),layer*0.5);
-			day = mix(day,mix(rock,haze,veil),crest);
+			if (night) {
+				rock *= vec3(0.076,0.103,0.19);
+				haze *= vec3(0.10,0.12,0.24);
+			}
+			// A common valley haze below the ridgelines avoids vertical bands.
+			vec3 bank = night ? vec3(0.046,0.078,0.17) : vec3(0.46,0.64,0.80);
+			day = mix(day,mix(mix(rock,haze,veil),bank,1.0-smoothstep(-0.20,0.025,h)),crest);
 		}
 	}
-	COLOR = mix(vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
+	COLOR = mix(night ? vec3(0.016,0.034,0.091) : vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
 }

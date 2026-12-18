@@ -81,3 +81,27 @@ static func inspect(city, path: PackedVector3Array) -> Array:
 		if not path.is_empty() and not on_storey:
 			issues.append([id, "outside route storey", str(xf.origin)])
 	return issues
+
+
+# Collision ramps cannot see decorative geometry (a rock through a corridor,
+# a baluster left across a stair). Test the actual visible route in both axes.
+static func passage(city, legs: Array, path: PackedVector3Array) -> Array:
+	var issues := []
+	for leg in legs:
+		for i in range(leg.offset+1,leg.offset+leg.count):
+			var a := path[i-1]
+			var b := path[i]
+			var lateral := (b-a).cross(Vector3.UP).normalized()*0.22
+			for shift: Vector3 in [Vector3.ZERO,lateral,-lateral]:
+				var foot := a.lerp(b,0.5) + shift
+				var hit: Dictionary = city.cast(foot + Vector3.UP*0.38,foot + Vector3.UP*1.75)
+				if not hit:
+					for h: float in [0.7,1.5]:
+						var offset := shift + Vector3.UP*h
+						hit = city.cast(a+offset,b+offset)
+						if hit:
+							break
+				if hit:
+					issues.append(["visual obstruction",hit.id,str(hit.position)])
+					break
+	return issues

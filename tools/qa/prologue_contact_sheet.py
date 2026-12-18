@@ -1,4 +1,5 @@
 """Build a local contact sheet with an A/B wipe and measured first-hit coordinates."""
+import argparse
 import json
 from pathlib import Path
 
@@ -11,13 +12,13 @@ h1{font:600 29px serif;letter-spacing:.06em}small,p{color:#acbdd2}button,a{color
 figure{margin:8px 0;position:relative;aspect-ratio:16/9;cursor:crosshair;background:#26354a}img,canvas{position:absolute;width:100%;height:100%;inset:0}#cut{position:absolute;top:0;bottom:0;border-left:1px solid white;pointer-events:none}
 label{display:flex;align-items:center;gap:15px}input{flex:1;accent-color:#edb871}output{color:#ffd9a5;display:block;min-height:2em;overflow-wrap:anywhere}svg{background:#172538;width:100%}a{margin-right:1em}summary{cursor:pointer}nav{margin:16px 0 10px}
 </style>
-<small>EAST OF BABEL　／　PROLOGUE　　·　　GODOT 4.8　/　FORWARD+　/　1280 × 720　/　16:30</small>
+<small>EAST OF BABEL　／　PROLOGUE　　·　　GODOT 4.8　/　FORWARD+　/　1280 × 720　/　__TIME__</small>
 <h1>山城序章 · 构景校样</h1>
 <p>同一关卡装配，冻结角色与飞艇初始姿态。拖动滑杆比较材质与天空，指向画面查询最近的结构采样点。深度图不含角色、雾与界面。</p>
 <nav></nav>
-<label>原 PBR <input id="split" type="range" min="0" max="100" value="28"> 漫绘 PBR</label>
-<figure><img id="plain" alt="原材质"><img id="paint" alt="漫绘"><canvas width="64" height="36"></canvas><span id="cut"></span></figure>
-<label><button id="depth">切换深度图</button><a id="old">原材质原图</a><a id="newpic">漫绘原图</a><a href="space_faces.json">空间审计 JSON</a></label><output></output>
+<label>__LEFT__ <input id="split" type="range" min="0" max="100" value="28"> __RIGHT__</label>
+<figure><img id="plain" alt="__LEFT__"><img id="paint" alt="__RIGHT__"><canvas width="64" height="36"></canvas><span id="cut"></span></figure>
+<label><button id="depth">切换深度图</button><a id="old">__LEFT__原图</a><a id="newpic">__RIGHT__原图</a><a href="space_faces.json">空间审计 JSON</a></label><output></output>
 <h2>白模通路 · XZ 俯视</h2><p id="summary"></p>
 <svg viewBox="-25 -70 240 82" role="img" aria-label="路线，浅色为高处"></svg>
 <details><summary>共面复核 · 七机位首命中</summary><p id="audit"></p><div id="pairs"></div></details>
@@ -26,7 +27,7 @@ const data=__DATA__, q=s=>document.querySelector(s), figure=q('figure'), canvas=
 const titles=['坡巷飞艇','跨巷廊桥','临崖栈道','魁星广场','帝国大道','云桥望塔','山城鸟瞰'];
 let grid=[], showDepth=false;
 function wipe(){const v=q('#split').value+'%';q('#paint').style.clipPath=`inset(0 0 0 ${v})`;q('#cut').style.left=v;canvas.style.display=showDepth?'block':'none'}
-function select(i){const v=Object.values(data.views)[i];q('#plain').src=q('#old').href=`plain${i+1}.png`;q('#paint').src=q('#newpic').href=`paint${i+1}.png`;
+function select(i){const v=Object.values(data.views)[i];q('#plain').src=q('#old').href=`__A__${i+1}.png`;q('#paint').src=q('#newpic').href=`__B__${i+1}.png`;
  document.querySelectorAll('nav button').forEach((el,j)=>el.classList.toggle('active',i===j));
  grid=[];ctx.fillStyle='#18233b';ctx.fillRect(0,0,64,36);
  for(const s of v.visible){const [x,y,k,a,b,c,r]=s;grid[y*64+x]=s;ctx.fillStyle=`hsl(${Math.min(218,Math.log1p(r)*41)},68%,62%)`;ctx.fillRect(x,y,1,1)}
@@ -45,17 +46,25 @@ for (const [k,g] of Object.entries(f.groups)) for(const r of g.sampled||[]){cons
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--night', action='store_true', help='compare daytime and night gouache')
+    night = parser.parse_args().night
+    a, b = ('paint', 'night') if night else ('plain', 'paint')
+    left, right = ('日间漫绘', '夜间漫绘') if night else ('原 PBR', '漫绘 PBR')
+    page = (PAGE.replace('__TIME__', '日夜对照' if night else '16:30')
+            .replace('__A__', a).replace('__B__', b)
+            .replace('__LEFT__', left).replace('__RIGHT__', right))
     data = json.loads((ROOT / 'space_faces.json').read_text(encoding='utf-8'))
     for i in range(1, 8):
-        for prefix in ('plain', 'paint'):
+        for prefix in (a, b):
             path = ROOT / f'{prefix}{i}.png'
             with path.open('rb') as image:
                 header = image.read(24)
             if header[:8] != b'\x89PNG\r\n\x1a\n' or header[16:24] != b'\0\0\x05\0\0\0\x02\xd0':
                 raise ValueError(f'Expected 1280 x 720 PNG: {path}')
-    target = ROOT / 'review.html'
+    target = ROOT / ('day-night.html' if night else 'review.html')
     payload = json.dumps(data, separators=(',', ':')).replace('<', r'\u003c')
-    target.write_text(PAGE.replace('__DATA__', payload), encoding='utf-8')
+    target.write_text(page.replace('__DATA__', payload), encoding='utf-8')
     print(target)
 
 

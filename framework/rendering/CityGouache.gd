@@ -9,6 +9,10 @@ const INK := {
 	"dark_edge_opacity": 0.60, "fade_start": 19.0, "fade_end": 46.0,
 }
 var cache := {}
+var night := false
+const MAX_LAMPS := 40
+var lamp_feet := PackedVector3Array()
+var lamp_count := 0
 
 func material(source: Material) -> Material:
 	if not source is StandardMaterial3D:
@@ -26,7 +30,9 @@ func material(source: Material) -> Material:
 	out.resource_name = m.resource_name
 	var key := m.resource_name.to_lower()
 	var finish := 0
-	if "brick" in key or "terracotta" in key:
+	if key == "streetalloys":
+		finish = 6
+	elif "brick" in key or "terracotta" in key:
 		finish = 1
 	elif "cedar" in key or "timber" in key or "walnut" in key:
 		finish = 2
@@ -37,6 +43,10 @@ func material(source: Material) -> Material:
 	elif "stone" in key or "ashlar" in key or "granite" in key or key.is_empty():
 		finish = 5
 	out.set_shader_parameter(&"finish", finish)
+	out.set_shader_parameter(&"night", night)
+	if night:
+		out.set_shader_parameter(&"lamp_feet",lamp_feet)
+		out.set_shader_parameter(&"lamp_count",lamp_count)
 	out.set_shader_parameter(&"pigment", m.albedo_color)
 	out.set_shader_parameter(&"base_map", m.albedo_texture)
 	out.set_shader_parameter(&"vertex_tint", m.vertex_color_use_as_albedo)
@@ -50,10 +60,12 @@ func material(source: Material) -> Material:
 	return out
 
 
-func apply(level: Node3D, environment: Environment) -> void:
+func apply(level: Node3D, environment: Environment, at_night := false, points := PackedVector3Array()) -> void:
+	night = at_night
 	var sky_paint := ShaderMaterial.new()
 	sky_paint.shader = SKY
-	sky_paint.set_shader_parameter(&"horizon", Color("ecd5ac"))
+	sky_paint.set_shader_parameter(&"horizon", Color("6a6b99") if night else Color("ecd5ac"))
+	sky_paint.set_shader_parameter(&"night",night)
 	environment.sky = Sky.new()
 	environment.sky.sky_material = sky_paint
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -64,11 +76,36 @@ func apply(level: Node3D, environment: Environment) -> void:
 	environment.tonemap_exposure = 1.28
 	environment.fog_sky_affect = 0.04
 	environment.volumetric_fog_density = 0.00085
+	if night:
+		lamp_count = mini(points.size(),MAX_LAMPS)
+		lamp_feet = points.duplicate()
+		lamp_feet.resize(MAX_LAMPS)
+		var moon := level.get_node("KeySun") as DirectionalLight3D
+		moon.light_color = Color("92bdff")
+		moon.light_energy = 0.85
+		moon.rotation_degrees = Vector3(-32,62,0)
+		environment.ambient_light_color = Color("526da9")
+		environment.ambient_light_energy = 0.38
+		environment.fog_light_color = Color("435888")
+		environment.fog_density = 0.0032
+		environment.fog_sun_scatter = 0.05
+		environment.volumetric_fog_albedo = Color("7091c2")
+		environment.volumetric_fog_emission = Color("435aa0")
+		environment.volumetric_fog_density = 0.0013
+		environment.adjustment_saturation = 1.17
+		environment.tonemap_exposure = 1.17
+		environment.glow_enabled = true
+		environment.glow_intensity = 0.86
+		environment.glow_bloom = 0.08
+		for pool: OmniLight3D in level.get_node("WarmLightPools").get_children():
+			pool.light_energy *= 1.55
+			pool.light_color = Color("ffb161")
 	for layer: MeshInstance3D in level.get_node("MistLayers").get_children():
 		var original := layer.material_override as StandardMaterial3D
 		if original:
 			var mist := ShaderMaterial.new()
 			mist.shader = MIST
+			mist.set_shader_parameter(&"night",night)
 			mist.set_shader_parameter(&"opacity", original.albedo_color.a)
 			layer.material_override = mist
 	for node: MeshInstance3D in level.get_node("Architecture").find_children("*", "MeshInstance3D", true, false):

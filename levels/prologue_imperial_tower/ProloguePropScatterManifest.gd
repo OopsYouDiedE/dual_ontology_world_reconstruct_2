@@ -54,8 +54,8 @@ static func get_scatter_entries() -> Dictionary:
 		_xf(Vector3(18.6, 9.8, -23.0), 190.0, 1.05),
 		_xf(Vector3(18.5, 11.2, -33.5), 165.0, 0.98),
 		# S6: clinging to cliff face flanking lower stone stair
-		_xf(Vector3(45.2, 13.4, -19.65), -105.0, 0.95),
-		_xf(Vector3(50.8, 15.2, -19.65), -75.0, 1.00),
+		_xf(Vector3(45.2, 13.4, -19.65), -105.0, 0.62),
+		_xf(Vector3(50.8, 15.2, -19.65), -75.0, 0.52),
 	]
 	entries["HuanggeTree_CliffRoot"] = cliff_roots
 
@@ -85,7 +85,7 @@ static func get_scatter_entries() -> Dictionary:
 	var wall_saplings: Array[Transform3D] = [
 		# S1: strictly outside |X| >= 2.0 and north of Z=-15 (zero sky LOS blockage)
 		_xf(Vector3(2.45, 2.2, -18.5), 180.0, 0.90),
-		_xf(Vector3(-2.45, 2.8, -22.5), 0.0, 0.95),
+		_xf(Vector3(-2.45, 2.8, -22.5), 0.0, 0.55),
 		# S2: upper retaining wall crevices
 		_xf(Vector3(-11.5, 3.45, -27.8), -90.0, 0.92),
 		_xf(Vector3(-16.0, 6.8, -11.0), 15.0, 0.88),

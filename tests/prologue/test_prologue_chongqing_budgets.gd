@@ -224,8 +224,11 @@ func _test_live_draw_call_budget(level: Node3D) -> void:
 	_check(context_dc > 0, "Context buildings contribute visual draw calls", "context_buildings=%d" % context_dc)
 	_check(prop_dc > 0, "MultiMesh props contribute visual draw calls", "multimesh_props=%d" % prop_dc)
 	_check(airship_dc > 0, "Airships contribute visual draw calls", "airship=%d" % airship_dc)
-	var arch_env_dc := primary_dc + context_dc + prop_dc + airship_dc
-	print("  [INFO] Arch/env draw calls (primary+context+props+airship): %d / %d" % [arch_env_dc, MAX_ARCH_ENV_DRAW_CALLS])
+	var district_dc := _count_subtree_draw_calls(arch.get_node_or_null("BasinDistrict"))
+	var rail_dc := _count_subtree_draw_calls(arch.get_node_or_null("StreetClosures"))
+	_check(district_dc == 1 and rail_dc == 1, "One surface each for the basin and the closures")
+	var arch_env_dc := primary_dc + context_dc + prop_dc + airship_dc + district_dc + rail_dc
+	print("  [INFO] Arch/env draw calls (primary+context+props+airship+district+closures): %d / %d" % [arch_env_dc, MAX_ARCH_ENV_DRAW_CALLS])
 	_check(
 		arch_env_dc > 0 and arch_env_dc <= MAX_ARCH_ENV_DRAW_CALLS,
 		"Architecture/environment visual draw calls <= %d" % MAX_ARCH_ENV_DRAW_CALLS,

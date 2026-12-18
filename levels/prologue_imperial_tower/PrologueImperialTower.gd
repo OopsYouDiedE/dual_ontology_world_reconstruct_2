@@ -19,7 +19,9 @@ signal memory_boundary_approached(zone_id: String, intensity: float)
 signal queer_dialogue_triggered(beat: Dictionary)
 
 const CityGouache := preload("res://framework/rendering/CityGouache.gd")
+const District := preload("res://levels/prologue_imperial_tower/BasinDistrict.gd")
 @export var painted_city := true
+@export var night_city := true
 
 const StagedCast := preload("res://gameplay/crossing/ProductionCast.gd")
 const ChongqingManifest := preload("res://levels/prologue_imperial_tower/PrologueChongqingManifest.gd")
@@ -144,7 +146,7 @@ const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
 	{"name": "MemoryFade_ValleyWest_01", "pos": Vector3(-34.0, 4.0, -16.0), "size": Vector3(12.0, 20.0, 18.0)},
 	{"name": "MemoryFade_ValleyEast_01", "pos": Vector3(36.0, 4.0, -6.0), "size": Vector3(14.0, 20.0, 14.0)},
 	{"name": "MemoryFade_AvenueNorth_01", "pos": Vector3(96.0, 22.0, -64.0), "size": Vector3(20.0, 22.0, 12.0)},
-	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(104.0, 22.0, -10.0), "size": Vector3(20.0, 22.0, 12.0)},
+	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(104.0, 22.0, -4.8), "size": Vector3(20.0, 22.0, 12.0)},
 ]
 
 ## 7 Audit cameras framed for the 10-segment Chongqing folded vertical city.
@@ -234,6 +236,8 @@ func _ready() -> void:
 	_assemble_manifest_group("Architecture", ChongqingManifest.get_context_buildings())
 	var forecourt := ChongqingManifest.build_s10_forecourt(arch_container)
 	_batch_s10_forecourt_by_material(forecourt)
+	var closures := preload("res://levels/prologue_imperial_tower/StreetClosures.gd").new()
+	closures.build(arch_container)
 	_assemble_manifest_group("Architecture", AIRSHIP_MANIFEST)
 	_collapse_distant_airship_to_proxy(arch_container.get_node_or_null("MemoryFade_WingedAirship_Distant") as Node3D)
 
@@ -252,6 +256,12 @@ func _ready() -> void:
 	set_detective_at_window_ledge(detective_start_at_ledge)
 	_tracked_player = _find_default_player_node()
 
+	var options := OS.get_cmdline_user_args()
+	painted_city = painted_city and not options.has("--plain-city") and not has_meta("cloud_review")
+	night_city = painted_city and (night_city or options.has("--night-city")) and not options.has("--day-city")
+	if not has_meta("cloud_review"):
+		District.new().build(arch_container, night_city, MEMORY_FADE_SILHOUETTES)
+
 	# 4. MemoryFade boundary silhouettes, 10-segment Que'er story beat triggers & avenue fade zones
 	_build_memory_fade_silhouettes()
 	_build_prologue_beat_triggers()
@@ -264,10 +274,9 @@ func _ready() -> void:
 
 	# 6. Apply 11-point anisotropic 3D-SDF MemoryFade shader to MemoryFade_* nodes
 	_memory_fade_bound_count = apply_memory_fade_to_prefixed_nodes(self)
-	painted_city = painted_city and not OS.get_cmdline_user_args().has("--plain-city") and not has_meta("cloud_review")
 	if painted_city:
 		_city_palette = CityGouache.new()
-		_city_palette.apply(self, _world_env.environment)
+		_city_palette.apply(self, _world_env.environment, night_city, _lamp_bounce_points())
 		for camera in _audit_cameras:
 			camera.set_meta(&"stage_ink_settings", CityGouache.INK)
 	switch_audit_camera(active_audit_camera_index)
@@ -289,7 +298,7 @@ func _process(delta: float) -> void:
 		return
 	if _world_env != null and _world_env.environment != null:
 		var player_y := _get_tracked_player_position().y
-		EnvironmentPreset.update_altitude_mood(_world_env.environment, player_y, delta)
+		EnvironmentPreset.update_altitude_mood(_world_env.environment, player_y, delta, night_city)
 
 
 func _physics_process(delta: float) -> void:
@@ -823,6 +832,25 @@ func _assemble_manifest_group(container_name: String, manifest: Array[Dictionary
 			_skipped_assets.append(asset_path)
 
 
+# Static bounce points below authored S2 lanterns, S6 cage lights, S9
+# twin-globes and the actual street lamp instances. No extra shadow maps.
+func _lamp_bounce_points() -> PackedVector3Array:
+	var points := PackedVector3Array([
+		Vector3(-0.85,3,-26), Vector3(-6.95,3.6,-26), Vector3(-14,3.6,-26),
+		Vector3(-14,5.1,-18.95), Vector3(-14,6.6,-8.15),
+	])
+	for z: float in [-28,-36,-44,-52]:
+		points.append(Vector3(54,16.8,z))
+	for dx: float in [10.5,18.25,26.0,33.75,41.5]:
+		for z: float in [-40.88,-31.12]:
+			points.append(Vector3(120+dx,18+dx/26.0,z))
+	var posts := get_node_or_null("UrbanBotanicalProps/MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
+	if posts:
+		for xf: Transform3D in posts.multimesh.get_meta(&"placements"):
+			points.append(posts.global_transform * xf.origin)
+	return points
+
+
 func _build_warm_point_light_pools() -> void:
 	var root := _ensure_container("WarmLightPools")
 	for spec in WARM_POINT_LIGHT_POOLS:
@@ -896,10 +924,9 @@ func _build_memory_fade_silhouettes() -> void:
 	for item in MEMORY_FADE_SILHOUETTES:
 		var mi := MeshInstance3D.new()
 		mi.name = String(item["name"])
-		var box := BoxMesh.new()
-		box.size = item["size"]
-		mi.mesh = box
 		mi.position = item["pos"]
+		mi.mesh = District.boundary(item["size"],mi.position.y,fade_root.get_child_count())
+		mi.set_meta(&"dwelling",true)
 		fade_root.add_child(mi)
 
 
@@ -945,6 +972,8 @@ func _apply_memory_fade_recursive(node: Node) -> int:
 		var mat := ShaderMaterial.new()
 		mat.shader = _memory_fade_shader
 		ChongqingManifest.apply_chongqing_sdf_uniforms(mat)
+		mat.set_shader_parameter(&"dwelling",mi.has_meta(&"dwelling"))
+		mat.set_shader_parameter(&"night",night_city)
 		var source_mat: Material = mi.get_active_material(0)
 		if source_mat is StandardMaterial3D:
 			var std := source_mat as StandardMaterial3D

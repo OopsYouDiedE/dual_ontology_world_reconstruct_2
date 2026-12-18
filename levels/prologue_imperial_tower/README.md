@@ -41,10 +41,12 @@ godot --path . res://levels/prologue_imperial_tower/ProloguePlayerPreview.tscn -
 
 ### 漫绘城市与立体构景审计（S1–S10）
 
-`PrologueImperialTower.tscn` 默认启用 `painted_city`。可在检查器关闭，或在 `--` 后加 `--plain-city` 对照同一装配的普通材质。`--prologue-cloud-review` 仍用候选原材质。只对序章建筑和街具转换不透明标准材质；保留专用着色器、角色、印刷物、透明与已有法线/ORM 贴图的材质。`CityGouache.gd` 配置材质、镜头墨线与峡谷天空；`CityGouache.gdshader` 按世界米制生成笔触、砌缝与叶色，保留金属度、粗糙度、高光与局部灯光响应。
+`PrologueImperialTower.tscn` 默认启用 `painted_city` 和夜间测试 `night_city`。F6 直接看夜景；取消勾选 `night_city` 或传 `--day-city` 看 16:30，`--night-city` 强制夜景（与日间参数同时传入时优先日间）。启动时读取，非运行中时钟。夜景使用月光、按楼层变化的蓝雾、逐户亮窗、街灯和廊灯的静态暖色漫反射，保留 8 盏真实局部光源。关闭 `painted_city`，或在 `--` 后加 `--plain-city` 对照同一装配的普通材质。`--prologue-cloud-review` 仍用候选原材质。只对序章建筑和街具转换不透明标准材质；保留专用着色器、角色、印刷物、透明与已有法线/ORM 贴图的材质。`CityGouache.gd` 配置材质、镜头墨线与峡谷天空；`CityGouache.gdshader` 按世界米制生成笔触、砌缝与叶色，保留金属度、粗糙度、高光与局部灯光响应。
 
 - 配件库：`world/structure/StreetKit.gd` 按 GLB 网格名选配、对称排布、分批实例化；`ProloguePropScatterManifest.gd` 负责地点与数量。模型原点必须对齐底座或壁挂点，库网格需烘焙本地变换。`PrologueStreetParts.gd` 的尺寸依次为半宽、半深、高、可选 X/Z 偏心，供 Props 层实体和审计共用。树冠、链条、挂布不作实心盒。改动配件后同步核对 `StreetPlacement.gd` 允许的承载构件。
-- `StreetJoint.gd` 为指定静态网格生成局部变体；`PrologueChongqingManifest.fit_joints` 定义 S7/S8 接口及不同表面间的进退。重新导出 GLB 后核对网格名、材质名与局部坐标。只裁完全处于开口内的三角形，不改源文件和白模碰撞。
+- `StreetJoint.gd` 为指定静态网格生成局部变体；`PrologueChongqingManifest.fit_joints` 定义 S7/S8 接口及不同表面间的进退。重新导出 GLB 后核对网格名、材质名与局部坐标。只裁完全处于开口内的三角形，不改源文件。
+- 路口：`StreetClosures.gd` 同步生成地板、护栏和 World 碰撞；S5 南侧旧石栏由新转角取代，S8 西北骑楼与碰撞同向收进，给三孔牌坊让位。`StreetPlacement.passage` 在 A* 路径中心及左右各 22 cm 复核可见网格（不只看碰撞）。`test_city_space.gd` 独立复核 15 处栏杆与 9 处路面，包括牌坊两侧通道。
+- 背景：`BasinDistrict.gd` 以固定种子在 X<120 的城市端生成分层街坊、支墩与堡坎，`TerraceMesh.gd` 复用坡顶、檐口和开间。四个记忆边界体使用同一构件并保留原 SDF 渐隐。背景不参与行走碰撞，纳入构景射线。护栏和街坊各占一张合批表面，已计入建筑预算。
 
 ```sh
 godot --headless --path . -s res://tools/qa/prologue_space.gd -- --no-mouse-capture --faces
@@ -61,9 +63,11 @@ godot --headless --path . -s res://tools/qa/prologue_space.gd -- --no-mouse-capt
 
 ```sh
 godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --plain-city
-godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture
-godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --repeat
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --day-city
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --night-city
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --night-city --repeat
 python3 tools/qa/prologue_contact_sheet.py
+python3 tools/qa/prologue_contact_sheet.py --night
 ```
 
-在同一目录打开 `artifacts/ink/review.html`，切换机位、拖动材质对照、查看深度和世界坐标。原始 PNG 及复拍保留在旁边，不入库。静帧不证明动画、角色换装或交易 UI 通过美术验收。
+在同一目录打开 `artifacts/ink/day-night.html`（日夜漫绘）或 `artifacts/ink/review.html`（日间普通与漫绘），切换机位、拖动材质对照、查看深度和世界坐标。原始 PNG 及复拍保留在旁边，不入库。静帧不证明动画、角色换装或交易 UI 通过美术验收。

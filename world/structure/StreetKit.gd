@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Static street dressing. Recipes use kit-local transforms; a parent may place the
 ## complete assembly anywhere. Keep CPU transforms for Godot's dummy renderer.

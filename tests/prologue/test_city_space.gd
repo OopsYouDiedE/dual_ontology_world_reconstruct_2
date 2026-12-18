@@ -86,7 +86,7 @@ func _junctions() -> void:
 	var city := City.new()
 	city.collect(level)
 	check(city.build(), "junction geometry")
-	var district := level.get_node("Architecture/BasinDistrict") as MeshInstance3D
+	var district := level.get_node("Architecture/BasinDistrict/Preview") as MeshInstance3D
 	check(district.get_meta(&"houses") > 150 and district.get_aabb().end.x < 121, "lower city stops before tower axis")
 	var env: Environment = level.get_node("WorldEnvironment").environment
 	check(level.night_city and env.sky.sky_material.get_shader_parameter(&"night"), "night preview by default")
@@ -117,7 +117,61 @@ func _junctions() -> void:
 	await physics_frame
 
 
+func _editable_layout() -> void:
+	var level := Level.instantiate()
+	var arch := level.get_node("Architecture")
+	check(arch is LevelStructure3D and arch.owner == level, "authored city structure")
+	check(arch.get_node("ImperialTower").owner == arch, "tower is a saved instance")
+	var layout := arch.get_node("Junctions")
+	var rail := layout.get_node("S1_Entry/Rail_02") as Node3D
+	check(rail.owner == layout and rail.scene_file_path.ends_with("StreetSpan.tscn"), "nested editable rail")
+	var ops := preload("res://addons/archbuilder/structure_ops.gd")
+	for piece in [rail, arch.get_node("ImperialTower"), arch.get_node("BasinDistrict"),
+			arch.get_node("UrbanBotanicalProps/CastIronGasLamp_1900/CastIronGasLamp_1900_00"),
+			arch.get_node("AuditCameras/Cam1AlleyAirship"), arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow")]:
+		check(piece is StructurePiece3D and piece.scope() == arch, "ArchBuilder gizmo scope: " + str(piece.name))
+		var saved: Dictionary = ops.snapshot(piece)
+		var start: Vector2 = piece.plan_handles()[-1].position
+		var delta := Vector2(0.25, -0.5)
+		ops.move_plan(arch, piece, delta)
+		check(piece.plan_handles()[-1].position.is_equal_approx(start + delta), "plan translates gizmo")
+		piece.set_plan_handle(piece.plan_handles()[-1].id, start + 2 * delta)
+		check(piece.plan_handles()[-1].position.is_equal_approx(start + 2 * delta), "gizmo updates plan")
+		ops.restore(piece, saved)
+		check(piece.plan_handles()[-1].position.is_equal_approx(start), "ArchBuilder restore")
+	rail.end_offset = Vector3(0, 0, 7)
+	var snapshot := PackedScene.new()
+	check(snapshot.pack(layout) == OK, "pack edited junctions")
+	var restored := snapshot.instantiate()
+	check(restored.get_node("S1_Entry/Rail_02").end_offset == Vector3(0, 0, 7), "rail edit survives repack")
+	restored.free()
+	layout.get_node("S1_Entry").position.x += 10.0
+	var props := arch.get_node("UrbanBotanicalProps")
+	var lamps := props.get_node("CastIronGasLamp_1900") as Node3D
+	lamps.position.x += 0.5
+	var lamp := lamps.get_child(0) as Node3D
+	lamp.position.z += 0.25
+	var expected := lamps.transform * lamp.transform
+	var camera := arch.get_node("AuditCameras/Cam1AlleyAirship/Device") as Camera3D
+	camera.fov = 55
+	var pool := arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow/Device") as OmniLight3D
+	pool.light_energy = 1.25
+	root.add_child(level)
+	check(level.get_audit_camera(1).fov == 55 and is_equal_approx(pool.light_energy, 1.25 * 1.55), "authored lens and light retained")
+	var batch := props.get_node("MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
+	check(expected.is_equal_approx(batch.multimesh.get_meta(&"placements")[0]), "nested prop batch transform")
+	var core := props.get_node("StreetFurniture/CastIronGasLamp_1900_0") as CollisionShape3D
+	check(core.position.is_equal_approx(expected * (Vector3.UP * 1.8)), "prop collision follows edit")
+	var found := false
+	for shape: CollisionShape3D in arch.get_node("StreetClosures/WalkAndGuard").get_children():
+		if shape.position.is_equal_approx(Vector3(7.87, 0.63, 1.5)):
+			found = is_equal_approx(shape.shape.size.x, 7.0)
+	check(found, "rail collision follows group and span edits")
+	level.free()
+
+
 func _run() -> void:
+	_editable_layout()
 	_geometry()
 	_materials()
 	await _junctions()

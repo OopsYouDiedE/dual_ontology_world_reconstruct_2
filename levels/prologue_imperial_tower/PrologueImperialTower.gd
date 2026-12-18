@@ -2,11 +2,11 @@ extends Node3D
 ## Master assembly script for the Chongqing V2.1 10-Segment Opening Prologue.
 ##
 ## Integrates all modular Chongqing V2.1 systems:
-##   1. PrologueChongqingManifest: 13 primary historical GLBs + 10 hillside context
-##      buildings + procedural S10 ceremonial forecourt + 11-point 3D-SDF MemoryFade.
+##   1. PrologueChongqingManifest: 13 primary historical GLBs + 6 hillside context
+##      buildings + editable S10 ceremonial forecourt + 11-point 3D-SDF MemoryFade.
 ##   2. ProloguePropScatterManifest: 106 curated botanical & 1900s street props in
 ##      12 MultiMeshInstance3D batches from UrbanBotanicalPropsKit.glb.
-##   3. PrologueEnvironmentPreset: 16:30 Golden-Hour Ligne Claire + Retro Gouache
+##   3. PrologueEnvironmentPreset: Night / 16:30 Golden-Hour Ligne Claire + Retro Gouache
 ##      environment with dynamic T0->T4 altitude mood adaptation in _process().
 ##   4. PrologueAirshipFlightController + WingedAirshipAudioController: strictly
 ##      forward-only 4-state FSM from P0 (-2.5, 21.5, -42.0) with first-look-up
@@ -51,19 +51,6 @@ const DETECTIVE_START_ROT_DEG := Vector3(0.0, 0.0, 0.0)
 const DETECTIVE_LEDGE_POS := Vector3(0.65, 1.80, -15.48)
 const DETECTIVE_LEDGE_ROT_DEG := Vector3(0.0, -42.0, 0.0)
 
-const WARM_POOL_COLOR := Color(1.0, 0.722, 0.329) # #FFB854
-
-## Warm amber point-light pools (#FFB854) anchored to key Chongqing S1..S10 landmarks.
-const WARM_POINT_LIGHT_POOLS: Array[Dictionary] = [
-	{"name": "WarmPool_S1_QueerWindow", "pos": Vector3(-1.8, 3.2, -15.48), "energy": 2.4, "range": 8.0, "attenuation": 1.6},
-	{"name": "WarmPool_S3_OverpassBridge", "pos": Vector3(1.0, 9.2, -8.0), "energy": 2.8, "range": 11.0, "attenuation": 1.5},
-	{"name": "WarmPool_S4_CliffPlatform1", "pos": Vector3(15.5, 11.2, -18.8), "energy": 2.6, "range": 10.0, "attenuation": 1.5},
-	{"name": "WarmPool_S5_KuixingHall", "pos": Vector3(24.0, 15.2, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_S7_ArchwayLantern", "pos": Vector3(82.0, 20.6, -44.0), "energy": 3.0, "range": 11.0, "attenuation": 1.5},
-	{"name": "WarmPool_S8_PressPavilion", "pos": Vector3(101.0, 21.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_S10_TowerPortico_N", "pos": Vector3(215.0, 24.5, -41.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
-	{"name": "WarmPool_S10_TowerPortico_S", "pos": Vector3(215.0, 24.5, -31.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
-]
 
 ## Non-solid decorative / emissive / transparent sub-mesh name fragments skipped if fallback trimesh is ever needed.
 const NON_COLLIDABLE_MESH_KEYWORDS: PackedStringArray = [
@@ -141,60 +128,6 @@ const MEMORY_FADE_BOUNDARY_ZONES: Array[Dictionary] = [
 	{"id": "MemoryFadeBoundaryZone_SE", "pos": Vector3(112.0, 20.0, -30.5), "size": Vector3(12.0, 6.0, 4.0)},
 ]
 
-## Flanking newsprint-sketch memory boundary silhouettes outside the 10-segment Chongqing spine.
-const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
-	{"name": "MemoryFade_ValleyWest_01", "pos": Vector3(-34.0, 4.0, -16.0), "size": Vector3(12.0, 20.0, 18.0)},
-	{"name": "MemoryFade_ValleyEast_01", "pos": Vector3(36.0, 4.0, -6.0), "size": Vector3(14.0, 20.0, 14.0)},
-	{"name": "MemoryFade_AvenueNorth_01", "pos": Vector3(96.0, 22.0, -64.0), "size": Vector3(20.0, 22.0, 12.0)},
-	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(104.0, 22.0, -4.8), "size": Vector3(20.0, 22.0, 12.0)},
-]
-
-## 7 Audit cameras framed for the 10-segment Chongqing folded vertical city.
-const AUDIT_CAMERAS: Array[Dictionary] = [
-	{
-		"name": "Cam1AlleyAirship",
-		"pos": Vector3(0.0, 1.65, -3.2),
-		"target": Vector3(-2.5, 21.5, -42.0),
-		"fov": 68.0,
-	},
-	{
-		"name": "Cam2OverpassFold",
-		"pos": Vector3(-11.0, 8.6, -8.0),
-		"target": Vector3(16.0, 8.5, -8.0),
-		"fov": 64.0,
-	},
-	{
-		"name": "Cam3CliffBoardwalk",
-		"pos": Vector3(16.0, 10.6, -18.8),
-		"target": Vector3(16.0, 12.2, -38.0),
-		"fov": 64.0,
-	},
-	{
-		"name": "Cam4KuixingSkybridge",
-		"pos": Vector3(36.0, 14.0, -34.0),
-		"target": Vector3(54.0, 18.0, -40.0),
-		"fov": 64.0,
-	},
-	{
-		"name": "Cam5ArchwayAvenue",
-		"pos": Vector3(82.0, 20.0, -39.5),
-		"target": Vector3(104.0, 20.5, -36.0),
-		"fov": 60.0,
-	},
-	{
-		"name": "Cam6BridgeTower",
-		"pos": Vector3(124.0, 21.5, -36.0),
-		"target": Vector3(232.0, 62.0, -36.0),
-		"fov": 70.0,
-	},
-	{
-		"name": "Cam7AerialChongqing",
-		"pos": Vector3(-54.0, 82.0, -142.0),
-		"target": Vector3(96.0, 26.0, -36.0),
-		"fov": 70.0,
-	},
-]
-
 # Keep overrides alive while cloud review swaps entire imported subtrees.
 var _city_palette: CityGouache
 var _memory_fade_shader: Shader = null
@@ -226,18 +159,30 @@ func _ready() -> void:
 	_queer_story_beats = QueerBeats.get_story_beats()
 
 	_configure_atmosphere_and_lighting()
-	_build_warm_point_light_pools()
 	_build_three_layer_mist_sea()
 
 	# 1. Assemble Chongqing V2.1 10-segment primary kits + hillside context + S10 forecourt + airships
-	var arch_container := _ensure_container("Architecture")
-	_assemble_manifest_group("Architecture", ChongqingManifest.get_primary_kits())
-	ChongqingManifest.fit_joints(arch_container)
-	_assemble_manifest_group("Architecture", ChongqingManifest.get_context_buildings())
-	var forecourt := ChongqingManifest.build_s10_forecourt(arch_container)
-	_batch_s10_forecourt_by_material(forecourt)
-	var closures := preload("res://levels/prologue_imperial_tower/StreetClosures.gd").new()
-	closures.build(arch_container)
+	var arch_container := get_node_or_null("Architecture") as Node3D
+	if not arch_container:
+		arch_container = preload("res://levels/prologue_imperial_tower/CityStructure.tscn").instantiate()
+		add_child(arch_container)
+	# Keep public runtime paths used by capture, lighting and spatial diagnostics.
+	for group in ["UrbanBotanicalProps", "AuditCameras", "WarmLightPools"]:
+		arch_container.get_node(group).reparent(self, true)
+	for group in [$AuditCameras, $WarmLightPools]:
+		for rig in group.get_children():
+			var device := rig.get_node_or_null("Device") as Node3D
+			if not device:
+				continue
+			var label: StringName = rig.name
+			device.visible = device.visible and rig.visible
+			device.reparent(group, true)
+			rig.free()
+			device.name = label
+	for child in arch_container.get_children():
+		if child.scene_file_path.ends_with(".glb"):
+			_loaded_assets.append(child.scene_file_path)
+	_batch_s10_forecourt_by_material(arch_container.get_node_or_null("S10_CeremonialForecourt"))
 	_assemble_manifest_group("Architecture", AIRSHIP_MANIFEST)
 	_collapse_distant_airship_to_proxy(arch_container.get_node_or_null("MemoryFade_WingedAirship_Distant") as Node3D)
 
@@ -260,7 +205,7 @@ func _ready() -> void:
 	painted_city = painted_city and not options.has("--plain-city") and not has_meta("cloud_review")
 	night_city = painted_city and (night_city or options.has("--night-city")) and not options.has("--day-city")
 	if not has_meta("cloud_review"):
-		District.new().build(arch_container, night_city, MEMORY_FADE_SILHOUETTES)
+		arch_container.get_node("BasinDistrict").generate(night_city)
 
 	# 4. MemoryFade boundary silhouettes, 10-segment Que'er story beat triggers & avenue fade zones
 	_build_memory_fade_silhouettes()
@@ -287,7 +232,7 @@ func _ready() -> void:
 		_scattered_prop_count,
 		_generated_collision_count,
 		_memory_fade_bound_count,
-		WARM_POINT_LIGHT_POOLS.size(),
+		get_node("WarmLightPools").get_child_count(),
 		_audit_cameras.size(),
 		_queer_story_beats.size(),
 	])
@@ -333,7 +278,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key_event := event as InputEventKey
 		var idx := int(key_event.keycode) - KEY_1 + 1
-		if idx >= 1 and idx <= AUDIT_CAMERAS.size():
+		if idx >= 1 and idx <= _audit_cameras.size():
 			active_audit_camera_index = idx
 
 
@@ -431,7 +376,7 @@ func get_assembly_report() -> Dictionary:
 		"memory_fade_shader_ready": _memory_fade_shader != null,
 		"generated_collision_count": _generated_collision_count,
 		"memory_fade_bound_count": _memory_fade_bound_count,
-		"warm_light_pool_count": WARM_POINT_LIGHT_POOLS.size(),
+		"warm_light_pool_count": get_node("WarmLightPools").get_child_count(),
 		"audit_camera_count": _audit_cameras.size(),
 		"airship_controller_ready": is_instance_valid(_airship_flight_controller),
 		"airship_audio_ready": is_instance_valid(_airship_audio_controller),
@@ -451,7 +396,7 @@ func _populate_botanical_and_street_props() -> int:
 	if kit_scene == null:
 		push_warning("[PrologueImperialTower] UrbanBotanicalPropsKit not found: %s" % URBAN_PROPS_KIT_PATH)
 		return 0
-	var props_root := _ensure_container("UrbanBotanicalProps")
+	var props_root := get_node("UrbanBotanicalProps") as Node3D
 	return PropScatterManifest.populate_multimeshes(props_root, kit_scene)
 
 
@@ -851,23 +796,6 @@ func _lamp_bounce_points() -> PackedVector3Array:
 	return points
 
 
-func _build_warm_point_light_pools() -> void:
-	var root := _ensure_container("WarmLightPools")
-	for spec in WARM_POINT_LIGHT_POOLS:
-		var light_name := String(spec["name"])
-		if root.get_node_or_null(light_name) != null:
-			continue
-		var omni := OmniLight3D.new()
-		omni.name = light_name
-		omni.position = spec["pos"]
-		omni.light_color = WARM_POOL_COLOR
-		omni.light_energy = float(spec["energy"])
-		omni.omni_range = float(spec["range"])
-		omni.omni_attenuation = float(spec["attenuation"])
-		omni.shadow_enabled = false
-		root.add_child(omni)
-
-
 func _configure_atmosphere_and_lighting() -> void:
 	_world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if _world_env == null:
@@ -921,7 +849,7 @@ func _build_memory_fade_silhouettes() -> void:
 	if fade_root.get_child_count() > 0:
 		return
 
-	for item in MEMORY_FADE_SILHOUETTES:
+	for item in District.MEMORY_FADE_SILHOUETTES:
 		var mi := MeshInstance3D.new()
 		mi.name = String(item["name"])
 		mi.position = item["pos"]
@@ -931,22 +859,10 @@ func _build_memory_fade_silhouettes() -> void:
 
 
 func _setup_audit_cameras() -> void:
-	var cam_root := _ensure_container("AuditCameras")
 	_audit_cameras.clear()
-	for idx in range(AUDIT_CAMERAS.size()):
-		var spec: Dictionary = AUDIT_CAMERAS[idx]
-		var cam_name := String(spec["name"])
-		var cam := cam_root.get_node_or_null(cam_name) as Camera3D
-		if cam == null:
-			cam = Camera3D.new()
-			cam.name = cam_name
-			cam_root.add_child(cam)
-		cam.position = spec["pos"]
-		cam.fov = float(spec["fov"])
-		cam.near = 0.1
-		cam.far = 1800.0
-		cam.look_at(spec["target"], Vector3.UP)
-		_audit_cameras.append(cam)
+	for cam in get_node("AuditCameras").get_children():
+		if cam is Camera3D:
+			_audit_cameras.append(cam)
 
 
 func apply_memory_fade_to_prefixed_nodes(root: Node) -> int:

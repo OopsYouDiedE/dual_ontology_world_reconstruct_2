@@ -1,0 +1,453 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/StreetProp.tscn" id="1"]
+
+[node name="UrbanBotanicalProps" type="Node3D"]
+
+[node name="BambooTeaStool_Table" type="Node3D" parent="."]
+
+[node name="BambooTeaStool_Table_00" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 33.8, 12, -34.2)
+part = "BambooTeaStool_Table"
+
+[node name="BambooTeaStool_Table_01" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 39.5, 12, -37.35)
+part = "BambooTeaStool_Table"
+
+[node name="BambooTeaStool_Table_02" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 72.8, 17.2, -54.55)
+part = "BambooTeaStool_Table"
+
+[node name="BambooTeaStool_Table_03" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 76, 17.27, -54.55)
+part = "BambooTeaStool_Table"
+
+[node name="BambooTeaStool_Table_04" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, 96, 18.18, -30.6)
+part = "BambooTeaStool_Table"
+
+[node name="BambooTeaStool_Table_05" parent="BambooTeaStool_Table" instance=ExtResource("1")]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, 106.5, 18.18, -30.6)
+part = "BambooTeaStool_Table"
+
+[node name="CastIronGasLamp_1900" type="Node3D" parent="."]
+
+[node name="CastIronGasLamp_1900_00" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(0.57982755, 0, 0.57982755, 0, 0.82, 0, -0.57982755, 0, 0.57982755, -11, 3.6, -27.35)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_01" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -15.4, 6.6, -9.8)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_02" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33.2, 12, -39.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_03" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 41.8, 12, -36.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_04" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 33.2, 12, -29.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_05" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 41.8, 12, -26.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_06" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 64, 17.01, -54.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_07" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 79.2, 18, -48)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_08" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 84.8, 18, -48)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_09" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 89, 18.18, -42.2)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_10" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 89, 18.18, -29.8)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_11" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 105.5, 18.18, -42.2)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_12" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 105.5, 18.18, -29.8)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_13" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 117, 18.18, -42.2)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_14" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 117, 18.18, -29.8)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_15" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 182, 20.375, -44.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_16" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 182, 20.375, -27.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_17" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 198, 20.975, -44.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CastIronGasLamp_1900_18" parent="CastIronGasLamp_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 198, 20.975, -27.5)
+part = "CastIronGasLamp_1900"
+
+[node name="CoalBrazier_Stove" type="Node3D" parent="."]
+
+[node name="CoalBrazier_Stove_00" parent="CoalBrazier_Stove" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.65, 0, -4.6)
+part = "CoalBrazier_Stove"
+
+[node name="CoalBrazier_Stove_01" parent="CoalBrazier_Stove" instance=ExtResource("1")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 33.8, 12, -35.8)
+part = "CoalBrazier_Stove"
+
+[node name="CoalBrazier_Stove_02" parent="CoalBrazier_Stove" instance=ExtResource("1")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 40.8, 12, -36.1)
+part = "CoalBrazier_Stove"
+
+[node name="CoalBrazier_Stove_03" parent="CoalBrazier_Stove" instance=ExtResource("1")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 74.5, 17.24, -54.4)
+part = "CoalBrazier_Stove"
+
+[node name="CoalBrazier_Stove_04" parent="CoalBrazier_Stove" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.8, 18.18, -30.2)
+part = "CoalBrazier_Stove"
+
+[node name="EnamelStreetSign_Post" type="Node3D" parent="."]
+
+[node name="EnamelStreetSign_Post_00" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.65, 0, -2.2)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_01" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.65, 3, -25.2)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_02" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -15.4, 3.6, -24.5)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_03" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 14.5, 7.2, -9.34)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_04" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 32.6, 12, -42.3)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_05" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78.2, 18, -48.5)
+part = "EnamelStreetSign_Post"
+
+[node name="EnamelStreetSign_Post_06" parent="EnamelStreetSign_Post" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 98.5, 18.18, -42.2)
+part = "EnamelStreetSign_Post"
+
+[node name="HangingClothSign_Banner" type="Node3D" parent="."]
+
+[node name="HangingClothSign_Banner_00" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.55, 3, -22)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_01" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.55, 3, -22)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_02" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.6, 5.1, -19)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_03" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.45, 9, -20)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_04" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 90, 18.18, -42.25)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_05" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 90, 18.18, -29.75)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_06" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 111.5, 18.18, -42.25)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_07" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 111.5, 18.18, -29.75)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_08" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 190, 20.675, -44.2)
+part = "HangingClothSign_Banner"
+
+[node name="HangingClothSign_Banner_09" parent="HangingClothSign_Banner" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 190, 20.675, -27.8)
+part = "HangingClothSign_Banner"
+
+[node name="HuanggeTree_CliffRoot" type="Node3D" parent="."]
+
+[node name="HuanggeTree_CliffRoot_00" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(0.8609924, 0, 0.40148735, 0, 0.95, 0, -0.40148735, 0, 0.8609924, -16.2, 3.6, -24.5)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_01" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -15.95, 5.2, -15.5)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_02" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(0.1562834, 0, -0.8863269, 0, 0.9, 0, 0.8863269, 0, 0.1562834, -7, 3.2, -27.95)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_03" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(-0.9961947, 0, 0.08715564, 0, 1, 0, -0.08715564, 0, -0.9961947, 18.4, 8.2, -13.5)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_04" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(-1.0340481, 0, -0.18233062, 0, 1.05, 0, 0.18233062, 0, -1.0340481, 18.6, 9.8, -23)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_05" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(-0.9466073, 0, 0.25364277, 0, 0.98, 0, -0.25364277, 0, -0.9466073, 18.5, 11.2, -33.5)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_06" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(-0.1604678, 0, -0.59887403, 0, 0.62, 0, 0.59887403, 0, -0.1604678, 45.2, 13.4, -19.65)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_CliffRoot_07" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
+transform = Transform3D(0.13458592, 0, -0.5022814, 0, 0.52, 0, 0.5022814, 0, 0.13458592, 50.8, 15.2, -19.65)
+part = "HuanggeTree_CliffRoot"
+
+[node name="HuanggeTree_PlazaCanopy" type="Node3D" parent="."]
+
+[node name="HuanggeTree_PlazaCanopy_00" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 33.5, 12, -25.5)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_01" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(-0.8043466, 0, 0.674927, 0, 1.05, 0, -0.674927, 0, -0.8043466, 42, 12, -41.5)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_02" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(0.9208988, 0, -0.33517972, 0, 0.98, 0, 0.33517972, 0, 0.9208988, 79.2, 17.4, -53)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_03" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 95, 18.18, -42.4)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_04" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(-0.4310707, 0, -0.9244339, 0, 1.02, 0, 0.9244339, 0, -0.4310707, 113, 18.18, -29.6)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_05" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(1.014868, 0, 0.36938176, 0, 1.08, 0, -0.36938176, 0, 1.014868, 176.5, 20.17, -44.8)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_PlazaCanopy_06" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
+transform = Transform3D(-0.93530744, 0, -0.5400001, 0, 1.08, 0, 0.5400001, 0, -0.93530744, 176.5, 20.17, -27.2)
+part = "HuanggeTree_PlazaCanopy"
+
+[node name="HuanggeTree_WallSapling" type="Node3D" parent="."]
+
+[node name="HuanggeTree_WallSapling_00" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 2.45, 2.2, -18.5)
+part = "HuanggeTree_WallSapling"
+
+[node name="HuanggeTree_WallSapling_01" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -2.45, 2.8, -22.5)
+part = "HuanggeTree_WallSapling"
+
+[node name="HuanggeTree_WallSapling_02" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(-4.0214477e-08, 0, -0.92, 0, 0.92, 0, 0.92, 0, -4.0214477e-08, -11.5, 3.45, -27.8)
+part = "HuanggeTree_WallSapling"
+
+[node name="HuanggeTree_WallSapling_03" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(0.8500147, 0, 0.22776076, 0, 0.88, 0, -0.22776076, 0, 0.8500147, -16, 6.8, -11)
+part = "HuanggeTree_WallSapling"
+
+[node name="HuanggeTree_WallSapling_04" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(-0.9355673, 0, 0.16496588, 0, 0.95, 0, -0.16496588, 0, -0.9355673, 18.3, 10.4, -18)
+part = "HuanggeTree_WallSapling"
+
+[node name="HuanggeTree_WallSapling_05" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
+transform = Transform3D(-0.91649914, 0, -0.08018335, 0, 0.92, 0, 0.08018335, 0, -0.91649914, 18.4, 13, -37)
+part = "HuanggeTree_WallSapling"
+
+[node name="StoneBollard_Chain" type="Node3D" parent="."]
+
+[node name="StoneBollard_Chain_00" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 12, -41)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_01" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 12, -27.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_02" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 42.8, 12, -33)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_03" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.2, 18, -46.8)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_04" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 84.8, 18, -46.8)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_05" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.2, 18, -41.2)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_06" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 85.8, 18.18, -41.2)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_07" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 86.5, 18.18, -41.8)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_08" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 86.5, 18.18, -30.2)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_09" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 114.5, 18.18, -41.8)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_10" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 114.5, 18.18, -30.2)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_11" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 178, 20.225, -43.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_12" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 178, 20.225, -28.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_13" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 192, 20.75, -43.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_14" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 192, 20.75, -28.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_15" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 203, 21.1625, -43.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneBollard_Chain_16" parent="StoneBollard_Chain" instance=ExtResource("1")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 203, 21.1625, -28.5)
+part = "StoneBollard_Chain"
+
+[node name="StoneDrainGrate_Curb" type="Node3D" parent="."]
+
+[node name="StoneDrainGrate_Curb_00" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.65, 0, -3.2)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_01" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.65, 0.75, -10)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_02" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.55, 1.8, -17.3)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_03" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.65, 3, -24.5)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_04" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.6, -27.34)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_05" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.45, 9, -16.4)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_06" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.45, 10.5, -29)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_07" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 18.18, -41.6)
+part = "StoneDrainGrate_Curb"
+
+[node name="StoneDrainGrate_Curb_08" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 108.5, 18.18, -30.4)
+part = "StoneDrainGrate_Curb"
+
+[node name="WoodenHandcart_RickshawWheel" type="Node3D" parent="."]
+
+[node name="WoodenHandcart_RickshawWheel_00" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]
+transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 34, 12, -42)
+part = "WoodenHandcart_RickshawWheel"
+
+[node name="WoodenHandcart_RickshawWheel_01" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]
+transform = Transform3D(-0.34202012, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, -0.34202012, 42.2, 12, -29)
+part = "WoodenHandcart_RickshawWheel"
+
+[node name="WoodenHandcart_RickshawWheel_02" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 71, 17.17, -57.7)
+part = "WoodenHandcart_RickshawWheel"
+
+[node name="WoodenHandcart_RickshawWheel_03" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]
+transform = Transform3D(0.087155804, 0, -0.9961947, 0, 1, 0, 0.9961947, 0, 0.087155804, 118.5, 18.18, -30.4)
+part = "WoodenHandcart_RickshawWheel"
+
+[node name="WoodenTelegraphPole_1900" type="Node3D" parent="."]
+
+[node name="WoodenTelegraphPole_1900_00" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 92.85, 18.18, -41.95)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_01" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 92.85, 18.18, -30.05)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_02" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 18.18, -41.95)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_03" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 110, 18.18, -30.05)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_04" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 185, 20.4875, -46)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_05" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 185, 20.4875, -26)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_06" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 21.0875, -46)
+part = "WoodenTelegraphPole_1900"
+
+[node name="WoodenTelegraphPole_1900_07" parent="WoodenTelegraphPole_1900" instance=ExtResource("1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 201, 21.0875, -26)
+part = "WoodenTelegraphPole_1900"

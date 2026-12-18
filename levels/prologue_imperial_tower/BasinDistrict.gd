@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## The city ends at the west bridgehead. Leave the mist sea, tower axis and
 ## airship approach open. Scenery has no physics and never supplies route floor.
@@ -5,6 +6,14 @@ const Builder := preload("res://world/structure/TerraceMesh.gd")
 const DISTRICT := preload("res://framework/rendering/surfaces/BasinDistrict.gdshader")
 const ROCK := Color("615765")
 const STONE := Color("a79686")
+## Flanking newsprint-sketch memory boundary silhouettes outside the 10-segment Chongqing spine.
+const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
+	{"name": "MemoryFade_ValleyWest_01", "pos": Vector3(-34.0, 4.0, -16.0), "size": Vector3(12.0, 20.0, 18.0)},
+	{"name": "MemoryFade_ValleyEast_01", "pos": Vector3(36.0, 4.0, -6.0), "size": Vector3(14.0, 20.0, 14.0)},
+	{"name": "MemoryFade_AvenueNorth_01", "pos": Vector3(96.0, 22.0, -64.0), "size": Vector3(20.0, 22.0, 12.0)},
+	{"name": "MemoryFade_AvenueSouth_01", "pos": Vector3(104.0, 22.0, -4.8), "size": Vector3(20.0, 22.0, 12.0)},
+]
+
 var batch := Builder.new()
 var rng := RandomNumberGenerator.new()
 var lots: Array[Rect2] = []
@@ -38,9 +47,9 @@ func _row(start: float, end: float, z: float, h: float, depth: float, side := fa
 		batch.house(p,size - Vector2.ONE*1.1,floors,style)
 
 
-func build(architecture: Node3D, night: bool, boundaries: Array) -> void:
-	rng.seed = 190012
-	for item in boundaries:
+func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
+	rng.seed = city_seed
+	for item in MEMORY_FADE_SILHOUETTES:
 		var corner: Vector3 = item.pos - item.size * 0.5
 		lots.append(Rect2(corner.x,corner.z,item.size.x,item.size.z))
 	# Plinths to the actual undersides of the context buildings, bridge
@@ -79,8 +88,6 @@ func build(architecture: Node3D, night: bool, boundaries: Array) -> void:
 		_row(-44+i*9,108-i*18,-129-i*15,23-i*9,12)
 		_row(-79+i*19,117-i*22,68+i*16,18-i*7,13)
 		_row(-116+i*16,60-i*10,-113-i*15,15-i*7,12,true)
-	var node := MeshInstance3D.new()
-	node.name = "BasinDistrict"
 	node.mesh = batch.mesh()
 	node.set_meta(&"houses",batch.houses)
 	var mat := ShaderMaterial.new()
@@ -89,7 +96,6 @@ func build(architecture: Node3D, night: bool, boundaries: Array) -> void:
 	mat.set_shader_parameter(&"night", night)
 	node.mesh.surface_set_material(0,mat)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	architecture.add_child(node)
 
 
 static func boundary(size: Vector3, elevation: float, variant: int) -> ArrayMesh:

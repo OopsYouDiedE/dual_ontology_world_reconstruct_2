@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://levels/prologue_imperial_tower/PrologueImperialTower.gd" id="1_prologue"]
+
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/CityStructure.tscn" id="Architecture"]
 
 [node name="PrologueImperialTower" type="Node3D"]
 script = ExtResource("1_prologue")
@@ -14,12 +16,16 @@ light_energy = 2.15
 shadow_enabled = true
 directional_shadow_max_distance = 260.0
 
-[node name="Architecture" type="Node3D" parent="."]
-
 [node name="Characters" type="Node3D" parent="."]
 
 [node name="MemoryFadeBoundary" type="Node3D" parent="."]
 
 [node name="MistLayers" type="Node3D" parent="."]
 
-[node name="AuditCameras" type="Node3D" parent="."]
+[node name="Architecture" parent="." instance=ExtResource("Architecture")]
+
+[editable path="Architecture"]
+[editable path="Architecture/Junctions"]
+[editable path="Architecture/UrbanBotanicalProps"]
+[editable path="Architecture/AuditCameras"]
+[editable path="Architecture/WarmLightPools"]

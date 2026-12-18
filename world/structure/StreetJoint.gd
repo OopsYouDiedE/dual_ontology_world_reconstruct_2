@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Variants of indexed static kits: a socket can omit complete triangles and
 ## a relief profile adjusts matching vertices in local metres. Operate on the

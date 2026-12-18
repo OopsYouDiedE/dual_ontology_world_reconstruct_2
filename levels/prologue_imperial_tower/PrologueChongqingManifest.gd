@@ -1,12 +1,13 @@
+@tool
 class_name PrologueChongqingManifest
 extends RefCounted
 ## Declarative Godot 4.8 assembly manifest for the 10-Segment Chongqing 3D Folded
 ## Vertical City in PrologueImperialTower.
 ##
-## Supplies:
+## Reference sockets for placement QA, not runtime overrides. Edit CityStructure.tscn.
 ##   1. Primary structural kit placements (13 GLBs, verified against local origins)
 ##   2. Curated hillside flanking context buildings (TimberInn & RedBrickTeal)
-##   3. Procedural S10 dressed-granite ceremonial forecourt + smooth colliders
+##   3. Packed S10 dressed-granite ceremonial forecourt + smooth colliders
 ##   4. Chongqing 10-segment anisotropic 3D-SDF uniform applicator for MemoryFadeBoundary
 
 const ARCH_DIR := "res://assets/architecture/prologue/"
@@ -175,27 +176,6 @@ static func _make_granite_mat(hex_str: String, roughness: float = 0.84) -> Stand
 	return mat
 
 
-static func _add_mesh_box(
-	parent: Node3D,
-	node_name: String,
-	size: Vector3,
-	pos: Vector3,
-	mat: Material,
-	rot_z: float = 0.0,
-) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.position = pos
-	if absf(rot_z) > 1e-6:
-		mi.rotation = Vector3(0.0, 0.0, rot_z)
-	parent.add_child(mi)
-	return mi
-
-
 static func _add_col_box(
 	body: StaticBody3D,
 	col_name: String,
@@ -216,166 +196,9 @@ static func _add_col_box(
 
 
 static func build_s10_forecourt(parent: Node3D) -> Node3D:
-	var root := Node3D.new()
-	root.name = "S10_CeremonialForecourt"
-	if parent != null:
+	var root := preload("res://levels/prologue_imperial_tower/Forecourt.tscn").instantiate() as Node3D
+	if parent:
 		parent.add_child(root)
-
-	var mat_granite := _make_granite_mat("#A39C90", 0.84)
-	var mat_runner := _make_granite_mat("#C9BFA9", 0.78)
-	var mat_podium := _make_granite_mat("#777168", 0.90)
-	var mat_balustrade := _make_granite_mat("#BEB5A5", 0.80)
-
-	# -------------------------------------------------------------------------
-	# Part A: Smooth Ceremonial Ramp X = +172.0 -> +204.0 (Y = 20.0 -> 21.2m)
-	#         Gentle 3.75% grade (2.148 deg), width 22.0m (Z in [-47.0, -25.0])
-	# -------------------------------------------------------------------------
-	var ramp_dx: float = 32.0
-	var ramp_dy: float = 1.2
-	var ramp_len: float = sqrt(ramp_dx * ramp_dx + ramp_dy * ramp_dy)
-	var ramp_ang: float = atan2(ramp_dy, ramp_dx)
-	var deck_h: float = 0.40
-	var half_deck_cos: float = 0.5 * deck_h * cos(ramp_ang)
-	var ramp_cx: float = 188.0
-	var ramp_cy: float = 20.6 - half_deck_cos
-	var center_z: float = -36.0
-
-	_add_mesh_box(
-		root,
-		"S10_RampDeck",
-		Vector3(ramp_len + 0.30, deck_h, 22.0),
-		Vector3(ramp_cx, ramp_cy, center_z),
-		mat_granite,
-		ramp_ang,
-	)
-	# Central dressed-sandstone ceremonial runner strip (+18mm proud, zero Z-fighting)
-	_add_mesh_box(
-		root,
-		"S10_RampRunner",
-		Vector3(ramp_len, 0.018, 2.30),
-		Vector3(ramp_cx, 20.6 + 0.009, center_z),
-		mat_runner,
-		ramp_ang,
-	)
-	# Subterranean granite podium skirt down to Y = +6.0m (zero floating underside)
-	_add_mesh_box(
-		root,
-		"S10_RampPodiumSkirt",
-		Vector3(ramp_len, 14.4, 21.6),
-		Vector3(188.0, 13.1, center_z),
-		mat_podium,
-		ramp_ang,
-	)
-
-	# North & South stone balustrades + rhythmic piers along the ramp
-	for sz in [-1.0, 1.0]:
-		var bz: float = center_z + sz * 10.65
-		var edge_z: float = center_z + sz * 1.265
-		_add_mesh_box(root, "RampBorder", Vector3(ramp_len, 0.022, 0.23), Vector3(188,20.611,edge_z), mat_balustrade, ramp_ang)
-		_add_mesh_box(root, "ApronBorder", Vector3(14, 0.022, 0.23), Vector3(211,21.211,edge_z), mat_balustrade)
-		var side_tag := "North" if sz < 0.0 else "South"
-		_add_mesh_box(
-			root,
-			"S10_RampBalustrade_" + side_tag,
-			Vector3(ramp_len, 1.08, 0.55),
-			Vector3(ramp_cx, 20.6 + 0.54, bz),
-			mat_balustrade,
-			ramp_ang,
-		)
-		for pi in range(5):
-			var px: float = 172.0 + float(pi) * 8.0
-			var py_base: float = 20.0 + (float(pi) / 4.0) * 1.2
-			_add_mesh_box(
-				root,
-				"S10_RampPier_%s_%d" % [side_tag, pi],
-				Vector3(0.86, 1.38, 0.86),
-				Vector3(px, py_base + 0.69, bz),
-				mat_runner,
-			)
-
-	# -------------------------------------------------------------------------
-	# Part B: Flat Ceremonial Forecourt & Portico Apron X = +204.0 -> +218.0
-	#         Top surface dead-flat at Y = 21.200m, connecting to Tower portico (+214)
-	# -------------------------------------------------------------------------
-	_add_mesh_box(
-		root,
-		"S10_ForecourtDeck",
-		Vector3(14.0, 0.40, 28.0),
-		Vector3(211.0, 21.0, center_z),
-		mat_granite,
-	)
-	_add_mesh_box(
-		root,
-		"S10_ForecourtRunner",
-		Vector3(14.0, 0.018, 2.30),
-		Vector3(211.0, 21.209, center_z),
-		mat_runner,
-	)
-	_add_mesh_box(
-		root,
-		"S10_ForecourtPodiumSkirt",
-		Vector3(14.0, 15.0, 27.6),
-		Vector3(211.0, 13.5, center_z),
-		mat_podium,
-	)
-	for sz in [-1.0, 1.0]:
-		var bz_f: float = center_z + sz * 13.65
-		var side_tag := "North" if sz < 0.0 else "South"
-		_add_mesh_box(
-			root,
-			"S10_ForecourtBalustrade_" + side_tag,
-			Vector3(14.0, 1.12, 0.60),
-			Vector3(211.0, 21.76, bz_f),
-			mat_balustrade,
-		)
-		# Wing return connecting ramp balustrade (Z = ±10.65) to forecourt (Z = ±13.65)
-		_add_mesh_box(
-			root,
-			"S10_WingBalustrade_" + side_tag,
-			Vector3(0.60, 1.12, 3.30),
-			Vector3(204.0, 21.76, center_z + sz * 12.15),
-			mat_balustrade,
-		)
-
-	# -------------------------------------------------------------------------
-	# Continuous Smooth Floor & Balustrade Colliders (StaticBody3D)
-	# -------------------------------------------------------------------------
-	var col_body := StaticBody3D.new()
-	col_body.name = "S10_ForecourtCollision-colonly"
-	root.add_child(col_body)
-
-	# Smooth ramp floor collider (overlaps S9 bridgehead by 0.4m for zero snag)
-	_add_col_box(
-		col_body,
-		"Col_S10_RampFloor",
-		Vector3(ramp_len + 0.80, deck_h, 22.0),
-		Vector3(ramp_cx, ramp_cy, center_z),
-		ramp_ang,
-	)
-	# Smooth flat forecourt floor collider (overlaps ramp crest by 0.4m)
-	_add_col_box(
-		col_body,
-		"Col_S10_ForecourtFloor",
-		Vector3(14.4, 0.40, 28.0),
-		Vector3(211.0, 21.0, center_z),
-	)
-	# North & south safety rail colliders
-	for sz in [-1.0, 1.0]:
-		var side_tag := "North" if sz < 0.0 else "South"
-		_add_col_box(
-			col_body,
-			"Col_S10_RampGuard_" + side_tag,
-			Vector3(ramp_len, 1.40, 0.70),
-			Vector3(ramp_cx, 20.6 + 0.70, center_z + sz * 10.65),
-			ramp_ang,
-		)
-		_add_col_box(
-			col_body,
-			"Col_S10_ForecourtGuard_" + side_tag,
-			Vector3(14.0, 1.40, 0.70),
-			Vector3(211.0, 21.90, center_z + sz * 13.65),
-		)
-
 	return root
 
 

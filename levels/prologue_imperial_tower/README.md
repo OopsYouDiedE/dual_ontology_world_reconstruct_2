@@ -71,3 +71,13 @@ python3 tools/qa/prologue_contact_sheet.py --night
 ```
 
 在同一目录打开 `artifacts/ink/day-night.html`（日夜漫绘）或 `artifacts/ink/review.html`（日间普通与漫绘），切换机位、拖动材质对照、查看深度和世界坐标。原始 PNG 及复拍保留在旁边，不入库。静帧不证明动画、角色换装或交易 UI 通过美术验收。
+
+## ArchBuilder：序章的 2D / 3D 联动编辑
+
+推荐打开 `CityStructure.tscn`（`LevelStructure3D`），在「2D/3D 双视口」布局或 Godot 的 2D、3D 标签间切换。`PrologueImperialTower.tscn` 与 `ProloguePlayerPreview.tscn` 也已展开可编辑实例路径。要让两个入口共用修改，请保存到 `CityStructure.tscn` 或对应子场景；在父场景改的是该实例的覆盖值。不要把 GLB 设为本地或展开生成的 `Preview`。
+
+- 2D 按 Home 取景，V 选择；PgUp/PgDn 调整高度切片。拖轮廓移动，方向键微调，Alt 暂停吸附，Ctrl+Z 撤销。3D 选同名构件，拖橙色轮廓上的手柄平移，或用原生变换工具改高度、旋转。两边共享同一 Transform。世界坐标烘焙的建筑应拖视觉中心手柄，而非远处的原点。
+- `Junctions` 按路段分组。`Rail_*` 两个端点保留各自高度，检查器 `end_offset.y` 改高差；`existing_guard` 只在已有实体护栏时打开。`Landing_*` 拖中心移动、角点改尺寸。请用尺寸与端点调形，不要对碰撞构件做非均匀缩放。
+- `UrbanBotanicalProps` 按类别分组，单件 `part` 下拉换型。`BasinDistrict` 按整片编辑，`city_seed` 改排布，框线内部留给街景点选。`S10_CeremonialForecourt` 整体移动，细节及配套碰撞在 `Forecourt.tscn` 编辑。
+- `AuditCameras` 和 `WarmLightPools` 拖有名称的父构件；子节点 `Device` 调镜头、灯色和能量。夜间测试按原方案对暖光乘 1.55。
+- 用 `ProloguePlayerPreview.tscn` F6 试玩。街具和接缝在运行时合批，镜头与灯光恢复兼容路径。主建筑挂点仍有独立 QA 基准；移动后要复查连接处、净空、剧情航点和构景，不会自动移动相邻路段。角色、飞艇动画、雾和剧情触发仍由序章脚本管理。

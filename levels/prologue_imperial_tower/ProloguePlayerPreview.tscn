@@ -7,3 +7,10 @@
 script = ExtResource("1_script")
 
 [node name="Prologue" parent="." instance=ExtResource("2_stage")]
+
+[editable path="Prologue"]
+[editable path="Prologue/Architecture"]
+[editable path="Prologue/Architecture/Junctions"]
+[editable path="Prologue/Architecture/UrbanBotanicalProps"]
+[editable path="Prologue/Architecture/AuditCameras"]
+[editable path="Prologue/Architecture/WarmLightPools"]

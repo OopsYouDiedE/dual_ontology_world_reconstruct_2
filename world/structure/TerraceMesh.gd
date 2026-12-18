@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## One indexed surface for a neighbourhood of static terraces. Per-face UVs
 ## are measured in window bays/storeys; UV2 holds the finish and house seed.

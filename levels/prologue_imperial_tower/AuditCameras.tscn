@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/prologue_imperial_tower/CityPiece.gd" id="piece"]
+
+
+[node name="AuditCameras" type="Node3D"]
+
+[node name="Cam1AlleyAirship" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(0.99793065, 0.02923752, 0.05726791, 0, 0.89064103, -0.45470724, -0.06429966, 0.4537663, 0.88879794, 0, 1.65, -3.2)
+
+[node name="Device" type="Camera3D" parent="Cam1AlleyAirship"]
+fov = 68.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam2OverpassFold" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(0, 0.0037036925, -0.99999315, 0, 0.99999315, 0.0037036925, 1, 0, 0, -11, 8.6, -8)
+
+[node name="Device" type="Camera3D" parent="Cam2OverpassFold"]
+fov = 64.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam3CliffBoardwalk" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 0.9965458, -0.083045445, 0, 0.083045445, 0.9965458, 16, 10.6, -18.8)
+
+[node name="Device" type="Camera3D" parent="Cam3CliffBoardwalk"]
+fov = 64.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam4KuixingSkybridge" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(0.31622776, -0.19569843, -0.9282791, 0, 0.9784921, -0.20628424, 0.9486833, 0.065232806, 0.30942637, 36, 14, -34)
+
+[node name="Device" type="Camera3D" parent="Cam4KuixingSkybridge"]
+fov = 64.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam5ArchwayAvenue" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(-0.15711506, -0.022160666, -0.9873316, 0, 0.9997483, -0.022439355, 0.98758036, -0.0035255605, -0.1570755, 82, 20, -39.5)
+
+[node name="Device" type="Camera3D" parent="Cam5ArchwayAvenue"]
+fov = 60.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam6BridgeTower" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(0, -0.35112345, -0.9363292, 0, 0.9363292, -0.35112345, 1, 0, 0, 124, 21.5, -36)
+
+[node name="Device" type="Camera3D" parent="Cam6BridgeTower"]
+fov = 70.0
+near = 0.1
+far = 1800.0
+
+[node name="Cam7AerialChongqing" type="Node3D" parent="."]
+script = ExtResource("piece")
+transform = Transform3D(-0.57711065, 0.2381684, -0.78116524, 0, 0.95652974, 0.29163504, 0.81666595, 0.16830568, -0.5520235, -54, 82, -142)
+
+[node name="Device" type="Camera3D" parent="Cam7AerialChongqing"]
+fov = 70.0
+near = 0.1
+far = 1800.0

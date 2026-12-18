@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/BackAlleyBaokan.glb" id="1"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/SteppedAlleyKit.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/S2SwitchbackStairs.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/OverpassBridge.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/CliffBoardwalk.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/KuixingPlaza.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/BaixiangSkybridge.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/S7CornerTeaPlaza.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/ArchwayGate.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/ImperialAvenueKit.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/PressPavilion.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/CeremonialBridge.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/ImperialTower.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/TimberInn.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/architecture/prologue/RedBrickTeal.glb" id="15"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/Forecourt.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/Junctions.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/DistrictView.tscn" id="18"]
+[ext_resource type="Script" path="res://levels/prologue_imperial_tower/CityStructure.gd" id="19"]
+[ext_resource type="Script" path="res://levels/prologue_imperial_tower/CityPiece.gd" id="piece"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/StreetFurniture.tscn" id="StreetFurniture"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/AuditCameras.tscn" id="AuditCameras"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WarmLightPools.tscn" id="WarmLightPools"]
+
+[node name="Architecture" type="Node3D"]
+script = ExtResource("19")
+template_id = "prologue_chongqing"
+
+[node name="BackAlleyBaokan" parent="." instance=ExtResource("1")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 0.0)
+
+[node name="SteppedAlleyKit" parent="." instance=ExtResource("2")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 0.0)
+
+[node name="S2SwitchbackStairs" parent="." instance=ExtResource("3")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3.0, -26.0)
+
+[node name="OverpassBridge" parent="." instance=ExtResource("4")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 6.9, -8.0)
+
+[node name="CliffBoardwalk" parent="." instance=ExtResource("5")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 0.0)
+
+[node name="KuixingPlaza" parent="." instance=ExtResource("6")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 0.0)
+
+[node name="BaixiangSkybridge" parent="." instance=ExtResource("7")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, 0.0)
+
+[node name="S7CornerTeaPlaza" parent="." instance=ExtResource("8")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.0, 16.8, -56.0)
+
+[node name="ArchwayGate" parent="." instance=ExtResource("9")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.0, 18.0, -44.0)
+
+[node name="ImperialAvenueKit" parent="." instance=ExtResource("10")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.0, 18.0, -36.0)
+
+[node name="PressPavilion" parent="." instance=ExtResource("11")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.0, 18.0, -44.0)
+
+[node name="CeremonialBridge" parent="." instance=ExtResource("12")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120.0, 18.0, -36.0)
+
+[node name="ImperialTower" parent="." instance=ExtResource("13")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 232.0, 21.2, -36.0)
+
+[node name="TimberInn_S1_West" parent="." instance=ExtResource("14")]
+script = ExtResource("piece")
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.8, 0.0, -0.5)
+
+[node name="RedBrickTeal_S1_East" parent="." instance=ExtResource("15")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.0, -17.5)
+
+[node name="TimberInn_S2_WestTerrace" parent="." instance=ExtResource("14")]
+script = ExtResource("piece")
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -21.5, 4.8, -17.5)
+
+[node name="RedBrickTeal_S2_NorthHill" parent="." instance=ExtResource("15")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.0, 3.6, -35.5)
+
+[node name="RedBrickTeal_S5_NorthBackdrop" parent="." instance=ExtResource("15")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.0, 12.0, -54.2)
+
+[node name="TimberInn_S7_NorthHill" parent="." instance=ExtResource("14")]
+script = ExtResource("piece")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0, 17.2, -65.5)
+
+[node name="S10_CeremonialForecourt" parent="." instance=ExtResource("16")]
+script = ExtResource("piece")
+
+[node name="Junctions" parent="." instance=ExtResource("17")]
+
+[node name="BasinDistrict" parent="." instance=ExtResource("18")]
+
+[node name="UrbanBotanicalProps" parent="." instance=ExtResource("StreetFurniture")]
+
+[node name="AuditCameras" parent="." instance=ExtResource("AuditCameras")]
+
+[node name="WarmLightPools" parent="." instance=ExtResource("WarmLightPools")]
+
+[editable path="Junctions"]
+[editable path="UrbanBotanicalProps"]
+[editable path="AuditCameras"]
+[editable path="WarmLightPools"]

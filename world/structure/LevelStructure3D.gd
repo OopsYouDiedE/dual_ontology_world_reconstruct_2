@@ -105,6 +105,33 @@ func _collect(test: Callable) -> Array:
 		stack.append_array(node.get_children())
 	return out
 
+func _collect_buckets() -> Dictionary:
+	var buckets := {
+		"floors": [], "walls": [], "anchors": [], "stations": [],
+		"triggers": [], "movers": [], "stage_socket": null,
+	}
+	var stack: Array = get_children()
+	while not stack.is_empty():
+		var node: Node = stack.pop_front()
+		if node.has_meta(&"_structure_generated") or (node.owner == null and node.get_parent() != self and Engine.is_editor_hint()):
+			continue
+		if is_floor.call(node):
+			buckets["floors"].append(node)
+		if is_wall.call(node):
+			buckets["walls"].append(node)
+		if node is LevelAnchor3D:
+			buckets["anchors"].append(node)
+		if node is LevelStation3D:
+			buckets["stations"].append(node)
+		if node is LevelTrigger3D:
+			buckets["triggers"].append(node)
+		if node is LevelMover3D:
+			buckets["movers"].append(node)
+		if buckets["stage_socket"] == null and node is StageSocket3D:
+			buckets["stage_socket"] = node
+		stack.append_array(node.get_children())
+	return buckets
+
 ## Transform of `node` relative to this structure, computed without needing the tree.
 func relative(node: Node3D) -> Transform3D:
 	var xform := node.transform
@@ -150,10 +177,11 @@ static func edge(a: Vector2i, b: Vector2i) -> Vector4i:
 		b = swap
 	return Vector4i(a.x, a.y, b.x, b.y)
 
-func derive_lot() -> Dictionary:
+func derive_lot(buckets: Dictionary = {}) -> Dictionary:
+	var bucket_map: Dictionary = buckets if not buckets.is_empty() else _collect_buckets()
 	var patterns := {}
 	var floors_list: Array = []
-	for zone: Node3D in floors():
+	for zone: Node3D in bucket_map["floors"]:
 		var xform := relative(zone)
 		var polygon := PackedVector2Array()
 		for p: Vector2 in zone.polygon:
@@ -174,7 +202,7 @@ func derive_lot() -> Dictionary:
 					floors_list.append(cell)
 	var segments: Array = []
 	var windows := {}
-	for wall: Node3D in walls():
+	for wall: Node3D in bucket_map["walls"]:
 		var xform := relative(wall)
 		var a3: Vector3 = xform * wall.start_point
 		var b3: Vector3 = xform * wall.end_point
@@ -202,13 +230,17 @@ func derive_lot() -> Dictionary:
 			if window:
 				windows[e] = true
 	var objects: Array = []
-	for node: LevelAnchor3D in anchors():
+	var anchor_map := {}
+	for node: LevelAnchor3D in bucket_map["anchors"]:
+		var origin := relative(node).origin
 		if node.role != "":
-			objects.append(node.lot_object(relative(node).origin))
+			objects.append(node.lot_object(origin))
+		if node.anchor_id != "":
+			anchor_map[node.anchor_id] = origin
 	var lot := {"width": lot_size, "height": lot_size, "segments": segments, "windows": windows,
 		"floors": floors_list, "patterns": patterns, "objects": objects, "avatars": PackedVector2Array(),
-		"template": template_id, "anchors": anchor_points()}
-	var socket := stage_socket()
+		"template": template_id, "anchors": anchor_map}
+	var socket: Node3D = bucket_map["stage_socket"]
 	if socket != null:
 		lot["stage_socket"] = relative(socket)
 	return lot
@@ -221,9 +253,10 @@ func rebuild_all() -> void:
 	refresh_summary()
 
 func refresh_summary() -> void:
-	var lot := derive_lot()
+	var b := _collect_buckets()
+	var lot := derive_lot(b)
 	summary = "%d floors · %d walls · %d anchors · %d stations · %d triggers · %d movers
 %d walkable cells · %d wall edges · %d lot objects" % [
-		floors().size(), walls().size(), anchors().size(), stations_nodes().size(), triggers().size(), movers().size(),
+		b["floors"].size(), b["walls"].size(), b["anchors"].size(), b["stations"].size(), b["triggers"].size(), b["movers"].size(),
 		lot.floors.size(), lot.segments.size(), lot.objects.size()]
 	notify_property_list_changed()

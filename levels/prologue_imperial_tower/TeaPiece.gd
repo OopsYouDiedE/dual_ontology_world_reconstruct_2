@@ -11,7 +11,7 @@ func plan_kind() -> String:
 	return "tea_piece"
 
 func shape_key() -> Array:
-	return [design]
+	return []
 
 func rebuild() -> void:
 	if is_inside_tree():

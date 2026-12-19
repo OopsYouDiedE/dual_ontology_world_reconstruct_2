@@ -33,9 +33,9 @@ const AMBIENT_ENERGY_T4: float = 0.78
 const FOG_COLOR_T0: Color = Color(0.955, 0.895, 0.780)     # #F4E4C7 warm cream/parchment mist
 const FOG_COLOR_T4: Color = Color(0.985, 0.890, 0.720)     # #FBE3B8 sunlit golden haze
 const FOG_LIGHT_ENERGY: float = 1.08
-const FOG_DENSITY_T0: float = 0.0018
-const FOG_DENSITY_T4: float = 0.00095
-const FOG_AERIAL_PERSPECTIVE: float = 0.36
+const FOG_DENSITY_T0: float = 0.0015
+const FOG_DENSITY_T4: float = 0.00075
+const FOG_AERIAL_PERSPECTIVE: float = 0.30
 const FOG_SUN_SCATTER: float = 0.45
 const FOG_HEIGHT: float = -1.5
 const FOG_HEIGHT_DENSITY_T0: float = 0.052
@@ -102,12 +102,12 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 			and RenderingServer.get_current_rendering_method() == "forward_plus"
 		)
 		env.volumetric_fog_enabled = can_use_volumetrics
-		env.volumetric_fog_density = 0.0020
+		env.volumetric_fog_density = 0.0015
 		env.volumetric_fog_albedo = Color(0.972, 0.908, 0.785)
 		env.volumetric_fog_emission = Color(0.960, 0.835, 0.605)
 		env.volumetric_fog_emission_energy = 0.06
 		env.volumetric_fog_anisotropy = 0.56
-		env.volumetric_fog_length = 165.0
+		env.volumetric_fog_length = 220.0
 
 		# Restrained softlight glow catching #FFDA93 gas lanterns without washing out Ligne Claire outlines
 		env.glow_enabled = true

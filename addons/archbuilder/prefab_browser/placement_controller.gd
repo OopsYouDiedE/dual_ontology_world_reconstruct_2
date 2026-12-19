@@ -26,14 +26,14 @@ class ViewportDropProxy extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
-		if controller == null or not (data is Dictionary):
+		if not is_instance_valid(controller) or not (data is Dictionary):
 			return false
 		if str(data.get("kind", "")) != "prefab_room":
 			return false
 		return controller.on_viewport_drag_over(vp3d, at_position, data)
 
 	func _drop_data(at_position: Vector2, data: Variant) -> void:
-		if controller != null and data is Dictionary:
+		if is_instance_valid(controller) and data is Dictionary:
 			controller.on_viewport_drop(vp3d, at_position, data)
 
 
@@ -256,9 +256,10 @@ func _do_add_world_node(root: Node, node: Node3D) -> void:
 		root.add_child(node)
 	node.owner = root
 	var sel := EditorInterface.get_selection()
-	sel.clear()
-	sel.add_node(node)
-	EditorInterface.edit_node(node)
+	if sel != null:
+		sel.clear()
+		sel.add_node(node)
+		EditorInterface.edit_node(node)
 
 
 func _undo_add_world_node(root: Node, node: Node3D) -> void:
@@ -296,12 +297,16 @@ func _instantiate_world_node(data: Dictionary) -> Node3D:
 				var inst := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 				if inst is Node3D:
 					return inst as Node3D
+				if inst != null:
+					inst.free()
 	elif src == "catalog":
 		var entry: Dictionary = data.get("entry", {})
 		if not entry.is_empty():
 			var node := Components.create_entry(entry)
 			if node is Node3D:
 				return node as Node3D
+			if node != null:
+				node.free()
 	return null
 
 

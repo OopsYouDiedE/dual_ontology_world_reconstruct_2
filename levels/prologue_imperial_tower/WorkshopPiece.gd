@@ -60,7 +60,7 @@ func plan_kind() -> String:
 	return "workshop_piece"
 
 func shape_key() -> Array:
-	return [pattern,width,height,depth,bays,rows,curve,tint,luminous,design_seed,profile,solid]
+	return [pattern,width,height,depth,bays,rows,curve,profile]
 
 func generator() -> RefCounted:
 	match pattern:

@@ -171,11 +171,12 @@ static func query(scope: Node, rect: Rect2, exclude: Node = null) -> Array:
 	var seen := {}
 	for cx in range(floori(rect.position.x / CELL), floori(rect.end.x / CELL) + 1):
 		for cy in range(floori(rect.position.y / CELL), floori(rect.end.y / CELL) + 1):
-			for p in cells.get(Vector2i(cx, cy), []):
+			for entry: Dictionary in cells.get(Vector2i(cx, cy), []):
+				var p = entry["piece"]
 				if p == exclude or seen.has(p) or not is_instance_valid(p):
 					continue
 				seen[p] = true
-				if p.plan_bounds().intersects(rect, true):
+				if (entry["bounds"] as Rect2).intersects(rect, true):
 					out.append(p)
 	return out
 
@@ -186,10 +187,11 @@ static func _build_index(scope: Node) -> Dictionary:
 		if not p.has_method("_shape_signature") or p.has_meta(&"_structure_generated") or p.scope() != scope:
 			continue
 		var r: Rect2 = p.plan_bounds()
+		var entry := {"piece": p, "bounds": r}
 		for cx in range(floori(r.position.x / CELL), floori(r.end.x / CELL) + 1):
 			for cy in range(floori(r.position.y / CELL), floori(r.end.y / CELL) + 1):
 				var key := Vector2i(cx, cy)
 				if not cells.has(key):
 					cells[key] = []
-				cells[key].append(p)
+				cells[key].append(entry)
 	return cells

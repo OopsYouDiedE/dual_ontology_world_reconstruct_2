@@ -68,7 +68,7 @@ func plan_kind() -> String:
 	return "period_piece"
 
 func shape_key() -> Array:
-	return [recipe,width,height,depth,section,bays,rows,opening,timber,infill,solid,stock_density,stock_seed]
+	return [recipe,width,height,depth,section,bays,rows]
 
 func rebuild() -> void:
 	if not is_inside_tree():

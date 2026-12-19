@@ -53,6 +53,7 @@ ambient_light_energy = 0.72
 [node name="HillsideLibrary" type="Node3D"]
 script = ExtResource("root")
 editor_grid = 0.05
+editor_magnet = 0.0
 
 [node name="Stage" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.075, 0)

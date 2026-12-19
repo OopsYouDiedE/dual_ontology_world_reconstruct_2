@@ -17,7 +17,7 @@ class DraggableAssetGrid extends ItemList:
 
 	func _get_drag_data(at_position: Vector2) -> Variant:
 		var idx := get_item_at_position(at_position, true)
-		if idx < 0 or dock_ref == null:
+		if idx < 0 or not is_instance_valid(dock_ref):
 			return null
 		var item: Dictionary = get_item_metadata(idx)
 		if item.is_empty():
@@ -244,12 +244,16 @@ func _make_preview_node(item: Dictionary) -> Node3D:
 				var inst := packed.instantiate()
 				if inst is Node3D:
 					return inst as Node3D
+				if inst != null:
+					inst.free()
 	elif kind == "catalog":
 		var entry: Dictionary = item.get("entry", {})
 		if not entry.is_empty():
 			var n := Components.create_entry(entry)
 			if n is Node3D:
 				return n as Node3D
+			if n != null:
+				n.free()
 	return null
 
 

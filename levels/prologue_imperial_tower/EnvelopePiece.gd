@@ -30,7 +30,7 @@ func plan_kind() -> String:
 	return "envelope_piece"
 
 func shape_key() -> Array:
-	return [form, width, height, depth, variant, tint]
+	return [width, height, depth]
 
 func rebuild() -> void:
 	if not is_inside_tree():

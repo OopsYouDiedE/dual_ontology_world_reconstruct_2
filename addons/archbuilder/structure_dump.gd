@@ -548,7 +548,7 @@ static func _svg_piece(p: Dictionary, tf: Callable, s: float) -> String:
 	elif p.open or pts.size() < 3:
 		out = '<polyline %s points="%s" fill="none" stroke="#%s" stroke-width="2">%s</polyline>' % [attrs, " ".join(pts), stroke.to_html(false), title]
 	else:
-		var dash := ' stroke-dasharray="6 4"' if p.kind in ["trigger", "mover", "assembly", "env"] else ""
+		var dash := ' stroke-dasharray="6 4"' if p.kind in ["trigger", "mover", "assembly", "env", "envelope_piece"] else ""
 		out = '<polygon %s points="%s" fill="#%s" fill-opacity="%.2f" stroke="#%s" stroke-width="1.2"%s>%s</polygon>' % [
 			attrs, " ".join(pts), fill.to_html(false), fill.a, stroke.darkened(0.1).to_html(false), dash, title]
 	if p.label != "" and p.kind != "route":

@@ -3,7 +3,13 @@ extends SceneTree
 ## Run: <godot> --headless --path . --script res://tests/addons/structure_dump_test.gd
 
 const Dump := preload("res://addons/archbuilder/structure_dump.gd")
-const SCENES := ["res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn"]
+const SCENES := [
+	"res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
+	"res://levels/prologue_imperial_tower/HillsideLibrary.tscn",
+	"res://levels/prologue_imperial_tower/JoineryLibrary.tscn",
+	"res://levels/prologue_imperial_tower/ShapeStudies.tscn",
+	"res://levels/prologue_imperial_tower/WorkshopLibrary.tscn",
+]
 
 var failed := 0
 

@@ -124,11 +124,11 @@ func _make_timber_bay() -> void:
 	for r: int in range(rows):
 		var ry0: float = 0.104 if r == 0 else lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r) / float(rows))
 		var ry1: float = 0.838 if r == rows - 1 else lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r + 1) / float(rows))
-		_box(0.0, (ry0 + ry1) * 0.5, 0.0, 0.88, ry1 - ry0, 0.34 if r == 0 else 0.28, CREAM.darkened(0.09).lerp(tint, 0.12) if r == 0 else CREAM.lerp(tint, 0.16))
+		_box(0.0, (ry0 + ry1) * 0.5, 0.0, 0.876, ry1 - ry0, (0.34 if r == 0 else 0.28) - float(r % 2) * 0.004, CREAM.darkened(0.09).lerp(tint, 0.12) if r == 0 else CREAM.lerp(tint, 0.16))
 	for i: int in range(bays + 1):
-		_box(-0.44 + bw * float(i), 0.471, 0.0, pw, 0.734, 0.68, wd)
+		_box(-0.44 + bw * float(i), 0.471, 0.0, pw, 0.730, 0.68, wd)
 	for r: int in range(rows + 1):
-		_box(0.0, lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r) / float(rows)), 0.0, 0.88 + pw + (0.012 if r == 0 else 0.068), bh, 0.74 if r == 0 else (0.76 if r == rows else 0.62), wd if (r == 0 or r == rows) else wm)
+		_box(0.0, lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r) / float(rows)), 0.0, 0.88 + pw + (0.012 if r == 0 else 0.068), bh - (0.002 if r == 0 or r == rows else 0.0), 0.74 if r == 0 else (0.76 if r == rows else 0.62), wd if (r == 0 or r == rows) else wm)
 	for si: int in range(2):
 		var s: float = 1.0 if si == 0 else -1.0
 		_quad(Vector3(-0.48 * s, 0.064, 0.45 * s), Vector3(0.48 * s, 0.064, 0.45 * s), Vector3(0.48 * s, 0.094, 0.40 * s), Vector3(-0.48 * s, 0.094, 0.40 * s), st.lightened(0.06))
@@ -144,12 +144,12 @@ func _make_timber_bay() -> void:
 	var dado_y: float = 0.104 + bh + minf(rh - bh, 0.14) * 0.56
 	_box(0.0, dado_y, 0.0, 0.88, 0.018, 0.44, wm)
 	for i: int in range(bays + 1):
-		_box(-0.44 + bw * float(i), 0.128, 0.0, pw * 1.46, 0.048, 0.82, st.lightened(0.05))
+		_box(-0.44 + bw * float(i), 0.129, 0.0, pw * 1.46, 0.046, 0.82, st.lightened(0.05))
 		_box(-0.44 + bw * float(i), 0.856, 0.0, pw * 1.16, 0.038, 0.72, wm)
 	for i: int in range(bays):
 		var bx: float = -0.44 + bw * (float(i) + 0.5)
-		_box(bx, (0.104 + dado_y) * 0.5, 0.0, clampf(bw * 0.10, 0.010, 0.022), dado_y - 0.104, 0.40, wm.darkened(0.08))
-		_box(bx, 0.856, 0.0, clampf(bw * 0.09, 0.010, 0.020), 0.038, 0.44, wd)
+		_box(bx, (0.104 + dado_y) * 0.5, 0.0, clampf(bw * 0.10, 0.010, 0.022), dado_y - 0.106, 0.40, wm.darkened(0.08))
+		_box(bx, 0.856, 0.0, clampf(bw * 0.09, 0.010, 0.020), 0.034, 0.44, wd)
 		for si: int in range(2):
 			var s: float = -1.0 if si == 0 else 1.0
 			var xp: float = bx + s * (bw * 0.5 - pw * 0.5)
@@ -296,16 +296,16 @@ func _make_hanging_wall() -> void:
 	for i: int in range(1, n):
 		var mx: float = -0.436 + float(i) * bw
 		var my: float = 0.135 + a * (1.0 - mx * mx / 0.190096)
-		_box(mx, (my + 0.72) * 0.5, 0.0, minf(0.026, bw * 0.22), 0.72 - my, 0.42, WOOD)
-		_box(mx, 0.76, 0.0, minf(0.030, bw * 0.25), 0.08, 0.34, tint)
+		_box(mx, (my + 0.716) * 0.5, 0.0, minf(0.026, bw * 0.22), 0.716 - my, 0.42, WOOD)
+		_box(mx, 0.76, 0.0, minf(0.030, bw * 0.25), 0.076, 0.34, tint)
 	_cut()
 	var rr: float = clampf(0.015 - float(m) * 0.0007, 0.008, 0.014)
 	for s: int in range(-1, 2, 2):
 		_box(float(s) * 0.405, 0.652, 0.0, 0.062, 0.062, 0.34, tint)
 		_box(float(s) * 0.435, 0.855, float(s) * 0.275, 0.036, 0.105, 0.05, IRON)
 		_box(float(s) * 0.435, 0.855, -float(s) * 0.275, 0.036, 0.105, 0.05, IRON)
-		_box(0.0, 0.798, float(s) * 0.195, 0.872, 0.020, 0.09, WOOD)
-		_box(0.0, 0.722, float(s) * 0.195, 0.872, 0.020, 0.09, WOOD)
+		_box(0.0, 0.798, float(s) * 0.195, 0.868, 0.020, 0.09, WOOD)
+		_box(0.0, 0.722, float(s) * 0.195, 0.868, 0.020, 0.09, WOOD)
 	for i: int in range(n):
 		var x0: float = -0.436 + float(i) * bw
 		var y0: float = 0.12 + a * (1.0 - x0 * x0 / 0.190096)
@@ -328,10 +328,10 @@ func _make_hanging_wall() -> void:
 	for s: int in range(-1, 2, 2):
 		_box(float(s) * 0.468, 0.048, 0.0, 0.078, 0.030, 0.72, BRASS)
 		_rod(Vector3(float(s) * 0.468, 0.035, 0.0), Vector3(float(s) * 0.468, 0.002, 0.0), 0.028, BRASS, 0.006, 8)
-		_box(0.0, 0.76, float(s) * 0.20, 0.12, 0.056, 0.06, BRASS)
-		_box(0.0, 0.76, float(s) * 0.215, 0.086, 0.036, 0.038, JADE)
-		_box(0.0, 0.855, float(s) * 0.272, 0.080, 0.048, 0.024, BRASS)
-		_box(0.0, 0.855, float(s) * 0.282, 0.056, 0.034, 0.026, LIGHT)
+		_box(0.0, 0.76, float(s) * 0.202, 0.12, 0.054, 0.06, BRASS)
+		_box(0.0, 0.76, float(s) * 0.219, 0.086, 0.034, 0.038, JADE)
+		_box(0.0, 0.855, float(s) * 0.274, 0.080, 0.046, 0.024, BRASS)
+		_box(0.0, 0.855, float(s) * 0.286, 0.056, 0.032, 0.026, LIGHT)
 		_leaf(Vector3(float(s) * 0.060, 0.76, 0.188), Vector3(float(s) * 0.155, 0.76, 0.188), Vector3(0.0, 0.022, 0.014), RED)
 		_leaf(Vector3(float(s) * 0.060, 0.76, -0.188), Vector3(float(s) * 0.155, 0.76, -0.188), Vector3(0.0, 0.022, 0.014), RED)
 	for i: int in range(n + 1):
@@ -378,10 +378,11 @@ func _make_fire_wall() -> void:
 		var yr: float = bh + pitch
 		var x0: float = bx - bw * 0.5 - (0.022 if bx <= 0.0 else 0.0)
 		var x1: float = bx + bw * 0.5 + (0.022 if bx >= 0.0 else 0.0)
-		_box(bx, (0.125 + wb) * 0.5, 0.0, bw, wb - 0.125, 0.44, lime)
-		_box(bx, (wt + bh) * 0.5, 0.0, bw, bh - wt, 0.44, lime)
-		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb, 0.44, lime)
-		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb, 0.44, lime)
+		var bay_d: float = 0.44 - float(i % 2) * 0.004
+		_box(bx, (0.127 + wb) * 0.5, 0.0, bw, wb - 0.127, bay_d, lime)
+		_box(bx, (wt + bh) * 0.5, 0.0, bw, bh - wt, bay_d, lime)
+		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb, bay_d - 0.004, lime)
+		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb, bay_d - 0.004, lime)
 		_rod(Vector3(x0, yr + 0.012, 0.0), Vector3(x1, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
 		_tri(Vector3(x1, yr, 0.0), Vector3(x1, bh - 0.032, 0.43), Vector3(x1, bh - 0.032, -0.43), slate)
 		_tri(Vector3(x0, yr, 0.0), Vector3(x0, bh - 0.032, -0.43), Vector3(x0, bh - 0.032, 0.43), slate)
@@ -414,7 +415,7 @@ func _make_fire_wall() -> void:
 			var xa: float = x0 if sg > 0 else x1
 			var xb: float = x1 if sg > 0 else x0
 			var sz: float = float(sg) * 0.43
-			_quad(Vector3(xa, bh - 0.004, sz), Vector3(xa, bh - 0.032, sz), Vector3(xb, bh - 0.032, sz), Vector3(xb, bh - 0.004, sz), timber)
+			_quad(Vector3(xa, bh - 0.006, sz + float(sg) * 0.002), Vector3(xa, bh - 0.032, sz + float(sg) * 0.002), Vector3(xb, bh - 0.032, sz + float(sg) * 0.002), Vector3(xb, bh - 0.006, sz + float(sg) * 0.002), timber)
 			for k: int in range(nt):
 				var tx: float = lerpf(x0 + 0.02, x1 - 0.02, (float(k) + 0.5) / float(nt))
 				_rod(Vector3(tx, bh + 0.004, float(sg) * 0.40), Vector3(tx, bh + 0.002, float(sg) * 0.455), 0.015, slate, 0.013, 6)

@@ -315,5 +315,36 @@ func run() -> void:
 	mf.node.free()
 	check(Ops.make("no-such-kind", c).is_empty(), "Ops.make refuses an unknown kind")
 
+	const PlanView := preload("res://addons/archbuilder/plan_view.gd")
+	const Dump := preload("res://addons/archbuilder/structure_dump.gd")
+	var kind_scripts := {
+		"tea_piece": preload("res://levels/prologue_imperial_tower/TeaPiece.gd"),
+		"hillside_piece": preload("res://levels/prologue_imperial_tower/HillsidePiece.gd"),
+		"period_piece": preload("res://levels/prologue_imperial_tower/PeriodPiece.gd"),
+		"envelope_piece": preload("res://levels/prologue_imperial_tower/EnvelopePiece.gd"),
+		"workshop_piece": preload("res://levels/prologue_imperial_tower/WorkshopPiece.gd"),
+	}
+	var host := Structure.new()
+	root.add_child(host)
+	for expected_kind in kind_scripts:
+		check(PlanView.COLORS.has(expected_kind), "PlanView.COLORS has %s" % expected_kind)
+		check(PlanView.DRAW_ORDER.has(expected_kind), "PlanView.DRAW_ORDER has %s" % expected_kind)
+		check(Dump.SVG_DRAW_ORDER.has(expected_kind), "Dump.SVG_DRAW_ORDER has %s" % expected_kind)
+		var p: Node3D = kind_scripts[expected_kind].new()
+		host.add_child(p)
+		check(p.plan_kind() == expected_kind, "%s reports plan_kind()" % expected_kind)
+		if expected_kind in ["period_piece", "envelope_piece", "workshop_piece"]:
+			var before_pos := p.position
+			p.set_plan_handle(&"move", Vector2(2.0, -1.5))
+			check(p.position.distance_to(before_pos) > 1.0, "%s move handle translates piece" % expected_kind)
+			p.set_plan_handle(&"size", Vector2(3.5, 0.25))
+			check(p.width >= 0.1 and p.depth >= 0.1, "%s size handle updates width/depth" % expected_kind)
+		if p.has_method("batch_hillside"):
+			var batch_st := SurfaceTool.new()
+			batch_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			p.batch_hillside(batch_st, Transform3D.IDENTITY)
+			check(true, "%s batch_hillside() survives empty/valid preview" % expected_kind)
+	host.queue_free()
+	await process_frame
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

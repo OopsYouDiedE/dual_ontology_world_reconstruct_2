@@ -34,8 +34,8 @@ const STATE_NAMES: PackedStringArray = [
 ## P9 (210.0, 114.0, -74.105) enters CW tower orbit around (232, 114, -36), R=44m with C1 continuity.
 const HERO_SPLINE_POINTS: Array[Vector3] = [
 	Vector3(-2.5, 21.5, -42.0),    # P0: S1 sky-canyon idle hover anchor
-	Vector3(9.0, 24.0, -15.5),     # P1: S1->S3 descent lead-out
-	Vector3(24.0, 26.5, -10.0),    # P2: S3 overpass close flyby (clears EastCliffWall)
+	Vector3(9.0, 26.0, -15.5),     # P1: S1->S3 climb lead-out (clears EastCliffWall)
+	Vector3(24.0, 28.5, -10.0),    # P2: S3 overpass close flyby (clears EastCliffWall)
 	Vector3(44.0, 23.5, -20.0),    # P3: S4/S5 canyon bank toward Baixiang
 	Vector3(64.0, 27.0, -34.0),    # P4: S6 Baixiang window showcase
 	Vector3(90.0, 39.5, -42.0),    # P5: S7/S8 mist-sea bridge transition (clears ArchwayGate_Piers)

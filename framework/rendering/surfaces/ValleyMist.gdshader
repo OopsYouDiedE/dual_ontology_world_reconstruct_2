@@ -23,7 +23,7 @@ void fragment() {
 	float mist = patch_noise(mist_q) * 0.60 + patch_noise(mist_q * 2.4) * 0.28 + patch_noise(mist_q * 6.1) * 0.12;
 	float bank = smoothstep(0.46,0.52,mist);
 	vec2 border = min(UV, 1.0 - UV);
-	ALBEDO = mix(vec3(0.32,0.49,0.69),vec3(1.40,1.24,1.07), 0.60 * mist + 0.40 * bank);
+	ALBEDO = mix(vec3(0.32,0.49,0.69),vec3(1.12,1.00,0.88), 0.60 * mist + 0.40 * bank);
 	if (night) {
 		float dither = (value(FRAGCOORD.xy) - 0.5) / 255.0;
 		ALBEDO = max(ALBEDO * vec3(0.033, 0.059, 0.132) + dither, vec3(0.0));

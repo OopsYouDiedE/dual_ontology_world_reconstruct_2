@@ -458,13 +458,20 @@ func _collect() -> void:
 		items.append(item)
 
 func _refresh_nodes(nodes: Array) -> void:
+	var refreshed := {}
 	for target in nodes:
 		if not is_instance_valid(target):
 			continue
 		for it in items:
-			if it.node != target:
+			if not is_instance_valid(it.node):
 				continue
-			var n: Node3D = target
+			if it.node != target and not target.is_ancestor_of(it.node):
+				continue
+			var id: int = it.node.get_instance_id()
+			if refreshed.has(id):
+				continue
+			refreshed[id] = true
+			var n: Node3D = it.node
 			if n is LevelAnchor3D:
 				var p: Vector2 = _plan_of(n)
 				var r := 0.22
@@ -476,9 +483,8 @@ func _refresh_nodes(nodes: Array) -> void:
 				it.outline = _generic_outline(n)
 			it.area = absf(_area(it.outline)) if it.outline.size() >= 3 else 0.01
 			it.can_fill = it.outline.size() >= 3 and not Geometry2D.triangulate_polygon(it.outline).is_empty()
-			_y_cache.erase(n.get_instance_id())
+			_y_cache.erase(id)
 			it.y = _height_of(n)
-			break
 
 ## Vertical extent of a node in structure space: its own and its generated geometry (not
 ## authored children, which are items of their own, nor lights and light effects). Nodes
@@ -1184,7 +1190,7 @@ func _draw_item(it: Dictionary, grey := false) -> void:
 	elif pts.size() >= 3:
 		if col[0].a > 0.0 and bool(it.get("can_fill", false)):
 			canvas.draw_colored_polygon(pts, col[0])
-		if it.kind in ["trigger", "mover", "assembly", "env"]:
+		if it.kind in ["trigger", "mover", "assembly", "env", "envelope_piece"]:
 			_dashed(pts, col[1])
 		else:
 			_poly_line(it.outline, col[1].darkened(0.25), 1.0)
@@ -1371,6 +1377,12 @@ func _draw_dimensions(it: Dictionary) -> void:
 	elif it.kind == "column":
 		text = "r %.2f m" % float(n.radius)
 		at = to_screen(_plan_of(n)) + Vector2(0, 22)
+	elif it.kind in ["period_piece", "envelope_piece", "workshop_piece"] and "width" in n and "depth" in n and "height" in n:
+		var box := Rect2(it.outline[0], Vector2.ZERO) if it.outline.size() > 0 else Rect2(_plan_of(n), Vector2.ZERO)
+		for p in it.outline:
+			box = box.expand(p)
+		text = "%.2f × %.2f × %.2f m" % [float(n.width), float(n.depth), float(n.height)]
+		at = to_screen(Vector2(box.get_center().x, box.end.y)) + Vector2(0, 18)
 	elif it.outline.size() >= 3:
 		var box := Rect2(it.outline[0], Vector2.ZERO)
 		for p in it.outline:

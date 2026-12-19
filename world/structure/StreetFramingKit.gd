@@ -429,15 +429,15 @@ func _make_ceiling_grid() -> void:
 	var ko: float = zr * 0.414
 	for s: float in sg:
 		_box(0.0, 0.24, s * 0.48, 1.0, 0.48, 0.04, dk)
-		_box(s * 0.48, 0.24, 0.0, 0.04, 0.48, 0.92, dk)
+		_box(s * 0.48, 0.24, 0.0, 0.04, 0.476, 0.92, dk)
 		_box(0.0, 0.56, s * 0.468, 0.976, 0.20, 0.048, wd)
-		_box(s * 0.468, 0.56, 0.0, 0.048, 0.20, 0.888, wd)
+		_box(s * 0.468, 0.56, 0.0, 0.048, 0.196, 0.888, wd)
 		_box(0.0, (0.42 + yd) * 0.5, s * zr, zr * 2.0 + 0.036, yd - 0.42, 0.036, dk)
-		_box(s * zr, (0.42 + yd) * 0.5, 0.0, 0.036, yd - 0.42, zr * 2.0 - 0.036, dk)
+		_box(s * zr, (0.42 + yd) * 0.5, 0.0, 0.036, yd - 0.424, zr * 2.0 - 0.036, dk)
 	for i: int in range(1, nx):
-		_box(-0.46 + float(i) * dx, 0.222, 0.0, bw, 0.444, 0.92, dk)
+		_box(-0.46 + float(i) * dx, 0.224, 0.0, bw, 0.440, 0.916, dk)
 	for j: int in range(1, nz):
-		_box(0.0, 0.22, -0.46 + float(j) * dz, 0.92, 0.44, bw, dk)
+		_box(0.0, 0.224, -0.46 + float(j) * dz, 0.916, 0.436, bw, dk)
 	for i: int in range(nx):
 		for j: int in range(nz):
 			var cx: float = -0.46 + (float(i) + 0.5) * dx
@@ -460,8 +460,8 @@ func _make_ceiling_grid() -> void:
 	_drum(0.93, 1.0, zr * 0.96, 16, TILE)
 	_cut()
 	for s: float in sg:
-		_box(0.0, 0.685, s * 0.468, 0.984, 0.05, 0.056, TILE)
-		_box(s * 0.468, 0.685, 0.0, 0.056, 0.05, 0.872, TILE)
+		_box(0.0, 0.686, s * 0.468, 0.984, 0.05, 0.056, TILE)
+		_box(s * 0.468, 0.686, 0.0, 0.056, 0.046, 0.872, TILE)
 	for i: int in range(nx):
 		for j: int in range(nz):
 			var x0: float = -0.46 + float(i) * dx + (bw * 0.5 if i > 0 else 0.0)

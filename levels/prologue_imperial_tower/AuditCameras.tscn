@@ -43,10 +43,10 @@ far = 1000.0
 
 [node name="Cam5ArchwayAvenue" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(-0.15711506, -0.022160666, -0.9873316, 0, 0.9997483, -0.022439355, 0.98758036, -0.0035255605, -0.1570755, 82, 20, -39.5)
+transform = Transform3D(0, -0.1736482, -0.9848078, 0, 0.9848078, -0.1736482, 1, 0, 0, 82, 20, -36)
 
 [node name="Device" type="Camera3D" parent="Cam5ArchwayAvenue"]
-fov = 60.0
+fov = 64.0
 near = 0.1
 far = 1000.0
 

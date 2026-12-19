@@ -486,13 +486,13 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
         mb.add_box(bx_mid - span * 0.36, bx_mid + span * 0.36, y_f0 - 0.06, y_f1 + 0.06, z_f2 - 0.04, z_f2 + 0.46, "timber", bevel=0.015)
         mb.add_box(bx_mid - span * 0.30, bx_mid + span * 0.30, y_f0 - 0.075, y_f1 + 0.075, z_f2 + 0.06, z_f2 + 0.36, "brass")
 
-    # Solid recessed 1F shop core + Qilou ceiling soffit
-    mb.add_box(x0, x1, y_b0, y_b1, CURB_H, z_f2, "red_brick")
-    mb.add_box(x0, x1, y_all0, y_all1, z_f2 - 0.18, z_f2 + 0.14, "plaster")
+    # Solid recessed 1F shop core + Qilou ceiling soffit (4mm Z-step avoids coplanar red_brick/plaster Z-fighting)
+    mb.add_box(x0, x1, y_b0, y_b1, CURB_H, z_f2 - 0.184, "red_brick")
+    mb.add_box(x0, x1, y_all0, y_all1, z_f2 - 0.18, z_f2 + 0.136, "plaster")
 
     # Upper 2F & 3F Tatsuno red-brick facade with white-granite horizontal stringcourses
-    mb.add_box(x0, x1, y_all0, y_all1, z_f2 + 0.14, z_cornice, "red_brick")
-    for band_z in (z_f2 + 0.14, z_f2 + 1.55, z_f3, z_f3 + 1.50, z_cornice - 0.26):
+    mb.add_box(x0, x1, y_all0, y_all1, z_f2 + 0.14, z_cornice - 0.004, "red_brick")
+    for band_z in (z_f2 + 0.144, z_f2 + 1.55, z_f3, z_f3 + 1.50, z_cornice - 0.264):
         mb.add_box(x0 - 0.06, x1 + 0.06, y_all0 - 0.06, y_all1 + 0.06, band_z, band_z + 0.24, "curb")
 
     # 2F & 3F recessed Neo-Classical windows + wrought-iron balcony railings

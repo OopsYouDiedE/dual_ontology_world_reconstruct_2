@@ -40,7 +40,7 @@ omni_attenuation = 1.5
 
 [node name="WarmPool_S5_KuixingHall" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 15.2, -44.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 14.85, -44.0)
 
 [node name="Device" type="OmniLight3D" parent="WarmPool_S5_KuixingHall"]
 light_color = Color(1, 0.722, 0.329, 1)
@@ -62,7 +62,7 @@ omni_attenuation = 1.5
 
 [node name="WarmPool_S8_PressPavilion" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.0, 21.8, -44.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.0, 21.45, -44.0)
 
 [node name="Device" type="OmniLight3D" parent="WarmPool_S8_PressPavilion"]
 light_color = Color(1, 0.722, 0.329, 1)

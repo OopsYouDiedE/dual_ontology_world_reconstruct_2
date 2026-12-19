@@ -6,6 +6,7 @@
 [node name="SizeStudies" type="Node3D"]
 script = ExtResource("root")
 editor_grid = 0.05
+editor_magnet = 0.0
 
 [node name="GableRoof" type="Node3D" parent="."]
 position = Vector3(0, 0, -10.00)

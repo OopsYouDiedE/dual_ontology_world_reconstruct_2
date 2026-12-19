@@ -56,7 +56,7 @@ const TOOLS := [
 	["note", "注释", KEY_O, "单击放一块注释牌", 3],
 ]
 ## Names of plan handles shown when the mouse is over them.
-const HANDLE_NAMES := {&"start": "起点", &"end": "终点", &"radius": "半径", &"corner": "角点"}
+const HANDLE_NAMES := {&"start": "起点", &"end": "终点", &"radius": "半径", &"corner": "角点", &"move": "移动", &"size": "尺寸"}
 const COLORS := {
 	"floor": [Color(0.27, 0.31, 0.37, 0.9), Color(0.45, 0.52, 0.6)],
 	"wall": [Color(0.82, 0.84, 0.88), Color(0.95, 0.96, 0.98)],
@@ -71,6 +71,11 @@ const COLORS := {
 	"sample": [Color(0.75, 0.6, 0.95, 0.35), Color(0.75, 0.6, 0.95)],
 	"assembly": [Color(0, 0, 0, 0), Color(0.55, 0.85, 0.95)],
 	"piece": [Color(0.5, 0.56, 0.66, 0.35), Color(0.62, 0.68, 0.78)],
+	"tea_piece": [Color(0.95, 0.72, 0.32, 0.45), Color(1.0, 0.82, 0.45)],
+	"hillside_piece": [Color(0.42, 0.74, 0.48, 0.42), Color(0.56, 0.88, 0.62)],
+	"period_piece": [Color(0.76, 0.52, 0.38, 0.45), Color(0.9, 0.68, 0.5)],
+	"envelope_piece": [Color(0.52, 0.76, 0.88, 0.3), Color(0.68, 0.88, 0.96)],
+	"workshop_piece": [Color(0.84, 0.58, 0.36, 0.45), Color(0.96, 0.74, 0.48)],
 	"generic": [Color(0.6, 0.6, 0.6, 0.12), Color(0.6, 0.6, 0.6)],
 	"env": [Color(1.0, 0.6, 0.3, 0.09), Color(1.0, 0.65, 0.35)],
 	"route": [Color(0, 0, 0, 0), Color(0.37, 0.78, 0.91)],
@@ -1181,6 +1186,8 @@ func _draw_item(it: Dictionary, grey := false) -> void:
 func _draw_openings(wall: Node3D) -> void:
 	var a: Vector2 = wall.to_plan(wall.start_point)
 	var b: Vector2 = wall.to_plan(wall.end_point)
+	if a.distance_squared_to(b) < 1e-8:
+		return
 	var dir := (b - a).normalized()
 	var side := dir.orthogonal() * float(wall.wall_thickness) * 0.5
 	for op: Dictionary in wall.openings:
@@ -1190,7 +1197,10 @@ func _draw_openings(wall: Node3D) -> void:
 		if float(op.get("bottom", 0)) <= 0.01:
 			var r := p0.distance_to(p1) * zoom
 			var hinge := to_screen(p0)
-			var swing := (to_screen(p1) - hinge).normalized()
+			var swing_vec := to_screen(p1) - hinge
+			if swing_vec.length_squared() < 1e-8:
+				continue
+			var swing := swing_vec.normalized()
 			canvas.draw_arc(hinge, r, swing.angle(), swing.angle() + PI * 0.5, 16, Color(0.95, 0.85, 0.6, 0.8), 1.0)
 			canvas.draw_line(hinge, hinge + swing.rotated(PI * 0.5) * r, Color(0.95, 0.85, 0.6, 0.8), 1.5)
 		else:
@@ -1199,6 +1209,8 @@ func _draw_openings(wall: Node3D) -> void:
 func _draw_steps(stair: Node3D) -> void:
 	var a: Vector2 = stair.to_plan(stair.start_point)
 	var b: Vector2 = stair.to_plan(stair.end_point)
+	if a.distance_squared_to(b) < 1e-8:
+		return
 	var steps := maxi(1, roundi(absf(float(stair.end_point.y - stair.start_point.y)) / float(stair.standard_step_height)))
 	var side := (b - a).orthogonal().normalized() * float(stair.stair_width) * 0.5
 	for i in range(1, steps):
@@ -1287,7 +1299,12 @@ func _draw_status() -> void:
 	if drag.get("mode") == "box" and drag.moved:
 		hint = "碰到即选中（右→左）" if cursor.x < drag.start.x else "完全框住才选中（左→右）"
 		hint += " · 松开确定 · 右键 / Esc 取消"
-	var slice := ("切片 %.2f m（%d 个可选）" % [slice_h, items.filter(in_slice).size()]) if slice_on else "切片关"
+	var slice_count := 0
+	if slice_on:
+		for it in items:
+			if in_slice(it):
+				slice_count += 1
+	var slice := ("切片 %.2f m（%d 个可选）" % [slice_h, slice_count]) if slice_on else "切片关"
 	var text := "%s · %d 个构件 · 选中 %d　|　X %.2f  Z %.2f m　|　%s　|　%s　|　网格 %s m%s" % [
 		structure.name, items.size(), selected.size(), cursor.x, cursor.y, slice, hint, str(grid()), "" if snap else "（吸附关）"]
 	var font := canvas.get_theme_default_font()
@@ -1315,6 +1332,8 @@ func _draw_dimensions(it: Dictionary) -> void:
 	if "start_point" in n and "end_point" in n and n.has_method("to_plan"):
 		var a: Vector2 = n.to_plan(n.start_point)
 		var b: Vector2 = n.to_plan(n.end_point)
+		if a.distance_squared_to(b) < 1e-8:
+			return
 		var off := (b - a).orthogonal().normalized() * (16.0 / zoom)
 		canvas.draw_line(to_screen(a + off), to_screen(b + off), Color(ACCENT, 0.8), 1.0)
 		for p in [a, b]:

@@ -56,6 +56,9 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 		shape_changed()
 var _body: StaticBody3D
 
+func plan_kind() -> String:
+	return "workshop_piece"
+
 func shape_key() -> Array:
 	return [pattern,width,height,depth,bays,rows,curve,tint,luminous,design_seed,profile,solid]
 
@@ -79,6 +82,8 @@ func rebuild() -> void:
 	_bounds = mesh.get_aabb()
 	if solid and not Engine.is_editor_hint() and is_visible_in_tree():
 		_body = StaticBody3D.new()
+		_body.name = "WorkshopCore"
+		_body.set_meta(GENERATED_META, true)
 		_body.collision_layer = 4
 		_body.collision_mask = 0
 		var collider := CollisionShape3D.new()
@@ -87,7 +92,7 @@ func rebuild() -> void:
 		add_child(_body)
 
 func batch_hillside(target: SurfaceTool, inverse: Transform3D) -> void:
-	if not is_visible_in_tree(): return
+	if not is_visible_in_tree() or not is_instance_valid(_preview) or _preview.mesh == null: return
 	preload("res://world/structure/TeaForms.gd").append(target,_preview.mesh,inverse*global_transform)
 	_preview.free()
 
@@ -105,4 +110,10 @@ func set_plan_handle(id: StringName, point: Vector2) -> void:
 		width = absf(local.x)*2
 		depth = absf(local.z)*2
 	else:
-		position += basis * local
+		var delta := point - to_plan(Vector3.ZERO)
+		if absf(basis.determinant()) < 1e-6:
+			return
+		var parent_basis := to_scope().basis * basis.inverse()
+		if absf(parent_basis.determinant()) < 1e-6:
+			return
+		position += parent_basis.inverse() * Vector3(delta.x, 0, delta.y)

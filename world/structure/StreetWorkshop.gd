@@ -20,12 +20,21 @@ var tint: Color
 var curve: float
 var profile: PackedFloat32Array
 var luminous: bool
+static var _shared_mat: StandardMaterial3D
+
+static func _get_shared_mat() -> StandardMaterial3D:
+	if _shared_mat == null:
+		_shared_mat = StandardMaterial3D.new()
+		_shared_mat.resource_name = "StreetAlloys"
+		_shared_mat.vertex_color_use_as_albedo = true
+		_shared_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _shared_mat
 
 func build(p) -> ArrayMesh:
 	scale_size = Vector3(p.width,p.height,p.depth)
 	rng.seed = p.design_seed
-	bays = p.bays
-	rows = p.rows
+	bays = maxi(1, p.bays)
+	rows = maxi(1, p.rows)
 	tint = p.tint
 	curve = p.curve
 	profile = p.profile
@@ -47,22 +56,22 @@ func build(p) -> ArrayMesh:
 	for distance in lods: counts[distance] = lods[distance].size()
 	mesh.set_meta("lod_counts",counts)
 	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()==2 else 0)
-	var mat := StandardMaterial3D.new()
-	mat.resource_name = "StreetAlloys"
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.surface_set_material(0,mat)
+	mesh.surface_set_material(0, _get_shared_mat())
 	return mesh
 
 # Fit after detailing so the inspector size includes eaves, handles and feet.
 func _fit_envelope(arrays: Array) -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if vertices.is_empty():
+		return
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var bounds := AABB(vertices[0], Vector3.ZERO)
 	for point in vertices:
 		bounds = bounds.expand(point)
-	var factor := scale_size / bounds.size
-	var origin := Vector3(-scale_size.x * .5, 0, -scale_size.z * .5)
+	var safe_size := Vector3(maxf(bounds.size.x, 1e-5), maxf(bounds.size.y, 1e-5), maxf(bounds.size.z, 1e-5))
+	var safe_scale := Vector3(maxf(scale_size.x, 1e-4), maxf(scale_size.y, 1e-4), maxf(scale_size.z, 1e-4))
+	var factor := safe_scale / safe_size
+	var origin := Vector3(-safe_scale.x * .5, 0, -safe_scale.z * .5)
 	for i in vertices.size():
 		vertices[i] = (vertices[i] - bounds.position) * factor + origin
 		normals[i] = (normals[i] / factor).normalized()
@@ -106,6 +115,8 @@ func _quad(a: Vector3,b: Vector3,c: Vector3,d: Vector3,color: Color) -> void:
 
 # Cross-section axes: u cross v points along the sweep.
 func _sweep(a: Vector3,b: Vector3,r: Vector2,s: Vector2,color: Color,count := 12,bevel := false, caps := 3) -> void:
+	if (b - a).length_squared() < 1e-10:
+		return
 	var axis := (b-a).normalized()
 	var u := Vector3.RIGHT if absf(axis.x)<.9 else Vector3.BACK
 	u = (u-axis*u.dot(axis)).normalized()

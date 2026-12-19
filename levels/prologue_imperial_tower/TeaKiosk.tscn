@@ -95,7 +95,7 @@ timber = Color(0.45490, 0.25098, 0.20392, 1)
 infill = Color(0.83922, 0.63922, 0.38824, 1)
 
 [node name="NamePanel" parent="." instance=ExtResource("period")]
-position = Vector3(0, 2.295, 1.55)
+position = Vector3(0, 2.295, 1.565)
 recipe = "Signboard"
 width = 2.3
 height = 0.43

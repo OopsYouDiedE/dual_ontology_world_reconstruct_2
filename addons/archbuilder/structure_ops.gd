@@ -138,6 +138,8 @@ static func parent_to_structure(structure: Node3D, node: Node3D) -> Transform3D:
 
 static func move_plan(structure: Node3D, node: Node3D, delta: Vector2) -> void:
 	var p := parent_to_structure(structure, node)
+	if absf(p.basis.determinant()) < 1e-6:
+		return
 	node.position += p.basis.inverse() * Vector3(delta.x, 0, delta.y)
 
 ## Rotate about a plan point (structure space), around the vertical axis.
@@ -230,7 +232,8 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 		var authored_copies: Array = [copy]
 		_prune_and_collect_authored(copy, node, authored_copies)
 		var p := parent_to_structure(structure, node)
-		copy.position += p.basis.inverse() * Vector3(offset.x, 0, offset.y)
+		if absf(p.basis.determinant()) >= 1e-6:
+			copy.position += p.basis.inverse() * Vector3(offset.x, 0, offset.y)
 		ur.add_do_method(parent, "add_child", copy, true)
 		for n in authored_copies:
 			ur.add_do_method(n, "set_owner", scene_root())
@@ -384,7 +387,7 @@ func add_note(structure: Node3D, p: Vector2, title := "注释") -> Node3D:
 
 ## Wrap authored nodes into a new StructureAssembly3D at their centre (one undo step).
 func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
-	var targets := top_level(nodes)
+	var targets := top_level(nodes).filter(func(n): return n is Node3D)
 	if targets.is_empty():
 		return null
 	nodes = targets

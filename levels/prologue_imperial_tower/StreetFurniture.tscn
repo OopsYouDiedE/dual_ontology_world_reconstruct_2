@@ -20,7 +20,7 @@ position = Vector3(0.290, 0.76, -0.29)
 design = "Sprig"
 
 [node name="Lantern" parent="BambooTeaStool_Table/BambooTeaStool_Table_00" instance=ExtResource("tea")]
-position = Vector3(-0.29, 0.76, -0.28)
+position = Vector3(-0.26, 0.76, -0.26)
 design = "Lantern"
 
 [node name="BambooTeaStool_Table_01" parent="BambooTeaStool_Table" instance=ExtResource("1")]
@@ -330,7 +330,7 @@ transform = Transform3D(-0.8043466, 0, 0.674927, 0, 1.05, 0, -0.674927, 0, -0.80
 part = "HuanggeTree_PlazaCanopy"
 
 [node name="HuanggeTree_PlazaCanopy_02" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
-transform = Transform3D(0.9208988, 0, -0.33517972, 0, 0.98, 0, 0.33517972, 0, 0.9208988, 79.2, 17.4, -53)
+transform = Transform3D(0.9208988, 0, -0.33517972, 0, 0.98, 0, 0.33517972, 0, 0.9208988, 79.2, 17.34, -53)
 part = "HuanggeTree_PlazaCanopy"
 
 [node name="HuanggeTree_PlazaCanopy_03" parent="HuanggeTree_PlazaCanopy" instance=ExtResource("1")]
@@ -494,7 +494,7 @@ transform = Transform3D(-0.34202012, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, -0.34
 part = "WoodenHandcart_RickshawWheel"
 
 [node name="WoodenHandcart_RickshawWheel_02" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 71, 17.17, -57.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 71, 17.1643, -57.7)
 part = "WoodenHandcart_RickshawWheel"
 
 [node name="WoodenHandcart_RickshawWheel_03" parent="WoodenHandcart_RickshawWheel" instance=ExtResource("1")]

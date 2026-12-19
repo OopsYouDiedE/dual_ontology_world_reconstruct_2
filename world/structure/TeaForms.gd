@@ -28,6 +28,8 @@ static func prototype(key: String) -> ArrayMesh:
 	return cache[key]
 
 static func append(target: SurfaceTool, mesh: Mesh, xf: Transform3D) -> void:
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
 	var a := mesh.surface_get_arrays(0)
 	var normals := xf.basis.inverse().transposed()
 	var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]

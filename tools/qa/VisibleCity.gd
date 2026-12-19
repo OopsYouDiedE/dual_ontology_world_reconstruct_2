@@ -66,7 +66,7 @@ func frame(camera: Camera3D, width := 64, height := 36) -> Dictionary:
 		for x in width:
 			var uv := (Vector2(x, y) + Vector2(0.5, 0.5)) / Vector2(width, height)
 			var plane := (uv * 2.0 - Vector2.ONE) * span * Vector2(float(width) / height, -1)
-			var ray := camera.global_basis * Vector3(plane.x, plane.y, -1)
+			var ray := (camera.global_basis * Vector3(plane.x, plane.y, -1)).normalized()
 			var eye := camera.global_position
 			var hit := cast(eye + ray * camera.near, eye + ray * camera.far)
 			var key: String = hit.get("id", "sky")

@@ -26,6 +26,9 @@ extends "res://levels/prologue_imperial_tower/CityPiece.gd"
 		tint = value
 		shape_changed()
 
+func plan_kind() -> String:
+	return "envelope_piece"
+
 func shape_key() -> Array:
 	return [form, width, height, depth, variant, tint]
 
@@ -39,8 +42,12 @@ func rebuild() -> void:
 	var xf := Transform3D.IDENTITY
 	if form == "Plant":
 		var mesh := load("res://assets/architecture/hillside/%s.res" % variant) as ArrayMesh
+		if mesh == null:
+			show_mesh(null)
+			return
 		var box := mesh.get_aabb()
-		xf.basis = Basis.from_scale(size / box.size)
+		var safe_box := Vector3(maxf(box.size.x, 1e-4), maxf(box.size.y, 1e-4), maxf(box.size.z, 1e-4))
+		xf.basis = Basis.from_scale(size / safe_box)
 		xf.origin = _bounds.position - xf.basis * box.position
 		material.vertex_color_use_as_albedo = true
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -69,4 +76,10 @@ func set_plan_handle(id: StringName, point: Vector2) -> void:
 		width = absf(local.x)*2
 		depth = absf(local.z)*2
 	else:
-		position += basis * local
+		var delta := point - to_plan(Vector3.ZERO)
+		if absf(basis.determinant()) < 1e-6:
+			return
+		var parent_basis := to_scope().basis * basis.inverse()
+		if absf(parent_basis.determinant()) < 1e-6:
+			return
+		position += parent_basis.inverse() * Vector3(delta.x, 0, delta.y)

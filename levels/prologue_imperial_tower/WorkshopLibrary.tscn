@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WorkshopPiece.tscn" id="authored"]
 
-[node name="ShapeStudies" type="Node3D"]
+[node name="WorkshopLibrary" type="Node3D"]
 script = ExtResource("root")
 editor_grid = 0.01
 editor_magnet = 0.0

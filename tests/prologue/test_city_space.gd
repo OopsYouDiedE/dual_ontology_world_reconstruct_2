@@ -271,6 +271,7 @@ func _editable_layout() -> void:
 	var expected := lamps.transform * lamp.transform
 	lantern.position.x += .025
 	tables.position.z += .1
+	var lantern_in_arch: Transform3D = props.transform * tables.transform * (tables.get_child(0) as Node3D).transform * lantern.transform
 	var camera := arch.get_node("AuditCameras/Cam1AlleyAirship/Device") as Camera3D
 	camera.fov = 55
 	var pool := arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow/Device") as OmniLight3D
@@ -312,7 +313,7 @@ func _editable_layout() -> void:
 	var street: Mesh = arch.get_node("StreetClosures").mesh
 	var vertices: PackedVector3Array = street.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var sample: Vector3 = forms.prototype("Lantern").surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
-	var point: Vector3 = arch.global_transform.affine_inverse() * lantern.global_transform * sample
+	var point: Vector3 = lantern_in_arch * sample
 	var matched := false
 	for v in vertices:
 		if v.distance_to(point) < .0001:

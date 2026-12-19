@@ -7,6 +7,9 @@ extends "res://levels/prologue_imperial_tower/CityPiece.gd"
 		shape_changed()
 var _body: StaticBody3D
 
+func plan_kind() -> String:
+	return "hillside_piece"
+
 func shape_key() -> Array:
 	return [model]
 
@@ -17,6 +20,8 @@ func rebuild() -> void:
 		_body.free()
 	show_mesh(model)
 	if not model:
+		if is_instance_valid(_preview):
+			_preview.name = "Preview"
 		super()
 		return
 	var key := model.resource_name
@@ -31,6 +36,8 @@ func rebuild() -> void:
 	if Engine.is_editor_hint():
 		return
 	_body = StaticBody3D.new()
+	_body.name = "HillsideCore"
+	_body.set_meta(GENERATED_META, true)
 	_body.collision_layer = 4
 	_body.collision_mask = 0
 	var block := CollisionShape3D.new()
@@ -49,4 +56,5 @@ func batch_hillside(target: SurfaceTool, inverse: Transform3D) -> void:
 	if not model.resource_path.begins_with("res://assets/architecture/hillside/"):
 		return # Foreign meshes retain their own material and draw call.
 	preload("res://world/structure/TeaForms.gd").append(target, model, inverse * global_transform)
-	_preview.free()
+	if is_instance_valid(_preview):
+		_preview.free()

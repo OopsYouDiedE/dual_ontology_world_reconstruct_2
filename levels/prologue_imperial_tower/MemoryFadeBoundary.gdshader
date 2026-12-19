@@ -42,6 +42,7 @@ uniform float seg_radii[10];
 
 // Anisotropic vertical weight & transition band widths beyond the SDF = 0 corridor boundary
 uniform float aniso_y_weight : hint_range(0.1, 1.0) = 0.45;
+uniform float fade_cap : hint_range(0.0, 1.0) = 1.0;
 uniform float fade_band_width : hint_range(2.0, 40.0) = 14.0;
 uniform float fog_band_width : hint_range(6.0, 80.0) = 34.0;
 
@@ -149,8 +150,8 @@ void fragment() {
 
 	// Quintic smootherstep for organic gouache -> newsprint ink bleed beyond SDF = 0
 	float edge_jitter = (mf_noise(tri_uv * 0.45) - 0.5) * 1.4;
-	float fade_t = mf_smootherstep(0.0, safe_fade_w, sdf + edge_jitter);
-	float desat_t = mf_smootherstep(-1.5, safe_fade_w * 0.88, sdf);
+	float fade_t = min(mf_smootherstep(0.0, safe_fade_w, sdf + edge_jitter), fade_cap);
+	float desat_t = min(mf_smootherstep(-1.5, safe_fade_w * 0.88, sdf), fade_cap);
 	float mist_t = mf_smootherstep(safe_fade_w * 0.70, safe_fog_w, sdf) * mist_strength;
 
 	// Base gouache sample + early soft desaturation before full paper bleach

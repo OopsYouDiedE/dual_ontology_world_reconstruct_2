@@ -228,11 +228,13 @@ func _exit_tree() -> void:
 	if gizmo:
 		remove_node_3d_gizmo_plugin(gizmo)
 	_clear_ghost()
-	if plan:
-		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
-		plan.toolbar.queue_free()
-		remove_control_from_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
-		plan.slice_panel.queue_free()
+	if is_instance_valid(plan):
+		if is_instance_valid(plan.toolbar):
+			remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
+			plan.toolbar.queue_free()
+		if is_instance_valid(plan.slice_panel):
+			remove_control_from_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
+			plan.slice_panel.queue_free()
 		plan.queue_free()
 	if is_instance_valid(prefab_editor_dock):
 		remove_dock(prefab_editor_dock)
@@ -252,7 +254,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(dock):
 		dock.queue_free()
 	dock = null
-	if rule_panel:
+	if is_instance_valid(rule_panel):
 		if is_instance_valid(rule_panel.dock):
 			rule_panel.dock.queue_free()
 		rule_panel.queue_free()
@@ -274,7 +276,7 @@ func notify(text: String, warn := false) -> void:
 
 ## Nodes of a scene with a level structure are "ours" in the 2D tab: the plan takes the mouse.
 func _handles(object: Object) -> bool:
-	if plan == null:
+	if not is_instance_valid(plan):
 		return false
 	var root := EditorInterface.get_edited_scene_root()
 	if root == null or plan.find_structure() == null:
@@ -284,10 +286,11 @@ func _handles(object: Object) -> bool:
 	return object is Node and (object == root or root.is_ancestor_of(object))
 
 func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
-	plan.draw(overlay)
+	if is_instance_valid(plan):
+		plan.draw(overlay)
 
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
-	return plan.input(event)
+	return plan.input(event) if is_instance_valid(plan) else false
 
 func _sync_plan_processing() -> void:
 	if not is_instance_valid(plan):
@@ -298,6 +301,8 @@ func _sync_plan_processing() -> void:
 ## Opening the 2D tab on a structure scene with nothing selected selects the structure,
 ## so the plan receives clicks right away.
 func _on_main_screen_changed(screen: String) -> void:
+	if not is_instance_valid(plan):
+		return
 	if screen != "2D" and Time.get_ticks_msec() < plan.hold_2d_until:
 		(func(): EditorInterface.set_main_screen_editor("2D")).call_deferred()
 		return

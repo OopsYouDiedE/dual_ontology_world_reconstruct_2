@@ -222,6 +222,7 @@ func _route_now() -> void:
 
 func _rebuild_switcher() -> void:
 	for c in _switcher_row.get_children():
+		_switcher_row.remove_child(c)
 		c.queue_free()
 	_buttons.clear()
 	var display_ids := _order.duplicate()

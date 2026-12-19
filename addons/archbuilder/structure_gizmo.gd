@@ -35,13 +35,15 @@ func _selected(node: Node3D) -> bool:
 ## Plan point (scope space) at a local height → this node's local space.
 func _local(node: Node3D, plan: Vector2, local_y: float) -> Vector3:
 	var xf: Transform3D = node.to_scope()
+	if absf(xf.basis.determinant()) < 1e-6:
+		return Vector3(0, local_y, 0)
 	var y := (xf * Vector3(0, local_y, 0)).y
 	return xf.affine_inverse() * Vector3(plan.x, y, plan.y)
 
 func _redraw(gizmo: EditorNode3DGizmo) -> void:
 	gizmo.clear()
 	var node := gizmo.get_node_3d()
-	if not _selected(node):
+	if not is_instance_valid(node) or not _selected(node):
 		return
 	var outline: PackedVector2Array = node.plan_outline()
 	if outline.size() >= 2:
@@ -71,15 +73,23 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 	gizmo.add_handles(points, get_material("handles", gizmo), ids)
 
 func _get_handle_name(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool) -> String:
-	var handles: Array = gizmo.get_node_3d().plan_handles()
+	var node := gizmo.get_node_3d()
+	if not is_instance_valid(node):
+		return ""
+	var handles: Array = node.plan_handles()
 	return str(handles[handle_id].id) if handle_id < handles.size() else ""
 
 func _get_handle_value(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool) -> Variant:
-	var handles: Array = gizmo.get_node_3d().plan_handles()
+	var node := gizmo.get_node_3d()
+	if not is_instance_valid(node):
+		return Vector2.ZERO
+	var handles: Array = node.plan_handles()
 	return handles[handle_id].position if handle_id < handles.size() else Vector2.ZERO
 
 func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, camera: Camera3D, screen_pos: Vector2) -> void:
 	var node := gizmo.get_node_3d()
+	if not is_instance_valid(node):
+		return
 	var handles: Array = node.plan_handles()
 	if handle_id >= handles.size():
 		return
@@ -121,6 +131,8 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool, _restore: Variant, cancel: bool) -> void:
 	_warned = false
 	var node := gizmo.get_node_3d()
+	if not is_instance_valid(node):
+		return
 	var before: Dictionary = _before.get(node.get_instance_id(), {})
 	_before.erase(node.get_instance_id())
 	if before.is_empty():

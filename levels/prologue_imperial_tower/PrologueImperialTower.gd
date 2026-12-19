@@ -863,7 +863,8 @@ func _build_memory_fade_silhouettes() -> void:
 
 func _setup_audit_cameras() -> void:
 	_audit_cameras.clear()
-	for cam in get_node("AuditCameras").get_children():
+	for node in get_node("AuditCameras").get_children():
+		var cam: Node = node if node is Camera3D else node.get_node_or_null("Device")
 		if cam is Camera3D:
 			_audit_cameras.append(cam)
 
@@ -903,8 +904,9 @@ func _apply_memory_fade_recursive(node: Node, is_distant_airship := false) -> in
 			mat.set_shader_parameter(&"base_roughness", std.roughness)
 			mat.set_shader_parameter(&"base_metallic", std.metallic)
 		if distant_flag:
-			mat.set_shader_parameter(&"mist_strength", 0.12)
-			mat.set_shader_parameter(&"paper_unlit_lift", 0.06)
+			mat.set_shader_parameter(&"fade_cap", 0.28)
+			mat.set_shader_parameter(&"mist_strength", 0.10)
+			mat.set_shader_parameter(&"paper_unlit_lift", 0.04)
 			mat.set_shader_parameter(&"ink_strength", 1.0)
 		mi.material_override = mat
 		count += 1

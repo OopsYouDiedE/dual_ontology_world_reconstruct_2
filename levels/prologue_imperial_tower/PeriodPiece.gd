@@ -64,6 +64,9 @@ func _validate_property(property: Dictionary) -> void:
 	if (property.name == &"opening" and recipe not in ["SlidingDoor", "Shutters"]) or (property.name == &"rows" and recipe == "Colonnade"):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
+func plan_kind() -> String:
+	return "period_piece"
+
 func shape_key() -> Array:
 	return [recipe,width,height,depth,section,bays,rows,opening,timber,infill,solid,stock_density,stock_seed]
 
@@ -82,6 +85,7 @@ func rebuild() -> void:
 		return
 	_body = StaticBody3D.new()
 	_body.name = "JoineryCore"
+	_body.set_meta(GENERATED_META, true)
 	_body.collision_layer = 4
 	_body.collision_mask = 0
 	for xf in generator.cores:
@@ -106,10 +110,16 @@ func set_plan_handle(id: StringName, point: Vector2) -> void:
 		width = absf(local.x)*2
 		depth = absf(local.z)*2
 	else:
-		position += basis * local
+		var delta := point - to_plan(Vector3.ZERO)
+		if absf(basis.determinant()) < 1e-6:
+			return
+		var parent_basis := to_scope().basis * basis.inverse()
+		if absf(parent_basis.determinant()) < 1e-6:
+			return
+		position += parent_basis.inverse() * Vector3(delta.x, 0, delta.y)
 
 func batch_hillside(target: SurfaceTool, inverse: Transform3D) -> void:
-	if not is_visible_in_tree():
+	if not is_visible_in_tree() or not is_instance_valid(_preview) or _preview.mesh == null:
 		return
 	preload("res://world/structure/TeaForms.gd").append(target, _preview.mesh, inverse * global_transform)
 	_preview.free()

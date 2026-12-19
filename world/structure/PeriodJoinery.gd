@@ -17,13 +17,21 @@ var t: float
 var cols: int
 var rows: int
 var opening: float
+static var _shared_mat: StandardMaterial3D
+
+static func _get_shared_mat() -> StandardMaterial3D:
+	if _shared_mat == null:
+		_shared_mat = StandardMaterial3D.new()
+		_shared_mat.resource_name = "StreetAlloys"
+		_shared_mat.vertex_color_use_as_albedo = true
+	return _shared_mat
 
 func build(piece) -> ArrayMesh:
 	w = piece.width
 	h = piece.height
 	d = piece.depth
-	cols = piece.bays
-	rows = piece.rows
+	cols = maxi(1, piece.bays)
+	rows = maxi(1, piece.rows)
 	var divisions := 1 if piece.recipe == "Colonnade" else rows
 	t = minf(piece.section, minf(w/(cols+1),h/(divisions+1))*.42)
 	wood = piece.timber
@@ -48,10 +56,7 @@ func build(piece) -> ArrayMesh:
 	if cores.is_empty():
 		_core(Vector3(0,h*.5,0), Vector3(w,h,d))
 	surface.index()
-	var mat := StandardMaterial3D.new()
-	mat.resource_name = "StreetAlloys"
-	mat.vertex_color_use_as_albedo = true
-	surface.set_material(mat)
+	surface.set_material(_get_shared_mat())
 	return surface.commit()
 
 func _core(p: Vector3, size: Vector3, frame := Basis.IDENTITY) -> void:

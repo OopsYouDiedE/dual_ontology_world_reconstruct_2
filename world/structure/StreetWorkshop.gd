@@ -374,11 +374,11 @@ func _house(kind: String) -> void:
 		var d := Vector3(-.5,.99,0)
 		if side == 1: _quad(a,b,c,d,TILE)
 		else: _quad(a,d,c,b,TILE)
-		_tri(Vector3(side*.44,.74,-.48),Vector3(side*.44,.74,.48),Vector3(side*.44,.99,0),WOOD)
+		_tri(Vector3(side*.438,.74,-.48),Vector3(side*.438,.74,.48),Vector3(side*.438,.99,0),WOOD)
 		_rod(a,b,.023,WOOD)
 	for i in bays+1:
 		var x := .86*(float(i)/bays-.5)
-		_rod(Vector3(x,0,.39),Vector3(x,.73,.39),.021,WOOD)
+		_rod(Vector3(x,.002,.39),Vector3(x,.73,.39),.021,WOOD)
 		_box(x,.04,.39,.066,.08,.11,IRON)
 	_cut()
 	for j in floors:

@@ -205,7 +205,14 @@ func _magnet() -> void:
 					best = t - o
 	if best == Vector2.ZERO:
 		return
-	var parent_to_scope := to_scope() * transform.affine_inverse()
+	var parent_to_scope := Transform3D.IDENTITY
+	var n := get_parent()
+	while n != null and n != s:
+		if n is Node3D:
+			parent_to_scope = (n as Node3D).transform * parent_to_scope
+		n = n.get_parent()
+	if absf(parent_to_scope.basis.determinant()) < 1e-6:
+		return
 	_magnet_busy = true
 	position += parent_to_scope.basis.inverse() * Vector3(best.x, 0, best.y)
 	_magnet_busy = false

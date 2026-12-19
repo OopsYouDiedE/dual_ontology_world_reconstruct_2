@@ -2,6 +2,8 @@
 extends RefCounted
 ## One indexed surface for a neighbourhood of static terraces. Per-face UVs
 ## are measured in window bays/storeys; UV2 holds the finish and house seed.
+const WALL_COLORS := [Color("ac654d"), Color("dbb987"), Color("8c6660"), Color("aec2b7")]
+const TILE_COLORS := [Color("355d65"), Color("3b455c"), Color("65435a"), Color("346063")]
 var surface := SurfaceTool.new()
 var houses := 0
 
@@ -16,14 +18,17 @@ func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, finish: int, tint: Co
 	var n := cross.normalized()
 	var bays := maxf(1, roundf(a.distance_to(b) / 2.15))
 	var rows := maxf(1, roundf(a.distance_to(d) / 3.1))
-	var points := [a,b,c,d]
-	var uv := [Vector2.ZERO,Vector2(bays,0),Vector2(bays,rows),Vector2(0,rows)]
-	for k in [0,1,2,0,2,3]:
-		surface.set_normal(n)
-		surface.set_color(tint)
-		surface.set_uv(uv[k])
-		surface.set_uv2(Vector2(finish,houses))
-		surface.add_vertex(points[k])
+	var uv0 := Vector2.ZERO
+	var uv1 := Vector2(bays, 0)
+	var uv2 := Vector2(bays, rows)
+	var uv3 := Vector2(0, rows)
+	surface.set_normal(n); surface.set_color(tint); surface.set_uv2(Vector2(finish, houses))
+	surface.set_uv(uv0); surface.add_vertex(a)
+	surface.set_uv(uv1); surface.add_vertex(b)
+	surface.set_uv(uv2); surface.add_vertex(c)
+	surface.set_uv(uv0); surface.add_vertex(a)
+	surface.set_uv(uv2); surface.add_vertex(c)
+	surface.set_uv(uv3); surface.add_vertex(d)
 
 
 func _ring(center: Vector3, size: Vector2) -> PackedVector3Array:
@@ -33,6 +38,8 @@ func _ring(center: Vector3, size: Vector2) -> PackedVector3Array:
 
 
 func volume(base: Vector3, size: Vector2, height: float, finish: int, tint: Color, taper := Vector2.ONE) -> void:
+	if size.x <= 0.0 or size.y <= 0.0 or height <= 0.0:
+		return
 	var low := _ring(base,size)
 	var high := _ring(base + Vector3.UP * height,size * taper)
 	for i in 4:
@@ -42,11 +49,13 @@ func volume(base: Vector3, size: Vector2, height: float, finish: int, tint: Colo
 
 
 func house(base: Vector3, footprint: Vector2, floors: int, style: int) -> void:
+	if footprint.x <= 0.0 or footprint.y <= 0.0:
+		return
 	houses += 1
 	floors = maxi(1, floors)
 	style = clampi(style, 0, 3)
-	var wall: Color = [Color("ac654d"),Color("dbb987"),Color("8c6660"),Color("aec2b7")][style]
-	var tile: Color = [Color("355d65"),Color("3b455c"),Color("65435a"),Color("346063")][style]
+	var wall: Color = WALL_COLORS[style]
+	var tile: Color = TILE_COLORS[style]
 	var eave := base + Vector3.UP * (floors * 3.1)
 	volume(base, footprint, floors * 3.1, 1, wall)
 	volume(eave, footprint + Vector2.ONE*0.75, 0.28, 2, Color("d7be96"))

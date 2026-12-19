@@ -7,6 +7,7 @@ const SCENES := [
 	"res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
 	"res://levels/prologue_imperial_tower/HillsideLibrary.tscn",
 	"res://levels/prologue_imperial_tower/JoineryLibrary.tscn",
+	"res://levels/prologue_imperial_tower/MemberLibrary.tscn",
 	"res://levels/prologue_imperial_tower/ShapeStudies.tscn",
 	"res://levels/prologue_imperial_tower/WorkshopLibrary.tscn",
 ]
@@ -57,6 +58,30 @@ func run() -> void:
 				"%s: environment fields and instruments (%d)" % [name, data.environment.size()])
 			check(data.anchors.size() > 0 and data.triggers.size() >= 0, "%s: anchors %d, triggers %d, interactables %d" % [name, data.anchors.size(), data.triggers.size(), data.interactables.size()])
 		scene.queue_free()
+		await process_frame
+	# ── standalone modular assemblies wrapped under LevelStructure3D ──────────
+	var Structure := preload("res://world/structure/LevelStructure3D.gd")
+	var Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
+	for sub_path: String in [
+		"res://levels/prologue_imperial_tower/TeaKiosk.tscn",
+		"res://levels/prologue_imperial_tower/ParcelOffice.tscn",
+	]:
+		var wrap := Structure.new()
+		var inst := (load(sub_path) as PackedScene).instantiate()
+		root.add_child(wrap)
+		wrap.add_child(inst)
+		inst.owner = wrap
+		wrap.set_editable_instance(inst, true)
+		await Dump.settle(self)
+		var adopted := Adopt.sweep(wrap)
+		var d := Dump.dump(wrap, sub_path)
+		var sub_pieces: Array = d.get("pieces", [])
+		var sub_svg := Dump.to_svg(d)
+		var fname := sub_path.get_file()
+		check(not sub_pieces.is_empty(), "%s (wrapped): pieces not empty (%d)" % [fname, sub_pieces.size()])
+		check(adopted == sub_pieces.size(), "%s (wrapped): Adopt.sweep adopted all preview meshes (%d/%d)" % [fname, adopted, sub_pieces.size()])
+		check(sub_svg.count('class="piece ') == sub_pieces.size(), "%s (wrapped): SVG has one shape per piece (%d)" % [fname, sub_svg.count('class="piece ')])
+		wrap.queue_free()
 		await process_frame
 	print("STRUCTURE_DUMP_SUMMARY failed=%d" % failed)
 	quit(1 if failed > 0 else 0)

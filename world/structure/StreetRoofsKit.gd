@@ -863,7 +863,7 @@ func _make_ridge_crest() -> void:
 		_leaf(Vector3(s * 0.32, 0.58, 0.145 + lk * 0.45), Vector3(s * 0.45, 0.65, 0.145 + lk * 0.57), Vector3(0.0, 0.036, 0.0), body_c)
 		_leaf(Vector3(s * 0.38, 0.21, 0.145 + lk * 0.06), Vector3(s * 0.465, 0.30, 0.145 + lk * 0.12), Vector3(0.0, 0.030, 0.0), body_c)
 		_rod(Vector3(s * 0.20, 0.44, -0.02), Vector3(s * 0.22, 0.15, -0.34), 0.018, IRON, 0.015, 5)
-		_box(s * 0.32, 0.02, -0.24, 0.06, 0.04, 0.38, IRON)
+		_box(s * 0.32, 0.022, -0.24, 0.06, 0.036, 0.38, IRON)
 	for k: int in range(8):
 		var b0: float = float(k) / 8.0 * PI
 		var b1: float = float(k + 1) / 8.0 * PI
@@ -879,7 +879,7 @@ func _make_ridge_crest() -> void:
 	for k: int in range(6 + bays): _leaf(Vector3(cos(float(k) / float(6 + bays) * TAU) * 0.036, 0.39 + sin(float(k) / float(6 + bays) * TAU) * 0.036, 0.168 + lk * 0.205), Vector3(cos(float(k) / float(6 + bays) * TAU) * 0.104, 0.39 + sin(float(k) / float(6 + bays) * TAU) * 0.104, 0.176 + lk * 0.205), Vector3(-sin(float(k) / float(6 + bays) * TAU) * 0.019, cos(float(k) / float(6 + bays) * TAU) * 0.019, 0.0), trim_c if k % 2 == 0 else RED)
 	_box(0.0, 0.39, 0.176 + lk * 0.205, 0.056, 0.056, 0.034, JADE)
 	_box(0.0, 0.39, 0.178 + lk * 0.205, 0.072, 0.014, 0.036, BRASS)
-	_box(0.0, 0.39, 0.178 + lk * 0.205, 0.014, 0.072, 0.036, BRASS)
+	_box(0.0, 0.39, 0.181 + lk * 0.205, 0.014, 0.072, 0.034, BRASS)
 	for k: int in range(4): _rod(Vector3(cos(0.16 * PI + float(k) * 0.17 * PI) * 0.232, sin(0.16 * PI + float(k) * 0.17 * PI) * 0.232, 0.146 + lk * (sin(0.16 * PI + float(k) * 0.17 * PI) * 0.270) * (sin(0.16 * PI + float(k) * 0.17 * PI) * 0.270)), Vector3(cos(0.16 * PI + float(k + 1) * 0.17 * PI) * 0.232, sin(0.16 * PI + float(k + 1) * 0.17 * PI) * 0.232, 0.146 + lk * (sin(0.16 * PI + float(k + 1) * 0.17 * PI) * 0.270) * (sin(0.16 * PI + float(k + 1) * 0.17 * PI) * 0.270)), 0.011, RED, 0.011, 4)
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0

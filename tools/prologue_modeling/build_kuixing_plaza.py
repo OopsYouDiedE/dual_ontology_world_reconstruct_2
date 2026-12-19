@@ -274,6 +274,7 @@ class GodotMeshBuilder:
         segs: int = 6,
         mat_key: str | None = None,
         smooth: bool = True,
+        rot_y: float = 0.0,
     ) -> None:
         """Single-piece turned/lathed solid along Godot Y-up (no internal caps)."""
         m_idx = self._m_idx(mat_key)
@@ -281,7 +282,7 @@ class GodotMeshBuilder:
         for y_val, r_val in profile_yr:
             ring = []
             for i in range(segs):
-                a = 2.0 * math.pi * i / segs
+                a = rot_y + 2.0 * math.pi * i / segs
                 ring.append(self.bm.verts.new(g2b(cx + r_val * math.cos(a), y_val, cz + r_val * math.sin(a))))
             rings.append(ring)
         for r_i in range(len(rings) - 1):
@@ -982,7 +983,7 @@ def add_baluster_run(
     n_bal = max(1, int(round((length - 0.30) / 0.54)))
     for i in range(n_bal):
         t = (i + 0.5) / n_bal
-        mb.add_lathe_y(x0 + dx * t, z0 + dz * t, bal_profile, segs=6, mat_key="WhiteGranite", smooth=True)
+        mb.add_lathe_y(x0 + dx * t, z0 + dz * t, bal_profile, segs=6, mat_key="WhiteGranite", smooth=True, rot_y=(i % 3) * (math.pi / 9.0))
 
 
 def add_parapet_pier(mb: GodotMeshBuilder, cx: float, cz: float, top_y: float = 13.26) -> None:
@@ -1122,8 +1123,10 @@ def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
     for i in range(n_ribs + 1):
         rz = z0 + 0.12 + i * ((z1 - z0 - 0.24) / n_ribs)
         rib_mat = "TealCopper" if (i % 2 == 0) else "RoofTileGrey"
-        mb.add_bar((x0 + 0.02, y_eave + 0.08, rz), (xc, y_ridge + 0.01, rz), 0.052, rib_mat)
-        mb.add_bar((x1 - 0.02, y_eave + 0.08, rz), (xc, y_ridge + 0.01, rz), 0.052, rib_mat)
+        dy_r = 0.004 * (i % 4)
+        th_r = 0.052 if (i % 2 == 0) else 0.046
+        mb.add_bar((x0 + 0.02, y_eave + 0.08 + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
+        mb.add_bar((x1 - 0.02, y_eave + 0.08 + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
 
     # Carved ceramic ridge beam strictly peaking at Y = 9.50m
     mb.add_box(xc - 0.11, xc + 0.11, y_ridge - 0.02, 9.50, z0 - 0.04, z1 + 0.04, "RoofTileDark")

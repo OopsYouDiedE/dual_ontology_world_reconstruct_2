@@ -527,6 +527,7 @@ func _selected_node() -> Node:
 
 func _rebuild_card(n: Node) -> void:
 	for c in _card_box.get_children():
+		_card_box.remove_child(c)
 		c.queue_free()
 	var info := classify_node(n)
 	if info.is_empty():
@@ -587,7 +588,7 @@ func _build_hint_text(n: Node, spec: Dictionary) -> String:
 	var kind := str(spec.get("hint_kind", ""))
 	match kind:
 		"sector":
-			var sid := Facts.sanitize_id(str(n.fact_id()))
+			var sid := Facts.sanitize_id(str(n.fact_id())) if n.has_method(&"fact_id") else str(n.name)
 			var q = n.quantum() if n.has_method(&"quantum") else null
 			var q_info := ("生命周期: %s" % q.lifecycle_name()) if q != null else "未挂载 QuantumSubject 子节点（默认自由漂移）"
 			return "写出 Fact: variant_%s, collapsed_%s, anchored_%s · %s" % [sid, sid, sid, q_info]
@@ -605,7 +606,7 @@ func _build_hint_text(n: Node, spec: Dictionary) -> String:
 			var sec = n.sector() if n.has_method(&"sector") else null
 			return "绑定扇区: " + (sec.name if sec != null else "（未绑定 sector_path 且不在扇区变体内）")
 		"cut":
-			var cid := Facts.sanitize_id(str(n.fact_id()))
+			var cid := Facts.sanitize_id(str(n.fact_id())) if n.has_method(&"fact_id") else str(n.name)
 			return "读: anchored_%s · 写: phase_%s, winding_%s, tail_%s" % [cid, cid, cid, cid]
 		"port":
 			var dst = n.linked() if n.has_method(&"linked") else null
@@ -793,6 +794,8 @@ func _set_prop(node: Node, prop: String, val) -> void:
 	if old_val == val:
 		return
 	var ur := plugin.get_undo_redo()
+	if ur == null:
+		return
 	ur.create_action("修改规则属性 " + prop)
 	ur.add_do_property(node, prop, val)
 	ur.add_undo_property(node, prop, old_val)
@@ -818,6 +821,8 @@ func _add_rule_node(kind: String) -> void:
 	if parent == null or (is_spatial and not (parent is Node3D)):
 		parent = root
 	var ur := plugin.get_undo_redo()
+	if ur == null:
+		return
 	ur.create_action("添加规则节点 " + n.name)
 	ur.add_do_method(parent, &"add_child", n, true)
 	ur.add_do_property(n, &"owner", root)

@@ -661,8 +661,8 @@ func _make_fanlight() -> void:
 	var bz: Vector3 = Vector3.ZERO
 	_box(0.0, 0.017, 0.0, 1.0, 0.034, 0.98, CREAM)
 	_box(0.0, 0.059, 0.0, 0.97, 0.038, 0.78, WOOD)
-	_box(-0.455, 0.056, 0.0, 0.085, 0.088, 0.92, CREAM)
-	_box(0.455, 0.056, 0.0, 0.085, 0.088, 0.92, CREAM)
+	_box(-0.455, 0.068, 0.0, 0.085, 0.064, 0.92, CREAM)
+	_box(0.455, 0.068, 0.0, 0.085, 0.064, 0.92, CREAM)
 	_box(0.0, 0.93, 0.0, 0.095, 0.11, 0.96, CREAM)
 	_box(0.0, 0.97, 0.0, 0.12, 0.032, 1.0, CREAM)
 	_drum(0.078, 0.13, 0.056, 12, BRASS)
@@ -705,7 +705,7 @@ func _make_fanlight() -> void:
 		var segs: int = 28 if pi == 0 else (16 if pi == 1 else n_r)
 		var rb: float = 0.75 if pi == 0 else (0.252 if pi == 1 else 0.255 + span * float(pi - 1) / float(nr))
 		hw = 0.015 if pi == 0 else (0.013 if pi == 1 else 0.011)
-		dz = 0.21 if pi == 0 else 0.18
+		dz = 0.21 if pi == 0 else 0.18 - float(pi % 2) * 0.004
 		var ar: float = amp if pi >= 2 else 0.0
 		var col: Color = RED if pi == 0 else IRON
 		bz = Vector3(0.0, 0.0, -dz * 2.0)

@@ -76,14 +76,15 @@ def make_material(
 
 def create_materials() -> dict[str, bpy.types.Material]:
     """11 curated Ligne Claire gouache PBR materials (strictly <= 12)."""
+    m_clay = make_material("Mat_ClayRidge", "#2B3844", roughness=0.54, metallic=0.06)
     return {
         "cedar": make_material("Mat_DarkCedar", "#3F2517", roughness=0.78, metallic=0.0),
         "timber_warm": make_material("Mat_WarmTimber", "#6B442A", roughness=0.70, metallic=0.0),
         "plaster": make_material("Mat_LimePlaster", "#E2D8C6", roughness=0.90, metallic=0.0),
         "stone": make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0),
         "stone_dark": make_material("Mat_DarkStone", "#6B655D", roughness=0.90, metallic=0.0),
-        "clay_tile": make_material("Mat_ClayTile", "#33414D", roughness=0.60, metallic=0.05),
-        "clay_ridge": make_material("Mat_ClayRidge", "#24303B", roughness=0.48, metallic=0.08),
+        "clay_tile": m_clay,
+        "clay_ridge": m_clay,
         "lacquer": make_material("Mat_LacquerPlaque", "#1F130E", roughness=0.30, metallic=0.05),
         "brass": make_material("Mat_BrassGold", "#CBA45C", roughness=0.28, metallic=0.86),
         "vermilion": make_material("Mat_VermilionSilk", "#B54334", roughness=0.62, metallic=0.0),
@@ -377,7 +378,7 @@ def build_stilt_foundation(mb: GodotMeshBuilder) -> None:
             mb.add_box(xc - 0.065, xc + 0.065, ty - 0.09, ty + 0.09, Z_COLS[0] - 0.18, Z_COLS[-1] + 0.18, "cedar")
         # Along X (all 5 truss bents)
         for zc in Z_COLS:
-            mb.add_box(X_MID_W, X_FRONT + 0.18, ty - 0.09, ty + 0.09, zc - 0.065, zc + 0.065, "cedar")
+            mb.add_box(X_MID_W, X_FRONT + 0.18, ty - 0.086, ty + 0.086, zc - 0.065, zc + 0.065, "cedar")
 
     # Diagonal timber scissor braces (剪刀撑) on outer bays for earthquake/hillside bracing
     for z0, z1 in [(Z_COLS[0], Z_COLS[1]), (Z_COLS[-2], Z_COLS[-1])]:
@@ -426,7 +427,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
         # Side (-Z and +Z) gable wall lacing
         for zc in (Z_COLS[0], Z_COLS[-1]):
             x_end = X_FRONT + 0.06 if ly >= Y_F2 else X_SHOP_WALL + 0.06
-            mb.add_box(X_BACK - 0.06, x_end, ly - beam_h * 0.5, ly + beam_h * 0.5, zc - 0.07, zc + 0.07, "cedar")
+            mb.add_box(X_BACK - 0.06, x_end, ly - beam_h * 0.5 + 0.004, ly + beam_h * 0.5 - 0.004, zc - 0.07, zc + 0.07, "cedar")
         # Front (+X) wall lacing (above ground arcade)
         if ly >= Y_F2:
             mb.add_box(X_FRONT - 0.09, X_FRONT + 0.05, ly - beam_h * 0.5, ly + beam_h * 0.5, Z_COLS[0] - 0.06, Z_COLS[-1] + 0.06, "cedar")
@@ -449,7 +450,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
         mb.add_box(X_SHOP_WALL - 0.02, X_SHOP_WALL + 0.03, Y_F2 - 0.46, Y_F2 - 0.16, zb0 + 0.04, zb1 - 0.04, "warm_glow")
         for k in range(5):
             mz = zb0 + 0.06 + k * ((zb1 - zb0 - 0.12) / 4.0)
-            mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.07, Y_F2 - 0.46, Y_F2 - 0.16, mz - 0.018, mz + 0.018, "timber_warm")
+            mb.add_box(X_SHOP_WALL + 0.024, X_SHOP_WALL + 0.072, Y_F2 - 0.456, Y_F2 - 0.164, mz - 0.018, mz + 0.018, "timber_warm")
 
         if bay_i in (0, 3):
             # 6 removable vertical plank shutters (排门板) slotted in track with horizontal battens
@@ -467,9 +468,9 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Interior latticed shoji/paper screen mullions
             for k in range(4):
                 mz = zb0 + 0.15 + k * ((zb1 - zb0 - 0.30) / 3.0)
-                mb.add_box(X_SHOP_WALL - 0.05, X_SHOP_WALL + 0.01, Y_GROUND + 0.14, Y_F2 - 0.58, mz - 0.02, mz + 0.02, "cedar")
+                mb.add_box(X_SHOP_WALL - 0.054, X_SHOP_WALL + 0.006, Y_GROUND + 0.144, Y_F2 - 0.584, mz - 0.02, mz + 0.02, "cedar")
             for by in (0.95, 1.75):
-                mb.add_box(X_SHOP_WALL - 0.05, X_SHOP_WALL + 0.01, by - 0.02, by + 0.02, zb0, zb1, "cedar")
+                mb.add_box(X_SHOP_WALL - 0.046, X_SHOP_WALL + 0.014, by - 0.02, by + 0.02, zb0, zb1, "cedar")
             # Tea-house wooden counter bar in bay 1
             if bay_i == 1:
                 mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.52, Y_GROUND + 0.14, Y_GROUND + 1.02, zb0 + 0.08, zb1 - 0.08, "cedar")
@@ -506,8 +507,8 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Carved vertical balusters (6 per bay)
             for k in range(6):
                 bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
-                mb.add_bar((gal_x - 0.05, floor_y + 0.04, bz), (gal_x - 0.05, y_seat, bz), width=0.032, thick=0.032, mat_key="timber_warm")
-                mb.add_bar((gal_x - 0.04, y_seat, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.05, floor_y + 0.04, bz), (gal_x - 0.05, y_seat - 0.004, bz), width=0.032, thick=0.032, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.04, y_seat + 0.004, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
 
         # Return end railings on -Z and +Z gallery ends
         for z_end in (Z_COLS[0], Z_COLS[-1]):
@@ -590,10 +591,12 @@ def _build_curved_tile_slope(
         for seg in range(4):
             p0 = surf_pt(seg / 4.0, v)
             p1 = surf_pt((seg + 1) / 4.0, v)
+            dy = 0.025 + (0.004 if seg % 2 == 1 else 0.0)
+            w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0)
             mb.add_bar(
-                (p0[0], p0[1] + 0.025, p0[2]),
-                (p1[0], p1[1] + 0.025, p1[2]),
-                width=0.055, thick=0.048, mat_key="clay_ridge",
+                (p0[0], p0[1] + dy, p0[2]),
+                (p1[0], p1[1] + dy, p1[2]),
+                width=w_seg, thick=0.048, mat_key="clay_ridge",
             )
         # 滴水 (drip tile tooth) & round eave end-cap (瓦当) at eave edge (u=1.0)
         pe = surf_pt(1.0, v)
@@ -667,8 +670,8 @@ def build_instanced_details(
     # Outer frame + glowing #FFDA93 paper backing
     mb_ice.add_box(-0.04, 0.04, -w_hy, -w_hy + 0.065, -w_hz, w_hz, "cedar")
     mb_ice.add_box(-0.04, 0.04, w_hy - 0.065, w_hy, -w_hz, w_hz, "cedar")
-    mb_ice.add_box(-0.04, 0.04, -w_hy, w_hy, -w_hz, -w_hz + 0.065, "cedar")
-    mb_ice.add_box(-0.04, 0.04, -w_hy, w_hy, w_hz - 0.065, w_hz, "cedar")
+    mb_ice.add_box(-0.04, 0.04, -w_hy + 0.065, w_hy - 0.065, -w_hz, -w_hz + 0.065, "cedar")
+    mb_ice.add_box(-0.04, 0.04, -w_hy + 0.065, w_hy - 0.065, w_hz - 0.065, w_hz, "cedar")
     mb_ice.add_box(-0.03, 0.00, -w_hy + 0.05, w_hy - 0.05, -w_hz + 0.05, w_hz - 0.05, "warm_glow")
     # Authentic asymmetric 冰裂纹 polygonal ice-crackle mullion segments
     ice_edges = [
@@ -685,31 +688,32 @@ def build_instanced_details(
         ((-0.60, +0.34), (-0.28, +0.36)),
         ((+0.05, -0.30), (-0.12, -0.62)),
     ]
-    for (z0, y0), (z1, y1) in ice_edges:
-        mb_ice.add_bar((0.022, y0, z0), (0.022, y1, z1), width=0.024, thick=0.024, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
+    for seg_i, ((z0, y0), (z1, y1)) in enumerate(ice_edges):
+        xc = 0.019 if (seg_i % 2 == 0) else 0.026
+        mb_ice.add_bar((xc, y0, z0), (xc, y1, z1), width=0.024, thick=0.024, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
     mesh_ice = mb_ice.to_mesh_data()
 
     # B. Instanced 万字纹 (Wanzi / Key-Fret) Lattice Window (local 1.32m wide Z x 1.38m tall Y)
     mb_wz = GodotMeshBuilder("TimberInn_WindowWanzi_Mesh", mats)
     mb_wz.add_box(-0.04, 0.04, -w_hy, -w_hy + 0.065, -w_hz, w_hz, "cedar")
     mb_wz.add_box(-0.04, 0.04, w_hy - 0.065, w_hy, -w_hz, w_hz, "cedar")
-    mb_wz.add_box(-0.04, 0.04, -w_hy, w_hy, -w_hz, -w_hz + 0.065, "cedar")
-    mb_wz.add_box(-0.04, 0.04, -w_hy, w_hy, w_hz - 0.065, w_hz, "cedar")
+    mb_wz.add_box(-0.04, 0.04, -w_hy + 0.065, w_hy - 0.065, -w_hz, -w_hz + 0.065, "cedar")
+    mb_wz.add_box(-0.04, 0.04, -w_hy + 0.065, w_hy - 0.065, w_hz - 0.065, w_hz, "cedar")
     mb_wz.add_box(-0.03, 0.00, -w_hy + 0.05, w_hy - 0.05, -w_hz + 0.05, w_hz - 0.05, "warm_glow")
     # Center cross + 4 corner interlocking key-fret (万字纹) arms
-    mb_wz.add_box(0.01, 0.035, -w_hy + 0.06, w_hy - 0.06, -0.016, 0.016, "timber_warm")
-    mb_wz.add_box(0.01, 0.035, -0.016, 0.016, -w_hz + 0.06, w_hz - 0.06, "timber_warm")
+    mb_wz.add_box(0.010, 0.034, -w_hy + 0.06, w_hy - 0.06, -0.016, 0.016, "timber_warm")
+    mb_wz.add_box(0.014, 0.038, -0.016, 0.016, -w_hz + 0.06, w_hz - 0.06, "timber_warm")
     for sz in (-1.0, +1.0):
         for sy in (-1.0, +1.0):
             cz, cy = sz * 0.31, sy * 0.32
-            # Inner geometric key-fret box & hook bars
-            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy + 0.14, cz - 0.14, cz - 0.115, "timber_warm")
-            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy + 0.14, cz + 0.115, cz + 0.14, "timber_warm")
-            mb_wz.add_box(0.01, 0.035, cy - 0.14, cy - 0.115, cz - 0.14, cz + 0.14, "timber_warm")
-            mb_wz.add_box(0.01, 0.035, cy + 0.115, cy + 0.14, cz - 0.14, cz + 0.14, "timber_warm")
+            # Inner geometric key-fret box & hook bars (staggered X to avoid coplanar overlaps)
+            mb_wz.add_box(0.012, 0.036, cy - 0.14, cy + 0.14, cz - 0.14, cz - 0.115, "timber_warm")
+            mb_wz.add_box(0.012, 0.036, cy - 0.14, cy + 0.14, cz + 0.115, cz + 0.14, "timber_warm")
+            mb_wz.add_box(0.016, 0.040, cy - 0.14, cy - 0.115, cz - 0.14, cz + 0.14, "timber_warm")
+            mb_wz.add_box(0.016, 0.040, cy + 0.115, cy + 0.14, cz - 0.14, cz + 0.14, "timber_warm")
             # Connecting arm to outer frame
-            mb_wz.add_box(0.01, 0.035, cy - 0.015, cy + 0.015, cz + sz * 0.14, sz * (w_hz - 0.06), "timber_warm")
-            mb_wz.add_box(0.01, 0.035, cy + sy * 0.14, sy * (w_hy - 0.06), cz - 0.015, cz + 0.015, "timber_warm")
+            mb_wz.add_box(0.008, 0.032, cy - 0.015, cy + 0.015, cz + sz * 0.14, sz * (w_hz - 0.06), "timber_warm")
+            mb_wz.add_box(0.008, 0.032, cy + sy * 0.14, sy * (w_hy - 0.06), cz - 0.015, cz + 0.015, "timber_warm")
     mesh_wz = mb_wz.to_mesh_data()
 
     # Place alternating 冰裂纹 & 万字纹 windows across 2nd & 3rd floor front (+X) & rear (-X) bays

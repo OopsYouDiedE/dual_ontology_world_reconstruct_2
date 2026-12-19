@@ -616,9 +616,9 @@ func _make_carved_beam() -> void:
 	var brk: float = minf(0.08, bw * 0.42)
 	for s: int in range(2):
 		var sx: float = -1.0 if s == 0 else 1.0
-		_box(sx * 0.402, 0.785, 0.0, 0.018, 0.30, 0.86, IRON)
-		_box(sx * 0.480, 0.79, 0.0, 0.014, 0.24, 0.62, BRASS)
-		_box(sx * 0.445, 0.38, 0.0, 0.044, 0.42, 0.72, RED)
+		_box(sx * 0.402, 0.787, 0.0, 0.018, 0.296, 0.86, IRON)
+		_box(sx * 0.480, 0.792, 0.0, 0.014, 0.236, 0.62, BRASS)
+		_box(sx * 0.445, 0.382, 0.0, 0.044, 0.416, 0.72, RED)
 		_box(sx * 0.445, 0.115, 0.0, 0.078, 0.06, 0.74, WOOD)
 		_rod(Vector3(sx * 0.415, 0.36, 0.0), Vector3(sx * (0.415 - brk * 0.58), 0.58, 0.0), 0.014, WOOD, 0.011, 6)
 		_rod(Vector3(sx * (0.415 - brk * 0.58), 0.58, 0.0), Vector3(sx * (0.415 - brk), 0.67, 0.0), 0.011, tint, 0.009, 6)
@@ -653,9 +653,9 @@ func _make_carved_beam() -> void:
 			var fz: float = -0.34 if f == 0 else 0.34
 			_rod(Vector3(xm - bw * 0.34, 0.745, fz), Vector3(xm, 0.835, fz), 0.007, BRASS, -1.0, 5)
 			_rod(Vector3(xm, 0.835, fz), Vector3(xm + bw * 0.34, 0.745, fz), 0.007, BRASS, -1.0, 5)
-	_box(0.0, 0.785, 0.0, 0.036, 0.145, 0.73, BRASS)
-	_box(0.0, 0.785, 0.0, 0.025, 0.105, 0.77, JADE)
-	_box(0.0, 0.785, 0.0, 0.012, 0.050, 0.81, LIGHT)
+	_box(0.0, 0.785, 0.0, 0.036, 0.141, 0.73, BRASS)
+	_box(0.0, 0.785, 0.0, 0.025, 0.101, 0.77, JADE)
+	_box(0.0, 0.785, 0.0, 0.012, 0.046, 0.81, LIGHT)
 	for f: int in range(2):
 		var fz: float = -0.37 if f == 0 else 0.37
 		for p: int in range(2):

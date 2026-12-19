@@ -48,9 +48,21 @@ func _pigment(tint: Color) -> void:
 func _solid(mesh: PrimitiveMesh, p: Vector3, tint: Color, axis := Basis.IDENTITY) -> void:
 	var a := mesh.get_mesh_arrays()
 	_pigment(tint)
-	for i in a[Mesh.ARRAY_INDEX]:
-		st.set_normal(axis * a[Mesh.ARRAY_NORMAL][i])
-		st.add_vertex(p + axis * a[Mesh.ARRAY_VERTEX][i])
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	for k in range(0, idx.size(), 3):
+		var i0 := idx[k]
+		var i1 := idx[k + 1]
+		var i2 := idx[k + 2]
+		var v0 := p + axis * verts[i0]
+		var v1 := p + axis * verts[i1]
+		var v2 := p + axis * verts[i2]
+		if (v1 - v0).cross(v2 - v0).length_squared() < 1e-16:
+			continue
+		st.set_normal(axis * norms[i0]); st.add_vertex(v0)
+		st.set_normal(axis * norms[i1]); st.add_vertex(v1)
+		st.set_normal(axis * norms[i2]); st.add_vertex(v2)
 
 func _box(p: Vector3, size: Vector3, tint: Color) -> void:
 	var box := BoxMesh.new()

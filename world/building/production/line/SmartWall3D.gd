@@ -295,18 +295,6 @@ func detect_child_openings() -> Array[Dictionary]:
 
 func rebuild() -> void:
 	_rebuild_pending = false
-	var wall_vec := end_point - start_point
-	var length := wall_vec.length()
-	if length < 0.05:
-		return
-	var plan_dir := (to_plan(end_point) - to_plan(start_point)).normalized()
-	var ext_start := _end_extension(start_point, -plan_dir)
-	var ext_end := _end_extension(end_point, plan_dir)
-	_origin = start_point - wall_vec.normalized() * ext_start
-
-	var active_openings: Array[Dictionary] = openings.duplicate()
-	active_openings.append_array(detect_child_openings())
-
 	var visual_root := get_node_or_null("VisualRoot") as Node3D
 	if visual_root == null:
 		visual_root = Node3D.new()
@@ -328,6 +316,18 @@ func rebuild() -> void:
 	for c in collision_root.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
+
+	var wall_vec := end_point - start_point
+	var length := wall_vec.length()
+	if length < 0.05 or Vector2(wall_vec.x, wall_vec.z).length_squared() < 1e-6:
+		return
+	var plan_dir := (to_plan(end_point) - to_plan(start_point)).normalized()
+	var ext_start := _end_extension(start_point, -plan_dir)
+	var ext_end := _end_extension(end_point, plan_dir)
+	_origin = start_point - wall_vec.normalized() * ext_start
+
+	var active_openings: Array[Dictionary] = openings.duplicate()
+	active_openings.append_array(detect_child_openings())
 
 	var effective_height := cutaway_elevation if cutaway_enabled else wall_height
 	var dir := wall_vec.normalized()

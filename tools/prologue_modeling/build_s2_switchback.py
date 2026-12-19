@@ -186,14 +186,14 @@ def create_palette():
         "sandstone_tread": sandstone_mid,
         "sandstone_groove": sandstone_dark,
         "stone_plinth": sandstone_light,
-        "moss_damp": moss_damp,
+        "moss_damp": sandstone_dark,
         "drain_void": black_lacquer,
         "timber_dark": timber_dark,
         "timber_beam": timber_beam,
         "timber_rail": timber_dark,
         "roof_tile": roof_tile,
         "roof_ridge": roof_tile,
-        "black_lacquer": black_lacquer,
+        "black_lacquer": wrought_iron,
         "gold_leaf": gold_leaf,
         "wrought_iron": wrought_iron,
         "lantern_paper": lantern_paper,
@@ -731,10 +731,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dx = (x1 - x0) / n_ribs
         for i in range(n_ribs + 1):
             rx = x0 + i * dx
-            r0 = Vector((rx - 0.032, y_low + 0.030, z_low - 0.02))
-            r1 = Vector((rx - 0.032, y_high + 0.030, z_high))
-            r2 = Vector((rx - 0.032, y_high + 0.085, z_high))
-            r3 = Vector((rx - 0.032, y_low + 0.085, z_low - 0.02))
+            dy_r = 0.004 * (i % 4)
+            r0 = Vector((rx - 0.032, y_low + 0.030 + dy_r, z_low - 0.02))
+            r1 = Vector((rx - 0.032, y_high + 0.030 + dy_r, z_high))
+            r2 = Vector((rx - 0.032, y_high + 0.085 + dy_r, z_high))
+            r3 = Vector((rx - 0.032, y_low + 0.085 + dy_r, z_low - 0.02))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.064, 0.0, 0.0)), mat_idx=3)
         # High crest ridge cap & lower eaves fascia/drip-edge
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_high + 0.02, y_high + 0.16, z_high - 0.12, z_high + 0.06, mat_idx=4)
@@ -743,10 +744,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((x1 - x0) / 1.20)))
         for i in range(n_raf + 1):
             rx = x0 + i * ((x1 - x0) / n_raf)
+            dy_f = 0.004 * (i % 3)
             add_gbeam_between(
                 bm,
-                Vector((rx, y_low - 0.11, z_low + 0.05)),
-                Vector((rx, y_high - 0.11, z_high - 0.05)),
+                Vector((rx, y_low - 0.11 + dy_f, z_low + 0.05)),
+                Vector((rx, y_high - 0.11 + dy_f, z_high - 0.05)),
                 0.075, 0.10, mat_idx=0,
             )
 
@@ -769,10 +771,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dz = (z1 - z0) / n_ribs
         for i in range(n_ribs + 1):
             rz = z0 + i * dz
-            r0 = Vector((x_low - 0.02, y_low + 0.030, rz - 0.032))
-            r1 = Vector((x_high, y_high + 0.030, rz - 0.032))
-            r2 = Vector((x_high, y_high + 0.085, rz - 0.032))
-            r3 = Vector((x_low - 0.02, y_low + 0.085, rz - 0.032))
+            dy_r = 0.004 * (i % 4)
+            r0 = Vector((x_low - 0.02, y_low + 0.030 + dy_r, rz - 0.032))
+            r1 = Vector((x_high, y_high + 0.030 + dy_r, rz - 0.032))
+            r2 = Vector((x_high, y_high + 0.085 + dy_r, rz - 0.032))
+            r3 = Vector((x_low - 0.02, y_low + 0.085 + dy_r, rz - 0.032))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.0, 0.0, 0.064)), mat_idx=3)
         # High crest ridge & lower eaves fascia
         add_gbox(bm, x_high - 0.06, x_high + 0.12, y_high + 0.02, y_high + 0.16, z0 - 0.04, z1 + 0.04, mat_idx=4)
@@ -781,10 +784,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((z1 - z0) / 1.20)))
         for i in range(n_raf + 1):
             rz = z0 + i * ((z1 - z0) / n_raf)
+            dy_f = 0.004 * (i % 3)
             add_gbeam_between(
                 bm,
-                Vector((x_low + 0.05, y_low - 0.11, rz)),
-                Vector((x_high - 0.05, y_high - 0.11, rz)),
+                Vector((x_low + 0.05, y_low - 0.11 + dy_f, rz)),
+                Vector((x_high - 0.05, y_high - 0.11 + dy_f, rz)),
                 0.075, 0.10, mat_idx=0,
             )
 
@@ -1049,9 +1053,10 @@ def build_balustrades_and_benches(pal: dict):
         n_sp = max(5, int(round((x1 - x0) / 0.34)))
         for i in range(n_sp + 1):
             sx = x0 + 0.06 + (i / n_sp) * (x1 - x0 - 0.12)
+            dz_s = 0.004 * ((i % 3) - 1)
             # Lower curve segment (seat to mid) + upper curve segment (mid to top rail)
-            add_gbeam_between(bm, Vector((sx, seat_y, gz_edge - 0.02)), Vector((sx, mid_y, gz_edge - 0.11)), 0.028, 0.038, mat_idx=2)
-            add_gbeam_between(bm, Vector((sx, mid_y, gz_edge - 0.11)), Vector((sx, top_y, gz_edge - 0.17)), 0.028, 0.038, mat_idx=2)
+            add_gbeam_between(bm, Vector((sx, seat_y, gz_edge - 0.02 + dz_s)), Vector((sx, mid_y, gz_edge - 0.11 + dz_s)), 0.028, 0.038, mat_idx=2)
+            add_gbeam_between(bm, Vector((sx, mid_y, gz_edge - 0.11 + dz_s)), Vector((sx, top_y, gz_edge - 0.17 + dz_s)), 0.028, 0.038, mat_idx=2)
 
     def add_meirenkao_west(z0: float, z1: float, gx_edge: float, y_floor: float):
         """Meirenkao bench along West edge (gx_edge), facing East (+X)."""
@@ -1069,8 +1074,9 @@ def build_balustrades_and_benches(pal: dict):
         n_sp = max(5, int(round((z1 - z0) / 0.34)))
         for i in range(n_sp + 1):
             sz = z0 + 0.06 + (i / n_sp) * (z1 - z0 - 0.12)
-            add_gbeam_between(bm, Vector((gx_edge - 0.02, seat_y, sz)), Vector((gx_edge - 0.11, mid_y, sz)), 0.028, 0.038, mat_idx=2)
-            add_gbeam_between(bm, Vector((gx_edge - 0.11, mid_y, sz)), Vector((gx_edge - 0.17, top_y, sz)), 0.028, 0.038, mat_idx=2)
+            dx_s = 0.004 * ((i % 3) - 1)
+            add_gbeam_between(bm, Vector((gx_edge - 0.02 + dx_s, seat_y, sz)), Vector((gx_edge - 0.11 + dx_s, mid_y, sz)), 0.028, 0.038, mat_idx=2)
+            add_gbeam_between(bm, Vector((gx_edge - 0.11 + dx_s, mid_y, sz)), Vector((gx_edge - 0.17 + dx_s, top_y, sz)), 0.028, 0.038, mat_idx=2)
 
     # 1) Corner Landing Meirenkao (North edge, X in [-15.52, -12.48], Y = +0.60)
     add_meirenkao_north(-15.52, -12.48, z_n, CORNER_Y)

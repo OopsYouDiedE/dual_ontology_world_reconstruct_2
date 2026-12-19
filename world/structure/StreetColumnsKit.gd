@@ -466,10 +466,10 @@ func _make_bundled_pier() -> void:
 		for i: int in range(n):
 			var a: float = TAU * float(i) / float(n)
 			var hr: float = (0.205 if (i % 2 == 0 or n < 6) else 0.192) + sin(bt * PI) * curve * 0.13 - 0.024 * bt + (0.076 if (i % 2 == 0 or n < 6) else 0.056) * sf * (1.0 + sin(bt * PI) * curve * 0.35 - 0.10 * bt) * 0.96
-			_rod(Vector3(cos(a) * (hr - 0.004), 0.135 + 0.675 * bt, sin(a) * (hr - 0.004)), Vector3(cos(a) * (hr + 0.022), 0.135 + 0.675 * bt, sin(a) * (hr + 0.022)), 0.011, BRASS, -1.0, 4)
-	_box(0.0, 0.068, 0.0, 0.814, 0.032, 0.814, RED.darkened(0.08))
-	_box(0.0, 0.924, 0.0, 0.858, 0.022, 0.858, JADE)
-	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.409, 0.068, sin(float(c) * PI * 0.5) * 0.409, 0.34 if c % 2 == 1 else 0.018, 0.020, 0.018 if c % 2 == 1 else 0.34, JADE)
+			_rod(Vector3(cos(a) * (hr - 0.004), 0.137 + 0.675 * bt, sin(a) * (hr - 0.004)), Vector3(cos(a) * (hr + 0.022), 0.137 + 0.675 * bt, sin(a) * (hr + 0.022)), 0.011, BRASS, -1.0, 6)
+	_box(0.0, 0.070, 0.0, 0.818, 0.030, 0.818, RED.darkened(0.08))
+	_box(0.0, 0.926, 0.0, 0.862, 0.020, 0.862, JADE)
+	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.412, 0.070, sin(float(c) * PI * 0.5) * 0.412, 0.34 if c % 2 == 1 else 0.018, 0.018, 0.018 if c % 2 == 1 else 0.34, JADE)
 	_rod(Vector3(0.0, 0.144, 0.0), Vector3(0.0, 0.151, 0.0), 0.345, BRASS, 0.345, 10)
 	_rod(Vector3(0.0, 0.785, 0.0), Vector3(0.0, 0.793, 0.0), 0.330, BRASS, 0.330, 10)
 	for i: int in range(n):

@@ -48,7 +48,7 @@ func _process(_delta: float) -> void:
 	var active := root.get_camera_3d()
 	if not root.get_meta(&"stage_ink", true):
 		active = null
-	if active == _camera and (active == null or is_instance_valid(_edge)):
+	if active == (_camera if is_instance_valid(_camera) else null) and (active == null or is_instance_valid(_edge)):
 		return
 	# Reuse a single edge-pass quad across camera switches instead of leaking hidden children.
 	var prior_edge := _edge if is_instance_valid(_edge) else null

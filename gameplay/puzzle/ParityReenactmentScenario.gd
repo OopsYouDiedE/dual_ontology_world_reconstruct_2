@@ -79,7 +79,8 @@ func ensure_initialized() -> void:
 		controller = ControllerScript.new()
 		controller.name = "ReenactmentController"
 		add_child(controller)
-	controller.stage_changed.connect(_on_controller_stage_changed)
+	if not controller.stage_changed.is_connected(_on_controller_stage_changed):
+		controller.stage_changed.connect(_on_controller_stage_changed)
 
 	mutation_sequence = get_node_or_null("StructuralMutationSequence") as MutationSeqScript
 	if mutation_sequence == null:
@@ -430,7 +431,7 @@ func _recalculate_counterweight() -> Dictionary:
 	var total := get_total_counterweight_kg()
 	controller.set_fact("counterweight_mass_kg", total)
 	var in_range := is_counterweight_in_range()
-	if in_range:
+	if in_range and not is_solved:
 		relay_window_open = true
 		relay_window_elapsed_sec = 0.0
 		relay_window_timed_out = false

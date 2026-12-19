@@ -217,15 +217,15 @@ transform = Transform3D(0.1562834, 0, -0.8863269, 0, 0.9, 0, 0.8863269, 0, 0.156
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_03" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-0.9961947, 0, 0.08715564, 0, 1, 0, -0.08715564, 0, -0.9961947, 18.4, 8.2, -13.5)
+transform = Transform3D(-0.08715574, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715574, 18.4, 8.2, -13.5)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_04" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-1.0340481, 0, -0.18233062, 0, 1.05, 0, 0.18233062, 0, -1.0340481, 18.6, 9.8, -23)
+transform = Transform3D(0.09151353, 0, 1.046004, 0, 1.05, 0, -1.046004, 0, 0.09151353, 18.6, 9.8, -23)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_05" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-0.9466073, 0, 0.25364277, 0, 0.98, 0, -0.25364277, 0, -0.9466073, 18.5, 11.2, -33.5)
+transform = Transform3D(-0.08541263, 0, 0.9762708, 0, 0.98, 0, -0.9762708, 0, -0.08541263, 18.5, 11.2, -33.5)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_06" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
@@ -285,11 +285,11 @@ transform = Transform3D(0.8500147, 0, 0.22776076, 0, 0.88, 0, -0.22776076, 0, 0.
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_04" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(-0.9355673, 0, 0.16496588, 0, 0.95, 0, -0.16496588, 0, -0.9355673, 18.3, 10.4, -18)
+transform = Transform3D(0, 0, 0.95, 0, 0.95, 0, -0.95, 0, 0, 18.3, 10.4, -18)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_05" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(-0.91649914, 0, -0.08018335, 0, 0.92, 0, 0.08018335, 0, -0.91649914, 18.4, 13, -37)
+transform = Transform3D(0.08018328, 0, 0.9164991, 0, 0.92, 0, -0.9164991, 0, 0.08018328, 18.4, 13, -37)
 part = "HuanggeTree_WallSapling"
 
 [node name="StoneBollard_Chain" type="Node3D" parent="."]

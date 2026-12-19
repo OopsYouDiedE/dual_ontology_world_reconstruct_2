@@ -55,6 +55,11 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 	_ray.collision_mask = 5
 
 
+func _exit_tree() -> void:
+	if is_instance_valid(inventory) and inventory.inventory_changed.is_connected(_clear_slot_selection):
+		inventory.inventory_changed.disconnect(_clear_slot_selection)
+
+
 func _physics_process(_delta: float) -> void:
 	visible = false
 	deployment = {}
@@ -68,8 +73,13 @@ func _physics_process(_delta: float) -> void:
 		_clear_slot_selection()
 		valid = false
 		return
+	if not is_instance_valid(inventory):
+		return
 	var hand: StringName = inventory.active_hand_id()
-	var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
+	var hand_container: Variant = inventory.get_storage_container(hand)
+	if hand_container == null:
+		return
+	var slot: Dictionary = hand_container.get_placement_in_slot(0)
 	if not slot.is_empty():
 		var prop := player.held_two_handed
 		if is_instance_valid(prop) and prop.has_method("plan_deployment"):
@@ -105,8 +115,13 @@ func _dimensions(item: Dictionary) -> Vector3:
 
 
 func resolve_drop(item: Dictionary) -> Variant:
+	if not is_instance_valid(player):
+		return null
+	var world := player.get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return null
 	var size := _dimensions(item)
-	var space := player.get_world_3d().direct_space_state
+	var space := world.direct_space_state
 	var ignore: Array[RID] = [player.get_rid()]
 	if player.held_two_handed is CollisionObject3D:
 		ignore.append(player.held_two_handed.get_rid())

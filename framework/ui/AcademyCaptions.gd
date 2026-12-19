@@ -160,6 +160,8 @@ static func _cjk_break(text:String)->String:
 ## Wrap width: at most LINE_CJK Chinese characters (or LINE_EN Latin ones) per caption line, and
 ## a two-line page is split evenly so no line is left holding a single character.
 func _fit(line:Label)->void:
+	if typeface == null or not is_instance_valid(line):
+		return
 	var text_width:=0.
 	for part in line.text.split("\n"):text_width=maxf(text_width,typeface.get_string_size(part,HORIZONTAL_ALIGNMENT_LEFT,-1,FONT_SIZE).x)
 	var cap:=typeface.get_string_size("永".repeat(LINE_CJK),HORIZONTAL_ALIGNMENT_LEFT,-1,FONT_SIZE).x if _cjk_text(line.text) else typeface.get_string_size("n".repeat(LINE_EN),HORIZONTAL_ALIGNMENT_LEFT,-1,FONT_SIZE).x
@@ -174,7 +176,10 @@ func _resize_lines()->void:
 func remove_speaker(speaker:String)->void:
 	if not entries.has(speaker):return
 	var line:Label=entries[speaker].label
-	remove_child(line);line.queue_free();entries.erase(speaker)
+	if is_instance_valid(line):
+		remove_child(line)
+		line.queue_free()
+	entries.erase(speaker)
 
 func clear()->void:
 	for speaker in entries.keys():remove_speaker(speaker)
@@ -188,5 +193,5 @@ func advance(dt:float)->void:
 				entry.page=int(entry.page)+1
 				_show_page(entry)
 			else:remove_speaker(speaker)
-		elif int(entry.page)+1>=(entry.pages as PackedStringArray).size():
+		elif int(entry.page)+1>=(entry.pages as PackedStringArray).size() and is_instance_valid(entry.label):
 			entry.label.modulate.a=clampf(entry.remaining/.32,0.,1.)

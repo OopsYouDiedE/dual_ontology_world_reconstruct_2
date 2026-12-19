@@ -723,13 +723,14 @@ func _draw_detroit() -> void:
 				var end_pt := elbow + Vector2(dir_x * box_w, 0.0)
 				draw_polyline(PackedVector2Array([p, elbow, end_pt]), COL_BRASS_HI, 1.8, true)
 
-				var bx := elbow.x if dir_x > 0.0 else end_pt.x
-				var box_rect := Rect2(bx, elbow.y - 50.0, box_w, 48.0)
+				var bx := clampf(elbow.x if dir_x > 0.0 else end_pt.x, 8.0, maxf(8.0, size.x - box_w - 8.0))
+				var by := clampf(elbow.y - 50.0, 8.0, maxf(8.0, size.y - 56.0))
+				var box_rect := Rect2(bx, by, box_w, 48.0)
 				_begin_capsule_transform(box_rect)
 				draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 7), box_rect)
-				draw_string(_font, Vector2(bx + 10.0, elbow.y - 31.0), part_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, COL_INK)
+				draw_string(_font, Vector2(bx + 10.0, by + 19.0), part_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, COL_INK)
 
-				var krect := Rect2(bx + 10.0, elbow.y - 23.0, 20.0, 18.0)
+				var krect := Rect2(bx + 10.0, by + 27.0, 20.0, 18.0)
 				draw_rect(krect, Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.24), true)
 				draw_rect(krect, COL_BRASS_HI, false, 1.2)
 				draw_string(_font, Vector2(krect.position.x + 6.0, krect.position.y + 13.5), OS.get_keycode_string(Tuning.key_interact), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_BRASS_HI)

@@ -10,15 +10,20 @@ const RULE_LAMP_VERIFICATION := "I-03"
 
 
 static func _sanitize_token(raw: String) -> String:
-	var out := ""
-	for ch in raw.strip_edges().to_lower():
-		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_":
-			out += ch
-		else:
-			out += "_"
-	while out.contains("__"):
-		out = out.replace("__", "_")
-	return out.strip_edges().trim_prefix("_").trim_suffix("_")
+	var src := raw.strip_edges().to_lower()
+	var parts := PackedStringArray()
+	var prev_us := true
+	for i in range(src.length()):
+		var ch := src.unicode_at(i)
+		var is_ok := (ch >= 97 and ch <= 122) or (ch >= 48 and ch <= 57)
+		if is_ok:
+			parts.append(String.chr(ch))
+			prev_us = false
+		elif not prev_us:
+			parts.append("_")
+			prev_us = true
+	var out := "".join(parts).trim_suffix("_")
+	return out if not out.is_empty() else "h%x" % src.hash()
 
 
 static func _make_clue_record(

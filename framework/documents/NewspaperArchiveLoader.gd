@@ -12,6 +12,48 @@ const ARCHIVE_DIR := "res://artifacts/press"
 const CATALOG_FILE := "res://artifacts/press/issues.catalog"
 
 static var _canonical_press_cache: Dictionary = {}
+static var _catalog_cache: Dictionary = {} # catalog_path -> {"mtime": int, "rows": Array[Dictionary]}
+
+
+static func clear_catalog_cache() -> void:
+	_catalog_cache.clear()
+
+
+static func _get_catalog_rows(catalog_path: String) -> Array[Dictionary]:
+	if not FileAccess.file_exists(catalog_path):
+		_catalog_cache.erase(catalog_path)
+		return []
+	var mtime := int(FileAccess.get_modified_time(catalog_path))
+	if _catalog_cache.has(catalog_path):
+		var cached: Dictionary = _catalog_cache[catalog_path]
+		if int(cached.get("mtime", -1)) == mtime:
+			return cached["rows"] as Array[Dictionary]
+	var rows: Array[Dictionary] = []
+	var f := FileAccess.open(catalog_path, FileAccess.READ)
+	if f != null:
+		var catalog_text := f.get_as_text()
+		f.close()
+		var parser := JSON.new()
+		var parsed: Variant = parser.data if parser.parse(catalog_text) == OK else null
+		if parsed is Array:
+			for row in parsed as Array:
+				if not (row is Array) or (row as Array).size() < 3:
+					continue
+				var rid := str(row[0])
+				var rpress := _extract_press_prefix(rid)
+				if not is_valid_press_code(rpress):
+					continue
+				var rtitle := str(row[1])
+				var rhead := str(row[2])
+				rows.append({
+					"issue_id": rid,
+					"press_code": rpress,
+					"title": rtitle,
+					"headline": rhead,
+					"haystack": ("%s %s %s" % [rid, rtitle, rhead]).to_lower(),
+				})
+	_catalog_cache[catalog_path] = {"mtime": mtime, "rows": rows}
+	return rows
 
 
 static func _ensure_press_cache() -> void:
@@ -97,7 +139,7 @@ static func list_all_issue_ids(archive_dir: String = ARCHIVE_DIR) -> PackedStrin
 static func has_issue(issue_id: String, archive_dir: String = ARCHIVE_DIR) -> bool:
 	if issue_id.is_empty():
 		return false
-	if issue_id in list_builtin_issue_ids():
+	if _NewspaperCatalog.is_builtin_issue(issue_id):
 		return true
 	if not _is_safe_archive_id(issue_id):
 		return false
@@ -110,7 +152,7 @@ static func has_issue(issue_id: String, archive_dir: String = ARCHIVE_DIR) -> bo
 static func load_issue(issue_id: String, archive_dir: String = ARCHIVE_DIR) -> _IssueData:
 	if issue_id.is_empty():
 		return null
-	if issue_id in list_builtin_issue_ids():
+	if _NewspaperCatalog.is_builtin_issue(issue_id):
 		var builtin := _NewspaperCatalog.get_issue(issue_id)
 		if builtin == null or not builtin.validate():
 			return null
@@ -192,32 +234,15 @@ static func search_catalog(query: String, limit: int = 50, archive_dir: String =
 			if results.size() >= max_items:
 				return results
 	var catalog_path := archive_dir.path_join("issues.catalog")
-	if FileAccess.file_exists(catalog_path):
-		var f := FileAccess.open(catalog_path, FileAccess.READ)
-		if f != null:
-			var catalog_text := f.get_as_text()
-			f.close()
-			var parser := JSON.new()
-			var parsed: Variant = parser.data if parser.parse(catalog_text) == OK else null
-			if parsed is Array:
-				for row in parsed as Array:
-					if not (row is Array) or (row as Array).size() < 3:
-						continue
-					var rid := str(row[0])
-					var rtitle := str(row[1])
-					var rhead := str(row[2])
-					var rpress := _extract_press_prefix(rid)
-					if not is_valid_press_code(rpress):
-						continue
-					var haystack := ("%s %s %s" % [rid, rtitle, rhead]).to_lower()
-					if needle.is_empty() or haystack.contains(needle):
-						results.append({
-							"issue_id": rid,
-							"press_code": rpress,
-							"title": rtitle,
-							"headline": rhead,
-							"source": &"archive",
-						})
-						if results.size() >= max_items:
-							return results
+	for row in _get_catalog_rows(catalog_path):
+		if needle.is_empty() or (row["haystack"] as String).contains(needle):
+			results.append({
+				"issue_id": row["issue_id"],
+				"press_code": row["press_code"],
+				"title": row["title"],
+				"headline": row["headline"],
+				"source": &"archive",
+			})
+			if results.size() >= max_items:
+				return results
 	return results

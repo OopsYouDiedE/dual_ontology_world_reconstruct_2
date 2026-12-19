@@ -109,14 +109,20 @@ static func write_save(path: String, payload_dict: Dictionary) -> Error:
 			if FileAccess.file_exists(bak_path):
 				var rm_bak_err := DirAccess.remove_absolute(bak_path)
 				if rm_bak_err != OK:
+					if FileAccess.file_exists(tmp_path):
+						DirAccess.remove_absolute(tmp_path)
 					return rm_bak_err
 			var bak_err := DirAccess.rename_absolute(abs_path, bak_path)
 			if bak_err != OK:
+				if FileAccess.file_exists(tmp_path):
+					DirAccess.remove_absolute(tmp_path)
 				return bak_err
 			rotated_to_bak = true
 		else:
 			var rm_cur_err := DirAccess.remove_absolute(abs_path)
 			if rm_cur_err != OK:
+				if FileAccess.file_exists(tmp_path):
+					DirAccess.remove_absolute(tmp_path)
 				return rm_cur_err
 
 	var commit_err := DirAccess.rename_absolute(tmp_path, abs_path)

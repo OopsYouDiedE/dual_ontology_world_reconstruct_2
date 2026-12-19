@@ -27,9 +27,15 @@ const _ORDERED_IDS: PackedStringArray = [
 	ISSUE_DELAYED_GAZETTE_094,
 ]
 
+static var _builtin_cache: Dictionary = {}
+
 
 static func list_issue_ids() -> PackedStringArray:
 	return _ORDERED_IDS.duplicate()
+
+
+static func is_builtin_issue(issue_id: String) -> bool:
+	return issue_id in _ORDERED_IDS
 
 
 static func has_issue(issue_id: String) -> bool:
@@ -37,21 +43,26 @@ static func has_issue(issue_id: String) -> bool:
 
 
 static func get_issue(issue_id: String) -> _IssueData:
+	if _builtin_cache.has(issue_id):
+		return _builtin_cache[issue_id] as _IssueData
+	var built: _IssueData = null
 	match issue_id:
 		ISSUE_METRO_047:
-			return _IssueData.from_dict(_build_metro_gazette_047())
+			built = _IssueData.from_dict(_build_metro_gazette_047())
 		ISSUE_ACADEMY_012:
-			return _IssueData.from_dict(_build_academy_chronicle_012())
+			built = _IssueData.from_dict(_build_academy_chronicle_012())
 		ISSUE_IMPERIAL_TIMES_4812:
-			return _IssueData.from_dict(_build_imperial_times_4812())
+			built = _IssueData.from_dict(_build_imperial_times_4812())
 		ISSUE_JIANGHAI_CHRONICLE_2891:
-			return _IssueData.from_dict(_build_jianghai_chronicle_2891())
+			built = _IssueData.from_dict(_build_jianghai_chronicle_2891())
 		ISSUE_LINGNAN_GUARDIAN_4219:
-			return _IssueData.from_dict(_build_lingnan_guardian_4219())
+			built = _IssueData.from_dict(_build_lingnan_guardian_4219())
 		ISSUE_DELAYED_GAZETTE_094:
-			return _IssueData.from_dict(_build_delayed_gazette_094())
+			built = _IssueData.from_dict(_build_delayed_gazette_094())
 		_:
 			return _get_selection(issue_id)
+	_builtin_cache[issue_id] = built
+	return built
 
 
 # Optional local proofs stay out of the playable list and world distribution.

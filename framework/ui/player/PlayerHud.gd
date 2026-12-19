@@ -151,7 +151,7 @@ func _hint(text: String) -> void:
 	_layout()
 
 func _sync_cart(grid: Node, exploring: bool) -> void:
-	_cart_panel.visible = exploring and grid.visible and grid.on_cart and grid.cart_cell >= 0 and not panel.visible
+	_cart_panel.visible = exploring and is_instance_valid(grid) and grid.visible and grid.on_cart and grid.cart_cell >= 0 and not panel.visible
 	if not _cart_panel.visible:
 		return
 	_cart_panel.position = Vector2(Palette.margin, _guide.position.y + _guide.size.y + 10)
@@ -163,7 +163,8 @@ func _sync_cart(grid: Node, exploring: bool) -> void:
 
 
 func _sync_jet_timer() -> void:
-	_jet_panel.visible = _player.water_release_ready() and not _level._has_active_modal()
+	var has_modal: bool = is_instance_valid(_level) and _level._has_active_modal()
+	_jet_panel.visible = _player.water_release_ready() and not has_modal and is_instance_valid(_player.water_volume)
 	if not _jet_panel.visible:
 		return
 	var fraction: float = _player.water_volume.remaining_fraction()
@@ -182,7 +183,7 @@ func _process(dt: float) -> void:
 	if _elapsed > 0.0:
 		return
 	_elapsed = 0.05
-	var modal: bool = _level._has_active_modal()
+	var modal: bool = is_instance_valid(_level) and _level._has_active_modal()
 	var exploring := _player.state == ShoulderPlayer3D.EXPLORE and not modal
 	_sync_cart(_placement, exploring)
 	_actions.visible = exploring
@@ -197,12 +198,12 @@ func _process(dt: float) -> void:
 	var mode_text := "鼠标转向    Esc / `  释放" if locked else "单击画面或 F1  锁定"
 	if panel.visible:
 		mode_text = "F3  关闭详情"
-	elif not locked and not _level._modal_guard().can_capture_mouse():
+	elif not locked and is_instance_valid(_level) and _level._modal_guard() != null and not _level._modal_guard().can_capture_mouse():
 		mode_text = "右键拖动视角"
 	if size.x < 600:
 		mode_text = "Esc / `  释放" if locked else "自由鼠标"
-	var title := str(_info[0])
-	var hint := str(_info[1])
+	var title := str(_info[0]) if _info.size() >= 1 else ""
+	var hint := str(_info[1]) if _info.size() >= 2 else ""
 	var action: StringName = _placement.inventory.active_hand_action() if is_instance_valid(_placement) else &""
 	var drop_key := Tuning.place_label if action == &"place" else OS.get_keycode_string(Tuning.key_drop)
 	var swap_key := OS.get_keycode_string(Tuning.key_swap)

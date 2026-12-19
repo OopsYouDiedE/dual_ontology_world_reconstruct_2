@@ -154,6 +154,7 @@ var _collision_shape: CollisionShape3D = null
 var _interactable: Node = null
 var _ride_ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 var _ride_ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
+var _self_exclude: Array[RID] = []
 var _throw_exception_gen: int = 0
 var _active_throw_exception_rid: RID = RID()
 var _thrower_node: Node = null
@@ -578,7 +579,9 @@ func is_grounded_for_ride() -> bool:
 	_ride_ray_query.from = global_position
 	_ride_ray_query.to = global_position + Vector3.DOWN * (r + 0.08)
 	_ride_ray_query.collision_mask = DEFAULT_COLLISION_MASK
-	_ride_ray_query.exclude = [get_rid()]
+	if _self_exclude.is_empty():
+		_self_exclude.append(get_rid())
+	_ride_ray_query.exclude = _self_exclude
 	return world.direct_space_state.intersect_ray_into(_ride_ray_query, _ride_ray_result)
 
 
@@ -891,10 +894,12 @@ func apply_throw_impulse(
 			PhysicsServer3D.body_add_collision_exception(my_rid, thrower_rid)
 			_active_throw_exception_rid = thrower_rid
 			var gen := _throw_exception_gen
+			var thrower_ref := _thrower_node
 			var clear_timer := get_tree().create_timer(0.15)
 			clear_timer.timeout.connect(func() -> void:
 				if is_instance_valid(self) and _throw_exception_gen == gen and my_rid.is_valid() and thrower_rid.is_valid():
-					PhysicsServer3D.body_remove_collision_exception(my_rid, thrower_rid)
+					if thrower_ref == null or is_instance_valid(thrower_ref):
+						PhysicsServer3D.body_remove_collision_exception(my_rid, thrower_rid)
 					if _active_throw_exception_rid == thrower_rid:
 						_active_throw_exception_rid = RID()
 			)

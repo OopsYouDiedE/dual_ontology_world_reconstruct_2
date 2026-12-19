@@ -86,12 +86,12 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"ui_cancel"):
 		return
 	_prune_invalid_modals()
+	var vp := get_viewport()
 	# Outside UI the secondary button belongs to gameplay (aim / free look).
-	if event is InputEventMouseButton and _modal_stack.is_empty() and not get_viewport().gui_is_dragging():
+	if event is InputEventMouseButton and _modal_stack.is_empty() and (vp == null or not vp.gui_is_dragging()):
 		return
 	var was_locked := Input.mouse_mode != Input.MOUSE_MODE_VISIBLE
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var vp := get_viewport()
 	if vp != null and vp.gui_is_dragging():
 		vp.gui_cancel_drag()
 		vp.set_input_as_handled()
@@ -240,9 +240,7 @@ func _prune_invalid_modals() -> void:
 			# Entries without a close_cb cannot be closed via callback; prune unless backed by a live in-tree owner or explicitly esc_closable.
 			if entry_owner != null:
 				is_zombie = (not is_instance_valid(entry_owner)) or (entry_owner is Node and not (entry_owner as Node).is_inside_tree())
-			elif not bool(opts.get("esc_closable", true)):
-				is_zombie = true
-			else:
+			elif not bool(opts.get("esc_closable", false)):
 				is_zombie = true
 		elif not cb.is_valid():
 			is_zombie = true

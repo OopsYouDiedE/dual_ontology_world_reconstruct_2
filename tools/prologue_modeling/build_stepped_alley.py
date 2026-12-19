@@ -497,7 +497,7 @@ def build_bluestone_steps_and_gutters(pal: dict):
             lip_a = gx_in + side * 0.028
             lip_b = gx_out - side * 0.028
             add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
-            add_sloped_slab_g(bm, min(lip_b, gx_out), max(lip_b, gx_out), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
+            add_sloped_slab_g(bm, min(lip_b, gx_out - side * 0.004), max(lip_b, gx_out - side * 0.004), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
 
             # Low stepped retaining curb (石坎) outside gutter (height +0.24m);
             # open cleanly on West side for Z < WEST_EXIT_Z_START (S1->S2 west exit)
@@ -505,9 +505,9 @@ def build_bluestone_steps_and_gutters(pal: dict):
                 if z0 > WEST_EXIT_Z_START:
                     t_cut = (WEST_EXIT_Z_START - z0) / (z1 - z0)
                     y_cut = y0 + t_cut * (y1 - y0)
-                    add_sloped_slab_g(bm, min(gx_out, cx_out), max(gx_out, cx_out), z0, WEST_EXIT_Z_START, y0 + 0.24, y_cut + 0.24, 0.34, mat_idx=2)
+                    add_sloped_slab_g(bm, min(gx_out, cx_out + side * 0.005), max(gx_out, cx_out + side * 0.005), z0, WEST_EXIT_Z_START, y0 + 0.24, y_cut + 0.24, 0.34, mat_idx=2)
             else:
-                add_sloped_slab_g(bm, min(gx_out, cx_out), max(gx_out, cx_out), z0, z1, y0 + 0.24, y1 + 0.24, 0.34, mat_idx=2)
+                add_sloped_slab_g(bm, min(gx_out, cx_out + side * 0.005), max(gx_out, cx_out + side * 0.005), z0, z1, y0 + 0.24, y1 + 0.24, 0.34, mat_idx=2)
 
             # Slotted cast-iron drainage grates every 0.32m along gutter
             seg_len = abs(z1 - z0)
@@ -526,7 +526,7 @@ def build_bluestone_steps_and_gutters(pal: dict):
                 )
 
     # Flush bluestone threshold apron for S1->S2 west exit (Z in [-26.0, -23.0], Y = 3.00m)
-    add_box_g(bm, -WALL_OUTER_X, -GUTTER_OUTER_X, -0.55, 2.94, WEST_EXIT_Z_START, Z_END, mat_idx=2)
+    add_box_g(bm, -WALL_OUTER_X + 0.004, -GUTTER_OUTER_X - 0.004, -0.555, 2.94, WEST_EXIT_Z_START, Z_END + 0.004, mat_idx=2)
     for r in range(5):
         rz0 = WEST_EXIT_Z_START - r * 0.60
         rz1 = rz0 - 0.60

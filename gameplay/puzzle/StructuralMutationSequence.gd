@@ -133,7 +133,7 @@ func capture_initial_state() -> Dictionary:
 		var light := entry.get("light") as Light3D
 		if is_instance_valid(light):
 			_capture_node_state(light)
-	if _external_bridge != null and _external_bridge.has_method(&"capture"):
+	if is_instance_valid(_external_bridge) and _external_bridge.has_method(&"capture"):
 		_external_bridge.call(&"capture")
 	_captured = true
 	return {
@@ -242,7 +242,7 @@ func apply_sequence(immediate: bool = false) -> Dictionary:
 			applied_step_ids.append(sid)
 			mutation_step_applied.emit(sid, snap_now)
 
-	if _external_bridge != null and not _external_mutations.is_empty():
+	if is_instance_valid(_external_bridge) and not _external_mutations.is_empty():
 		if _external_bridge.has_method(&"apply_mutations"):
 			_external_bridge.call(&"apply_mutations", _external_mutations)
 		elif _external_bridge.has_method(&"execute"):
@@ -288,7 +288,7 @@ func rollback_sequence(immediate: bool = true) -> Dictionary:
 			board.callv(rb_method, entry.get("rollback_args", []))
 			restored_count += 1
 
-	if _external_bridge != null and _external_bridge.has_method(&"restore"):
+	if is_instance_valid(_external_bridge) and _external_bridge.has_method(&"restore"):
 		_external_bridge.call(&"restore")
 		restored_count += 1
 
@@ -382,6 +382,10 @@ func _find_colliders(root: Node) -> Array[CollisionShape3D]:
 		for child in cur.get_children():
 			stack.append(child)
 	return result
+
+
+func _exit_tree() -> void:
+	_kill_tweens()
 
 
 func _kill_tweens() -> void:

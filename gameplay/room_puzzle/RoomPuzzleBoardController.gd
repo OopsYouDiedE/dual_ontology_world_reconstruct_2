@@ -280,6 +280,8 @@ class RuntimeBoardCanvas extends Control:
 
 
 func setup(target_board: RoomPuzzleBoard, target_ui_layer: CanvasLayer = null, target_player: Node = null) -> void:
+	if is_instance_valid(board) and board != target_board and board.board_state_changed.is_connected(_on_board_evaluated):
+		board.board_state_changed.disconnect(_on_board_evaluated)
 	board = target_board
 	ui_layer = target_ui_layer
 	player = target_player
@@ -413,6 +415,11 @@ func remove_piece_runtime(pid: String) -> bool:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(board) and board.board_state_changed.is_connected(_on_board_evaluated):
+		board.board_state_changed.disconnect(_on_board_evaluated)
+	if board_mode_active and is_instance_valid(player) and "controls" in player:
+		player.set("controls", true)
+	board_mode_active = false
 	if _modal_guard_pushed and get_tree() != null:
 		var guard := get_tree().root.get_node_or_null("WindowFocusMouseGuard")
 		if is_instance_valid(guard) and guard.has_method("pop_modal"):
@@ -428,12 +435,14 @@ func _input(event: InputEvent) -> void:
 		var k := kev.physical_keycode if kev.physical_keycode != KEY_NONE else kev.keycode
 		if event.is_action_pressed(&"ui_cancel"):
 			set_board_mode(false)
-			get_viewport().set_input_as_handled()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
 		elif k == KEY_R and _held_piece_id != "":
 			_held_rot = (_held_rot + 90) % 360
 			_update_hover_preview(_board_canvas.hover_cell if is_instance_valid(_board_canvas) else Vector2i(-1, -1))
 			_refresh_board_modal()
-			get_viewport().set_input_as_handled()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
 
 
 func _on_board_evaluated(ev: Dictionary) -> void:

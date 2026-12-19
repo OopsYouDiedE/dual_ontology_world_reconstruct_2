@@ -153,6 +153,7 @@ func _ensure_toast_slot() -> void:
 	_toast_label = Label.new()
 	_toast_label.name = "SystemToastLabel"
 	_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_label.add_theme_font_override("font", font)
 	_toast_label.add_theme_font_size_override("font_size", 16)
@@ -384,6 +385,14 @@ func _ensure_vo_player() -> AudioStreamPlayer:
 		add_child(_vo_player)
 		_vo_player.finished.connect(_on_vo_player_finished)
 	return _vo_player
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_vo_fade_tween):
+		_vo_fade_tween.kill()
+		_vo_fade_tween = null
+	if is_instance_valid(_vo_player) and _vo_player.finished.is_connected(_on_vo_player_finished):
+		_vo_player.finished.disconnect(_on_vo_player_finished)
 
 
 func _on_vo_player_finished() -> void:

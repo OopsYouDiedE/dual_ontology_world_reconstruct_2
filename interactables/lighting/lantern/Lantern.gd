@@ -626,10 +626,12 @@ func force_rescan() -> void:
 			if target == self or is_ancestor_of(target):
 				continue
 			if target.has_method("sample_incident_light"):
-				var ignore := _own_rids.duplicate()
+				_scratch_exclude_rids.clear()
+				for own_rid in _own_rids:
+					_scratch_exclude_rids.append(own_rid)
 				if _carrier_rid.is_valid():
-					ignore.append(_carrier_rid)
-				var value: float = target.sample_incident_light(self, origin, effective_radius, ignore)
+					_scratch_exclude_rids.append(_carrier_rid)
+				var value: float = target.sample_incident_light(self, origin, effective_radius, _scratch_exclude_rids)
 				if value > 0.0:
 					_scratch_new_lit[target] = value
 				continue

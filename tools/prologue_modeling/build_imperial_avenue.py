@@ -590,11 +590,11 @@ def build_terrace_balustrades(col, mats):
         # End piers
         for py in (SIDEWALK_OUTER_Y + 0.22, PAVILION_NORTH_Y - 0.22):
             mb.add_box(bx - 0.24, bx + 0.24, py - 0.24, py + 0.24, CURB_H, CURB_H + 1.12, "curb", bevel=0.02)
-            mb.add_box(bx - 0.28, bx + 0.28, py - 0.28, py + 0.28, CURB_H + 1.12, CURB_H + 1.24, "curb", bevel=0.02)
+            mb.add_box(bx - 0.28, bx + 0.28, py - 0.28, py + 0.28, CURB_H + 1.116, CURB_H + 1.24, "curb", bevel=0.02)
         # Turned stone balusters
         y_cur = SIDEWALK_OUTER_Y + 0.72
         while y_cur < PAVILION_NORTH_Y - 0.65:
-            mb.add_box(bx - 0.075, bx + 0.075, y_cur - 0.075, y_cur + 0.075, CURB_H + 0.20, CURB_H + 0.86, "curb")
+            mb.add_box(bx - 0.075, bx + 0.075, y_cur - 0.075, y_cur + 0.075, CURB_H + 0.196, CURB_H + 0.864, "curb")
             y_cur += 0.42
 
     # Decorative stone gateway piers at boulevard corners (North-West pier shifted to X=3.55 to clear S7->S8 entry throat)
@@ -605,8 +605,8 @@ def build_terrace_balustrades(col, mats):
         (AVENUE_LEN - 0.35, +(ROAD_HALF_W + 0.65)),
     ):
         mb.add_box(px - 0.32, px + 0.32, py - 0.32, py + 0.32, CURB_H - 0.04, CURB_H + 1.15, "curb", bevel=0.02)
-        mb.add_box(px - 0.38, px + 0.38, py - 0.38, py + 0.38, CURB_H + 1.15, CURB_H + 1.28, "curb", bevel=0.02)
-        mb.add_lathe(px, py, [(0.16, CURB_H + 1.28), (0.18, CURB_H + 1.42), (0.04, CURB_H + 1.56)], 8, "curb", smooth=True)
+        mb.add_box(px - 0.38, px + 0.38, py - 0.38, py + 0.38, CURB_H + 1.146, CURB_H + 1.28, "curb", bevel=0.02)
+        mb.add_lathe(px, py, [(0.16, CURB_H + 1.276), (0.18, CURB_H + 1.42), (0.04, CURB_H + 1.56)], 8, "curb", smooth=True)
 
     mb.finalize(col)
 
@@ -620,14 +620,14 @@ def build_instanced_boulevard_furniture(col, mats):
     mb_lamp = MeshBuilder("Proto_DoubleGlobeLamp", mats, uv_scale=1.0)
     # Octagonal stepped cast-iron plinth (Z = -0.04..0.72m)
     mb_lamp.add_lathe(0.0, 0.0, [
-        (0.24, -0.04), (0.24, 0.14), (0.19, 0.22), (0.18, 0.58), (0.20, 0.64), (0.12, 0.72)
+        (0.24, -0.04), (0.24, 0.14), (0.19, 0.22), (0.18, 0.58), (0.20, 0.64), (0.12, 0.724)
     ], 8, "iron", smooth=False)
     # Tapered fluted cast-iron column (Z = 0.72..3.65m)
     mb_lamp.add_frustum(Vector((0.0, 0.0, 0.72)), Vector((0.0, 0.0, 3.65)), 0.10, 0.060, 8, "iron", smooth=True)
     # Decorative collars & central brass finial spire (Z = 3.65..4.15m)
     mb_lamp.add_lathe(0.0, 0.0, [(0.085, 2.00), (0.115, 2.06), (0.082, 2.12)], 8, "iron", smooth=True)
     mb_lamp.add_lathe(0.0, 0.0, [(0.068, 3.55), (0.12, 3.66), (0.05, 3.74)], 8, "iron", smooth=True)
-    mb_lamp.add_lathe(0.0, 0.0, [(0.048, 3.74), (0.056, 3.82), (0.018, 3.96), (0.005, 4.18)], 8, "brass", smooth=True)
+    mb_lamp.add_lathe(0.0, 0.0, [(0.048, 3.736), (0.056, 3.82), (0.018, 3.96), (0.005, 4.18)], 8, "brass", smooth=True)
 
     # Twin scrolled wrought-iron cross-arms along X (supporting 2 glowing #FFDA93 glass globes)
     for sx in (-1.0, 1.0):
@@ -647,11 +647,11 @@ def build_instanced_boulevard_furniture(col, mats):
         mb_lamp.add_tube(brace_pts, [0.013, 0.012, 0.011], 6, "iron", smooth=True)
         # Ornate globe cradle, glowing warm-gold glass globe (#FFDA93), and brass cap
         gx = sx * 0.56
-        mb_lamp.add_lathe(gx, 0.0, [(0.06, 3.54), (0.11, 3.60), (0.095, 3.64)], 8, "iron", smooth=True)
+        mb_lamp.add_lathe(gx, 0.0, [(0.06, 3.54), (0.11, 3.60), (0.095, 3.644)], 8, "iron", smooth=True)
         mb_lamp.add_lathe(gx, 0.0, [
             (0.085, 3.64), (0.175, 3.74), (0.205, 3.86), (0.175, 3.98), (0.085, 4.08)
         ], 8, "lamp_glow", smooth=True)
-        mb_lamp.add_lathe(gx, 0.0, [(0.095, 4.08), (0.045, 4.14), (0.008, 4.24)], 8, "brass", smooth=True)
+        mb_lamp.add_lathe(gx, 0.0, [(0.095, 4.076), (0.045, 4.14), (0.008, 4.24)], 8, "brass", smooth=True)
 
     lamp_mesh = mb_lamp.build_mesh()
 

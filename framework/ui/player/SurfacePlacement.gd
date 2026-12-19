@@ -113,8 +113,18 @@ func _install_table_drop_catcher() -> void:
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(_inventory) and _inventory.has_method("clear_quick_place_handler"):
-		_inventory.call("clear_quick_place_handler")
+	if is_instance_valid(_inventory_hud) and _inventory_hud.menu_toggled.is_connected(_on_inventory_menu_toggled):
+		_inventory_hud.menu_toggled.disconnect(_on_inventory_menu_toggled)
+	if is_instance_valid(_inventory):
+		if _inventory.inventory_changed.is_connected(_on_inventory_changed):
+			_inventory.inventory_changed.disconnect(_on_inventory_changed)
+		if _inventory.has_method("clear_quick_place_handler"):
+			_inventory.call("clear_quick_place_handler")
+	if is_instance_valid(_table) and _table.table_resized.is_connected(_on_table_resized):
+		_table.table_resized.disconnect(_on_table_resized)
+	var vp := get_viewport()
+	if vp != null and vp.size_changed.is_connected(_on_viewport_resized):
+		vp.size_changed.disconnect(_on_viewport_resized)
 	var guard := _modal_guard()
 	if guard != null:
 		guard.call("pop_modal", PLACING_MODAL_ID)
@@ -771,7 +781,8 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _placing_mode:
 		return
-	if _modal_guard().get_top_modal_id() not in [PLACING_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
+	var guard := _modal_guard()
+	if guard == null or guard.get_top_modal_id() not in [PLACING_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
 		return
 
 	if is_inventory_menu_open():
@@ -828,6 +839,8 @@ func _refresh_hover() -> void:
 
 
 func _update_hover_from_screen(screen_pos: Vector2) -> void:
+	if not is_instance_valid(_table):
+		return
 	_last_hover_screen_pos = screen_pos
 	_has_hover_screen_pos = true
 	var ray := _raycast_table_plane(screen_pos)
@@ -878,7 +891,7 @@ func _update_hover_from_screen(screen_pos: Vector2) -> void:
 
 
 func _try_place_held() -> void:
-	if not _hover_valid_surface:
+	if not _hover_valid_surface or not is_instance_valid(_player):
 		return
 	if _player.is_hand_item_locked():
 		_notify_failure("物品已锁定")

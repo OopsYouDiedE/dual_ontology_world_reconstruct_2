@@ -52,24 +52,31 @@ func attach(layer: CanvasLayer) -> void:
 	_host.dual_ui.show_mode_pill = true
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_player):
+	if not is_instance_valid(_player) or not is_instance_valid(_guard):
 		return
+	var vp := get_viewport()
+	var dragging := vp != null and vp.gui_is_dragging()
+	var line_focus := vp != null and vp.gui_get_focus_owner() is LineEdit
 	_guard.sync_mouse_look(_player.controls and _player.state == ShoulderPlayer3D.EXPLORE
-		and not hud.panel.visible and not get_viewport().gui_is_dragging()
-		and not get_viewport().gui_get_focus_owner() is LineEdit)
+		and not hud.panel.visible and not dragging and not line_focus)
 
 func _on_modal(open: bool) -> void:
 	if open and is_instance_valid(_player):
 		_player.cancel_pending_throw()
-	var radial := bag.get_radial_hud()
-	if is_instance_valid(radial):
-		radial.visible = not open
+	if is_instance_valid(bag):
+		var radial := bag.get_radial_hud()
+		if is_instance_valid(radial):
+			radial.visible = not open
 
 func _exit_tree() -> void:
-	if _pause.visible:
+	if is_instance_valid(_pause) and _pause.visible:
 		close_pause()
 	if is_instance_valid(_guard):
+		if _guard.modal_stack_changed.is_connected(_on_modal):
+			_guard.modal_stack_changed.disconnect(_on_modal)
 		_guard.set_mouse_look(false)
+	if is_instance_valid(_player) and _player.hand_action_requested.is_connected(_use_hand_item):
+		_player.hand_action_requested.disconnect(_use_hand_item)
 
 func _build_pause() -> void:
 	_pause.name = "PauseMenu"

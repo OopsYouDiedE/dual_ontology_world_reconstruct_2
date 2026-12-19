@@ -60,8 +60,16 @@ func _update_hud() -> void:
 
 func _exit_tree() -> void:
 	_cancel_press_and_drag()
-	if is_instance_valid(_inventory) and _inventory.has_method("clear_quick_place_handler"):
-		_inventory.call("clear_quick_place_handler")
+	if is_instance_valid(_inventory_hud) and _inventory_hud.menu_toggled.is_connected(_on_inventory_menu_toggled):
+		_inventory_hud.menu_toggled.disconnect(_on_inventory_menu_toggled)
+	if is_instance_valid(_inventory):
+		if _inventory.inventory_changed.is_connected(_on_inventory_changed):
+			_inventory.inventory_changed.disconnect(_on_inventory_changed)
+		if _inventory.has_method("clear_quick_place_handler"):
+			_inventory.call("clear_quick_place_handler")
+	var vp := get_viewport()
+	if vp != null and vp.size_changed.is_connected(_refresh_gaze_camera):
+		vp.size_changed.disconnect(_refresh_gaze_camera)
 	var guard := _modal_guard()
 	if guard != null:
 		guard.call("pop_modal", GAZE_MODAL_ID)
@@ -364,7 +372,13 @@ func _update_drag_feedback(screen_pos: Vector2) -> void:
 		else:
 			status_hint = " ([R] 旋转)"
 		_drag_ghost_label.text = "%s (%dx%d)%s" % [item_name, eff.x, eff.y, status_hint]
-		_drag_ghost_panel.position = screen_pos + Vector2(14.0, 14.0)
+		var vp := get_viewport()
+		var ghost_pos := screen_pos + Vector2(14.0, 14.0)
+		if vp != null:
+			var vp_size := vp.get_visible_rect().size
+			ghost_pos.x = clampf(ghost_pos.x, 0.0, maxf(0.0, vp_size.x - _drag_ghost_panel.size.x))
+			ghost_pos.y = clampf(ghost_pos.y, 0.0, maxf(0.0, vp_size.y - _drag_ghost_panel.size.y))
+		_drag_ghost_panel.position = ghost_pos
 		_drag_ghost_panel.visible = true
 
 
@@ -469,7 +483,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
 		if code in [Tuning.key_move_up, Tuning.key_move_left, Tuning.key_move_down, Tuning.key_move_right, Tuning.key_interact] and not get_viewport().gui_get_focus_owner() is LineEdit:
-			if _modal_guard().get_top_modal_id() in [GAZE_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
+			var guard := _modal_guard()
+			if guard != null and guard.get_top_modal_id() in [GAZE_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
 				_exit_gaze_mode()
 				get_viewport().set_input_as_handled()
 				return

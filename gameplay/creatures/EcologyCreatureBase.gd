@@ -28,6 +28,9 @@ var has_target: bool = false
 var _sim_time: float = 0.0
 var _visual_root: Node3D = null
 var _visuals_built: bool = false
+var _discover_cooldown: float = -1.0
+var _cached_scene_lights: Array[Dictionary] = []
+var _cached_scene_foods: Array[Dictionary] = []
 
 # Lightweight local fallback stimulus queues (used when ecology_world is null or supplemented directly)
 var _local_sounds: Array[Dictionary] = []
@@ -247,28 +250,34 @@ func gather_stimuli() -> Dictionary:
 	_append_in_range(_local_threats, result["threats"], true)
 
 	if auto_discover_scene_nodes and is_inside_tree():
-		for light_node in get_tree().get_nodes_in_group(&"room_light"):
-			if light_node is Light3D and light_node.visible and light_node.light_energy > 0.05:
-				var lpos: Vector3 = light_node.global_position
-				var lrad: float = light_node.omni_range if light_node is OmniLight3D else 8.0
-				if global_position.distance_to(lpos) <= sense_radius + lrad:
-					result["lights"].append({
-						"pos": lpos,
-						"position": lpos,
-						"radius": lrad,
-						"energy": light_node.light_energy,
-						"source": light_node,
-					})
-		for bundle in get_tree().get_nodes_in_group(&"paper_bundle"):
-			if bundle is Node3D and bundle.is_visible_in_tree():
-				var bpos: Vector3 = bundle.global_position
-				if global_position.distance_to(bpos) <= sense_radius:
-					result["foods"].append({
-						"node": bundle,
-						"nutrition": 1.0,
-						"pos": bpos,
-						"position": bpos,
-					})
+		if _discover_cooldown < 0.0 or _sim_time >= _discover_cooldown:
+			_discover_cooldown = _sim_time + 0.25
+			_cached_scene_lights.clear()
+			for light_node in get_tree().get_nodes_in_group(&"room_light"):
+				if is_instance_valid(light_node) and light_node is Light3D and light_node.visible and light_node.light_energy > 0.05:
+					var lpos: Vector3 = light_node.global_position
+					var lrad: float = light_node.omni_range if light_node is OmniLight3D else 8.0
+					if global_position.distance_to(lpos) <= sense_radius + lrad:
+						_cached_scene_lights.append({
+							"pos": lpos,
+							"position": lpos,
+							"radius": lrad,
+							"energy": light_node.light_energy,
+							"source": light_node,
+						})
+			_cached_scene_foods.clear()
+			for bundle in get_tree().get_nodes_in_group(&"paper_bundle"):
+				if is_instance_valid(bundle) and bundle is Node3D and bundle.is_visible_in_tree():
+					var bpos: Vector3 = bundle.global_position
+					if global_position.distance_to(bpos) <= sense_radius:
+						_cached_scene_foods.append({
+							"node": bundle,
+							"nutrition": 1.0,
+							"pos": bpos,
+							"position": bpos,
+						})
+		result["lights"].append_array(_cached_scene_lights)
+		result["foods"].append_array(_cached_scene_foods)
 	return result
 
 

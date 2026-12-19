@@ -528,15 +528,15 @@ def build_retaining_wall(pal: dict):
     # Solid core retaining masses down to BASE_Y = -3.00m
     # West Leg lower + upper core
     add_gbox(bm, WEST_FLIGHT_X0, WEST_START_X, BASE_Y, -0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0, BASE_Y, 0.00, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, WEST_FLIGHT_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
+    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0, CORNER_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
     # Stepped base footing plinth at Y = -3.00 .. -2.55
-    add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y, BASE_Y + 0.45, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
+    add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y - 0.005, BASE_Y + 0.445, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
 
     # South Leg stepped core
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z1, SOUTH_F1_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, MID_Y - 0.22, MID_Z0, SOUTH_F2_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1, TOP_Z0, mat_idx=0)
+    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, MID_Y - 0.22, MID_Z0 + 0.005, SOUTH_F2_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=0)
     # Sloped triangular under-stair masonry wedges for South Flight 1 & 2
     p0 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z0))
     p1 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z1))
@@ -549,11 +549,11 @@ def build_retaining_wall(pal: dict):
     q3 = Vector((CORNER_X0, MID_Y - 0.10, SOUTH_F2_Z0))
     add_gprism_quad(bm, q0, q1, q2, q3, Vector((WALK_W, 0.0, 0.0)), mat_idx=0)
     # Footing plinth under South Leg
-    add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y, BASE_Y + 0.45, CORNER_Z1, TOP_Z0, mat_idx=2)
+    add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y - 0.005, BASE_Y + 0.445, CORNER_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=2)
 
     # Top Junction Landing core (4.0m x 4.0m down to BASE_Y = -3.00m)
     add_gbox(bm, TOP_X0, TOP_X1, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1, mat_idx=0)
-    add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y, BASE_Y + 0.45, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
+    add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y - 0.005, BASE_Y + 0.445, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
 
     # Dry-laid coursed ashlar stone blocks + weep holes along exposed vertical faces
     def add_ashlar_face_x(gz_face: float, outward_sign: float, gx_start: float, gx_end: float, top_y_fn):
@@ -581,7 +581,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 0):
                                 m_idx = 3  # damp moss stone near base
-                            za = gz_face
+                            za = gz_face - outward_sign * 0.006
                             zb = gz_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 x += block_l
@@ -598,9 +598,9 @@ def build_retaining_wall(pal: dict):
                     z0 = gz_face - outward_sign * 0.02
                     z1 = gz_face + outward_sign * 0.05
                     add_gbox(bm, wx - 0.065, wx + 0.065, wy, wy + 0.14, z0, z1, mat_idx=4)
-                    add_gbox(bm, wx - 0.09, wx + 0.09, wy - 0.045, wy, gz_face, gz_face + outward_sign * 0.09, mat_idx=1)
+                    add_gbox(bm, wx - 0.09, wx + 0.09, wy - 0.045, wy, gz_face - outward_sign * 0.006, gz_face + outward_sign * 0.09, mat_idx=1)
                     # Subtle damp moss drip streak below weep hole
-                    add_gbox(bm, wx - 0.055, wx + 0.055, wy - 0.36, wy - 0.045, gz_face, gz_face + outward_sign * 0.02, mat_idx=3)
+                    add_gbox(bm, wx - 0.055, wx + 0.055, wy - 0.36, wy - 0.045, gz_face - outward_sign * 0.006, gz_face + outward_sign * 0.02, mat_idx=3)
                 wx += 3.20
 
     def add_ashlar_face_z(gx_face: float, outward_sign: float, gz_start: float, gz_end: float, top_y_fn):
@@ -628,7 +628,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 1):
                                 m_idx = 3
-                            xa = gx_face
+                            xa = gx_face - outward_sign * 0.006
                             xb = gx_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 z += block_l
@@ -644,8 +644,8 @@ def build_retaining_wall(pal: dict):
                     x0 = gx_face - outward_sign * 0.02
                     x1 = gx_face + outward_sign * 0.05
                     add_gbox(bm, x0, x1, wy, wy + 0.14, wz - 0.065, wz + 0.065, mat_idx=4)
-                    add_gbox(bm, gx_face, gx_face + outward_sign * 0.09, wy - 0.045, wy, wz - 0.09, wz + 0.09, mat_idx=1)
-                    add_gbox(bm, gx_face, gx_face + outward_sign * 0.02, wy - 0.36, wy - 0.045, wz - 0.055, wz + 0.055, mat_idx=3)
+                    add_gbox(bm, gx_face - outward_sign * 0.006, gx_face + outward_sign * 0.09, wy - 0.045, wy, wz - 0.09, wz + 0.09, mat_idx=1)
+                    add_gbox(bm, gx_face - outward_sign * 0.006, gx_face + outward_sign * 0.02, wy - 0.36, wy - 0.045, wz - 0.055, wz + 0.055, mat_idx=3)
                 wz += 3.20
 
     # Apply dry-laid courses & weep holes to all exposed retaining faces

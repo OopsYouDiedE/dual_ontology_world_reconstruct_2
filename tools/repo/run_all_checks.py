@@ -25,16 +25,12 @@ import sys
 import time
 from typing import Callable
 
-# Tests that mutate shared files, rely on strict timing, or touch user:// state run sequentially.
+# Tests that share screenshot output directories run sequentially; isolated tests run in parallel.
 SEQUENTIAL_TESTS = frozenset({
-    "test_city_space.gd",
-    "scholar_rig_test.gd",
     "project_look_test.gd",
     "street_cast_test.gd",
     "interactable_library_test.gd",
     "traversal_props_test.gd",
-    "test_inventory_system.gd",
-    "newspaper_unified_system_test.gd",
 })
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -531,6 +527,7 @@ def main(argv: list[str] | None = None) -> int:
         if res.status != "PASS":
             import_failed = True
 
+    static_deferred: list[Callable[[], CheckResult]] = []
     if "static" in suites and godot_path and not import_failed:
         pg_cmd = [
             godot_path,
@@ -544,8 +541,8 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if args.strict:
             pg_cmd.extend(["--", "--no-known"])
-        results.append(
-            run_check(
+        def _run_path_guard() -> CheckResult:
+            return run_check(
                 "static",
                 "addons/path_guard/check.gd",
                 pg_cmd,
@@ -554,9 +551,8 @@ def main(argv: list[str] | None = None) -> int:
                 timeout=max(args.timeout, 90),
                 validator=validate_path_guard,
             )
-        )
-        results.append(
-            run_check(
+        def _run_arch_audit() -> CheckResult:
+            return run_check(
                 "static",
                 "tools/repo/architecture_audit.gd",
                 [
@@ -574,7 +570,11 @@ def main(argv: list[str] | None = None) -> int:
                 timeout=args.timeout,
                 validator=validate_godot_script("tools/repo/architecture_audit.gd"),
             )
-        )
+        if max(1, int(args.jobs)) == 1 or "godot" not in suites:
+            results.append(_run_path_guard())
+            results.append(_run_arch_audit())
+        else:
+            static_deferred = [_run_path_guard, _run_arch_audit]
 
     if "repo" in suites:
         for script in discover_repo_python_tests():
@@ -692,18 +692,21 @@ def main(argv: list[str] | None = None) -> int:
         else:
             seq_scripts = [
                 s for s in godot_scripts
-                if s.name in SEQUENTIAL_TESTS or s.name.startswith("interaction_gallery_")
+                if s.name in SEQUENTIAL_TESTS
             ]
             par_scripts = [s for s in godot_scripts if s not in seq_scripts]
             def _run_seq() -> list[CheckResult]:
                 return [_run_one_godot(s) for s in seq_scripts]
             par_results: dict[Path, CheckResult] = {}
             with ThreadPoolExecutor(max_workers=jobs) as pool:
+                static_futs = [pool.submit(fn) for fn in static_deferred]
                 seq_fut = pool.submit(_run_seq) if seq_scripts else None
                 fut_map = {pool.submit(_run_one_godot, s): s for s in par_scripts}
                 for fut in as_completed(fut_map):
                     par_results[fut_map[fut]] = fut.result()
+                static_results = [fut.result() for fut in static_futs]
                 seq_results = seq_fut.result() if seq_fut else []
+            results.extend(static_results)
             for s in par_scripts:
                 results.append(par_results[s])
             results.extend(seq_results)

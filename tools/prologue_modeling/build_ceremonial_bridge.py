@@ -373,7 +373,7 @@ class MeshBuilder:
                 v_mat = "white_stone" if i % 2 == 0 else "stone"
                 protr = 0.08
             for sy in (-1.0, 1.0):
-                ya, yb = sorted((sy * y_half, sy * (y_half + protr)))
+                ya, yb = sorted((sy * (y_half - 0.004), sy * (y_half + protr)))
                 vv = [
                     self.bm.verts.new((xa, ya, za_in - 0.04)),
                     self.bm.verts.new((xb, ya, zb_in - 0.04)),
@@ -404,9 +404,9 @@ class MeshBuilder:
                             ya, yb = sorted((sy * (y_half - 0.90), sy * (y_half - 0.32)))
                             self._add_quad_prism(xa, xb, ya, yb, z_a0, za_top, z_b0, zb_top, "dark_stone")
                         # Top spandrel header band across outer face
-                        self._add_quad_prism(xa, xb, -y_half, +y_half, za_top - 0.45, za_top, zb_top - 0.45, zb_top, mat_spandrel)
+                        self._add_quad_prism(xa, xb, -(y_half - 0.008), +(y_half - 0.008), za_top - 0.45, za_top, zb_top - 0.45, zb_top, mat_spandrel)
                     else:
-                        self._add_quad_prism(xa, xb, -y_half, +y_half, z_a0, za_top, z_b0, zb_top, mat_spandrel)
+                        self._add_quad_prism(xa, xb, -(y_half - 0.008), +(y_half - 0.008), z_a0, za_top, z_b0, zb_top, mat_spandrel)
 
         # Riveted Steel Arch Ribs (铆接钢肋拱) + Radial Steel Spandrel Struts (upper spandrel arches ONLY)
         for sy in (-1.0, 1.0):
@@ -735,11 +735,11 @@ def add_twin_globe_lamp(mb: MeshBuilder, x: float, y: float, z_base: float) -> N
     mb.add_box(Vector((x, y, z_base + 0.58)), Vector((0.76, 0.76, 1.16)), "stone")
     mb.add_box(Vector((x, y, z_base + 1.20)), Vector((0.88, 0.88, 0.12)), "white_stone")
     # Cast-iron urn base & fluted column
-    mb.add_frustum((x, y), z_base + 1.26, z_base + 1.62, 0.24, 0.24, 0.14, 0.14, 6, "iron")
-    mb.add_frustum((x, y), z_base + 1.62, z_base + 3.45, 0.11, 0.11, 0.075, 0.075, 6, "iron")
+    mb.add_frustum((x, y), z_base + 1.256, z_base + 1.624, 0.24, 0.24, 0.14, 0.14, 6, "iron")
+    mb.add_frustum((x, y), z_base + 1.620, z_base + 3.45, 0.11, 0.11, 0.075, 0.075, 6, "iron")
     # Brass collar + central finial spire
     mb.add_frustum((x, y), z_base + 3.38, z_base + 3.56, 0.12, 0.12, 0.05, 0.05, 6, "brass")
-    mb.add_frustum((x, y), z_base + 3.56, z_base + 3.88, 0.04, 0.04, 0.008, 0.008, 6, "brass")
+    mb.add_frustum((x, y), z_base + 3.556, z_base + 3.88, 0.04, 0.04, 0.008, 0.008, 6, "brass")
     # Crossarm parallel to bridge X holding twin glowing globes (#FFDA93)
     mb.add_box(Vector((x, y, z_base + 3.28)), Vector((1.06, 0.065, 0.065)), "iron")
     for dx in (-0.48, +0.48):
@@ -768,8 +768,8 @@ def build_balustrades_and_pylons(mb: MeshBuilder) -> None:
             mb.add_box(Vector((xp, yp - sy * 0.57, zp + 1.95)), Vector((0.56, 0.05, 0.86)), "brass")
             # Oxidized teal-copper pyramidal roof cap + glowing lantern cupola + brass finial
             mb.add_frustum((xp, yp), zp + 3.24, zp + 3.68, 0.38, 0.38, 0.38, 0.38, 4, "lantern", angle_offset=math.pi / 4.0)
-            mb.add_frustum((xp, yp), zp + 3.68, zp + 4.48, 0.88, 0.88, 0.12, 0.12, 4, "iron", angle_offset=math.pi / 4.0)
-            mb.add_frustum((xp, yp), zp + 4.48, zp + 4.92, 0.09, 0.09, 0.015, 0.015, 4, "brass", angle_offset=math.pi / 4.0)
+            mb.add_frustum((xp, yp), zp + 3.676, zp + 4.484, 0.88, 0.88, 0.12, 0.12, 4, "iron", angle_offset=math.pi / 4.0)
+            mb.add_frustum((xp, yp), zp + 4.480, zp + 4.92, 0.09, 0.09, 0.015, 0.015, 4, "brass", angle_offset=math.pi / 4.0)
 
     # 2. 5 pairs of twin-globe cast-iron lamp piers (10 total)
     for xl in lamp_xs:

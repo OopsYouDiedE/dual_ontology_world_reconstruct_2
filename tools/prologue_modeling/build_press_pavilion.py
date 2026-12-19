@@ -110,8 +110,8 @@ def make_mat(
 
 def create_palette():
     return {
-        "granite": make_mat("Mat_GranitePlinth", "#A8A094", roughness=0.86, metallic=0.0),
-        "cast_iron": make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78),
+        "granite": (cast_iron := make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78)),
+        "cast_iron": cast_iron,
         "walnut_dark": (walnut_dark := make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0)),
         "walnut_warm": walnut_dark,  # consolidated (-1 DC)
         "copper_trim": (copper_trim := make_mat("Mat_CopperTealTrim", "#3B645C", roughness=0.40, metallic=0.60)),

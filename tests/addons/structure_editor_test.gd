@@ -322,8 +322,8 @@ func run() -> void:
 	check(meshes(rail).is_empty(), "SmartRailing3D clears generated meshes when length < 0.05m")
 	rail.queue_free()
 	var singular_arch: Node3D = Arch.new()
-	s.add_child(singular_arch)
 	singular_arch.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(singular_arch)
 	var arch_before: Vector3 = singular_arch.end_point
 	singular_arch.set_plan_handle(&"end", Vector2(9.0, 0.0))
 	check(singular_arch.end_point.is_equal_approx(arch_before), "StructureArch3D ignores set_plan_handle on singular basis")
@@ -346,15 +346,15 @@ func run() -> void:
 	check(deg_station.footprint.is_equal_approx(st_size_before), "LevelStation3D ignores set_plan_handle on singular basis")
 	deg_station.queue_free()
 	var deg_trig: Node3D = Trigger.new()
-	s.add_child(deg_trig)
 	deg_trig.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_trig)
 	var tr_size_before: Vector3 = deg_trig.size
 	deg_trig.set_plan_handle(&"east", Vector2(8.0, 0.0))
 	check(deg_trig.size.is_equal_approx(tr_size_before), "LevelTrigger3D ignores set_plan_handle on singular basis")
 	deg_trig.queue_free()
 	var deg_wall: Node3D = Wall.new()
-	s.add_child(deg_wall)
 	deg_wall.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_wall)
 	var dw_before: Vector3 = deg_wall.end_point
 	deg_wall.set_plan_handle(&"end", Vector2(5.0, 0.0))
 	check(deg_wall.end_point.is_equal_approx(dw_before), "SmartWall3D ignores set_plan_handle on singular basis")

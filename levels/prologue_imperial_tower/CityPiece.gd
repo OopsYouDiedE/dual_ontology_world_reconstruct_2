@@ -46,6 +46,8 @@ func handle_height(_id: StringName) -> float:
 	return _bounds.get_center().y
 
 func set_plan_handle(_id: StringName, point: Vector2) -> void:
+	if not point.is_finite():
+		return
 	var delta := point - to_plan(_bounds.get_center())
 	if absf(basis.determinant()) < 1e-6:
 		return

@@ -107,7 +107,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	if is_instance_valid(_flight_controller):
 		_current_state = _flight_controller.get_flight_state()

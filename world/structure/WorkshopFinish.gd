@@ -213,7 +213,7 @@ func _detail_willow() -> void:
 	_leaf(Vector3(-0.034, 0.175, 0.061), Vector3(-0.056, 0.100, 0.092), Vector3(0.011, 0.0, 0.008), RED)
 
 func _detail_bamboo() -> void:
-	_rod(Vector3.ZERO, Vector3(0.0, 0.014, 0.0), 0.195, CREAM, 0.185, 8)
+	_rod(Vector3(0.0, 0.002, 0.0), Vector3(0.0, 0.014, 0.0), 0.195, CREAM, 0.185, 8)
 	_rod(Vector3(0.0, 0.0155, 0.0), Vector3(0.0, 0.028, 0.0), 0.150, TILE, 0.138, 8)
 	_rod(Vector3(0.0, 0.050, 0.0), Vector3(0.0, 0.064, 0.0), 0.074, IRON, 0.072, 10)
 	_rod(Vector3(0.0, 0.134, 0.0), Vector3(0.0, 0.152, 0.0), 0.078, BRASS, 0.076, 10)
@@ -222,9 +222,9 @@ func _detail_bamboo() -> void:
 		var a1: float = a0 + TAU / 3.0
 		var d0: Vector3 = Vector3(cos(a0), 0.0, sin(a0))
 		var d1: Vector3 = Vector3(cos(a1), 0.0, sin(a1))
-		_rod(d0 * 0.29, d0 * 0.29 + Vector3(0.0, 0.018, 0.0), 0.028, IRON, 0.023, 8)
+		_rod(d0 * 0.29 + Vector3(0.0, 0.002, 0.0), d0 * 0.29 + Vector3(0.0, 0.018, 0.0), 0.028, IRON, 0.023, 8)
 		_rod(d0 * 0.29 + Vector3(0.0, 0.004, 0.0), d0 * 0.07 + Vector3(0.0, 0.143, 0.0), 0.018, WOOD, 0.016, 8)
-		_rod(d0 * 0.208 + Vector3(0.0, 0.056, 0.0), d1 * 0.208 + Vector3(0.0, 0.056, 0.0), 0.006, WOOD, 0.006, 6)
+		_rod(d0 * 0.208 + Vector3(0.0, 0.056 + float(i) * 0.0015, 0.0), d1 * 0.208 + Vector3(0.0, 0.056 + float(i) * 0.0015, 0.0), 0.006, WOOD, 0.006, 6)
 	_rod(Vector3(0.0, 0.149, 0.068), Vector3(0.0, 0.149, 0.186), 0.0045, BRASS, 0.0045, 8)
 	_rod(Vector3(0.0, 0.135, 0.068), Vector3(0.0, 0.149, 0.140), 0.0038, BRASS, 0.0038, 6)
 	_rod(Vector3(0.0, 0.149, 0.172), Vector3(0.0, 0.136, 0.172), 0.004, IRON, 0.004, 6)
@@ -267,7 +267,7 @@ func _detail_camellia() -> void:
 	var bud_seat: Vector3 = bud_dir * 0.255 + Vector3.UP * 0.545
 	var bud_axis: Vector3 = (bud_dir * 0.45 + Vector3.UP * 0.89).normalized()
 	var bud_up: Vector3 = bud_side.cross(bud_axis).normalized()
-	_rod(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.075, 0.0), 0.044, WOOD, 0.022, 8)
+	_rod(Vector3(0.0, 0.002, 0.0), Vector3(0.0, 0.075, 0.0), 0.044, WOOD, 0.022, 8)
 	_rod(Vector3(0.0, 0.385, 0.0), Vector3(0.0, 0.435, 0.0), 0.020, stem_jade, 0.020, 8)
 	_rod(Vector3(0.0, 0.495, 0.0), Vector3(0.0, 0.595, 0.0), 0.026, stem_jade, 0.074, 8)
 	for i: int in 5:
@@ -972,7 +972,7 @@ func _detail_beacon() -> void:
 		var d: Vector3 = Vector3(cos(a), 0.0, sin(a))
 		_rod(d * 0.49 + Vector3.UP * 0.788, d * 0.162 + Vector3.UP * 0.942, 0.021, BRASS, 0.015, 6)
 		_rod(d * 0.455 + Vector3.UP * 0.778, d * 0.555 + Vector3.UP * 0.835, 0.021, BRASS, 0.008, 6)
-		_box(d.x * 0.495, 0.0345, d.z * 0.495, 0.105, 0.069, 0.105, IRON)
+		_box(d.x * 0.495, 0.0365, d.z * 0.495, 0.105, 0.069, 0.105, IRON)
 	for i: int in 2:
 		var sx: float = -1.0 if i == 0 else 1.0
 		_rod(Vector3(sx * 0.36, 0.675, 0.0), Vector3(sx * 0.455, 0.615, 0.0), 0.016, BRASS, 0.016, 6)

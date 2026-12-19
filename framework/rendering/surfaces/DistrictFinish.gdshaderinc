@@ -11,7 +11,9 @@ vec3 district_finish(vec2 bay, vec2 kind, vec3 pigment, bool night, out vec3 lig
 	light = vec3(0.0);
 	if (kind.x < 0.5) {
 		vec2 joint = fract(bay*vec2(1.8, 5.0));
-		float seam = smoothstep(0.90,1.0,max(joint.x,joint.y));
+		vec2 f_aa = clamp(fwidth(bay) * 0.6, vec2(0.0), vec2(0.2));
+		float seam_aa = clamp(max(f_aa.x, f_aa.y) * 2.0, 0.0, 0.08);
+		float seam = smoothstep(0.90 - seam_aa, 1.0, max(joint.x, joint.y)) * (1.0 - smoothstep(0.10, 0.19, max(f_aa.x, f_aa.y)));
 		return pigment * (0.68 + 0.17 * smoothstep(0.1,0.2,fract(bay.x)) - seam*0.18);
 	}
 	if (kind.x > 1.5) {

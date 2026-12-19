@@ -24,6 +24,7 @@ static var _shared_mat: StandardMaterial3D
 static var _bevel_ring := PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vector2(-.86,1),Vector2(-1,.86),Vector2(-1,-.86),Vector2(-.86,-1),Vector2(.86,-1),Vector2(1,-.86)])
 static var _default_profile := PackedFloat32Array([.5,.6,.7,.6,.4])
 static var _book_colors: Array[Color] = [RED, JADE, IRON, CREAM]
+static var _unit_rings := {}
 
 static func _get_shared_mat() -> StandardMaterial3D:
 	if _shared_mat == null:
@@ -60,7 +61,7 @@ func build(p) -> ArrayMesh:
 	var counts := {}
 	for distance in lods: counts[distance] = lods[distance].size()
 	mesh.set_meta("lod_counts",counts)
-	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()>=2 else 0)
+	mesh.set_meta("finish_indices",emitted-cuts[cuts.size()-1] if cuts.size()>=2 else 0)
 	mesh.surface_set_material(0, _get_shared_mat())
 	return mesh
 
@@ -130,10 +131,13 @@ func _sweep(a: Vector3,b: Vector3,r: Vector2,s: Vector2,color: Color,count := 12
 	if bevel:
 		ring = _bevel_ring
 	else:
-		ring = PackedVector2Array()
-		ring.resize(count)
-		for i in count:
-			ring[i] = Vector2.from_angle(TAU*i/count)
+		if not _unit_rings.has(count):
+			var r_new := PackedVector2Array()
+			r_new.resize(count)
+			for i in count:
+				r_new[i] = Vector2.from_angle(TAU*i/count)
+			_unit_rings[count] = r_new
+		ring = _unit_rings[count]
 	for i in ring.size():
 		var j := (i+1)%ring.size()
 		var x := u*ring[i].x

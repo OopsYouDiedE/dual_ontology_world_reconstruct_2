@@ -815,7 +815,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         if px > -15.0:
             add_post_and_plinth(px, z_s, yf, w_beam_s_y)
             # Transverse Chuan-Dou tie beam (穿枋) connecting North & South posts
-            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n, z_s, mat_idx=1)
+            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n + 0.004, z_s - 0.004, mat_idx=1)
             # Carved queti brackets under tie beam at both ends
             add_queti_bracket(px, z_n, w_tie_y - 0.14, "Z", +1.0)
             add_queti_bracket(px, z_s, w_tie_y - 0.14, "Z", -1.0)
@@ -824,7 +824,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         else:
             # Corner W post still gets transverse tie beam to South corner post at (-15.65, +1.65)
             add_post_and_plinth(px, z_s, CORNER_Y, w_beam_s_y)
-            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n, z_s, mat_idx=1)
+            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n + 0.004, z_s - 0.004, mat_idx=1)
             add_queti_bracket(px, z_n, w_tie_y - 0.14, "Z", +1.0)
             add_queti_bracket(px, z_s, w_tie_y - 0.14, "Z", -1.0)
 

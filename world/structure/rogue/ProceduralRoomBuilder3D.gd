@@ -254,7 +254,8 @@ static func _box_bounds(
 	var center := (bmin + bmax) * 0.5
 	var bm := BoxMesh.new()
 	bm.size = size
-	if with_collision:
+	var can_collide := with_collision and (not (parent is Node3D) or not parent.is_inside_tree() or absf((parent as Node3D).global_transform.basis.determinant()) >= 1e-6)
+	if can_collide:
 		var body := StaticBody3D.new()
 		body.name = node_name
 		body.position = center
@@ -297,12 +298,15 @@ static func _cylinder(
 	segments := 12,
 	with_collision := false
 ) -> Node3D:
+	if height <= 0.0005 or maxf(top_r, bottom_r) <= 0.0005:
+		return null
 	var cm := CylinderMesh.new()
 	cm.top_radius = top_r
 	cm.bottom_radius = bottom_r
 	cm.height = height
 	cm.radial_segments = segments
-	if with_collision:
+	var can_collide := with_collision and (not (parent is Node3D) or not parent.is_inside_tree() or absf((parent as Node3D).global_transform.basis.determinant()) >= 1e-6)
+	if can_collide:
 		var body := StaticBody3D.new()
 		body.name = node_name
 		body.position = pos
@@ -365,6 +369,10 @@ static func _collision_only_box(
 	size: Vector3,
 	rot_rad := Vector3.ZERO
 ) -> StaticBody3D:
+	if size.x <= 0.0005 or size.y <= 0.0005 or size.z <= 0.0005:
+		return null
+	if parent is Node3D and parent.is_inside_tree() and absf((parent as Node3D).global_transform.basis.determinant()) < 1e-6:
+		return null
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.position = pos

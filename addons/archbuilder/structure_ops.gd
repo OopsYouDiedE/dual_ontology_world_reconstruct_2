@@ -247,6 +247,8 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 		if parent == null:
 			continue
 		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS | Node.DUPLICATE_USE_INSTANTIATION) as Node3D
+		if copy == null:
+			continue
 		var authored_copies: Array = [copy]
 		_prune_and_collect_authored(copy, node, authored_copies)
 		var p := parent_to_structure(structure, node)

@@ -97,8 +97,11 @@ void fragment() {
 		for (int i = 0; i < 40; i++) {
 			if (i >= lamp_count) { break; }
 			vec3 v = (pos - lamp_feet[i])*vec3(1.0,1.14,1.0);
-			float w = max(0.0, 1.0-dot(v,v)/36.0);
-			bounce += w*w;
+			float d2 = dot(v, v);
+			if (d2 < 36.0) {
+				float w = 1.0 - d2 / 36.0;
+				bounce += w * w;
+			}
 		}
 		float y_fade = smoothstep(-4.0, 1.0, pos.y);
 		EMISSION += (paint + 0.065) * vec3(0.97,0.39,0.105) * bounce * y_fade * (0.52 + 0.64*broad);

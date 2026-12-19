@@ -344,11 +344,11 @@ def build_redbrick_teal():
     brick = MeshBuilder("M_RedBrick", mats["RedBrick"])
     brick_dark = brick  # consolidated RedBrickDark -> RedBrick (-1 DC x 3 = -3 DC scene-wide)
     stone = MeshBuilder("M_WhiteStone", mats["WhiteStone"])
-    dark_stone = MeshBuilder("M_DarkStone", mats["DarkStone"])
-    ashlar = dark_stone
+    iron = MeshBuilder("M_WroughtIron", mats["WroughtIron"])
+    dark_stone = iron  # consolidate 576-tri DarkStone -> WroughtIron (-1 DC x 3 = -3 DC scene-wide)
+    ashlar = iron
     teal = MeshBuilder("M_TealCopper", mats["TealCopper"])
     teal_dark = teal  # consolidated TealCopperDark -> TealCopper (-1 DC x 3 = -3 DC scene-wide)
-    iron = MeshBuilder("M_WroughtIron", mats["WroughtIron"])
     brass = MeshBuilder("M_BrassTrim", mats["BrassTrim"])
     glow = MeshBuilder("M_WarmWindowGlow", mats["WarmWindowGlow"])
     terracotta = brick
@@ -697,8 +697,8 @@ def build_redbrick_teal():
     # =========================================================================
     # 6. HEAVY WHITE-GRANITE DENTIL CORNICE (齿饰檐口, Z = 10.10 -> 11.12m)
     # =========================================================================
-    dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.10)
-    ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.10, 10.28)
+    dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.096)
+    ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.104, 10.28)
     dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.490)
     dentil_w = 0.15
     dentil_step = 0.32
@@ -801,15 +801,15 @@ def build_redbrick_teal():
     # 8. TOP OXIDIZED TEAL DENTIL & MODILLION CORNICE (Z = 13.16 -> 13.74m)
     #    Strictly bounded at min_x = -4.42m >= -4.45m!
     # =========================================================================
-    iron.add_box(X0 - 0.22, X1 + 0.14, Y0 - 0.22, Y1 + 0.22, 13.10, 13.16)
-    teal_dark.add_box(X0 - 0.30, X1 + 0.18, Y0 - 0.30, Y1 + 0.30, 13.16, 13.28)
+    iron.add_box(X0 - 0.22, X1 + 0.14, Y0 - 0.22, Y1 + 0.22, 13.10, 13.156)
+    teal_dark.add_box(X0 - 0.30, X1 + 0.18, Y0 - 0.30, Y1 + 0.30, 13.164, 13.28)
     y_cur = Y0 - 0.26
     d_idx = 0
     while y_cur < Y1 + 0.20:
         if d_idx % 3 == 0:
             teal_dark.add_box(X0 - 0.42, X0 - 0.24, y_cur, y_cur + 0.14, 13.24, 13.46)
         else:
-            teal.add_box(X0 - 0.38, X0 - 0.24, y_cur, y_cur + 0.12, 13.28, 13.46)
+            teal.add_box(X0 - 0.38, X0 - 0.24, y_cur, y_cur + 0.12, 13.284, 13.46)
         y_cur += 0.28
         d_idx += 1
 

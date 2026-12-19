@@ -16,7 +16,11 @@ static func shot(control: Control, path: String, margin := 0) -> Error:
 	await RenderingServer.frame_post_draw
 	if not is_instance_valid(control):
 		return ERR_INVALID_PARAMETER
-	var tex := EditorInterface.get_base_control().get_viewport().get_texture()
+	var base := EditorInterface.get_base_control()
+	var vp := base.get_viewport() if is_instance_valid(base) else null
+	if vp == null:
+		return ERR_UNAVAILABLE
+	var tex := vp.get_texture()
 	if tex == null:
 		return ERR_UNAVAILABLE
 	var img := tex.get_image()
@@ -40,4 +44,6 @@ static func raise_dock(page: Control) -> void:
 
 ## Scroll a ScrollContainer so that `target` (one of its descendants) is at the top.
 static func scroll_to(scroll: ScrollContainer, target: Control) -> void:
+	if not is_instance_valid(scroll) or not is_instance_valid(target):
+		return
 	scroll.scroll_vertical = int(target.get_global_rect().position.y - scroll.get_global_rect().position.y + scroll.scroll_vertical)

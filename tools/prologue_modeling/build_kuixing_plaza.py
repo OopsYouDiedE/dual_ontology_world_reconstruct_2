@@ -511,7 +511,7 @@ def build_leg1_floor(mb: GodotMeshBuilder) -> None:
     for bay in range(4):
         bx = 18.0 + 4.0 * bay
         mb.add_top_quad_rot_y(bx, 12.006, -44.0, 0.72, 0.72, math.pi * 0.25, "BrassTrim")
-        mb.add_top_quad_rot_y(bx, 12.011, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
+        mb.add_top_quad_rot_y(bx, 12.014, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
 
     # Threshold granite sills at west (X=16) and east (X=32) portals
     mb.add_top_quad(16.00, 16.16, 12.010, -46.70, -41.30, "WhiteGranite")
@@ -868,12 +868,12 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
     mb.add_box(31.96, 44.04, 11.86, 12.000, -22.04, -21.96, "WhiteGranite")
     mb.add_box(31.96, 32.04, 11.86, 12.000, -40.70, -21.96, "WhiteGranite")
 
-    # Dark mortar paving sub-layer (flush top at 11.998)
-    mb.add_top_quad(32.05, 43.95, 11.998, -47.25, -22.05, "DarkGranite")
+    # Dark mortar paving sub-layer (flush top at 11.994)
+    mb.add_top_quad(32.05, 43.95, 11.994, -47.25, -22.05, "DarkGranite")
 
-    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.000m
+    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.003m
     mcx, mcz = 36.0, -44.0
-    mb.add_ring_annulus_y(mcx, mcz, 11.999, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
+    mb.add_ring_annulus_y(mcx, mcz, 12.003, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
     mb.add_ring_annulus_y(mcx, mcz, 12.000, 0.01, 0.16, segs=12, mat_key="BrassTrim")
     rings = [
         (0.46, 0.50, "BrassTrim"),

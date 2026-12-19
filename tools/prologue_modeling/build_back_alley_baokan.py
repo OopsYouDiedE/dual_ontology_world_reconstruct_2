@@ -398,7 +398,7 @@ def add_shuttered_window_bay(
         for li in range(3):
             ly = cy - 0.26 * sh_h + li * (0.26 * sh_h)
             dz_l = 0.004 * li + (0.002 if sx > 0 else 0.0)
-            add_box_g(bm, (sx_pos, ly, face_z - 0.068 + dz_l), (sh_w - 0.06, 0.052, 0.018), mat_teal_dark, (0.35, 0.0, 0.0))
+            add_box_g(bm, (sx_pos, ly, face_z - 0.068 + dz_l), (sh_w - 0.06, 0.052, 0.018), mat_teal_dark, (0.35 + 0.03 * (li - 1), 0.0, 0.0))
 
 
 def build_back_alley_baokan() -> None:

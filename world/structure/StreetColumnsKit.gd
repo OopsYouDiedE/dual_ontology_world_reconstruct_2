@@ -55,7 +55,7 @@ func _make_round_column() -> void:
 		_rod(Vector3(cos(sa) * r_hi, 0.8212, sin(sa) * r_hi), Vector3(cos(sa) * 0.408, 0.922, sin(sa) * 0.408), 0.014, IRON.lerp(BRASS, 0.25), -1.0, 4)
 	for cx: int in range(-1, 2, 2):
 		for cz: int in range(-1, 2, 2):
-			_box(float(cx) * 0.422, 0.020, float(cz) * 0.422, 0.076, 0.040, 0.076, IRON)
+			_box(float(cx) * 0.422, 0.022, float(cz) * 0.422, 0.076, 0.040, 0.076, IRON)
 			_box(float(cx) * 0.398, 0.942, float(cz) * 0.398, 0.072, 0.048, 0.072, BRASS.darkened(0.26))
 	_cut()
 	var riv_n: int = maxi(6, mini(12, bays * 2))

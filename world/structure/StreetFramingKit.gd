@@ -218,7 +218,7 @@ func _make_king_truss() -> void:
 			var t1:float = 0.12 + 0.72 * float(bi + 1) / float(nb)
 			var yt0:float = 0.86 - 0.695 * t0 - cv * 0.26 * sin(PI * t0)
 			var yt1:float = 0.86 - 0.695 * t1 - cv * 0.26 * sin(PI * t1)
-			_box(s * 0.488 * t1, 0.148, 0.0, 0.028, 0.026, 0.48, IRON)
+			_box(s * 0.488 * t1, 0.148, 0.0, 0.024, 0.022, 0.484, IRON)
 			for m:int in range(2):
 				var is_d:bool = m == 1
 				var px0:float = s * 0.488 * (t0 if is_d else t1)
@@ -482,7 +482,7 @@ func _make_ceiling_grid() -> void:
 		var a1: float = (float(m) + 0.5) * TAU / 8.0
 		var p0: Vector3 = Vector3(cos(a0) * zr * 0.84, 0.87, sin(a0) * zr * 0.84)
 		var p1: Vector3 = Vector3(cos(a1) * zr * 0.84, 0.87, sin(a1) * zr * 0.84)
-		_rod(oc[m], oc[(m + 1) % 8], 0.019, rd if m % 2 == 1 else wd, -1.0, 6)
+		_rod(oc[m], oc[(m + 1) % 8], 0.019 - float(m % 4) * 0.0012, rd if m % 2 == 1 else wd, -1.0, 6)
 		_quad(oc[m], oc[(m + 1) % 8], p1, p0, jd if m % 2 == 0 else cr)
 		_rod(oc[m], p0, 0.014, wd, -1.0, 6)
 	for sx: float in sg:
@@ -544,7 +544,7 @@ func _make_floor_joist() -> void:
 		var xi: float = -0.45 + float(i) * bw
 		var jy_off: float = float(i % 6) * 0.0012
 		_box(xi, 0.72, 0.0, tw, 0.276 - jy_off, 0.94 - float(i % 6) * 0.0012, WOOD)
-		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.16 - float(i % 6) * 0.0012, WOOD)
+		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.156 - float(i % 6) * 0.0012, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
 		var rj_off: float = float(j % 4) * 0.0012

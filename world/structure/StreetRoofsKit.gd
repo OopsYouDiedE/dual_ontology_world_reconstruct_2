@@ -273,7 +273,7 @@ func _make_eave_tile() -> void:
 		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.159 - stagger, 0.088 - stagger, c_wood)
 		for r:int in range(rows):
 			var zf:float = 0.455 - float(r) * rz - float(i % 5) * 0.0012
-			var zb2:float = maxf(-0.488 + float(i % 2) * 0.002, zf - rz - 0.025)
+			var zb2:float = maxf(-0.488 + float(i % 5) * 0.0012, zf - rz - 0.025)
 			var tf:float = maxf(0.0, (0.45 - zf) / 0.94)
 			var tb2:float = maxf(0.0, (0.45 - zb2) / 0.94)
 			var lf:float = 0.022 if r > 0 else 0.0
@@ -314,8 +314,8 @@ func _make_eave_tile() -> void:
 		var sc:float = 2.0 * cx
 		var yw:float = 0.285 + curve * 0.18 * sc * sc
 		for r:int in range(rows):
-			var z0:float = 0.455 - float(r) * rz
-			var z1:float = maxf(-0.486 + float(c % 2) * 0.002, z0 - rz - 0.025)
+			var z0:float = 0.455 - float(r) * rz - float(c % 5) * 0.0012
+			var z1:float = maxf(-0.486 + float(c % 6) * 0.0012, z0 - rz - 0.025)
 			var t0:float = maxf(0.0, (0.45 - z0) / 0.94)
 			var t1:float = maxf(0.0, (0.45 - z1) / 0.94)
 			var y0:float = 0.285 + 0.24 * t0 + curve * (0.18 * sc * sc + 0.14 * t0 * t0) + (0.026 if r > 0 else 0.0)

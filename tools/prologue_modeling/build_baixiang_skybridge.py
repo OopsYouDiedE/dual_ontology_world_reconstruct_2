@@ -870,7 +870,7 @@ def _add_truss_wall_side(
         # Central riveted X-brace gusset diamond
         z_mid = (gz0 + gz1) * 0.5
         y_mid = (0.08 + y_rail - 0.04) * 0.5
-        mb.add_box(x_wall + outward_sign * 0.036 - 0.01, x_wall + outward_sign * 0.036 + 0.01,
+        mb.add_box(x_wall + outward_sign * 0.062 - 0.01, x_wall + outward_sign * 0.062 + 0.01,
                    y_mid - 0.09, y_mid + 0.09, z_mid - 0.09, z_mid + 0.09, "steel_rivet")
 
         # Fine 1.15m diamond-lattice iron safety grille (inward plane)
@@ -970,8 +970,8 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
         for s in range(roof_segs):
             x_a, y_a = roof_pt(s / roof_segs)
             x_b, y_b = roof_pt((s + 1) / roof_segs)
-            seam_t = 0.034 + 0.004 * (s % 2) + 0.002 * k
-            mb.add_bar((x_a, y_a + 0.026 + 0.002 * k, sz), (x_b, y_b + 0.026 + 0.002 * k, sz), width=0.028, thick=seam_t, mat_key="zinc_seam")
+            seam_t = 0.034 + 0.006 * (s % 2) + 0.004 * k
+            mb.add_bar((x_a, y_a + 0.026 + 0.005 * k, sz), (x_b, y_b + 0.026 + 0.005 * k, sz), width=0.028, thick=seam_t, mat_key="zinc_seam")
     # Internal structural steel arch purlin ribs at bay ends & mid-bay
     for rz in (-1.92, 0.0):
         for s in range(roof_segs):

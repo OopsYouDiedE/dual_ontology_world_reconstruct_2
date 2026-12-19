@@ -68,6 +68,8 @@ func rebuild() -> void:
 			var aabb: AABB = part.mesh.get_aabb()
 			if maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z)) < min_collision_extent:
 				continue
+			if part.is_inside_tree() and absf(part.global_transform.basis.determinant()) < 1e-6:
+				continue
 			var body = StaticBody3D.new()
 			body.name = "Collision"
 			part.add_child(body)

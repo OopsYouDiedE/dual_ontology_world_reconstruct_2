@@ -477,7 +477,7 @@ func _make_stone_revetment() -> void:
 	var wd: Color = WOOD.darkened(0.28)
 	var ir: Color = IRON.darkened(0.20)
 	_box(0.0, 0.045, -0.01, 1.0, 0.09, 0.98, ir.lerp(JADE, 0.32))
-	_box(0.0, 0.115, -0.024, 0.992, 0.068, 0.928, dm)
+	_box(0.0, 0.115, -0.024, 0.988, 0.068, 0.928, dm)
 	_box(0.0, 0.495, (-0.496 + cf) * 0.5, 0.992, 0.716, cf + 0.496, sb.darkened(0.28))
 	var ch: float = 0.70 / float(nr)
 	var weeps: Array[Vector2] = []
@@ -513,7 +513,7 @@ func _make_stone_revetment() -> void:
 		var zu: float = z0 - cv * 0.62 * 0.72 * (0.45 + 0.55 * 0.72) + 0.042 + float(i % 6) * 0.0012
 		var cfb: float = cf + 0.002 + float(i % 6) * 0.0008
 		_box(px, 0.23, (cfb + zb) * 0.5, pw + 0.010, 0.30, zb - cfb, dm.lerp(sa, 0.45))
-		_box(px, 0.61, (cfb + zu) * 0.5, pw, 0.50, zu - cfb, sa.lightened(0.05))
+		_box(px, 0.61, (cfb + 0.0008 + zu) * 0.5, pw, 0.50, zu - (cfb + 0.0008), sa.lightened(0.05))
 		_rod(Vector3(px, 0.03, z0 + 0.066), Vector3(px, 0.895, zt + 0.066), 0.010, wd, 0.0085, 8)
 		_box(px, 0.37, lerpf(z0, zt, 0.393) + 0.062, pw * 0.62, 0.052, 0.042, ir)
 		_box(px, 0.72, lerpf(z0, zt, 0.798) + 0.062, pw * 0.62, 0.052, 0.042, ir)
@@ -771,11 +771,11 @@ func _make_fanlight() -> void:
 	for i: int in range(10):
 		a0 = PI * float(i) / 10.0
 		a1 = PI * float(i + 1) / 10.0
-		bz = Vector3(0.0, 0.0, -0.38)
-		p0 = Vector3(cos(a0) * 0.064, cy + sin(a0) * 0.128, 0.19)
-		p1 = Vector3(cos(a0) * 0.075, cy + sin(a0) * 0.15, 0.19)
-		p2 = Vector3(cos(a1) * 0.075, cy + sin(a1) * 0.15, 0.19)
-		p3 = Vector3(cos(a1) * 0.064, cy + sin(a1) * 0.128, 0.19)
+		bz = Vector3(0.0, 0.0, -0.376)
+		p0 = Vector3(cos(a0) * 0.064, cy + sin(a0) * 0.128, 0.188)
+		p1 = Vector3(cos(a0) * 0.075, cy + sin(a0) * 0.15, 0.188)
+		p2 = Vector3(cos(a1) * 0.075, cy + sin(a1) * 0.15, 0.188)
+		p3 = Vector3(cos(a1) * 0.064, cy + sin(a1) * 0.128, 0.188)
 		_quad(p0, p1, p2, p3, JADE)
 		_quad(p3 + bz, p2 + bz, p1 + bz, p0 + bz, JADE)
 		_quad(p1, p1 + bz, p2 + bz, p2, JADE)
@@ -809,7 +809,7 @@ func _make_fanlight() -> void:
 		_quad(Vector3(ix - pw, 0.06, -0.398), Vector3(ix + pw, 0.06, -0.398), Vector3(ix + pw, 0.048, -0.398), Vector3(ix - pw, 0.048, -0.398), JADE)
 		for si: int in range(2):
 			var s: float = 1.0 if si == 0 else -1.0
-			var zb: float = (0.192 + float(k % 5) * 0.001) * s
+			var zb: float = (0.192 + float(k % 5) * 0.0016) * s
 			var zt: float = 0.245 * s
 			var va: Vector3 = Vector3(bx - 0.014, by, zb)
 			var vb: Vector3 = Vector3(bx, by - 0.028, zb)

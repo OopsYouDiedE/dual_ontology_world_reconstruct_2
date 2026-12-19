@@ -37,8 +37,13 @@ func _deck(x0: float, x1: float, y: float, z0: float, z1: float) -> void:
 
 func _rail(a: Vector3, b: Vector3, existing_guard := false) -> void:
 	var length := a.distance_to(b)
+	if length < 0.01:
+		return
 	var axis := a.direction_to(b)
-	var side := axis.cross(Vector3.UP).normalized()
+	var side_raw := axis.cross(Vector3.UP)
+	if side_raw.length_squared() < 0.0001:
+		return
+	var side := side_raw.normalized()
 	var frame := Basis(axis, side.cross(axis), side)
 	var mid := (a + b) * 0.5
 	if not existing_guard:

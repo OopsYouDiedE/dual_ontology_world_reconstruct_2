@@ -112,10 +112,10 @@ def create_palette():
     return {
         "granite": make_mat("Mat_GranitePlinth", "#A8A094", roughness=0.86, metallic=0.0),
         "cast_iron": make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78),
-        "walnut_dark": make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0),
-        "walnut_warm": make_mat("Mat_WalnutPanelLight", "#6B442A", roughness=0.56, metallic=0.0),
-        "copper_teal": make_mat("Mat_CopperTealRoof", "#45736B", roughness=0.42, metallic=0.58),
-        "copper_trim": (copper_trim := make_mat("Mat_CopperTealTrim", "#2E524C", roughness=0.38, metallic=0.64)),
+        "walnut_dark": (walnut_dark := make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0)),
+        "walnut_warm": walnut_dark,  # consolidated (-1 DC)
+        "copper_trim": (copper_trim := make_mat("Mat_CopperTealTrim", "#3B645C", roughness=0.40, metallic=0.60)),
+        "copper_teal": copper_trim,  # consolidated (-1 DC)
         "brass": make_mat("Mat_GildedBrass", "#CBA45C", roughness=0.24, metallic=0.90),
         "warm_glass": make_mat(
             "Mat_WarmInteriorGlass",
@@ -347,14 +347,12 @@ def build_granite_plinth(pal: dict):
     mats = [pal["granite"], pal["cast_iron"]]
     bm = bmesh.new()
 
-    # Subterranean granite skirt: Y = -0.80 .. 0.00 (matches outer step footprint)
-    add_octagonal_prism(bm, 2.95, 2.45, 0.80, SKIRT_Y, 0.00, mat_idx=0)
-    # Step 1: Y = 0.00 .. +0.15
-    add_octagonal_prism(bm, 2.95, 2.45, 0.80, 0.00, STEP1_Y, mat_idx=0)
-    # Step 2: Y = +0.15 .. +0.30
-    add_octagonal_prism(bm, 2.60, 2.10, 0.72, STEP1_Y, PLINTH_Y, mat_idx=0)
-    # Subtle stone base curb right under wainscoting: Y = +0.30 .. +0.42
-    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, PLINTH_Y, PLINTH_Y + 0.12, mat_idx=0)
+    # Unified subterranean granite skirt + Step 1: Y = -0.80 .. +0.15 (zero coplanar Y=0 seam)
+    add_octagonal_prism(bm, 2.95, 2.45, 0.80, SKIRT_Y, STEP1_Y, mat_idx=0)
+    # Step 2: embedded 5mm into Step 1 to eliminate coplanar bottom/top overlap
+    add_octagonal_prism(bm, 2.60, 2.10, 0.72, STEP1_Y - 0.005, PLINTH_Y, mat_idx=0)
+    # Subtle stone base curb right under wainscoting: embedded 5mm into Step 2
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, PLINTH_Y - 0.005, PLINTH_Y + 0.12, mat_idx=0)
     # Cast-iron threshold nosing strip on South front steps
     add_gbox(bm, -1.65, 1.65, STEP1_Y - 0.015, STEP1_Y + 0.008, 2.42, 2.46, mat_idx=1)
     add_gbox(bm, -1.55, 1.55, PLINTH_Y - 0.015, PLINTH_Y + 0.008, 2.07, 2.11, mat_idx=1)
@@ -495,9 +493,9 @@ def build_kiosk_body(pal: dict):
         out_x1 = vx + side_sign * 0.12
         add_gbox(bm, out_x0, vx + side_sign * 0.16, vy1 - 0.06, vy1 + 0.05, vz0 - 0.04, vz1 + 0.04, mat_idx=0)
         add_gbox(bm, out_x0, vx + side_sign * 0.14, vy0 - 0.04, vy0 + 0.06, vz0 - 0.03, vz1 + 0.03, mat_idx=0)
-        add_gbox(bm, out_x0, out_x1, vy0, vy1, vz0, vz0 + 0.07, mat_idx=0)
-        add_gbox(bm, out_x0, out_x1, vy0, vy1, vz1 - 0.07, vz1, mat_idx=0)
-        add_gbox(bm, out_x0, out_x1, vy0, vy1, -0.028, 0.028, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0 + 0.06, vy1 - 0.06, vz0, vz0 + 0.07, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0 + 0.06, vy1 - 0.06, vz1 - 0.07, vz1, mat_idx=0)
+        add_gbox(bm, out_x0, out_x1, vy0 + 0.06, vy1 - 0.06, -0.028, 0.028, mat_idx=0)
         # Brass corner trim strips on vitrine
         add_gbox(bm, vx + side_sign * 0.11, vx + side_sign * 0.135, vy1 - 0.05, vy1 - 0.01, vz0 + 0.02, vz1 - 0.02, mat_idx=4)
         # 4 Pinned newspaper broadsheet pages inside vitrine (2 columns x 2 rows)
@@ -741,8 +739,8 @@ def build_front_counter_and_props(pal: dict):
     for fz0, fz1 in ((sz1 - 0.004, sz1 + 0.016), (sz0 - 0.016, sz0 + 0.004)):
         add_gbox(bm, sx0, sx1, sy1 - 0.038, sy1, fz0, fz1, mat_idx=1)
         add_gbox(bm, sx0, sx1, sy0, sy0 + 0.038, fz0, fz1, mat_idx=1)
-        add_gbox(bm, sx0, sx0 + 0.038, sy0, sy1, fz0, fz1, mat_idx=1)
-        add_gbox(bm, sx1 - 0.038, sx1, sy0, sy1, fz0, fz1, mat_idx=1)
+        add_gbox(bm, sx0, sx0 + 0.038, sy0 + 0.038, sy1 - 0.038, fz0, fz1, mat_idx=1)
+        add_gbox(bm, sx1 - 0.038, sx1, sy0 + 0.038, sy1 - 0.038, fz0, fz1, mat_idx=1)
         # Raised gold calligraphy stroke blocks for 4 characters: 帝 国 日 报 (left to right)
         char_xs = (-0.60, -0.20, +0.20, +0.60)
         ym = 0.5 * (sy0 + sy1)
@@ -750,15 +748,16 @@ def build_front_counter_and_props(pal: dict):
             # Clean iconic geometric seal-script strokes per character
             add_gbox(bm, cx - 0.11, cx + 0.11, ym + 0.09, ym + 0.125, fz0, fz1, mat_idx=1)
             add_gbox(bm, cx - 0.10, cx + 0.10, ym - 0.125, ym - 0.09, fz0, fz1, mat_idx=1)
-            if idx in (1, 2):  # 国 / 日 boxed frames
-                add_gbox(bm, cx - 0.11, cx - 0.075, ym - 0.11, ym + 0.11, fz0, fz1, mat_idx=1)
-                add_gbox(bm, cx + 0.075, cx + 0.11, ym - 0.11, ym + 0.11, fz0, fz1, mat_idx=1)
+            if idx in (1, 2):  # 国 / 日 boxed frames (non-overlapping vertical jambs)
+                add_gbox(bm, cx - 0.11, cx - 0.075, ym - 0.09, ym + 0.09, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx + 0.075, cx + 0.11, ym - 0.09, ym + 0.09, fz0, fz1, mat_idx=1)
                 add_gbox(bm, cx - 0.07, cx + 0.07, ym - 0.018, ym + 0.018, fz0, fz1, mat_idx=1)
-            else:  # 帝 / 报 central spine + horizontal bars
-                add_gbox(bm, cx - 0.02, cx + 0.02, ym - 0.13, ym + 0.14, fz0, fz1, mat_idx=1)
+            else:  # 帝 / 报 central spine + offset horizontal bars (non-coplanar)
+                fz_hi0, fz_hi1 = (fz0, fz1 + 0.002) if fz1 > sz1 else (fz0 - 0.002, fz1)
+                add_gbox(bm, cx - 0.02, cx + 0.02, ym - 0.13, ym + 0.14, fz_hi0, fz_hi1, mat_idx=1)
                 add_gbox(bm, cx - 0.09, cx + 0.09, ym - 0.015, ym + 0.02, fz0, fz1, mat_idx=1)
-                add_gbox(bm, cx - 0.10, cx - 0.065, ym - 0.09, ym + 0.02, fz0, fz1, mat_idx=1)
-                add_gbox(bm, cx + 0.065, cx + 0.10, ym - 0.09, ym + 0.02, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx - 0.10, cx - 0.065, ym - 0.09, ym - 0.015, fz0, fz1, mat_idx=1)
+                add_gbox(bm, cx + 0.065, cx + 0.10, ym - 0.09, ym - 0.015, fz0, fz1, mat_idx=1)
 
     # Twin wrought-iron suspension rods & scroll stays connecting signboard to eaves
     for rx in (-0.72, +0.72):

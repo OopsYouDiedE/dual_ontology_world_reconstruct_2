@@ -100,7 +100,6 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
         ("granite_cool",  "Mat_GraniteBluestone", "#888176", 0.84, 0.00, None, 0.0),
         # Metals (3 shared metal tiers)
         ("wrought_iron",  "Mat_WroughtIronDark",  "#2B2E33", 0.45, 0.76, None, 0.0),
-        ("galv_tin",      "Mat_GalvanizedTin",    "#8A9297", 0.44, 0.66, None, 0.0),
         ("copper",        "Mat_HammeredCopper",   "#BD7648", 0.28, 0.89, None, 0.0),
         # Brick & Firebox (2 tiers)
         ("stove_brick",   "Mat_TigerStoveBrick",  "#9E4A38", 0.88, 0.00, None, 0.0),
@@ -129,7 +128,8 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
         "cast_iron":    "wrought_iron",
         "drain_void":   "wrought_iron",
         "coal_black":   "wrought_iron",
-        "galv_soot":    "galv_tin",
+        "galv_tin":     "wrought_iron",
+        "galv_soot":    "wrought_iron",
         "brass":        "copper",
         "bamboo_slat":  "bamboo_pole",
         "bamboo_node":  "timber_dark",

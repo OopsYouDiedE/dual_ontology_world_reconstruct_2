@@ -26,14 +26,14 @@ func run():
 	var space: PhysicsDirectSpaceState3D = stage.get_world_3d().direct_space_state
 	var h: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(151,20,-44),Vector3(151,4,-44),1,[p.get_rid()]))
 	check(not h.is_empty(),"last beat has walkable floor")
-	if h.is_empty():quit(1);return
+	if h.is_empty():stage.free();quit(1);return
 	p.spawn_at(h.position+Vector3.UP*.06,-PI/2.0)
 	for _f in 12:await physics_frame
 	check(beat_events==["beat_06_imperial_tower_gate"],"engine entered last location signal exactly once")
 	check(current_scene==stage,"location event did not change the current scene")
 	h=space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(170.0,20,-44),Vector3(170.0,4,-44),1,[p.get_rid()]))
 	check(not h.is_empty(),"independent tower-door approach floor found")
-	if h.is_empty():quit(1);return
+	if h.is_empty():stage.free();quit(1);return
 	p.spawn_at(h.position+Vector3.UP*.06,-PI/2.0)
 	for _f in 12:await physics_frame
 	p.set_ai_input(Vector3.RIGHT,-PI/2.0)
@@ -47,4 +47,5 @@ func run():
 	check(p.global_position.distance_to(halted)<.02 and not wall.is_empty() and str(wall.collider.get_path()).contains("ImperialTower") and wall.position.x-p.global_position.x>0.0,"walk approaches but does not cross tower threshold")
 	check(current_scene==stage and beat_events.size()==1,"door and last location did not trigger scene transition")
 	print("BOUNDARY SUMMARY ",checks," checks ",failed," failing (negative contract guards only)")
+	stage.free()
 	quit(0 if failed==0 else 1)

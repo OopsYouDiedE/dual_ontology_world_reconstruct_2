@@ -47,7 +47,7 @@ func sell(sku: StringName) -> Dictionary:
 	row["stock"] = int(row["stock"]) - 1
 	var receipt := {"ok": true, "sku": sku, "price_fen": amount, "balance_fen": _fen, "stock": row["stock"], "slot": slot}
 	if not already_muted:
-		_inventory.item_added.emit(slot, ItemData.normalize_dict(item).duplicate(true))
+		_inventory.item_added.emit(slot, ItemData.normalize_dict(item))
 		_inventory.inventory_changed.emit()
 	sale_committed.emit(receipt.duplicate(true))
 	_selling = false

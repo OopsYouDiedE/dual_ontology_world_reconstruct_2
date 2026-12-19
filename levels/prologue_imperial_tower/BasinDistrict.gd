@@ -95,7 +95,8 @@ func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
 	mat.shader = DISTRICT
 	mat.resource_name = "BasinDistrict"
 	mat.set_shader_parameter(&"night", night)
-	node.mesh.surface_set_material(0,mat)
+	if node.mesh != null and node.mesh.get_surface_count() > 0:
+		node.mesh.surface_set_material(0, mat)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 

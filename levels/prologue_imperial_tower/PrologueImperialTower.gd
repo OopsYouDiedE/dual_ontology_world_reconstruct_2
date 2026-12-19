@@ -901,6 +901,10 @@ func _apply_memory_fade_recursive(node: Node) -> int:
 				mat.set_shader_parameter(&"base_texture", std.albedo_texture)
 			mat.set_shader_parameter(&"base_roughness", std.roughness)
 			mat.set_shader_parameter(&"base_metallic", std.metallic)
+		if String(mi.name).contains("WingedAirship_Distant"):
+			mat.set_shader_parameter(&"mist_strength", 0.24)
+			mat.set_shader_parameter(&"paper_unlit_lift", 0.14)
+			mat.set_shader_parameter(&"ink_strength", 1.0)
 		mi.material_override = mat
 		count += 1
 	for child in node.get_children():

@@ -217,7 +217,7 @@ transform = Transform3D(0.1562834, 0, -0.8863269, 0, 0.9, 0, 0.8863269, 0, 0.156
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_03" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-0.08715574, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715574, 18.4, 8.2, -13.5)
+transform = Transform3D(-0.08715574, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715574, 19.2, 8.2, -13.5)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_04" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
@@ -229,11 +229,11 @@ transform = Transform3D(-0.08541263, 0, 0.9762708, 0, 0.98, 0, -0.9762708, 0, -0
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_06" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-0.1604678, 0, -0.59887403, 0, 0.62, 0, 0.59887403, 0, -0.1604678, 45.2, 13.4, -19.65)
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 45.2, 14.8, -19.65)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_07" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(0.13458592, 0, -0.5022814, 0, 0.52, 0, 0.5022814, 0, 0.13458592, 50.8, 15.2, -19.65)
+transform = Transform3D(0.5180212, 0, 0.04532099, 0, 0.52, 0, -0.04532099, 0, 0.5180212, 50.8, 16.4, -19.65)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_PlazaCanopy" type="Node3D" parent="."]
@@ -269,19 +269,19 @@ part = "HuanggeTree_PlazaCanopy"
 [node name="HuanggeTree_WallSapling" type="Node3D" parent="."]
 
 [node name="HuanggeTree_WallSapling_00" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(-0.9, 0, -7.86805e-08, 0, 0.9, 0, 7.86805e-08, 0, -0.9, 2.45, 2.2, -18.5)
+transform = Transform3D(0, 0, 0.9, 0, 0.9, 0, -0.9, 0, 0, 2.45, 2.2, -18.5)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_01" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, -2.45, 2.8, -22.5)
+transform = Transform3D(0, 0, -0.55, 0, 0.55, 0, 0.55, 0, 0, -2.45, 2.8, -22.5)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_02" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(-4.0214477e-08, 0, -0.92, 0, 0.92, 0, 0.92, 0, -4.0214477e-08, -11.5, 3.45, -27.8)
+transform = Transform3D(-0.92, 0, 0, 0, 0.92, 0, 0, 0, -0.92, -11.5, 3.45, -27.8)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_03" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(0.8500147, 0, 0.22776076, 0, 0.88, 0, -0.22776076, 0, 0.8500147, -16, 6.8, -11)
+transform = Transform3D(0.07669705, 0, -0.8766513, 0, 0.88, 0, 0.8766513, 0, 0.07669705, -16, 6.8, -11)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_04" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]

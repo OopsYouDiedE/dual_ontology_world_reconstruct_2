@@ -133,7 +133,7 @@ func _refresh_occlusion_cache_physics() -> void:
 
 ## Collect descriptors from every source and hand them to the presenter.
 func refresh() -> void:
-	if presenter == null:
+	if not is_instance_valid(presenter):
 		return
 	var view_data: Dictionary = view_provider.call() if view_provider.is_valid() else {}
 	if not bool(view_data.get("can_show", false)) or not is_instance_valid(view_data.get("camera", null)):
@@ -153,7 +153,7 @@ func hide_all() -> void:
 	_pending_occlusion_checks.clear()
 	_node_by_group_id.clear()
 	_last_groups = []
-	if presenter != null:
+	if is_instance_valid(presenter):
 		presenter.sync_groups(null, Rect2(), Vector2.ONE, Vector3.ZERO, _last_groups, false)
 
 func collect() -> Array[Dictionary]:

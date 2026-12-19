@@ -77,6 +77,8 @@ func restore_contacts() -> void:
 
 
 func _occupied() -> bool:
+	if not is_instance_valid(volume) or not volume.is_inside_tree() or volume.get_world_3d() == null:
+		return false
 	_tray.transform = volume.global_transform * Transform3D(Basis.IDENTITY, CRADLE + Vector3.UP * 0.46)
 	return not volume.get_world_3d().direct_space_state.intersect_shape(_tray, 1).is_empty()
 

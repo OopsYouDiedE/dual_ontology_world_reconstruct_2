@@ -226,7 +226,7 @@ func eye_transform() -> Transform3D:
 
 func space() -> PhysicsDirectSpaceState3D:
 	var n := scope as Node3D
-	if n == null or not n.is_inside_tree():
+	if not is_instance_valid(n) or not n.is_inside_tree() or n.get_world_3d() == null:
 		return null
 	return n.get_world_3d().direct_space_state
 

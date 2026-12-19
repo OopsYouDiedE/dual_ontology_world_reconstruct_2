@@ -86,12 +86,23 @@ var _focus_pulse_timer := 0.0
 var _confirm_timer := 0.0
 var _blocked_timer := 0.0
 var _font: Font
+var _box_pill: StyleBoxFlat
+var _box_toast: StyleBoxFlat
+var _box_card: StyleBoxFlat
+var _box_key_selected: StyleBoxFlat
+var _box_key_idle: StyleBoxFlat
+var _dirty := false
 
 func _ready() -> void:
 	name = "DualModeInteractionHud"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_font = UiStyle.make_font()
+	_box_pill = Palette.box(Palette.background, Vector2.ZERO, 7)
+	_box_toast = Palette.box(Palette.background, Vector2.ZERO, 7)
+	_box_card = Palette.box(Palette.background, Vector2.ZERO, 10)
+	_box_key_selected = Palette.box(Palette.accent, Vector2.ZERO, 5)
+	_box_key_idle = Palette.box(Palette.raised, Vector2.ZERO, 5)
 	UiAudio.apply_to_control(self)
 	UnifiedInput.ensure_default_actions()
 	mode = UnifiedInput.get_ui_mode()
@@ -328,8 +339,21 @@ func _process(dt: float) -> void:
 	if _blocked_timer > 0.0:
 		_blocked_timer = maxf(0.0, _blocked_timer - dt)
 		anim_active = true
-	if active_enabled or anim_active:
+	if anim_active or _dirty or (active_enabled and _has_animated_markers()):
+		_dirty = false
 		queue_redraw()
+
+func _has_animated_markers() -> bool:
+	if mode == Mode.AGGREGATED_CPLUS:
+		for st in _group_states.values():
+			var s := int(st)
+			if s == State.POTENTIAL or s == State.SELECTED:
+				return true
+		return false
+	for st in _detroit_states.values():
+		if int(st) == State.POTENTIAL:
+			return true
+	return false
 
 func _project_to_control(world_pos: Vector3) -> Dictionary:
 	if not is_instance_valid(_camera) or _viewport_size.x <= 1.0 or _viewport_size.y <= 1.0:
@@ -548,7 +572,9 @@ func _draw_mode_pill() -> void:
 	var txt := "V    " + mode_label()
 	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 24
 	var rect := Rect2(size.x - w - Palette.margin, maxf(72, mode_pill_y), w, 32)
-	draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 7), rect)
+	if _box_pill == null:
+		_box_pill = Palette.box(Palette.background, Vector2.ZERO, 7)
+	draw_style_box(_box_pill, rect)
 	draw_string(_font, rect.position + Vector2(0, 21), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Palette.muted)
 
 func _draw_toast() -> void:
@@ -556,7 +582,10 @@ func _draw_toast() -> void:
 	var fsize := 13
 	var tw := _font.get_string_size(_toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 	var rect := Rect2(Vector2((size.x - tw) * 0.5 - 16.0, size.y * 0.73), Vector2(tw + 32.0, 30.0))
-	draw_style_box(Palette.box(Color(Palette.background, 0.93 * alpha), Vector2.ZERO, 7), rect)
+	if _box_toast == null:
+		_box_toast = Palette.box(Palette.background, Vector2.ZERO, 7)
+	_box_toast.bg_color = Color(Palette.background, 0.93 * alpha)
+	draw_style_box(_box_toast, rect)
 	draw_string(_font, Vector2(rect.position.x + 16.0, rect.position.y + 19.5), _toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha))
 
 func _draw_diamond(center: Vector2, half_size: float, fill_col: Color, border_col: Color, border_w: float) -> void:
@@ -660,7 +689,9 @@ func _draw_cplus() -> void:
 	var rect := Rect2(size.x - width - Palette.margin, size.y - height - Palette.margin, width, height)
 	if active:
 		_begin_capsule_transform(rect)
-	draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 10), rect)
+	if _box_card == null:
+		_box_card = Palette.box(Palette.background, Vector2.ZERO, 10)
+	draw_style_box(_box_card, rect)
 	var p0 := rect.position + Vector2(15, 26)
 	draw_string(_font, p0, title, HORIZONTAL_ALIGNMENT_LEFT, width - 88, 17, Palette.heading)
 	draw_string(_font, p0 + Vector2(width - 90, -1), "可操作" if active else "靠近", HORIZONTAL_ALIGNMENT_RIGHT, 60, 12, Palette.mint if active else Palette.muted)
@@ -668,7 +699,10 @@ func _draw_cplus() -> void:
 		var selected := active and i == _cplus_index
 		var pos := p0 + Vector2(0, 13 + i * 35)
 		var key := OS.get_keycode_string(Tuning.key_interact) if selected or not multi else str(i + 1)
-		draw_style_box(Palette.box(Palette.accent if selected else Palette.raised, Vector2.ZERO, 5), Rect2(pos, Vector2(28, 25)))
+		if _box_key_selected == null:
+			_box_key_selected = Palette.box(Palette.accent, Vector2.ZERO, 5)
+			_box_key_idle = Palette.box(Palette.raised, Vector2.ZERO, 5)
+		draw_style_box(_box_key_selected if selected else _box_key_idle, Rect2(pos, Vector2(28, 25)))
 		draw_string(_font, pos + Vector2(0, 18), key, HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Palette.well if selected else Palette.muted)
 		draw_string(_font, pos + Vector2(41, 18), str(items[i].get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, width - 68, 15, Palette.text if selected else Palette.muted)
 	if multi:
@@ -727,7 +761,9 @@ func _draw_detroit() -> void:
 				var by := clampf(elbow.y - 50.0, 8.0, maxf(8.0, size.y - 56.0))
 				var box_rect := Rect2(bx, by, box_w, 48.0)
 				_begin_capsule_transform(box_rect)
-				draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 7), box_rect)
+				if _box_pill == null:
+					_box_pill = Palette.box(Palette.background, Vector2.ZERO, 7)
+				draw_style_box(_box_pill, box_rect)
 				draw_string(_font, Vector2(bx + 10.0, by + 19.0), part_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, COL_INK)
 
 				var krect := Rect2(bx + 10.0, by + 27.0, 20.0, 18.0)

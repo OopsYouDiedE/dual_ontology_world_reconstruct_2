@@ -7,6 +7,7 @@ const LANES := 4
 const LIFT := 0.075
 var space: PhysicsDirectSpaceState3D
 var query := PhysicsShapeQueryParameters3D.new()
+var _ray_query := PhysicsRayQueryParameters3D.new()
 var stats := {"no_floor": 0, "occupied": 0, "blocked_edges": 0, "nodes": 0}
 
 func _init(state: PhysicsDirectSpaceState3D) -> void:
@@ -16,11 +17,14 @@ func _init(state: PhysicsDirectSpaceState3D) -> void:
 	capsule.height = FEEL.movement.capsule_height
 	query.shape = capsule
 	query.collision_mask = 5 # Same world + prop mask as ShoulderPlayer3D
+	_ray_query.collision_mask = 1
 
 
 func _floor_at(point: Vector3) -> Variant:
 	var reach := Vector3.UP * 1.6
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(point + reach, point - reach, 1))
+	_ray_query.from = point + reach
+	_ray_query.to = point - reach
+	var hit := space.intersect_ray(_ray_query)
 	if hit.is_empty() or hit.normal.y < cos(deg_to_rad(FEEL.movement.max_slope)):
 		stats.no_floor += 1
 		return null
@@ -43,7 +47,9 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 	# The capsule sweep checks head and sides, not a missing floor.
 	var mid := (a + b) * 0.5
 	var reach := Vector3.UP * FEEL.movement.stair_max_height
-	return not space.intersect_ray(PhysicsRayQueryParameters3D.create(mid + reach, mid - reach, 1)).is_empty()
+	_ray_query.from = mid + reach
+	_ray_query.to = mid - reach
+	return not space.intersect_ray(_ray_query).is_empty()
 
 
 func solve(a: Vector3, b: Vector3) -> PackedVector3Array:

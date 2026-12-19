@@ -309,7 +309,8 @@ def add_arch_voussoirs_and_spandrel(
         sy1 = min(oy1, spandrel_top_y - 0.02)
         if sy0 < spandrel_top_y - 0.03 or sy1 < spandrel_top_y - 0.03:
             poly_sp = [(ox0, sy0), (ox0, spandrel_top_y), (ox1, spandrel_top_y), (ox1, sy1)]
-            add_prism_xy_extrude_z(bm_brick, poly_sp, -(half_depth_z - 0.02), +(half_depth_z - 0.02), mat_idx=mat_brick)
+            sp_z = half_depth_z - 0.02 - (0.002 if i % 2 == 1 else 0.0)
+            add_prism_xy_extrude_z(bm_brick, poly_sp, -sp_z, +sp_z, mat_idx=mat_brick)
 
         # Optional carved keystone cap & Imperial brass medallion relief on front/back
         if is_key and add_keystone_boss:
@@ -475,7 +476,7 @@ def build_archway_gate() -> None:
     mat_granite = make_pbr_material("Mat_GranitePlinth", "#8E8980", roughness=0.86, metallic=0.0)
     mat_cream = make_pbr_material("Mat_CreamStone", "#DDD5C7", roughness=0.74, metallic=0.0)
     mat_brick = make_pbr_material("Mat_RedBrick", "#944333", roughness=0.88, metallic=0.0)
-    mat_mortar = make_pbr_material("Mat_WeatheredMortar", "#686158", roughness=0.92, metallic=0.0)
+    mat_mortar = mat_granite  # consolidated weathered mortar -> Mat_GranitePlinth (-1 DC)
     mat_slate = make_pbr_material("Mat_DarkSlate", "#2D343B", roughness=0.70, metallic=0.05)
     mat_tile = mat_slate  # consolidated 72-tri roof tile -> Mat_DarkSlate (-1 DC)
     mat_copper = make_pbr_material("Mat_OxidizedCopper", "#4C7A72", roughness=0.48, metallic=0.38)
@@ -536,11 +537,11 @@ def build_archway_gate() -> None:
             add_box_g(bm_stone, (px, -0.60, 0.0), (pw + 0.24, 1.20, 2.0 * hd + 0.24), mat_idx=1)
             # Ground-datum stepped base molding (Y = 0.00 .. 0.24m)
             add_box_g(bm_stone, (px, 0.12, 0.0), (pw + 0.20, 0.24, 2.0 * hd + 0.20), mat_idx=1)
-            # Rusticated sandstone/granite ashlar courses (Y = 0.24 .. 1.38m, 3 courses @ 380mm)
+            # Continuous recessed mortar core (Y = 0.24 .. 1.38m -> eliminates 2 internal coplanar seams)
+            add_box_g(bm_stone, (px, 0.81, 0.0), (pw + 0.06, 1.14, 2.0 * hd + 0.06), mat_idx=1)
+            # Proud rusticated block relief courses (3 courses @ 380mm)
             for ci in range(3):
                 cy = 0.24 + (ci + 0.5) * 0.38
-                add_box_g(bm_stone, (px, cy, 0.0), (pw + 0.06, 0.38, 2.0 * hd + 0.06), mat_idx=4)
-                # Proud rusticated block relief on front/back (-Z/+Z) and outer/inner sides
                 add_box_g(bm_stone, (px, cy, 0.0), (pw + 0.11, 0.33, 2.0 * hd + 0.12), mat_idx=1 if ci == 0 else 0)
             # Plinth water-table cap molding (Y = 1.38 .. 1.50m)
             add_box_g(bm_stone, (px, 1.44, 0.0), (pw + 0.16, 0.12, 2.0 * hd + 0.16), mat_idx=2)
@@ -665,13 +666,13 @@ def build_archway_gate() -> None:
     # Central Attic & Carved Horizontal Stone Plaque Frieze (石额匾, Y = 7.80..8.95m below cornice)
     # Recessed 40mm inside outer corner pilasters (X=±4.08 vs ±4.12) & stops cleanly at Y=8.95 -> zero Z-fighting
     add_box_g(bm_brick, (0.0, 8.375, 0.0), (8.16, 1.15, 2.0 * MAIN_HALF_D - 0.12), mat_idx=3)
-    # Inner plaque-flanking pilasters (full Z depth)
+    # Inner plaque-flanking pilasters (embedded 6mm into cornice/frieze to eliminate coplanar top/bottom)
     for sx in (-2.66, +2.66):
-        add_box_g(bm_stone, (sx, 8.375, 0.0), (0.36, 1.15, 2.0 * MAIN_HALF_D + 0.04), mat_idx=0)
-    # Outer corner pilasters (front & rear corners only so warm red-brick side spandrels read cleanly at X=±4.08)
+        add_box_g(bm_stone, (sx, 8.375, 0.0), (0.36, 1.138, 2.0 * MAIN_HALF_D + 0.04), mat_idx=0)
+    # Outer corner pilasters (embedded 6mm vertically to eliminate coplanar top/bottom)
     for sx in (-3.94, +3.94):
         for sz in (-1, 1):
-            add_box_g(bm_stone, (sx, 8.375, sz * 1.05), (0.36, 1.15, 0.34), mat_idx=0)
+            add_box_g(bm_stone, (sx, 8.375, sz * 1.05), (0.36, 1.138, 0.34), mat_idx=0)
         # Cream-stone horizontal Tatsuno belt course across each recessed attic side-wall spandrel
         add_box_g(bm_stone, (sx + (0.15 if sx > 0 else -0.15), 8.38, 0.0), (0.04, 0.14, 1.76), mat_idx=2)
     add_box_g(bm_stone, (0.0, 9.04, 0.0), (8.66, 0.18, 2.0 * MAIN_HALF_D + 0.32), mat_idx=2)
@@ -742,8 +743,8 @@ def build_archway_gate() -> None:
     add_prism_yz_extrude_x(bm_roof, gable_poly_yz, -4.18, +4.18, mat_idx=0)
     # Recessed cream-stone gable pediment trim caps on both ends (still 600mm inside X=±4.82 roof eaves)
     gable_cap_yz = [(-1.26, 9.13), (+1.26, 9.13), (+1.26, 9.50), (0.0, 10.58), (-1.26, 9.50)]
-    add_prism_yz_extrude_x(bm_roof, gable_cap_yz, -4.22, -4.18, mat_idx=2)
-    add_prism_yz_extrude_x(bm_roof, gable_cap_yz, +4.18, +4.22, mat_idx=2)
+    add_prism_yz_extrude_x(bm_roof, gable_cap_yz, -4.22, -4.184, mat_idx=2)
+    add_prism_yz_extrude_x(bm_roof, gable_cap_yz, +4.184, +4.22, mat_idx=2)
     # Patinated copper main ridge beam
     add_box_g(bm_roof, (0.0, 11.02, 0.0), (9.88, 0.28, 0.34), mat_idx=7)
     add_box_g(bm_roof, (0.0, 11.20, 0.0), (9.98, 0.10, 0.20), mat_idx=10)

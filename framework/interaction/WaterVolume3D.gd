@@ -45,6 +45,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if current:
 		current.restore_contacts()
+	if is_instance_valid(_diver) and _diver.water_volume == self:
+		_diver.water_volume = null
+	_diver = null
+	if body_exited.is_connected(depart):
+		body_exited.disconnect(depart)
 
 func depart(body: Node3D) -> void:
 	if body == _diver:

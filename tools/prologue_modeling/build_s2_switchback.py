@@ -531,7 +531,7 @@ def build_retaining_wall(pal: dict):
     add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0, CORNER_Z1, mat_idx=0)
     add_gbox(bm, CORNER_X0, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
     # Stepped base footing plinth at Y = -3.00 .. -2.55
-    add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y - 0.005, BASE_Y + 0.445, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
+    add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
 
     # South Leg stepped core
     add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
@@ -549,11 +549,11 @@ def build_retaining_wall(pal: dict):
     q3 = Vector((CORNER_X0, MID_Y - 0.10, SOUTH_F2_Z0))
     add_gprism_quad(bm, q0, q1, q2, q3, Vector((WALK_W, 0.0, 0.0)), mat_idx=0)
     # Footing plinth under South Leg
-    add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y - 0.005, BASE_Y + 0.445, CORNER_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=2)
+    add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=2)
 
     # Top Junction Landing core (4.0m x 4.0m down to BASE_Y = -3.00m)
     add_gbox(bm, TOP_X0, TOP_X1, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1, mat_idx=0)
-    add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y - 0.005, BASE_Y + 0.445, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
+    add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
 
     # Dry-laid coursed ashlar stone blocks + weep holes along exposed vertical faces
     def add_ashlar_face_x(gz_face: float, outward_sign: float, gx_start: float, gx_end: float, top_y_fn):

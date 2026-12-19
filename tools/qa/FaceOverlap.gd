@@ -22,9 +22,8 @@ static func area(a: Vector3, b: Vector3, c: Vector3, d: Vector3, e: Vector3, f: 
 	var normal := (b - a).cross(c - a).normalized()
 	if normal.is_zero_approx():
 		return 0.0
-	for point in [d, e, f]:
-		if absf(normal.dot(point - a)) > EPS:
-			return 0.0
+	if absf(normal.dot(d - a)) > EPS or absf(normal.dot(e - a)) > EPS or absf(normal.dot(f - a)) > EPS:
+		return 0.0
 	var axis := normal.abs().max_axis_index()
 	var left := PackedVector2Array([Vector2.ZERO, _flat(b-a, axis), _flat(c-a, axis)])
 	var right := PackedVector2Array([_flat(d-a, axis), _flat(e-a, axis), _flat(f-a, axis)])

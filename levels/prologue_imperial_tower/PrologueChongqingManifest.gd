@@ -241,11 +241,12 @@ static func run_self_check() -> Dictionary:
 	var forecourt := build_s10_forecourt(dummy_parent)
 	var mesh_count: int = 0
 	var col_count: int = 0
-	for child in forecourt.get_children():
-		if child is MeshInstance3D:
-			mesh_count += 1
-		elif child is StaticBody3D:
-			col_count += child.get_child_count()
+	if is_instance_valid(forecourt):
+		for child in forecourt.get_children():
+			if child is MeshInstance3D:
+				mesh_count += 1
+			elif child is StaticBody3D:
+				col_count += child.get_child_count()
 	dummy_parent.free()
 
 	# Verify 3D-SDF uniform applicator

@@ -82,6 +82,7 @@ func _run() -> void:
 		quit(1)
 		return
 	file.store_string(JSON.stringify(report, "", true, false))
+	file.close()
 	print("triangles=", city.vertices.size() / 3, " issues=", issues.size())
 	level.free()
 	quit(int(not blocked.is_empty() or not issues.is_empty()))

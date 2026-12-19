@@ -6,6 +6,8 @@ const TEST_SCENES := [
 ]
 var run_dir := ""
 var busy := false
+var _request_id_re: RegEx = null
+var _project_sha256 := ""
 
 func _ready() -> void:
 	var allowed := ProjectSettings.globalize_path("res://.runtime/rogue-mcp/").replace("\\", "/")
@@ -18,6 +20,10 @@ func _ready() -> void:
 		if path.get_base_dir() == allowed.trim_suffix("/") and identifier.search(path.get_file()) != null:
 			run_dir = path
 	set_process(not run_dir.is_empty())
+	if not run_dir.is_empty():
+		_request_id_re = RegEx.new()
+		_request_id_re.compile("^[0-9]{6,}$")
+		_project_sha256 = FileAccess.get_sha256("res://project.godot")
 
 func _exit_tree() -> void:
 	busy = false
@@ -35,9 +41,7 @@ func _process(_delta: float) -> void:
 	var request: Variant = JSON.parse_string(source)
 	if not request is Dictionary:
 		return
-	var identifier := RegEx.new()
-	identifier.compile("^[0-9]{6,}$")
-	if identifier.search(str(request.get("id", ""))) == null:
+	if _request_id_re == null or _request_id_re.search(str(request.get("id", ""))) == null:
 		return
 	if DirAccess.remove_absolute(path) != OK:
 		return
@@ -107,7 +111,7 @@ func _execute_request(request: Dictionary) -> void:
 	scene = get_tree().current_scene
 	var size := get_viewport().get_visible_rect().size
 	var result := {"pid": OS.get_process_id(), "project_root": ProjectSettings.globalize_path("res://"),
-		"project_sha256": FileAccess.get_sha256("res://project.godot"),
+		"project_sha256": _project_sha256 if not _project_sha256.is_empty() else FileAccess.get_sha256("res://project.godot"),
 		"scene": scene.scene_file_path if is_instance_valid(scene) else "",
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"window_backend": DisplayServer.get_name(), "viewport_size": [size.x, size.y]}

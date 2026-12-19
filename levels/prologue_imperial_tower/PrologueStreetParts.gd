@@ -15,6 +15,8 @@ const CORES := {
 }
 
 static func core(key: String) -> AABB:
+	if not CORES.has(key):
+		return AABB()
 	var spec: Array = CORES[key]
 	var base := Vector3(spec[3], 0, spec[4]) if spec.size() > 3 else Vector3.ZERO
 	var lower := base - Vector3(spec[0], 0, spec[1])

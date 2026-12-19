@@ -412,7 +412,7 @@ def build_back_alley_baokan() -> None:
     mat_sandstone_c = make_pbr_material("Mat_SandstoneDarkMortar", "#787063", roughness=0.91, metallic=0.0)
     mat_mortar = mat_sandstone_c
 
-    mat_red_brick = make_pbr_material("Mat_RedBrick_Terracotta", "#944333", roughness=0.88, metallic=0.0)
+    mat_red_brick = mat_sandstone_c  # consolidated minor red-brick pier/upper wall -> Mat_SandstoneDarkMortar (-1 DC)
 
     mat_plaster = make_pbr_material("Mat_AgedShikkuiPlaster", "#DFD5C3", roughness=0.84, metallic=0.0)
     mat_cream_quoin = mat_plaster

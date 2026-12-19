@@ -142,7 +142,7 @@ static func update_altitude_mood(env: Environment, player_y: float, delta: float
 		return
 
 	var t: float = clampf((player_y - ALTITUDE_MIN_Y) / (ALTITUDE_MAX_Y - ALTITUDE_MIN_Y), 0.0, 1.0)
-	var weight: float = 1.0 if delta <= 0.0 else (1.0 - exp(-MOOD_LERP_SPEED * delta))
+	var weight: float = 1.0 if (not is_finite(delta) or delta <= 0.0) else (1.0 - exp(-MOOD_LERP_SPEED * delta))
 
 	var target_ambient: float = lerpf(AMBIENT_ENERGY_T0, AMBIENT_ENERGY_T4, t)
 	var target_fog_density: float = lerpf(FOG_DENSITY_T0, FOG_DENSITY_T4, t)

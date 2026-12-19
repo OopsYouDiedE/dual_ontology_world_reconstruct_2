@@ -51,6 +51,11 @@ func _build(id: String) -> bool:
 	paint.paint_locks(locks,id)
 	var variants := {}
 	var slots := []
+	var layers: Array = player.visual.get_meta("scholar_layers", [])
+	if layers.is_empty() or not (layers[0] is MeshInstance3D):
+		holder.free()
+		return false
+	var reference: MeshInstance3D = layers[0]
 	for part: MeshInstance3D in holder.find_children("*","MeshInstance3D",true,false):
 		var donor := part.get_node_or_null(part.skeleton) as Skeleton3D
 		if not donor or not part.skin:
@@ -69,11 +74,6 @@ func _build(id: String) -> bool:
 			skin.set_bind_bone(i,index)
 		part.skin = skin
 		part.skeleton = part.get_path_to(rig)
-		var layers: Array = player.visual.get_meta("scholar_layers", [])
-	if layers.is_empty() or not (layers[0] is MeshInstance3D):
-		holder.free()
-		return false
-	var reference: MeshInstance3D = layers[0]
 		part.cast_shadow = reference.cast_shadow
 		part.transparency = reference.transparency
 		part.extra_cull_margin = 1.0

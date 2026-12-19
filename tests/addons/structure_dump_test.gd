@@ -89,7 +89,7 @@ func run() -> void:
 	var empty_s := Structure.new()
 	root.add_child(empty_s)
 	await Dump.settle(self)
-	var empty_d := Dump.dump(empty_s, "res://empty_r12.tscn")
+	var empty_d := Dump.dump(empty_s, "empty_r12.tscn")
 	check(empty_d.get("pieces", []).is_empty() and Dump.to_svg(empty_d).begins_with("<svg"), "R12: empty LevelStructure3D dumps cleanly to SVG")
 	var pv := preload("res://addons/archbuilder/plan_view.gd").new()
 	pv.xform = Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(1, 2))

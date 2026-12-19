@@ -30,3 +30,26 @@ python -B tools/prologue_modeling/w22/size_studies.py artifacts/hillside/review.
 - `review.csv`：其余普通几何中最长边中位数不超过 12 m 的 3,573 条，保留重复项便于追溯，按实例数排序。有 3,320 种位置指纹。水、植被、地表、玻璃、发光等标记单列，不代表这些分组没有可用题材。没有逐物品名称、时代或版权结论。
 - `size_studies.py` 用本作设定的 9 个长、高、短边范围分别筛选，以指纹去重，按每轴独立的含端点四分位数取尺寸，舍入至厘米。各范围可以重叠，样本数不能相加。世界轴向包围盒会受旋转影响。只能说明尺寸与目标相容，不能推断来源模型是什么。每个范围至少需 6 个样本。只向不存在的 `.tscn` 写入可编辑参数，不覆盖手编场景；上例输出仅用于比较，仓库可编辑版本在 `levels/prologue_imperial_tower/SizeStudies.tscn`。
 - `world/structure/PeriodJoinery.gd` 参考同一 MIT 项目 `w22_shrine.py` 通用格扇分格、对开叶片和屋面立缝方法，重新设计米制 Y 向上木作、柜架、箱凳、碰撞及接头。不是原建筑或世界文件的复制。使用方法见序章 README。
+
+## 逐条程序生成记录（离线、可单独使用）
+
+`recipes.jsonl` 是随 Git 提交的完整主表配方，不需要源游戏或 NumPy 即可出图。每行一个归档 ID：`region/group/count/flags` 是区域、初筛、实例数和标记，`first` 为同位置序列的首条 ID，`meters` 为水平长边、高、水平短边中位数，`seed` 来自指纹前七位十六进制，`params` 为构件初值。生成尺寸下限 1 mm，原始零厚度仍在 `meters` 中。大块地表跨度可达数万米，推荐先筛选再开场景。
+
+- `fit` 552 条：仅在普通候选中匹配九类尺寸带；重叠时取各轴相对半区间的中心偏差平方和最小者。对应本作 PeriodPiece 设计参考，默认关闭碰撞，不是对原物品身份的确认。
+- `proxy` 28,384 条：18,220 个按类着色的体块、5,784 个自发光体块、4,380 个用本作植株变体适配包围盒的示意件。花瓣按花序示意，非原花瓣粒子；地表、水、玻璃不模拟实际功能。没有复制原网格、贴图或布局。不要将这些记录数当作独立成品数量。
+
+```powershell
+$tool = 'tools/prologue_modeling/w22/catalog.py'
+$dest = 'levels/prologue_imperial_tower'
+python -B $tool --archive W22 --limit 8
+python -B $tool --style fit --offset 12 --limit 12 --out "$dest/NextStudies.tscn"
+python -B $tool --ids 01:72 01:78 01:198 --out "$dest/ShopStudies.tscn"
+```
+
+也可按 `--region`、`--group`、`--style Shelves` 等筛选。默认选前 12 条，单页最多 128 条。输出只写新场景，手调请保存到场景实例，重新编译记录不会改动场景。`--pages` 导出全部匹配项到新目录，不要将所有页实例化进关卡。以下为普查后重建与全量复验，重复执行请指定新的页目录：
+
+```powershell
+python -B $tool --build artifacts/hillside/shapes.csv
+python -B $tool --pages artifacts/hillside/pages
+godot --headless --path . -s res://tests/prologue/test_shape_studies.gd -- --no-mouse-capture --no-rule-save --pages=res://artifacts/hillside/pages
+```

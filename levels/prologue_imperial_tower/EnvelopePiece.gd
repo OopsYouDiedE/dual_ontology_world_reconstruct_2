@@ -1,0 +1,72 @@
+@tool
+extends "res://levels/prologue_imperial_tower/CityPiece.gd"
+## Non-solid dimensional study. The source envelope is not a semantic identification.
+@export_enum("Block", "Plant", "Glow") var form := "Block":
+	set(value):
+		form = value
+		shape_changed()
+@export_range(.001, 50000, .001, "or_greater") var width := 1.0:
+	set(value):
+		width = maxf(.001, value)
+		shape_changed()
+@export_range(.001, 50000, .001, "or_greater") var height := 1.0:
+	set(value):
+		height = maxf(.001, value)
+		shape_changed()
+@export_range(.001, 50000, .001, "or_greater") var depth := 1.0:
+	set(value):
+		depth = maxf(.001, value)
+		shape_changed()
+@export_enum("fern0", "fern1", "fern2", "reed0", "reed1", "reed2", "sapling0", "sapling1", "sapling2", "bloom0", "bloom1", "bloom2") var variant := "fern0":
+	set(value):
+		variant = value
+		shape_changed()
+@export_color_no_alpha var tint := Color("b69574"):
+	set(value):
+		tint = value
+		shape_changed()
+
+func shape_key() -> Array:
+	return [form, width, height, depth, variant, tint]
+
+func rebuild() -> void:
+	if not is_inside_tree():
+		return
+	var size := Vector3(width, height, depth)
+	_bounds = AABB(Vector3(-width*.5, 0, -depth*.5), size)
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	var xf := Transform3D.IDENTITY
+	if form == "Plant":
+		var mesh := load("res://assets/architecture/hillside/%s.res" % variant) as ArrayMesh
+		var box := mesh.get_aabb()
+		xf.basis = Basis.from_scale(size / box.size)
+		xf.origin = _bounds.position - xf.basis * box.position
+		material.vertex_color_use_as_albedo = true
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		show_mesh(mesh)
+	else:
+		var block := BoxMesh.new()
+		block.size = size
+		xf.origin = _bounds.get_center()
+		if form == "Glow":
+			material.emission_enabled = true
+			material.emission = tint
+		show_mesh(block)
+	_preview.transform = xf
+	_preview.material_override = material
+
+func plan_handles() -> Array:
+	return [{"id": &"size", "position": to_plan(Vector3(width*.5,0,depth*.5))},
+		{"id": &"move", "position": to_plan(Vector3.ZERO)}]
+
+func handle_height(id: StringName) -> float:
+	return height if id == &"size" else height*.5
+
+func set_plan_handle(id: StringName, point: Vector2) -> void:
+	var local := from_plan(point)
+	if id == &"size":
+		width = absf(local.x)*2
+		depth = absf(local.z)*2
+	else:
+		position += basis * local

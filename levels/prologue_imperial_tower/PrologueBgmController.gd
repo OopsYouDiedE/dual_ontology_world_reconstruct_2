@@ -79,7 +79,8 @@ func _ready() -> void:
 	_resolve_player_node()
 	_setup_stems()
 	if is_instance_valid(_player_node):
-		_spine_progress = compute_spine_progress(_player_node.global_position)
+		_last_tracked_pos = _player_node.global_position
+		_spine_progress = compute_spine_progress(_last_tracked_pos)
 		_target_gains = compute_equal_power_gains(_spine_progress)
 		_current_gains = _target_gains
 	_apply_gains_to_players()
@@ -94,6 +95,9 @@ func _process(delta: float) -> void:
 		_spine_progress = compute_spine_progress(pos)
 		_target_gains = compute_equal_power_gains(_spine_progress)
 	if _current_gains.distance_squared_to(_target_gains) < 1e-8:
+		if _current_gains != _target_gains:
+			_current_gains = _target_gains
+			_apply_gains_to_players()
 		return
 
 	# Smooth gains with tau = 0.85s and re-normalize onto unit sphere so g1^2 + g2^2 + g3^2 == 1.
@@ -104,6 +108,13 @@ func _process(delta: float) -> void:
 
 
 ## Explicitly binds the tracked player node (called by PrologueImperialTower wiring).
+func _exit_tree() -> void:
+	for player in _players:
+		if is_instance_valid(player):
+			player.stop()
+	_player_node = null
+
+
 func set_player_node(node: Node3D) -> void:
 	_player_node = node
 	if is_instance_valid(_player_node):
@@ -245,8 +256,7 @@ func _ensure_wav_looping(stream: AudioStream) -> AudioStream:
 			wav = wav.duplicate() as AudioStreamWAV
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
-			if wav.loop_end <= 0 and wav.mix_rate > 0:
-				wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
+			wav.loop_end = -1
 			return wav
 	return stream
 

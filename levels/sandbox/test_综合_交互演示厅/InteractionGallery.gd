@@ -76,7 +76,8 @@ func _on_level_ready() -> void:
 		# The inventory emits inside add_item_to_container, before the tool
 		# finishes the pickup. Read its final position and storage state.
 		_inventory.inventory_changed.connect(func():
-			stand.visible = not tool._stored and tool.position.is_equal_approx(origin)
+			if is_instance_valid(stand) and is_instance_valid(tool):
+				stand.visible = not tool._stored and tool.position.is_equal_approx(origin)
 		, CONNECT_DEFERRED)
 	_surface.recover_small_prop = _recover_small_prop
 	_surface.display_desks.assign([$PickupDesk, $LightDesk])

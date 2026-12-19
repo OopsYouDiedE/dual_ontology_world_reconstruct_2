@@ -494,9 +494,9 @@ def build_back_alley_baokan() -> None:
     for ti, (ty0, ty1, w_x, zb_t) in enumerate(sub_tiers):
         ty_mid = 0.5 * (ty0 + ty1)
         zf = front_wall_z(ty_mid)
-        add_box_g(bm_wall, (0.0, ty_mid, 0.5 * (zf + zb_t)), (w_x, ty1 - ty0, zb_t - zf), mat_idx=0 if ti % 2 == 0 else 2)
+        add_box_g(bm_wall, (0.0, ty_mid, 0.5 * (zf + zb_t)), (w_x, (ty1 - ty0) - 0.010, zb_t - zf), mat_idx=0 if ti % 2 == 0 else 2)
         # Stepped stone batter coping ledge along flanks & rear of each tier
-        add_box_g(bm_wall, (0.0, ty1 - 0.04, 0.5 * (zf + zb_t)), (w_x + 0.06 if w_x < 15.94 else 16.00, 0.08, zb_t - zf), mat_idx=0)
+        add_box_g(bm_wall, (0.0, ty1 - 0.044, 0.5 * (zf + zb_t)), (w_x + 0.06 if w_x < 15.94 else 16.00, 0.072, zb_t - zf), mat_idx=0)
 
     # Above-grade & datum 380mm ashlar sandstone courses (Y = -0.20 .. +3.98m, 11 courses @ 380mm)
     # Wing cores stop cleanly at zb = 11.78m (zero coplanar overlap with rear bastion starting at Z = 11.82m!)
@@ -513,7 +513,7 @@ def build_back_alley_baokan() -> None:
             x_in = 2.08
             x_out = 8.00 - side_inset
             cx_core = side * 0.5 * (x_in + x_out)
-            add_box_g(bm_wall, (cx_core, cy_mid, 0.5 * (zf + 0.03 + zb)), (x_out - x_in, COURSE_H, zb - (zf + 0.03)), mat_idx=0 if ci % 2 == 0 else 2)
+            add_box_g(bm_wall, (cx_core, cy_mid, 0.5 * (zf + 0.03 + zb)), (x_out - x_in, COURSE_H - 0.008, zb - (zf + 0.03)), mat_idx=0 if ci % 2 == 0 else 2)
 
             # Staggered running-bond 380mm ashlar sandstone blocks (~1.19m wide, 5 blocks per wing)
             x_start = 2.02

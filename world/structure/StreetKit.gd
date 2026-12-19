@@ -23,6 +23,8 @@ static func assemble(parent: Node3D, kit: PackedScene, recipe: Dictionary, shado
 	if not parent or not kit:
 		return 0
 	var source := kit.instantiate()
+	if source == null:
+		return 0
 	var meshes := {}
 	collect(source, meshes)
 	source.free()

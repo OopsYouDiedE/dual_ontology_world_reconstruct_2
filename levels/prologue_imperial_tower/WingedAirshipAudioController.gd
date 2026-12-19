@@ -187,7 +187,7 @@ func _ensure_emitter(emitter_name: String, bus_name: StringName) -> AudioStreamP
 			var stream := load(path) as AudioStream
 			if stream != null:
 				if bool(spec["loop"]):
-					_ensure_wav_looping(stream)
+					stream = _ensure_wav_looping(stream)
 				player.stream = stream
 		else:
 			push_warning("[WingedAirshipAudioController] Pending SFX not found: %s" % path)
@@ -197,13 +197,28 @@ func _ensure_emitter(emitter_name: String, bus_name: StringName) -> AudioStreamP
 	return player
 
 
-func _ensure_wav_looping(stream: AudioStream) -> void:
+func _exit_tree() -> void:
+	if is_instance_valid(_flight_controller):
+		if _flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
+			_flight_controller.airship_first_gaze_triggered.disconnect(_on_airship_first_gaze_triggered)
+		if _flight_controller.airship_state_changed.is_connected(_on_airship_state_changed):
+			_flight_controller.airship_state_changed.disconnect(_on_airship_state_changed)
+	_flight_controller = null
+	for player in [_sfx_whistle, _sfx_boiler_chug, _sfx_propeller, _sfx_rigging_wind]:
+		if is_instance_valid(player):
+			player.stop()
+
+
+func _ensure_wav_looping(stream: AudioStream) -> AudioStream:
 	if stream is AudioStreamWAV:
 		var wav := stream as AudioStreamWAV
 		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+			wav = wav.duplicate() as AudioStreamWAV
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
 			wav.loop_end = -1
+			return wav
+	return stream
 
 
 func _resolve_flight_controller() -> void:
@@ -242,7 +257,7 @@ func _update_continuous_modulation(delta: float) -> void:
 	var target_prop_pitch := lerpf(0.72, 1.32, speed_01)
 	var target_prop_db := lerpf(-16.0, -4.5, speed_01)
 	var target_wind_pitch := lerpf(0.85, 1.28, speed_01)
-	var target_wind_db := lerpf(-26.0, -7.5, pow(speed_01, 1.25))
+	var target_wind_db := -26.0 if _current_state == FlightController.FlightState.IDLE_HOVER else lerpf(-26.0, -7.5, pow(speed_01, 1.25))
 
 	match _current_state:
 		FlightController.FlightState.IDLE_HOVER:

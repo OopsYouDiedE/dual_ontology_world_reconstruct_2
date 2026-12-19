@@ -72,8 +72,13 @@ static func _resolve_bus(preferred: StringName) -> StringName:
 
 
 func setup(parent: Node, volume_db := -8.0, voice_count := 6) -> void:
-	if parent == null or not _voices.is_empty():
+	if parent == null:
 		return
+	if not _voices.is_empty():
+		if is_instance_valid(_voices[0]):
+			return
+		_voices.clear()
+		_next = 0
 	_base_volume_db = volume_db
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
@@ -155,8 +160,8 @@ static func play_2d(parent: Node, cue: Cue, volume_db := -10.0, pitch := 1.0, bu
 		_samples[cue] = make_sample(cue)
 	var player := AudioStreamPlayer.new()
 	player.bus = _resolve_bus(bus)
-	player.volume_db = volume_db
-	player.pitch_scale = pitch
+	player.volume_db = clampf(volume_db, -40.0, 6.0)
+	player.pitch_scale = clampf(pitch, 0.35, 2.2)
 	player.stream = _samples[cue]
 	player.finished.connect(player.queue_free)
 	parent.add_child(player)

@@ -39,7 +39,7 @@ void vertex() {
 		if (painted_lids) {
 			// The lip roll projects over the chin from above. Taper its
 			// hull here to leave only the painted seam inside the mouth.
-			mat4 actor_in_view = MODELVIEW_MATRIX * inverse(to_actor);
+			mat4 actor_in_view = gallery_skin ? MODELVIEW_MATRIX : (MODELVIEW_MATRIX * inverse(to_actor));
 			float pitch = actor_in_view[1].z;
 			float lip_y = chin_height < 1.5 ? 1.475 : 1.570;
 			float roll = (1.0-smoothstep(0.005,0.011,abs(p.y-lip_y)))

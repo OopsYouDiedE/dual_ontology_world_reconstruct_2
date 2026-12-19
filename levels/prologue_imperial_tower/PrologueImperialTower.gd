@@ -884,8 +884,9 @@ func apply_memory_fade_to_prefixed_nodes(root: Node) -> int:
 	return applied_count
 
 
-func _apply_memory_fade_recursive(node: Node) -> int:
+func _apply_memory_fade_recursive(node: Node, is_distant_airship := false) -> int:
 	var count := 0
+	var distant_flag := is_distant_airship or String(node.name).contains("WingedAirship_Distant")
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		var mat := ShaderMaterial.new()
@@ -901,14 +902,14 @@ func _apply_memory_fade_recursive(node: Node) -> int:
 				mat.set_shader_parameter(&"base_texture", std.albedo_texture)
 			mat.set_shader_parameter(&"base_roughness", std.roughness)
 			mat.set_shader_parameter(&"base_metallic", std.metallic)
-		if String(mi.name).contains("WingedAirship_Distant"):
-			mat.set_shader_parameter(&"mist_strength", 0.24)
-			mat.set_shader_parameter(&"paper_unlit_lift", 0.14)
+		if distant_flag:
+			mat.set_shader_parameter(&"mist_strength", 0.12)
+			mat.set_shader_parameter(&"paper_unlit_lift", 0.06)
 			mat.set_shader_parameter(&"ink_strength", 1.0)
 		mi.material_override = mat
 		count += 1
 	for child in node.get_children():
-		count += _apply_memory_fade_recursive(child)
+		count += _apply_memory_fade_recursive(child, distant_flag)
 	return count
 
 

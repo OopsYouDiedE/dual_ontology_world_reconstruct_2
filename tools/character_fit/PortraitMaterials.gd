@@ -29,8 +29,15 @@ func surface_shader(source: Shader) -> Shader:
 func direct_material(actor: String) -> ShaderMaterial:
 	var art := "res://docs/rendering/stepped_alley/" + actor + "_head_base.png"
 	var image := Image.load_from_file(art)
+	if image == null:
+		push_error("PortraitMaterials: failed to load %s" % art)
+		return null
 	image.generate_mipmaps()
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + actor + "_direct.json"))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DIR + actor + "_direct.json"))
+	if not (parsed is Dictionary):
+		push_error("PortraitMaterials: invalid JSON for %s" % actor)
+		return null
+	var data: Dictionary = parsed
 	var mat := ShaderMaterial.new()
 	mat.shader = surface_shader(preload("res://framework/rendering/actors/DirectPortrait.gdshader"))
 	mat.set_shader_parameter("drawing", ImageTexture.create_from_image(image))
@@ -51,6 +58,8 @@ func direct_material(actor: String) -> ShaderMaterial:
 
 func shade(model: Node, strength: float) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null:
+			continue
 		for i in part.mesh.get_surface_count():
 			var stock := part.mesh.surface_get_material(i) as StandardMaterial3D
 			if not stock:
@@ -123,7 +132,10 @@ func shade(model: Node, strength: float) -> void:
 
 func hide_legacy(trio: Node3D) -> void:
 	for part in trio.find_children("*", "MeshInstance3D", true, false):
-		var tag: String = part.mesh.surface_get_material(0).resource_name
+		if part.mesh == null or part.mesh.get_surface_count() == 0:
+			continue
+		var mat0: Material = part.mesh.surface_get_material(0)
+		var tag: String = mat0.resource_name if mat0 != null else ""
 		part.visible = part.mesh.get_surface_count() > 1 or "portrait" in tag or "ocular" in tag or "line" in tag
 
 
@@ -147,12 +159,13 @@ func paint_locks(hair: Node3D, actor: String) -> void:
 					edge.set_shader_parameter("edge_px", 1.0)
 					edge.set_shader_parameter("edge_color", Color("281715"))
 					painted.next_pass = edge
-				var texture := stock.albedo_texture
-				var atlas := texture.get_image()
-				if not atlas.has_mipmaps():
-					atlas.generate_mipmaps()
-					texture = ImageTexture.create_from_image(atlas)
-				painted.set_shader_parameter("paint", texture)
+				var texture := stock.albedo_texture if stock != null else null
+				if texture != null:
+					var atlas := texture.get_image()
+					if atlas != null and not atlas.is_compressed() and not atlas.has_mipmaps():
+						atlas.generate_mipmaps()
+						texture = ImageTexture.create_from_image(atlas)
+					painted.set_shader_parameter("paint", texture)
 				if actor == "quer":
 					painted.set_shader_parameter("back_dir", Vector3(-0.78, 0.82, -0.58))
 				if "--no-hair-paint" in OS.get_cmdline_user_args():

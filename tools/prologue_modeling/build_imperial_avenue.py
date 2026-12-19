@@ -89,10 +89,10 @@ def make_material(
 def create_palette():
     specs = [
         ("granite", make_material("Mat_GraniteFlagstone", "#9E978D", roughness=0.80, metallic=0.0)),
-        ("curb", make_material("Mat_GraniteCurbLight", "#C2B9AA", roughness=0.84, metallic=0.0)),
+        ("curb", (curb_mat := make_material("Mat_GraniteCurbLight", "#C2B9AA", roughness=0.84, metallic=0.0))),
         ("herringbone", make_material("Mat_HerringboneBrick", "#A66953", roughness=0.84, metallic=0.0)),
         ("red_brick", make_material("Mat_TatsunoRedBrick", "#944232", roughness=0.84, metallic=0.0)),
-        ("plaster", make_material("Mat_AgedPlaster", "#DBD1BE", roughness=0.86, metallic=0.0)),
+        ("plaster", curb_mat),  # consolidated 60-tri Qilou soffit (-1 DC)
         ("timber", make_material("Mat_DarkTimber", "#4A2E1E", roughness=0.72, metallic=0.0)),
         ("teal_roof", make_material("Mat_OxidizedTealRoof", "#45736B", roughness=0.54, metallic=0.28)),
         ("steel_rail", make_material("Mat_TramSteelRail", "#525860", roughness=0.34, metallic=0.88)),
@@ -383,9 +383,9 @@ def build_boulevard_deck(col, mats):
     # Open North Apron for PressPavilion (X = 12.8..25.2, Y = +7.20..+12.50, Z = 0.18m)
     mb.add_box(PAVILION_X0, PAVILION_X1, SIDEWALK_OUTER_Y, PAVILION_NORTH_Y, -0.04, CURB_H, "granite")
     # Granite border coping around PressPavilion apron
-    mb.add_box(PAVILION_X0, PAVILION_X0 + 0.35, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y, -0.02, CURB_H + 0.006, "curb")
-    mb.add_box(PAVILION_X1 - 0.35, PAVILION_X1, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y, -0.02, CURB_H + 0.006, "curb")
-    mb.add_box(PAVILION_X0, PAVILION_X1, PAVILION_NORTH_Y - 0.35, PAVILION_NORTH_Y, -0.02, CURB_H + 0.006, "curb")
+    mb.add_box(PAVILION_X0 - 0.004, PAVILION_X0 + 0.35, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y + 0.004, -0.02, CURB_H + 0.006, "curb")
+    mb.add_box(PAVILION_X1 - 0.35, PAVILION_X1 + 0.004, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y + 0.004, -0.02, CURB_H + 0.006, "curb")
+    mb.add_box(PAVILION_X0 - 0.004, PAVILION_X1 + 0.004, PAVILION_NORTH_Y - 0.35, PAVILION_NORTH_Y + 0.004, -0.02, CURB_H + 0.006, "curb")
 
     # North 180mm granite curbstone — flush across S7->S8 entry throat (X < 3.2) & ramped at PressPavilion (X = 15..23)
     for cx in range(0, 38, 2):
@@ -451,7 +451,7 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
     # Upper plinth seating cleanly onto boulevard terrace slab (Z = -0.04 .. CURB_H, zero coplanar Z-fighting)
     mb.add_box(x0 + 0.01, x1 - 0.01, y_all0, y_all1, -0.04, CURB_H, "granite")
     # Arcade floor paving inside covered Qilou walkway
-    mb.add_box(x0, x1, min(y_front, y_shop), max(y_front, y_shop), CURB_H - 0.04, CURB_H + 0.02, "curb")
+    mb.add_box(x0 + 0.004, x1 - 0.004, min(y_front, y_shop) + (0.004 if side < 0 else 0.0), max(y_front, y_shop) - (0.004 if side > 0 else 0.0), CURB_H - 0.04, CURB_H + 0.02, "curb")
 
     # Ground-floor rusticated Qilou piers & semicircular arches
     for i in range(bays + 1):
@@ -480,8 +480,8 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
         mb.add_box(s_x0, s_x1, min(y_w0, y_w1), max(y_w0, y_w1), CURB_H, CURB_H + 0.72, "timber")
         mb.add_box(s_x0 + 0.14, s_x1 - 0.14, min(y_w0, y_w1), max(y_w0, y_w1), CURB_H + 0.72, CURB_H + 2.95, "lamp_glow")
         # Shopfront vertical timber mullions & transom bar
-        mb.add_box(bx_mid - 0.04, bx_mid + 0.04, min(y_w0, y_w1) - 0.02, max(y_w0, y_w1) + 0.02, CURB_H + 0.72, CURB_H + 2.95, "timber")
-        mb.add_box(s_x0, s_x1, min(y_w0, y_w1) - 0.03, max(y_w0, y_w1) + 0.03, CURB_H + 2.40, CURB_H + 2.52, "timber")
+        mb.add_box(bx_mid - 0.04, bx_mid + 0.04, min(y_w0, y_w1) - 0.02, max(y_w0, y_w1) + 0.02, CURB_H + 0.716, CURB_H + 2.954, "timber")
+        mb.add_box(s_x0 - 0.004, s_x1 + 0.004, min(y_w0, y_w1) - 0.034, max(y_w0, y_w1) + 0.034, CURB_H + 2.40, CURB_H + 2.52, "timber")
         # Carved timber shop signboard mounted under arch lintel
         mb.add_box(bx_mid - span * 0.36, bx_mid + span * 0.36, y_f0 - 0.06, y_f1 + 0.06, z_f2 - 0.04, z_f2 + 0.46, "timber", bevel=0.015)
         mb.add_box(bx_mid - span * 0.30, bx_mid + span * 0.30, y_f0 - 0.075, y_f1 + 0.075, z_f2 + 0.06, z_f2 + 0.36, "brass")
@@ -506,12 +506,12 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
             mb.add_box(bx_mid - w_half - 0.16, bx_mid + w_half + 0.16, min(y_front, y_win_face) - 0.08, max(y_front, y_win_face) + 0.08, floor_z + 1.72, floor_z + 1.92, "curb")
             # Warm illuminated window glass + timber cross-mullions
             mb.add_box(bx_mid - w_half, bx_mid + w_half, min(y_front, y_win_face) - 0.02, max(y_front, y_win_face) + 0.02, floor_z, floor_z + 1.72, "lamp_glow")
-            mb.add_box(bx_mid - 0.035, bx_mid + 0.035, min(y_front, y_win_face) - 0.05, max(y_front, y_win_face) + 0.05, floor_z, floor_z + 1.72, "timber")
-            mb.add_box(bx_mid - w_half, bx_mid + w_half, min(y_front, y_win_face) - 0.05, max(y_front, y_win_face) + 0.05, floor_z + 0.92, floor_z + 0.99, "timber")
+            mb.add_box(bx_mid - 0.035, bx_mid + 0.035, min(y_front, y_win_face) - 0.05, max(y_front, y_win_face) + 0.05, floor_z - 0.004, floor_z + 1.724, "timber")
+            mb.add_box(bx_mid - w_half - 0.004, bx_mid + w_half + 0.004, min(y_front, y_win_face) - 0.054, max(y_front, y_win_face) + 0.054, floor_z + 0.92, floor_z + 0.99, "timber")
             # 2F wrought-iron Juliet balcony rail
             if floor_z < z_f3:
                 by = y_front - side * 0.26
-                mb.add_box(bx_mid - w_half - 0.12, bx_mid + w_half + 0.12, min(y_front, by), max(y_front, by), floor_z - 0.08, floor_z + 0.02, "curb")
+                mb.add_box(bx_mid - w_half - 0.14, bx_mid + w_half + 0.14, min(y_front, by), max(y_front, by), floor_z - 0.084, floor_z + 0.016, "curb")
                 mb.add_box(bx_mid - w_half - 0.10, bx_mid + w_half + 0.10, by - 0.02, by + 0.02, floor_z + 0.62, floor_z + 0.67, "iron")
                 for b_k in range(-3, 4):
                     mb.add_box(bx_mid + b_k * 0.22 - 0.015, bx_mid + b_k * 0.22 + 0.015, by - 0.015, by + 0.015, floor_z, floor_z + 0.64, "iron")
@@ -561,7 +561,7 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
         y_g0 = y_dorm_face - side * 0.45 - 0.02
         y_g1 = y_dorm_face - side * 0.45 + 0.02
         mb.add_box(dx - 0.30, dx + 0.30, y_g0, y_g1, z_m0 + 0.22, z_m0 + 0.88, "lamp_glow")
-        mb.add_box(dx - 0.025, dx + 0.025, y_g0 - 0.015, y_g1 + 0.015, z_m0 + 0.22, z_m0 + 0.88, "timber")
+        mb.add_box(dx - 0.025, dx + 0.025, y_g0 - 0.015, y_g1 + 0.015, z_m0 + 0.216, z_m0 + 0.884, "timber")
 
     # Tatsuno red-brick chimney stacks with granite necking bands & iron pots
     y_chim = y_back - side * 1.15

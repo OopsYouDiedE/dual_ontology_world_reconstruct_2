@@ -695,13 +695,22 @@ def main(argv: list[str] | None = None) -> int:
                 if s.name in SEQUENTIAL_TESTS
             ]
             par_scripts = [s for s in godot_scripts if s not in seq_scripts]
+            heavy_first = {
+                "test_city_space.gd": 0,
+                "interaction_gallery_contact_test.gd": 1,
+                "interaction_gallery_motion_test.gd": 2,
+                "interaction_gallery_stress_test.gd": 3,
+                "interaction_gallery_test.gd": 4,
+                "prologue_commerce_walk_and_read_test.gd": 5,
+            }
+            par_scripts_ordered = sorted(par_scripts, key=lambda s: (heavy_first.get(s.name, 99), s.name))
             def _run_seq() -> list[CheckResult]:
                 return [_run_one_godot(s) for s in seq_scripts]
             par_results: dict[Path, CheckResult] = {}
             with ThreadPoolExecutor(max_workers=jobs) as pool:
                 static_futs = [pool.submit(fn) for fn in static_deferred]
                 seq_fut = pool.submit(_run_seq) if seq_scripts else None
-                fut_map = {pool.submit(_run_one_godot, s): s for s in par_scripts}
+                fut_map = {pool.submit(_run_one_godot, s): s for s in par_scripts_ordered}
                 for fut in as_completed(fut_map):
                     par_results[fut_map[fut]] = fut.result()
                 static_results = [fut.result() for fut in static_futs]

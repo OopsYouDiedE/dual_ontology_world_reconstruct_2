@@ -52,8 +52,13 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	var scene := load(scene_path) as PackedScene
 	if scene == null: return false
 	var body := scene.instantiate() as Node3D
-	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var anims := body.find_children("*", "AnimationPlayer", true, false)
+	var skels := body.find_children("*", "Skeleton3D", true, false)
+	if anims.is_empty() or skels.is_empty():
+		body.free()
+		return false
+	var animation := anims[0] as AnimationPlayer
+	var skeleton := skels[0] as Skeleton3D
 	if not SKINS.has(id) or not _dress_actor(parent, body, skeleton, SKINS[id]):
 		_apply_finish(body, id)
 	if id in [WHITEBOX_HERO_ID, "detective"]:
@@ -91,8 +96,10 @@ static func cycle_actor(parent: Node3D) -> String:
 	var next_id: String = CAST_ORDER[(index + 1) % CAST_ORDER.size()]
 	if parent.has_meta("gallery_pair"):
 		next_id = "detective" if current == "quer" else "quer"
+	if not SKINS.has(next_id) or not parent.has_meta("skeleton"):
+		return ""
 	var skeleton := parent.get_meta("skeleton") as Skeleton3D
-	if not _dress_actor(parent, skeleton, skeleton, SKINS[next_id], true):
+	if not is_instance_valid(skeleton) or not _dress_actor(parent, skeleton, skeleton, SKINS[next_id], true):
 		return ""
 	parent.set_meta("hero", next_id)
 	return next_id

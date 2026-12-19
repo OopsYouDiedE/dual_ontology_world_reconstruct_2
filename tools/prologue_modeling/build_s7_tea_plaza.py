@@ -376,8 +376,8 @@ def add_sloped_slab_z(
 
 def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
     # 1. Sub-slab roadbed recessed 12mm below finished granite paving (zero z-fighting!)
-    add_sloped_slab_x(bm, 0.0, 24.0, -2.20, 1.98, ramp_y(0.0) - 0.012, ramp_y(24.0) - 0.012, 0.47, m["stone_dark"])
-    add_sloped_slab_x(bm, 24.0, 28.0, -2.25, 2.25, ramp_y(24.0) - 0.012, ramp_y(28.0) - 0.012, 0.47, m["stone_dark"])
+    add_sloped_slab_x(bm, 0.0, 24.0, -2.20, 1.98, ramp_y(0.0) - 0.012, ramp_y(24.0) - 0.012, 0.455, m["stone_dark"])
+    add_sloped_slab_x(bm, 24.0, 28.0, -2.25, 2.25, ramp_y(24.0) - 0.012, ramp_y(28.0) - 0.012, 0.455, m["stone_dark"])
 
     # Recessed south gutter bed (gx = 0..24, gz = +1.98 .. +2.20, -0.028m below roadway)
     add_sloped_slab_x(bm, 0.0, 24.0, 1.98, 2.20, ramp_y(0.0) - 0.028, ramp_y(24.0) - 0.028, 0.45, m["granite_cool"])
@@ -462,8 +462,8 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         (-1.98, 0.14, 0.07, m["granite_warm"]),   # Lower ashlar stringcourse
         (-2.68, 0.36, 0.14, m["granite_kerb"]),   # Heavy battered base plinth
     ):
-        add_sloped_slab_x(bm, 0.0, 24.0, 2.60, 2.60 + proj, ramp_y(0.0) + dy_band, ramp_y(24.0) + dy_band, bh, bmat)
-        add_sloped_slab_x(bm, 0.0, 24.0, -1.65 - proj, -1.65, ramp_y(0.0) + dy_band, ramp_y(24.0) + dy_band, bh, bmat)
+        add_sloped_slab_x(bm, 0.0, 24.0, 2.594, 2.60 + proj, ramp_y(0.0) + dy_band, ramp_y(24.0) + dy_band, bh, bmat)
+        add_sloped_slab_x(bm, 0.0, 24.0, -1.65 - proj, -1.644, ramp_y(0.0) + dy_band, ramp_y(24.0) + dy_band, bh, bmat)
 
     # Battered sandstone buttress pilasters & recessed drainage weep holes (泄水孔) along S7-A south retaining wall
     for gx_but in (1.5, 5.5, 9.5, 13.5, 17.5, 21.5):

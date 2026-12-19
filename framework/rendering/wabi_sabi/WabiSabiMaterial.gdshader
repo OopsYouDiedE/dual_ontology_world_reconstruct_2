@@ -168,7 +168,9 @@ void fragment() {
 		vec3 tint_src = (length(look_shadow_tint.rgb) > 0.001) ? look_shadow_tint.rgb : shadow_tint_fallback.rgb;
 		float peak = max(max(tint_src.r, tint_src.g), max(tint_src.b, 1e-4));
 		vec3 cold = tint_src / peak;
-		float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+		vec3 n_v = length(NORMAL) > 1e-4 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+		vec3 v_v = length(VIEW) > 1e-4 ? normalize(VIEW) : vec3(0.0, 0.0, 1.0);
+		float facing = clamp(dot(n_v, v_v), 0.0, 1.0);
 		EMISSION = cold * floor_energy * ambient_floor_scale * (0.30 + 0.70 * facing) * (0.14 + 0.86 * base);
 	}
 }

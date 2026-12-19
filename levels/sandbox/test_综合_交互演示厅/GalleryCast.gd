@@ -40,6 +40,9 @@ func _build(id: String) -> bool:
 	var paint := Paint.new()
 	var image := Image.load_from_file("res://docs/rendering/stepped_alley/" + id +
 			("_body.png" if id == "quer" else "_body_v2.png"))
+	if image == null or image.is_empty():
+		holder.free()
+		return false
 	image.generate_mipmaps()
 	paint.body_sheet = ImageTexture.create_from_image(image)
 	paint.direct = paint.direct_material(id)
@@ -66,7 +69,11 @@ func _build(id: String) -> bool:
 			skin.set_bind_bone(i,index)
 		part.skin = skin
 		part.skeleton = part.get_path_to(rig)
-		var reference: MeshInstance3D = player.visual.get_meta("scholar_layers")[0]
+		var layers: Array = player.visual.get_meta("scholar_layers", [])
+	if layers.is_empty() or not (layers[0] is MeshInstance3D):
+		holder.free()
+		return false
+	var reference: MeshInstance3D = layers[0]
 		part.cast_shadow = reference.cast_shadow
 		part.transparency = reference.transparency
 		part.extra_cull_margin = 1.0

@@ -23,6 +23,8 @@ var primed := false
 
 
 func configure(skeleton: Skeleton3D, layers: Array[MeshInstance3D]) -> void:
+	if not is_instance_valid(skeleton):
+		return
 	rig = skeleton
 	parts = layers
 	process_priority = 50
@@ -40,7 +42,7 @@ func _process(delta: float) -> void:
 		return
 	var pose := rig.global_transform * rig.get_bone_global_pose(hip)
 	var position := pose.origin
-	var forward := pose.basis.z.normalized()
+	var forward := pose.basis.z.normalized() if pose.basis.z.length_squared() > 0.0001 else Vector3.BACK
 	var shift := position - previous
 	if not primed or delta > 0.12 or shift.length() > 0.9:
 		primed = true

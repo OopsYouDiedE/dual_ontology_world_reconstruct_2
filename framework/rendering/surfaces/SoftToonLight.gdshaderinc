@@ -38,7 +38,7 @@ void light() {
 		vec3 half_vec = hv_len > 1e-4 ? hv / hv_len : NORMAL;
 		float nh = dot(NORMAL, half_vec);
 		if (nh > 0.0) {
-			float lobe = pow(nh, 13.0);
+			float lobe = pow(max(nh, 1e-4), 13.0);
 			SPECULAR_LIGHT += stone_sheen * lobe * ATTENUATION * LIGHT_COLOR * lambert / PI;
 		}
 	}

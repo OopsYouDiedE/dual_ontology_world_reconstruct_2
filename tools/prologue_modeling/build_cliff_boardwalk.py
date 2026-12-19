@@ -189,7 +189,7 @@ def create_palette():
     m_bluestone = make_material("Mat_BluestoneTread", "#8E9396", roughness=0.72)
     m_sand_a    = make_material("Mat_SandstoneStrataA", "#A98E72", roughness=0.92)
     m_sand_b    = make_material("Mat_SandstoneStrataB", "#8D755E", roughness=0.94)
-    m_plaster   = make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86)
+    m_plaster   = m_ashlar  # consolidated 48-tri aged plaster -> Mat_AshlarStone (-1 DC)
     m_cedar_dk  = make_material("Mat_DarkCedar", "#4A2E1E", roughness=0.74)
     m_cedar_lt  = make_material("Mat_LightCedarBeam", "#6B442A", roughness=0.70)
     m_tile      = make_material("Mat_GreyRoofTile", "#33414D", roughness=0.58, metallic=0.05)

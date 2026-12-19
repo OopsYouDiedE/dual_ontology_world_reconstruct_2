@@ -106,7 +106,7 @@ func set_feature_enabled(feature: StringName, enabled: bool) -> void:
 				_face.blink_enabled = false
 				_face.update(0.0)
 			elif _face != null:
-				_face.blink_enabled = _rig.is_enabled("blink")
+				_face.blink_enabled = _rig != null and _rig.is_enabled("blink")
 		"blink":
 			if _rig != null:
 				_rig.features["blink"] = enabled
@@ -178,13 +178,21 @@ func _build_tree() -> void:
 		# Keep even zero-weight nodes advancing so a speed change keeps the lead leg.
 		bs.sync = true
 		for key in [&"walk_formal", &"walk", &"run", &"sprint"]:
+			if not _anim.has_animation(key):
+				continue
 			var clip := _anim.get_animation(key)
+			if clip == null or clip.length <= 0.0001 or not clip.has_meta("stride_m"):
+				continue
 			var stride := float(clip.get_meta("stride_m"))
 			_stride_curve.append(Vector2(stride / clip.length, stride))
-		_slow_ref = _stride_curve[0].x
-		_walk_ref = _stride_curve[1].x
-		_run_ref = _stride_curve[2].x
-		_sprint_ref = _stride_curve[3].x
+		if _stride_curve.size() == 4:
+			_slow_ref = _stride_curve[0].x
+			_walk_ref = _stride_curve[1].x
+			_run_ref = _stride_curve[2].x
+			_sprint_ref = _stride_curve[3].x
+		else:
+			bs.sync = false
+			_stride_curve.clear()
 	bs.min_space = 0.0
 	bs.max_space = _sprint_ref if _has_sprint else _run_ref
 	bs.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
@@ -425,7 +433,7 @@ func _process(delta: float) -> void:
 		_rig.update(delta, _smooth_speed)
 	if _face != null and is_feature_enabled(&"expression"):
 		_face.update(delta)
-	if _active and _tree != null:
+	if _active and is_instance_valid(_tree):
 		if _gesture_left > 0.0:
 			_gesture_left -= delta
 			if _gesture_left <= 0.0:
@@ -442,7 +450,7 @@ func _process(delta: float) -> void:
 	var target_w := 0.0
 	var want_yaw := 0.0
 	var want_pitch := 0.0
-	if _has_look_target and _body != null and _body.is_inside_tree() and _skeleton != null:
+	if _has_look_target and is_instance_valid(_body) and _body.is_inside_tree() and is_instance_valid(_skeleton):
 		var head_pos := _body.global_position + Vector3(0.0, 1.55, 0.0)
 		if _head_idx >= 0:
 			head_pos = (_skeleton.global_transform * _skeleton.get_bone_global_pose(_head_idx)).origin

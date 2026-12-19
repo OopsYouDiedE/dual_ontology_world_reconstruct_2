@@ -187,10 +187,11 @@ static func converted(a) -> Vector3:
 	var v = vec(a)
 	return Vector3(v.x,v.z,-v.y)
 static func track_basis(direction) -> Basis:
-	var z = direction.normalized()
-	var x = Vector3.UP.cross(z).normalized()
-	if x.length_squared()<0.000001: x = Vector3.RIGHT
-	return Basis(x,z.cross(x),z)
+	var raw: Vector3 = vec(direction)
+	var z := raw.normalized() if raw.length_squared() > 1e-12 else Vector3.BACK
+	var x_raw := Vector3.UP.cross(z)
+	var x := x_raw.normalized() if x_raw.length_squared() > 1e-6 else Vector3.RIGHT
+	return Basis(x, z.cross(x).normalized(), z)
 
 static func finish(record) -> Node3D:
 	if record == null: return null

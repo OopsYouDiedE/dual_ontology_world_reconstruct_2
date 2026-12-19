@@ -94,6 +94,7 @@ func _exit_tree() -> void:
 	var guard := _modal_guard()
 	if guard != null:
 		guard.call("pop_modal", MODAL_ID)
+	_disconnect_inventory()
 
 
 func is_menu_open() -> bool:
@@ -268,7 +269,7 @@ func _trigger_strap_hotkey(idx: int) -> void:
 		_play_ui_sfx(&"invalid")
 
 
-func bind_inventory(inv: _SlotInventory) -> void:
+func _disconnect_inventory() -> void:
 	if _inventory != null and is_instance_valid(_inventory):
 		if _inventory.inventory_changed.is_connected(_on_inventory_changed):
 			_inventory.inventory_changed.disconnect(_on_inventory_changed)
@@ -284,6 +285,11 @@ func bind_inventory(inv: _SlotInventory) -> void:
 			_inventory.world_container_opened.disconnect(_on_world_container_opened)
 		if _inventory.world_container_closed.is_connected(_on_world_container_closed):
 			_inventory.world_container_closed.disconnect(_on_world_container_closed)
+	_inventory = null
+
+
+func bind_inventory(inv: _SlotInventory) -> void:
+	_disconnect_inventory()
 
 	_inventory = inv
 	if _inventory != null and is_instance_valid(_inventory):

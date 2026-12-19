@@ -8,8 +8,12 @@ var _voices: Array[AudioStreamPlayer3D] = []
 
 
 func setup(parent: Node) -> void:
-	if parent == null or not _voices.is_empty():
+	if parent == null:
 		return
+	if not _voices.is_empty():
+		if is_instance_valid(_voices[0]):
+			return
+		_voices.clear()
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
 	if _samples.is_empty():

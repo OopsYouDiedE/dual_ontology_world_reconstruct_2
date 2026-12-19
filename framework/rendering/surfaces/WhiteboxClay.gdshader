@@ -35,7 +35,8 @@ float grid_line_2d(vec2 coord, vec2 raw_deriv, float line_width) {
 void vertex() {
 	vec4 wp = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	world_pos = wp.xyz;
-	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 wn_raw = MODEL_NORMAL_MATRIX * NORMAL;
+	world_normal = length(wn_raw) > 1e-4 ? normalize(wn_raw) : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
@@ -43,7 +44,9 @@ void fragment() {
 	vec3 n_w = nlen > 1e-4 ? world_normal / nlen : vec3(0.0, 1.0, 0.0);
 	vec3 base = albedo_color.rgb;
 	vec3 wp_fw = fwidth(world_pos) / max(grid_scale, 0.0001);
-	float ndotv_raw = dot(normalize(NORMAL), normalize(VIEW));
+	vec3 n_v = length(NORMAL) > 1e-4 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+	vec3 v_v = length(VIEW) > 1e-4 ? normalize(VIEW) : vec3(0.0, 0.0, 1.0);
+	float ndotv_raw = dot(n_v, v_v);
 
 	// Anti-aliased world-space triplanar 1m ruler grid (+ optional 0.5m sub-grid)
 	if (grid_strength > 0.001 || subgrid_strength > 0.001) {

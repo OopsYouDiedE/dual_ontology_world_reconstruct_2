@@ -135,6 +135,14 @@ func _exit_tree() -> void:
 		_bridge.call("close_active")
 	if is_instance_valid(_directory) and _directory.has_method("close"):
 		_directory.call("close")
+	if is_instance_valid(_ecology_world):
+		if _ecology_light_key != &"":
+			_ecology_world.unregister_light(_ecology_light_key)
+			_ecology_light_key = &""
+		if _ecology_bait_key != &"":
+			_ecology_world.unregister_food(_ecology_bait_key)
+			_ecology_bait_key = &""
+	super._exit_tree()
 
 
 # ── Zone 1: Press & Lamp Verification Kiosk ──────────────────────────────────

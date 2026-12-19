@@ -317,12 +317,14 @@ func _build_correctives(data: Variant) -> void:
 func build_springs(data: Variant = null) -> int:
 	if skeleton == null:
 		return 0
-	if springs != null:
-		springs.get_parent().remove_child(springs)
+	if is_instance_valid(springs):
+		if springs.get_parent() != null:
+			springs.get_parent().remove_child(springs)
 		springs.free()
 		springs = null
-	if spring_guard != null:
-		spring_guard.get_parent().remove_child(spring_guard)
+	if is_instance_valid(spring_guard):
+		if spring_guard.get_parent() != null:
+			spring_guard.get_parent().remove_child(spring_guard)
 		spring_guard.free()
 		spring_guard = null
 		spring_chains.clear()

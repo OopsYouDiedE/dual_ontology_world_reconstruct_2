@@ -164,6 +164,10 @@ func _exit_tree() -> void:
 		if _bound_inventory.has_signal(&"world_container_modified") and _bound_inventory.world_container_modified.is_connected(_on_inventory_world_container_modified):
 			_bound_inventory.world_container_modified.disconnect(_on_inventory_world_container_modified)
 	_bound_inventory = null
+	if _anim_tween != null and _anim_tween.is_valid():
+		_anim_tween.kill()
+	_anim_tween = null
+	_anim_target = null
 
 
 func open_for_inventory(player_inventory: _SlotInventory) -> void:
@@ -296,7 +300,7 @@ func serialize_dirty_state() -> Dictionary:
 func apply_saved_state(saved: Dictionary) -> void:
 	_ensure_storage()
 	_is_dirty = true
-	_search_state = int(saved.get("search_state", SearchState.SEARCHED)) as SearchState
+	_search_state = clampi(int(saved.get("search_state", SearchState.SEARCHED)), SearchState.UNSEARCHED, SearchState.SEARCHED) as SearchState
 	_search_progress = 1.0 if _search_state == SearchState.SEARCHED else 0.0
 	if saved.has("storage") and saved["storage"] is Dictionary:
 		_storage.deserialize_sparse(saved["storage"] as Dictionary)

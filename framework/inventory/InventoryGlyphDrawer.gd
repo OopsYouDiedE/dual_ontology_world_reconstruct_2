@@ -141,12 +141,11 @@ static func _draw_primitives(
 			Vector2(body_w * 0.95, -body_h * 0.78),
 			Vector2(body_w * 0.55, -body_h * 0.15),
 			Vector2(-body_w * 0.55, -body_h * 0.15),
+			Vector2(-body_w * 0.95, -body_h * 0.78),
 		])
 		var lens_col := Color(0.98, 0.88, 0.52, 0.55) if not shadow_only else fill
 		canvas.draw_colored_polygon(head, lens_col)
-		var head_loop := head.duplicate()
-		head_loop.append(head[0])
-		canvas.draw_polyline(head_loop, stroke, lw, true)
+		canvas.draw_polyline(head, stroke, lw, true)
 
 	elif item_id.contains("knight") or item_id.contains("chess"):
 		var pts := PackedVector2Array([

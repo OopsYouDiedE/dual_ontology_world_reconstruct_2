@@ -5,6 +5,8 @@ extends RefCounted
 ## instance only: never rewrite a cached GLB, skeleton or physics mesh.
 static func fit(source: ArrayMesh, profiles: Dictionary, socket := AABB()) -> ArrayMesh:
 	var result := ArrayMesh.new()
+	if source == null:
+		return result
 	for i in source.get_surface_count():
 		if source.surface_get_primitive_type(i) != Mesh.PRIMITIVE_TRIANGLES:
 			continue

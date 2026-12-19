@@ -47,11 +47,9 @@ OUTPUT_PATH = os.path.join(
 PALETTE = {
     "RedBrick": ("#944232", 0.84, 0.0, None, 0.0),
     "WhiteGranite": ("#DBD2C2", 0.84, 0.0, None, 0.0),
-    "AshlarGranite": ("#ABA397", 0.85, 0.0, None, 0.0),
     "DarkGranite": ("#6E6961", 0.89, 0.0, None, 0.0),
     "Terrazzo": ("#CFC7B8", 0.44, 0.0, None, 0.0),
     "DarkTimber": ("#4A2E1E", 0.65, 0.0, None, 0.0),
-    "RoofTileGrey": ("#33414D", 0.72, 0.0, None, 0.0),
     "TealCopper": ("#45736B", 0.38, 0.55, None, 0.0),
     "WroughtIron": ("#2B2E33", 0.42, 0.78, None, 0.0),
     "BrassTrim": ("#CBA45C", 0.28, 0.86, None, 0.0),
@@ -63,7 +61,9 @@ PALETTE_ALIASES = {
     "RedBrickDark": "RedBrick",
     "PostBoxCrimson": "RedBrick",
     "AgedPlaster": "WhiteGranite",
-    "RoofTileDark": "RoofTileGrey",
+    "AshlarGranite": "WhiteGranite",
+    "RoofTileGrey": "WroughtIron",
+    "RoofTileDark": "WroughtIron",
     "DarkGlass": "WroughtIron",
 }
 
@@ -782,12 +782,12 @@ def build_lower_story_facade_face(
         h = 0.40 if y_band == 0.0 else 0.22
         proj = 0.08
         if axis == "Z":
-            z0 = coord if out_dir > 0 else coord - proj
-            z1 = coord + proj if out_dir > 0 else coord
+            z0 = coord - 0.004 if out_dir > 0 else coord - proj
+            z1 = coord + proj if out_dir > 0 else coord + 0.004
             mb.add_box(span_0, span_1, y_band, y_band + h, z0, z1, "WhiteGranite")
         else:
-            x0 = coord if out_dir > 0 else coord - proj
-            x1 = coord + proj if out_dir > 0 else coord
+            x0 = coord - 0.004 if out_dir > 0 else coord - proj
+            x1 = coord + proj if out_dir > 0 else coord + 0.004
             mb.add_box(x0, x1, y_band, y_band + h, span_0, span_1, "WhiteGranite")
 
     bay_w = (span_1 - span_0) / n_bays
@@ -797,13 +797,13 @@ def build_lower_story_facade_face(
         p1 = min(span_1, c + 0.26)
         proj = 0.06
         if axis == "Z":
-            z0 = coord if out_dir > 0 else coord - proj
-            z1 = coord + proj if out_dir > 0 else coord
-            mb.add_box(p0, p1, y_bot + 0.40, y_top, z0, z1, "WhiteGranite")
+            z0 = coord - 0.008 if out_dir > 0 else coord - proj
+            z1 = coord + proj if out_dir > 0 else coord + 0.008
+            mb.add_box(p0, p1, y_bot + 0.396, y_top, z0, z1, "WhiteGranite")
         else:
-            x0 = coord if out_dir > 0 else coord - proj
-            x1 = coord + proj if out_dir > 0 else coord
-            mb.add_box(x0, x1, y_bot + 0.40, y_top, p0, p1, "WhiteGranite")
+            x0 = coord - 0.008 if out_dir > 0 else coord - proj
+            x1 = coord + proj if out_dir > 0 else coord + 0.008
+            mb.add_box(x0, x1, y_bot + 0.396, y_top, p0, p1, "WhiteGranite")
 
     win_stories = [(0.95, 2.40), (3.85, 5.35), (6.85, 8.35), (9.55, 10.85)]
     for story_idx, (wy0, wy1) in enumerate(win_stories):
@@ -813,30 +813,30 @@ def build_lower_story_facade_face(
             win_mat = "WarmWindowGlow" if ((story_idx + b) % 2 == 0) else "DarkGlass"
             wy_mid = wy0 + 0.56 * (wy1 - wy0)
             if axis == "Z":
-                z_w0 = coord if out_dir > 0 else coord - 0.03
-                z_w1 = coord + 0.03 if out_dir > 0 else coord
-                z_m0 = coord if out_dir > 0 else coord - 0.075
-                z_m1 = coord + 0.075 if out_dir > 0 else coord
-                z_s0 = coord if out_dir > 0 else coord - 0.13
-                z_s1 = coord + 0.13 if out_dir > 0 else coord
+                z_w0 = coord - 0.012 if out_dir > 0 else coord - 0.03
+                z_w1 = coord + 0.03 if out_dir > 0 else coord + 0.012
+                z_m0 = coord - 0.016 if out_dir > 0 else coord - 0.075
+                z_m1 = coord + 0.075 if out_dir > 0 else coord + 0.016
+                z_s0 = coord - 0.020 if out_dir > 0 else coord - 0.13
+                z_s1 = coord + 0.13 if out_dir > 0 else coord + 0.020
                 mb.add_box(bc - hw, bc + hw, wy0, wy1, z_w0, z_w1, win_mat)
                 # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
-                mb.add_box(bc - 0.038, bc + 0.038, wy0, wy1, z_m0, z_m1, "WroughtIron")
-                mb.add_box(bc - hw, bc + hw, wy_mid - 0.038, wy_mid + 0.038, z_m0 + 0.003, z_m1 - 0.003, "WroughtIron")
+                mb.add_box(bc - 0.038, bc + 0.038, wy0 - 0.004, wy1 + 0.004, z_m0, z_m1, "WroughtIron")
+                mb.add_box(bc - hw - 0.004, bc + hw + 0.004, wy_mid - 0.038, wy_mid + 0.038, z_m0 + 0.003, z_m1 - 0.003, "WroughtIron")
                 # Recessed stone sill + molded lintel
                 mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy0 - 0.13, wy0, z_s0, z_s1, "WhiteGranite")
                 mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy1, wy1 + 0.15, z_s0, z_s1, "WhiteGranite")
             else:
-                x_w0 = coord if out_dir > 0 else coord - 0.03
-                x_w1 = coord + 0.03 if out_dir > 0 else coord
-                x_m0 = coord if out_dir > 0 else coord - 0.075
-                x_m1 = coord + 0.075 if out_dir > 0 else coord
-                x_s0 = coord if out_dir > 0 else coord - 0.13
-                x_s1 = coord + 0.13 if out_dir > 0 else coord
+                x_w0 = coord - 0.012 if out_dir > 0 else coord - 0.03
+                x_w1 = coord + 0.03 if out_dir > 0 else coord + 0.012
+                x_m0 = coord - 0.016 if out_dir > 0 else coord - 0.075
+                x_m1 = coord + 0.075 if out_dir > 0 else coord + 0.016
+                x_s0 = coord - 0.020 if out_dir > 0 else coord - 0.13
+                x_s1 = coord + 0.13 if out_dir > 0 else coord + 0.020
                 mb.add_box(x_w0, x_w1, wy0, wy1, bc - hw, bc + hw, win_mat)
                 # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
-                mb.add_box(x_m0, x_m1, wy0, wy1, bc - 0.038, bc + 0.038, "WroughtIron")
-                mb.add_box(x_m0 + 0.003, x_m1 - 0.003, wy_mid - 0.038, wy_mid + 0.038, bc - hw, bc + hw, "WroughtIron")
+                mb.add_box(x_m0, x_m1, wy0 - 0.004, wy1 + 0.004, bc - 0.038, bc + 0.038, "WroughtIron")
+                mb.add_box(x_m0 + 0.003, x_m1 - 0.003, wy_mid - 0.038, wy_mid + 0.038, bc - hw - 0.004, bc + hw + 0.004, "WroughtIron")
                 # Recessed stone sill + molded lintel
                 mb.add_box(x_s0, x_s1, wy0 - 0.13, wy0, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")
                 mb.add_box(x_s0, x_s1, wy1, wy1 + 0.15, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")

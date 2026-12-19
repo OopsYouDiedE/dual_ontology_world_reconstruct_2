@@ -48,6 +48,7 @@ var _rng := RandomNumberGenerator.new()
 func bind(body: Node) -> void:
 	_targets.clear()
 	_applied.clear()
+	_expr.clear()
 	if body == null:
 		return
 	for m in body.find_children("*", "MeshInstance3D", true, false):

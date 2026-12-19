@@ -220,7 +220,7 @@ static func scan_refs(rel: String, text: String, top_level := {}) -> Array:
 	if text.length() > 262144 and (ext == "js" or ext == "json"):
 		var kept_lines := PackedStringArray()
 		for ln in text.split("\n"):
-			if ln.length() > 512 and not ln.contains("res://") and not ln.contains(" "):
+			if ln.length() > 512 and not ln.contains("res://") and not ln.contains("](") and ln.count(" ") < 4:
 				kept_lines.append("")
 			else:
 				kept_lines.append(ln)

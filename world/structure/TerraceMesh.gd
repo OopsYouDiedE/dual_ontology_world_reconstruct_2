@@ -43,6 +43,7 @@ func volume(base: Vector3, size: Vector2, height: float, finish: int, tint: Colo
 
 func house(base: Vector3, footprint: Vector2, floors: int, style: int) -> void:
 	houses += 1
+	floors = maxi(1, floors)
 	style = clampi(style, 0, 3)
 	var wall: Color = [Color("ac654d"),Color("dbb987"),Color("8c6660"),Color("aec2b7")][style]
 	var tile: Color = [Color("355d65"),Color("3b455c"),Color("65435a"),Color("346063")][style]

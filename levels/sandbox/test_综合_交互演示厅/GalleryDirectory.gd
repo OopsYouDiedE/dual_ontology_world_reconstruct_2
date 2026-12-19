@@ -95,7 +95,7 @@ static func zone_badge(station: int, outside := false) -> String:
 func _ready() -> void:
 	layer = 95
 	hide()
-	_guard = get_node("/root/WindowFocusMouseGuard")
+	_guard = get_node_or_null("/root/WindowFocusMouseGuard")
 	var veil := ColorRect.new()
 	veil.color = Color("06111bbd")
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

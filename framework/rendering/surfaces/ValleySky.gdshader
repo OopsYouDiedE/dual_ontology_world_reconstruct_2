@@ -54,7 +54,8 @@ void sky() {
 	// Atmospheric perspective: three receding ridges, sampled on a circle so
 	// the distant skyline is continuous through 360 degrees of camera yaw.
 	if (!AT_CUBEMAP_PASS && h < 0.30 && h > -0.48) {
-		vec2 az = normalize(EYEDIR.xz);
+		float az_len = length(EYEDIR.xz);
+		vec2 az = az_len > 1e-4 ? EYEDIR.xz / az_len : vec2(1.0, 0.0);
 		for (int i = 0; i < 3; i++) {
 			float layer = float(i);
 			vec2 q = az * (4.3 + layer * 1.7) + 9.4 * layer;

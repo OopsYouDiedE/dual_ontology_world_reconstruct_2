@@ -121,11 +121,11 @@ static func bisect_right(a, x):
 	return i
 static func vector(a): return Vector3(a[0], a[1], a[2]) if a is Array else a
 static func track_euler(direction):
-	var d = vector(direction).normalized()
-	var z = d
-	var x = Vector3.UP.cross(z).normalized()
-	if x.length_squared() < 0.000001: x = Vector3.RIGHT
-	var y = z.cross(x)
+	var raw: Vector3 = vector(direction)
+	var z := raw.normalized() if raw.length_squared() > 1e-12 else Vector3.BACK
+	var x_raw := Vector3.UP.cross(z)
+	var x := x_raw.normalized() if x_raw.length_squared() > 1e-6 else Vector3.RIGHT
+	var y := z.cross(x).normalized()
 	var e = Basis(x, y, z).get_euler()
 	return [e.x, e.y, e.z]
 

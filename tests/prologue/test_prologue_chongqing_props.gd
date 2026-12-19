@@ -173,6 +173,7 @@ func _run_suite() -> void:
 	var total_instances: int = 0
 	var live_mmi_batches: int = 0
 	var live_mmi_instances: int = 0
+	var leafy_trees := 0
 	for pname: String in PropManifest.PROP_NAMES:
 		var arr: Array = entries.get(pname, [])
 		total_instances += arr.size()
@@ -182,6 +183,16 @@ func _run_suite() -> void:
 			if mmi.multimesh != null and mmi.multimesh.instance_count == arr.size():
 				live_mmi_batches += 1
 				live_mmi_instances += mmi.multimesh.instance_count
+				if pname.begins_with("HuanggeTree_"):
+					var tree_mesh := mmi.multimesh.mesh as ArrayMesh
+					for surface in tree_mesh.get_surface_count():
+						var mat := tree_mesh.surface_get_material(surface)
+						if mat != null and mat.resource_name == "Mat_FoliageSunlit":
+							var format := tree_mesh.surface_get_format(surface)
+							if format & Mesh.ARRAY_FORMAT_COLOR and tree_mesh.surface_get_array_index_len(surface) > 30000:
+								leafy_trees += arr.size()
+
+	_check(leafy_trees == 21, "W22 curved foliage on all Huangge trees", "instances=%d" % leafy_trees)
 
 	_check(
 		entries.size() == EXPECTED_BATCH_COUNT and total_instances == EXPECTED_INSTANCE_COUNT,

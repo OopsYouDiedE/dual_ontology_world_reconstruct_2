@@ -98,9 +98,14 @@ void fragment() {
 		// Ficus virens / Huangge tree canopy foliage
 		float leaves = wash(brush * vec2(9.0, 16.0));
 		float fleck = smoothstep(0.62, 0.69, leaves + 0.23 * (broad - 0.5)) * detail;
-		paint = mix(vec3(0.032, 0.115, 0.095), vec3(0.24, 0.42, 0.13),
-			smoothstep(0.12, 0.83, broad + fn.y * 0.33));
-		paint += vec3(0.26, 0.25, 0.06) * fleck;
+		float exposure = smoothstep(0.12, 0.83, broad + fn.y * 0.33);
+		if (vertex_tint) {
+			// W22 twigs and leaves share a surface. Keep their individual pigments.
+			paint *= mix(0.68, 1.32, exposure) + 0.28 * fleck;
+		} else {
+			paint = mix(vec3(0.032, 0.115, 0.095), vec3(0.24, 0.42, 0.13), exposure);
+			paint += vec3(0.26, 0.25, 0.06) * fleck;
+		}
 		rough_out = 0.84;
 	} else if (finish == 4) {
 		// Glass globes & shop windows with warm kerosene/gaslight flicker-free interior

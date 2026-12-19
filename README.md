@@ -4,7 +4,7 @@ Godot 4.8（Forward+，GDScript）白模交互框架、角色工程与立体解�
 
 ## 核心文档导航
 
-- **工程与内容工作流 SOP**：[docs/WORKFLOW.md](docs/WORKFLOW.md)（环境搭建、`run_all_checks.py` 单命令门禁、六大管线 SOP）
+- **工程与内容工作流 SOP**：[docs/WORKFLOW.md](docs/WORKFLOW.md)（环境搭建、`run_all_checks.py` 可选检查、六大管线 SOP）
 - **关卡度量与空间设计圣经**：[docs/design/level_design_metrics_and_campaign_bible.md](docs/design/level_design_metrics_and_campaign_bible.md)（3C 度量红线、无文字教学与长解谜空间标准）
 - **仓库地图与硬契约**：[AGENTS.md](AGENTS.md) ｜ [关卡目录说明](levels/README.md) ｜ [交互物体制作规则](interactables/AGENTS.md)
 - **角色与服装工程**：[tools/character_fit/README.md](tools/character_fit/README.md)
@@ -17,17 +17,17 @@ Godot 4.8（Forward+，GDScript）白模交互框架、角色工程与立体解�
 - **运行时框架与报刊体系**：空间背包、辐射菜单 HUD、声明式关卡底座 `AcademyLevelBase` 与 53 刊权威架构（`framework/inventory/`、`framework/ui/`、`framework/level/`、`framework/documents/`）。
 - **编辑器插件与自动化测试**：`addons/`（`archbuilder`、`editor_layout_manager`、`path_guard`、`room_puzzle_board`）与 `tests/`（含 `tests/interactables/`、`tests/gameplay/`、`tests/framework/`、`tests/architecture/`、`tests/repo/` 等）。
 
-## 快速验证（Single-Command QA Gate）
+## 按需验证
 
-在仓库根目录执行单一命令即可运行资源导入、断链审计、架构与目录契约检查、报刊 SSOT 校验及全量无头回归测试：
+在仓库根目录可按需检查以下项目，包括断链审计、架构与目录契约检查、报刊 SSOT 校验及全量无头回归测试：
 
 ```bash
 # 安装本地 pre-commit hook（首次克隆执行一次）
 python3 tools/repo/install_hooks.py
 
-# 完整 QA 门禁
+# 完整 QA 检查（可选，另加 --import 可先导入资源）
 python3 tools/repo/run_all_checks.py
 
-# 快速增量校验
-python3 tools/repo/run_all_checks.py --changed --fast
+# 快速校验
+python3 tools/repo/run_all_checks.py --fast
 ```

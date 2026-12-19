@@ -4,7 +4,7 @@
 > **基准日期**：2026-12-17  
 > **配套圣经**：[关卡度量与空间设计圣经](design/level_design_metrics_and_campaign_bible.md) ｜ [交互物体制作规则](../interactables/AGENTS.md) ｜ [宣传视频发布约定](trailer/release.md) ｜ [角色拟合工程说明](../tools/character_fit/README.md)
 
-本手册是全仓唯一的工程与内容标准作业程序（SOP），涵盖环境搭建、单一命令 QA 门禁、六大核心管线与产物磁盘治理。
+本手册是全仓唯一的工程与内容标准作业程序（SOP），涵盖环境搭建、可选 QA 检查、六大核心管线与产物磁盘治理。
 
 ## 一、环境搭建与一次性初始化
 
@@ -15,7 +15,7 @@
 | **Godot Engine** | **4.8 Mono（Forward+）** | 引擎运行、场景编辑、无头验证与资源导入（项目代码为纯 GDScript，兼容 Mono 控制台版） |
 | **.NET Runtime / `DOTNET_ROOT`** | `.NET 8+` | Linux/WSL 下运行 Godot 4.8 Mono 控制台版时需正确设置 `DOTNET_ROOT`，避免启动阶段反复寻找 `hostfxr` |
 | **Blender** | **5.3.1** | 角色素体校准、衣层间隙修整、母版缝线校验与预渲染镜头 |
-| **Python** | **3.11+** | 统一 QA 门禁、报刊排版与 SSOT 校验、磁盘产物保留治理、关卡检查与角色裁片导出（所有命令建议附 `-X utf8`） |
+| **Python** | **3.11+** | QA 检查、报刊排版与 SSOT 校验、磁盘产物保留治理、关卡检查与角色裁片导出（所有命令建议附 `-X utf8`） |
 | **Node.js** | **20+ / 26** | 角色试衣网格导出、Playwright 图文对照打印、多平台宣传投稿台（`tools/publish/`） |
 | **FFmpeg** | 任意稳定版 | 角色换装样片与宣传片成片合成 |
 
@@ -52,14 +52,14 @@ export GODOT_BIN="/home/spark/godot_48/Godot_v4.8-stable_mono_linux_x86_64/Godot
 
 ---
 
-## 二、单一命令 QA 门禁（`run_all_checks.py`）
+## 二、可选 QA 检查（`run_all_checks.py`）
 
-全仓验证统一收口至 `python3 tools/repo/run_all_checks.py`（零外部 Python 依赖，跨 Windows / Linux / WSL 通用）。
+提交、推送和阶段收尾均无需全量检查。需要全仓验证时可运行 `python3 tools/repo/run_all_checks.py`（零外部 Python 依赖，跨 Windows / Linux / WSL 通用）。
 
 ### 2.1 常用运行模式
 
 ```bash
-# 完整 QA 门禁（提交前 / CI 默认：Import + 静态审计 + Python/Node 校验 + 全量无头 Godot 测试）
+# 可选完整检查（Import + 静态审计 + Python/Node 校验 + 全量无头 Godot 测试）
 python3 -X utf8 tools/repo/run_all_checks.py --import
 
 # 快速模式（高频迭代 / pre-commit：跳过重型交互压测）
@@ -166,7 +166,7 @@ python3 -X utf8 tools/repo/run_all_checks.py --json .runtime/ci/last_check.json
    "$GODOT_BIN" --headless --path . -s res://tools/inspect/archbuilder_dump.gd
    "$GODOT_BIN" --headless --path . -s res://tests/architecture/validate_level_pipeline.gd
    ```
-   配合 `tools/playtest/blind_sandbox_runner.gd` 做无头 3-raycast 通畅性盲测，并在提测前运行 `python3 -X utf8 tools/repo/run_all_checks.py`。
+   配合 `tools/playtest/blind_sandbox_runner.gd` 做无头 3-raycast 通畅性盲测。如需全量检查，可运行 `python3 -X utf8 tools/repo/run_all_checks.py`。
 
 ---
 

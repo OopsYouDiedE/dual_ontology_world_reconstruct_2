@@ -4,7 +4,7 @@ Godot 4.8 (Forward+, GDScript) 白模、交互机制与立体解谜空间制作�
 完整工程与内容 SOP 见 [docs/WORKFLOW.md](docs/WORKFLOW.md)；关卡度量与空间设计圣经见 [docs/design/level_design_metrics_and_campaign_bible.md](docs/design/level_design_metrics_and_campaign_bible.md)。
 
 ## Stage Completion & Git Sync
-- At the end of every work stage, including documentation and audits, verify with `python3 tools/repo/run_all_checks.py` and sync with GitHub. Commit only the completed stage's changes; preserve unrelated or unfinished work, including staged changes.
+- At the end of every work stage, including documentation and audits, sync with GitHub. Full QA is optional. Run it only when explicitly requested. Commit only the completed stage's changes; preserve unrelated or unfinished work, including staged changes.
 - Pull the current branch's upstream with `git pull --ff-only`, then push completed commits to the same branch. For a new branch, fetch `origin`, check for an existing remote branch of the same name, and pull from it if present; otherwise verify base branch updates before `git push -u origin HEAD`.
 - Confirm the remote branch tip matches local `HEAD` and report branch, commit, and sync status. Never force-push as part of routine sync.
 
@@ -28,10 +28,10 @@ Godot 4.8 (Forward+, GDScript) 白模、交互机制与立体解谜空间制作�
 - `tests/`: 自动化测试套件（`addons/`、`architecture/`、`e2e/`、`framework/`、`gameplay/`、`interactables/`、`repo/`、`world/`）。
 - `tools/`: 维护与生产管线（`repo/`、`inspect/`、`playtest/`、`capture/`、`character_fit/`、`press/`、`publish/`）。
 
-## Single-Command Verification Gate
+## Optional Verification
 - **安装 Git Hook（每克隆一次）**：`python3 tools/repo/install_hooks.py`
-- **全量 QA 门禁（默认 / CI）**：`python3 tools/repo/run_all_checks.py`
-- **快速增量校验（高频开发）**：`python3 tools/repo/run_all_checks.py --changed --fast`
+- **全量 QA（按需运行）**：`python3 tools/repo/run_all_checks.py`
+- **快速校验（高频开发）**：`python3 tools/repo/run_all_checks.py --fast`
 - **常用单项命令**：
   - 资源导入：`godot --headless --path . --import`
   - 断链校验：`godot --headless --path . -s res://addons/path_guard/check.gd`

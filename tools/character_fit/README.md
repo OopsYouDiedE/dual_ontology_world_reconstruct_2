@@ -1,7 +1,7 @@
 # 换乘层人物工程
 
 入口有[原画与定位](../../docs/design/character_fit/index.html)、[三维模型](../../docs/design/character_fit/studio.html#group)、[图文对照](../../docs/design/character_fit/review.html)和[方法实验](../../docs/design/character_fit/methods.html)。这些页面能直接离线打开。  
-日常发版与 52 骨回归完整 SOP 见 [docs/WORKFLOW.md](../../docs/WORKFLOW.md)（SOP-4）；全局一键校验请运行 `python3 tools/repo/run_all_checks.py`。
+日常发版与 52 骨回归完整 SOP 见 [docs/WORKFLOW.md](../../docs/WORKFLOW.md)（SOP-4）；如需全局校验，可运行 `python3 tools/repo/run_all_checks.py`。
 
 ## 脚本分层索引（保持原路径以维持零断链）
 

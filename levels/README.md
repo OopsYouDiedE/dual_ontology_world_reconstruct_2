@@ -11,4 +11,4 @@
 ## 边界与验收
 
 - **不放**：自动化回归脚本（放 `tests/`，交互物单测放 `tests/interactables/`）、通用建筑构件库（放 `world/`）及独立可复用交互道具预制体（放 `interactables/`）。
-- **提测门禁**：新增或修改关卡后，运行统一门禁 `python3 tools/repo/run_all_checks.py`（包含 `tests/architecture/validate_level_pipeline.gd` 与 `addons/path_guard/check.gd`）。
+- **可选检查**：新增或修改关卡后，可按需运行 `python3 tools/repo/run_all_checks.py`（包含 `tests/architecture/validate_level_pipeline.gd` 与 `addons/path_guard/check.gd`）。

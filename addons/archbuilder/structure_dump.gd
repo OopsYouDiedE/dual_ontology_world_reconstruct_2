@@ -16,7 +16,7 @@ const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 ## Audit floor for a rule-blind mistake's visible wind-up (AGENTS.md: AI 前摇 >= 3.0 s).
 const MIN_TELEGRAPH := 3.0
 const ENV_DIRS := []
-const SVG_DRAW_ORDER := ["floor", "generic", "env", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo", "anchor"]
+const SVG_DRAW_ORDER := ["floor", "generic", "env", "piece", "envelope_piece", "hillside_piece", "period_piece", "workshop_piece", "tea_piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo", "anchor"]
 
 ## Let @tool pieces finish building (they rebuild on queued frames) before reading outlines.
 static func settle(tree: SceneTree, frames := 4) -> void:
@@ -511,6 +511,10 @@ static func to_svg(data: Dictionary) -> String:
 	for kind in SVG_DRAW_ORDER:
 		for p in by_kind.get(kind, []):
 			o.append(_svg_piece(p, tf, s))
+	for kind in by_kind:
+		if kind not in SVG_DRAW_ORDER:
+			for p in by_kind[kind]:
+				o.append(_svg_piece(p, tf, s))
 	for r in data.routes:
 		for b in r.beats:
 			var c: String = tf.call(b.plan)

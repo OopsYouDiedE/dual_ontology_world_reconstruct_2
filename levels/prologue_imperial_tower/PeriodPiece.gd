@@ -35,27 +35,27 @@ const Joinery := preload("res://world/structure/PeriodJoinery.gd")
 @export_range(0,1,.01) var opening := .6:
 	set(value):
 		opening = clampf(value,0,1)
-		shape_changed()
+		mesh_changed()
 @export_color_no_alpha var timber := Color("703e33"):
 	set(value):
 		timber = value
-		shape_changed()
+		mesh_changed()
 @export_color_no_alpha var infill := Color("eacb8b"):
 	set(value):
 		infill = value
-		shape_changed()
+		mesh_changed()
 @export_range(0,1,.01) var stock_density := 0.0:
 	set(value):
 		stock_density = clampf(value,0,1)
-		shape_changed()
+		mesh_changed()
 @export var stock_seed := 1900:
 	set(value):
 		stock_seed = value
-		shape_changed()
+		mesh_changed()
 @export var solid := true:
 	set(value):
 		solid = value
-		shape_changed()
+		mesh_changed()
 var _body: StaticBody3D
 
 func _validate_property(property: Dictionary) -> void:

@@ -352,9 +352,10 @@ func _make_fire_wall() -> void:
 	var lime: Color = CREAM.lerp(tint, 0.16)
 	var slate: Color = TILE.darkened(0.16)
 	var timber: Color = WOOD.darkened(0.20)
-	var bw: float = 0.88 / float(bays)
+	var nb: int = maxi(1, bays)
+	var bw: float = 0.88 / float(nb)
 	var pw: float = minf(0.042, bw * 0.24)
-	var hb: float = floorf(float(bays + 1) * 0.5)
+	var hb: float = maxf(1.0, floorf(float(nb + 1) * 0.5))
 	var nt: int = maxi(3, mini(6, int(bw * 16.0)))
 	var kw: float = minf(0.18, bw * 0.86)
 	var lift: float = curve * 0.14

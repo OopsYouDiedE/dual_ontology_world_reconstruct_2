@@ -35,10 +35,10 @@ const STATE_NAMES: PackedStringArray = [
 const HERO_SPLINE_POINTS: Array[Vector3] = [
 	Vector3(-2.5, 21.5, -42.0),    # P0: S1 sky-canyon idle hover anchor
 	Vector3(9.0, 24.0, -15.5),     # P1: S1->S3 descent lead-out
-	Vector3(24.0, 21.0, -10.0),    # P2: S3 overpass close flyby
+	Vector3(24.0, 26.5, -10.0),    # P2: S3 overpass close flyby (clears EastCliffWall)
 	Vector3(44.0, 23.5, -20.0),    # P3: S4/S5 canyon bank toward Baixiang
 	Vector3(64.0, 27.0, -34.0),    # P4: S6 Baixiang window showcase
-	Vector3(90.0, 35.0, -42.0),    # P5: S7/S8 mist-sea bridge transition
+	Vector3(90.0, 39.5, -42.0),    # P5: S7/S8 mist-sea bridge transition (clears ArchwayGate_Piers)
 	Vector3(120.0, 48.0, -46.0),   # P6: S9 climb start
 	Vector3(152.0, 72.0, -52.0),   # P7: S9 climb mid
 	Vector3(182.0, 98.0, -60.0),   # P8: S9 climb crest approaching orbit entry

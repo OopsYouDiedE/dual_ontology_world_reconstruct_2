@@ -5,7 +5,7 @@ const Forms := preload("res://world/structure/TeaForms.gd")
 @export_enum("Lantern", "Sprig", "FruitDish") var design := "Lantern":
 	set(value):
 		design = value
-		shape_changed()
+		mesh_changed()
 
 func plan_kind() -> String:
 	return "tea_piece"

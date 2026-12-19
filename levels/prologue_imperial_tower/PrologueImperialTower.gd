@@ -890,26 +890,50 @@ func _apply_memory_fade_recursive(node: Node, is_distant_airship := false) -> in
 	var distant_flag := is_distant_airship or String(node.name).contains("WingedAirship_Distant")
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		var mat := ShaderMaterial.new()
-		mat.shader = _memory_fade_shader
-		ChongqingManifest.apply_chongqing_sdf_uniforms(mat)
-		mat.set_shader_parameter(&"dwelling",mi.has_meta(&"dwelling"))
-		mat.set_shader_parameter(&"night",night_city)
-		var source_mat: Material = mi.get_active_material(0)
-		if source_mat is StandardMaterial3D:
-			var std := source_mat as StandardMaterial3D
-			mat.set_shader_parameter(&"albedo_color", std.albedo_color)
-			if std.albedo_texture != null:
-				mat.set_shader_parameter(&"base_texture", std.albedo_texture)
-			mat.set_shader_parameter(&"base_roughness", std.roughness)
-			mat.set_shader_parameter(&"base_metallic", std.metallic)
-		if distant_flag:
-			mat.set_shader_parameter(&"fade_cap", 0.28)
-			mat.set_shader_parameter(&"mist_strength", 0.10)
-			mat.set_shader_parameter(&"paper_unlit_lift", 0.04)
-			mat.set_shader_parameter(&"ink_strength", 1.0)
-		mi.material_override = mat
-		count += 1
+		var surf_count := mi.mesh.get_surface_count() if mi.mesh != null else 0
+		if distant_flag and surf_count > 1:
+			mi.material_override = null
+			for s_idx in range(surf_count):
+				var smat := ShaderMaterial.new()
+				smat.shader = _memory_fade_shader
+				ChongqingManifest.apply_chongqing_sdf_uniforms(smat)
+				smat.set_shader_parameter(&"dwelling", mi.has_meta(&"dwelling"))
+				smat.set_shader_parameter(&"night", night_city)
+				var s_src: Material = mi.get_active_material(s_idx)
+				if s_src is StandardMaterial3D:
+					var s_std := s_src as StandardMaterial3D
+					smat.set_shader_parameter(&"albedo_color", s_std.albedo_color)
+					if s_std.albedo_texture != null:
+						smat.set_shader_parameter(&"base_texture", s_std.albedo_texture)
+					smat.set_shader_parameter(&"base_roughness", s_std.roughness)
+					smat.set_shader_parameter(&"base_metallic", s_std.metallic)
+				smat.set_shader_parameter(&"fade_cap", 0.28)
+				smat.set_shader_parameter(&"mist_strength", 0.10)
+				smat.set_shader_parameter(&"paper_unlit_lift", 0.04)
+				smat.set_shader_parameter(&"ink_strength", 1.0)
+				mi.set_surface_override_material(s_idx, smat)
+			count += 1
+		else:
+			var mat := ShaderMaterial.new()
+			mat.shader = _memory_fade_shader
+			ChongqingManifest.apply_chongqing_sdf_uniforms(mat)
+			mat.set_shader_parameter(&"dwelling",mi.has_meta(&"dwelling"))
+			mat.set_shader_parameter(&"night",night_city)
+			var source_mat: Material = mi.get_active_material(0)
+			if source_mat is StandardMaterial3D:
+				var std := source_mat as StandardMaterial3D
+				mat.set_shader_parameter(&"albedo_color", std.albedo_color)
+				if std.albedo_texture != null:
+					mat.set_shader_parameter(&"base_texture", std.albedo_texture)
+				mat.set_shader_parameter(&"base_roughness", std.roughness)
+				mat.set_shader_parameter(&"base_metallic", std.metallic)
+			if distant_flag:
+				mat.set_shader_parameter(&"fade_cap", 0.28)
+				mat.set_shader_parameter(&"mist_strength", 0.10)
+				mat.set_shader_parameter(&"paper_unlit_lift", 0.04)
+				mat.set_shader_parameter(&"ink_strength", 1.0)
+			mi.material_override = mat
+			count += 1
 	for child in node.get_children():
 		count += _apply_memory_fade_recursive(child, distant_flag)
 	return count

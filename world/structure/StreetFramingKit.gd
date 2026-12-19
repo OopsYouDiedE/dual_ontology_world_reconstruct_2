@@ -347,7 +347,8 @@ func _make_purlin_rack() -> void:
 			_rod(Vector3(xi, 0.094, s * 0.454), Vector3(xi, 0.094, s * 0.466), 0.015, BRASS, -1.0, 4)
 
 func _make_cantilever() -> void:
-	var span: float = 0.84 / float(bays)
+	var nb: int = maxi(1, bays)
+	var span: float = 0.84 / float(nb)
 	var sep: float = minf(0.022, span * 0.16)
 	var r_st: float = minf(0.014, sep * 0.62)
 	var rise: float = curve * 0.24

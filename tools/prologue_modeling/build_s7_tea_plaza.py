@@ -863,7 +863,8 @@ def add_bamboo_chair(
     # 5-slat bamboo seat
     for i_s in range(5):
         sz_l = -0.14 + i_s * 0.07
-        add_box_g(bm, pt(0.0, sh + 0.012, sz_l), (sw - 0.04, 0.018, 0.052), m["bamboo_slat"], (0.0, 0.0, -yaw))
+        dy_s = ((i_s % 2) - 0.5) * 0.003
+        add_box_g(bm, pt(0.0, sh + 0.012 + dy_s, sz_l), (sw - 0.04, 0.018, 0.052), m["bamboo_slat"], (0.0, 0.0, -yaw))
 
     # Backrest rails & 3 vertical bamboo slats
     add_pipe_between_g(bm, pt(-0.18, bh - 0.02, -0.24), pt(0.18, bh - 0.02, -0.24), 0.016, 5, m["bamboo_pole"])

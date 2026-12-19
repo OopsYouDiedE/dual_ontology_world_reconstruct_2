@@ -230,11 +230,13 @@ func _make_gable_infill() -> void:
 			if py < yj - 0.04: _rod(Vector3(s * 0.105, py, -0.235), Vector3(s * 0.105, py, 0.235), 0.007, BRASS, -1.0, 6)
 
 func _make_eave_tile() -> void:
-	var nc:int = bays + 1
-	var rx:float = minf(0.036, 0.24 / float(bays))
+	var nb:int = maxi(1, bays)
+	var nr:int = maxi(1, rows)
+	var nc:int = nb + 1
+	var rx:float = minf(0.036, 0.24 / float(nb))
 	var ry:float = clampf(rx * 6.8, 0.16, 0.24)
-	var bw:float = (1.0 - 2.0 * rx) / float(bays)
-	var rz:float = 0.93 / float(rows)
+	var bw:float = (1.0 - 2.0 * rx) / float(nb)
+	var rz:float = 0.93 / float(nr)
 	var c_tile:Color = TILE.lerp(tint, 0.25)
 	var c_dark:Color = c_tile.darkened(0.24)
 	var c_jade:Color = JADE.lerp(c_tile, 0.45)

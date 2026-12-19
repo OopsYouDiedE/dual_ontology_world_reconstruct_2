@@ -348,8 +348,8 @@ def add_slotted_grate(
     if along_x:
         add_box_g(bm, (gx, gy, gz - 0.5 * width + 0.5 * frame_w), (length, h, frame_w), mat_iron)
         add_box_g(bm, (gx, gy, gz + 0.5 * width - 0.5 * frame_w), (length, h, frame_w), mat_iron)
-        add_box_g(bm, (gx - 0.5 * length + 0.5 * frame_w, gy, gz), (frame_w, h, width), mat_iron)
-        add_box_g(bm, (gx + 0.5 * length - 0.5 * frame_w, gy, gz), (frame_w, h, width), mat_iron)
+        add_box_g(bm, (gx - 0.5 * length + 0.5 * frame_w, gy, gz), (frame_w, h, width - 2.0 * frame_w), mat_iron)
+        add_box_g(bm, (gx + 0.5 * length - 0.5 * frame_w, gy, gz), (frame_w, h, width - 2.0 * frame_w), mat_iron)
         inner_w = width - 2.0 * frame_w
         for k in range(5):
             frac = (k + 1) / 6.0 - 0.5
@@ -357,8 +357,8 @@ def add_slotted_grate(
     else:
         add_box_g(bm, (gx - 0.5 * width + 0.5 * frame_w, gy, gz), (frame_w, h, length), mat_iron)
         add_box_g(bm, (gx + 0.5 * width - 0.5 * frame_w, gy, gz), (frame_w, h, length), mat_iron)
-        add_box_g(bm, (gx, gy, gz - 0.5 * length + 0.5 * frame_w), (width, h, frame_w), mat_iron)
-        add_box_g(bm, (gx, gy, gz + 0.5 * length - 0.5 * frame_w), (width, h, frame_w), mat_iron)
+        add_box_g(bm, (gx, gy, gz - 0.5 * length + 0.5 * frame_w), (width - 2.0 * frame_w, h, frame_w), mat_iron)
+        add_box_g(bm, (gx, gy, gz + 0.5 * length - 0.5 * frame_w), (width - 2.0 * frame_w, h, frame_w), mat_iron)
         inner_w = width - 2.0 * frame_w
         for k in range(5):
             frac = (k + 1) / 6.0 - 0.5
@@ -802,14 +802,14 @@ def build_back_alley_baokan() -> None:
         for hy in (0.38, 1.32, 2.28):
             add_box_g(bm_gate, (side * 1.49, hy, GATE_Z), (0.08, 0.055, 0.06), mat_idx=8)
         for ry, rh in ((0.085, 0.050), (0.44, 0.044), (1.22, 0.055), (2.22, 0.044), (2.49, 0.055)):
-            add_box_g(bm_gate, (leaf_cx, ry, GATE_Z), (leaf_w, rh, 0.042), mat_idx=8)
-        add_box_g(bm_gate, (leaf_cx, 0.265, GATE_Z), (leaf_w - 0.06, 0.31, 0.018), mat_idx=8)
+            add_box_g(bm_gate, (leaf_cx, ry, GATE_Z), (leaf_w - 0.090, rh, 0.042), mat_idx=8)
+        add_box_g(bm_gate, (leaf_cx, 0.265, GATE_Z), (leaf_w - 0.090, 0.31, 0.014), mat_idx=8)
         add_box_g(bm_gate, (leaf_cx, 0.83, GATE_Z), (leaf_w - 0.10, 0.024, 0.022), mat_idx=8, rot_blender_euler=(0.0, side * 0.42, 0.0))
 
         # 10 Square Vertical Bars (20x20mm) @ 120mm OC per leaf -> 20 bars & 20 spearhead finials
         for k in range(10):
             bx = side * (0.140 + k * 0.120)
-            add_box_g(bm_gate, (bx, 1.48, GATE_Z), (0.020, 2.08, 0.020), mat_idx=8)
+            add_box_g(bm_gate, (bx, 1.48, GATE_Z), (0.020, 2.08, 0.024), mat_idx=8)
             add_box_g(bm_gate, (bx, 2.545, GATE_Z), (0.036, 0.022, 0.036), mat_idx=8)
             add_cylinder_g(bm_gate, (bx, 2.585, GATE_Z), 0.016, 0.030, 0.055, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
             add_cylinder_g(bm_gate, (bx, 2.660, GATE_Z), 0.030, 0.003, 0.095, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
@@ -822,7 +822,7 @@ def build_back_alley_baokan() -> None:
     add_box_g(bm_gate, (0.0, 2.76, GATE_Z), (3.02, 0.048, 0.048), mat_idx=8)
     add_box_g(bm_gate, (0.0, 3.48, GATE_Z), (3.02, 0.048, 0.048), mat_idx=8)
     for tx_m in (-1.47, -0.52, +0.52, +1.47):
-        add_box_g(bm_gate, (tx_m, 3.12, GATE_Z), (0.034, 0.72, 0.038), mat_idx=8)
+        add_box_g(bm_gate, (tx_m, 3.12, GATE_Z), (0.034, 0.672, 0.034), mat_idx=8)
     for side in (-1, 1):
         add_scroll_arc_xy(bm_gate, GATE_Z, side * 1.20, 3.12, 0.21, 0.020, 0.024, 15.0, 315.0, 6, mat_idx=8)
         add_scroll_arc_xy(bm_gate, GATE_Z, side * 0.78, 3.12, 0.21, 0.020, 0.024, 195.0, 495.0, 6, mat_idx=8)

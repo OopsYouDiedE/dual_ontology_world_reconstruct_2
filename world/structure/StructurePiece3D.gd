@@ -148,6 +148,8 @@ func to_plan(local_point: Vector3) -> Vector2:
 
 func from_plan(plan_point: Vector2, local_y := 0.0) -> Vector3:
 	var xf := to_scope()
+	if absf(xf.basis.determinant()) < 1e-6:
+		return Vector3.ZERO
 	var y := (xf * Vector3(0, local_y, 0)).y
 	return xf.affine_inverse() * Vector3(plan_point.x, y, plan_point.y)
 

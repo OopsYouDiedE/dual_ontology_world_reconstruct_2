@@ -4,7 +4,7 @@ extends "res://levels/prologue_imperial_tower/CityPiece.gd"
 @export_enum("Block", "Plant", "Glow") var form := "Block":
 	set(value):
 		form = value
-		shape_changed()
+		mesh_changed()
 @export_range(.001, 50000, .001, "or_greater") var width := 1.0:
 	set(value):
 		width = maxf(.001, value)
@@ -20,11 +20,11 @@ extends "res://levels/prologue_imperial_tower/CityPiece.gd"
 @export_enum("fern0", "fern1", "fern2", "reed0", "reed1", "reed2", "sapling0", "sapling1", "sapling2", "bloom0", "bloom1", "bloom2") var variant := "fern0":
 	set(value):
 		variant = value
-		shape_changed()
+		mesh_changed()
 @export_color_no_alpha var tint := Color("b69574"):
 	set(value):
 		tint = value
-		shape_changed()
+		mesh_changed()
 
 func plan_kind() -> String:
 	return "envelope_piece"

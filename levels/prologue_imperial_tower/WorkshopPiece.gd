@@ -37,15 +37,15 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 @export_color_no_alpha var tint := Color("c98f5c"):
 	set(value):
 		tint = value
-		shape_changed()
+		mesh_changed()
 @export var luminous := false:
 	set(value):
 		luminous = value
-		shape_changed()
+		mesh_changed()
 @export var design_seed := 1900:
 	set(value):
 		design_seed = value
-		shape_changed()
+		mesh_changed()
 @export var profile := PackedFloat32Array([.5,.6,.7,.6,.4]):
 	set(value):
 		profile = value if value.size()==5 else profile
@@ -53,7 +53,7 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 @export var solid := false:
 	set(value):
 		solid = value
-		shape_changed()
+		mesh_changed()
 var _body: StaticBody3D
 
 func plan_kind() -> String:

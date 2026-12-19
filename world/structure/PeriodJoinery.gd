@@ -157,8 +157,8 @@ func _shelves(counter: bool) -> void:
 		return
 	for i in cols:
 		for j in rows:
-			var pos := Vector3((w-gauge)*((i+.5)/cols-.5),gauge*.5+(h-gauge)*(j+.5)/rows,d*.465)
-			_box(pos,Vector3((w-gauge)/cols-gauge*.8,(h-gauge)/rows-gauge*.8,d*.068),accent)
+			var pos := Vector3((w-gauge)*((i+.5)/cols-.5),gauge*.5+(h-gauge)*(j+.5)/rows,d*.452)
+			_box(pos,Vector3((w-gauge)/cols-gauge*1.04,(h-gauge)/rows-gauge*1.04,d*.068),accent)
 			_box(pos+Vector3.BACK*d*.05,Vector3(w/cols*.24,gauge*.52,d*.045),BRASS)
 
 # Per-cell random streams keep neighbouring stacks stable when density changes.

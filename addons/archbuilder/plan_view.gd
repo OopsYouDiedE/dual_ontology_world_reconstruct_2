@@ -81,7 +81,7 @@ const COLORS := {
 	"route": [Color(0, 0, 0, 0), Color(0.37, 0.78, 0.91)],
 	"beat": [Color(0.37, 0.78, 0.91, 0.8), Color(0.6, 0.9, 1.0)],
 }
-const DRAW_ORDER := ["floor", "generic", "env", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo"]
+const DRAW_ORDER := ["floor", "generic", "env", "piece", "envelope_piece", "hillside_piece", "period_piece", "workshop_piece", "tea_piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo"]
 const ACCENT := Color(1.0, 0.7, 0.28)
 const BACKDROP := Color(0.115, 0.125, 0.145)
 
@@ -451,10 +451,34 @@ func _collect() -> void:
 		else:
 			continue
 		item.area = absf(_area(item.outline)) if item.outline.size() >= 3 else 0.01
+		item.can_fill = item.outline.size() >= 3 and not Geometry2D.triangulate_polygon(item.outline).is_empty()
 		item.y = _height_of(n)
 		if not COLORS.has(item.kind) and item.kind != "anchor":
 			item.kind = "piece"
 		items.append(item)
+
+func _refresh_nodes(nodes: Array) -> void:
+	for target in nodes:
+		if not is_instance_valid(target):
+			continue
+		for it in items:
+			if it.node != target:
+				continue
+			var n: Node3D = target
+			if n is LevelAnchor3D:
+				var p: Vector2 = _plan_of(n)
+				var r := 0.22
+				it.outline = PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)])
+			elif n.has_method("plan_outline") and n.has_method("plan_kind"):
+				it.outline = n.plan_outline()
+				it.handles = n.plan_handles()
+			else:
+				it.outline = _generic_outline(n)
+			it.area = absf(_area(it.outline)) if it.outline.size() >= 3 else 0.01
+			it.can_fill = it.outline.size() >= 3 and not Geometry2D.triangulate_polygon(it.outline).is_empty()
+			_y_cache.erase(n.get_instance_id())
+			it.y = _height_of(n)
+			break
 
 ## Vertical extent of a node in structure space: its own and its generated geometry (not
 ## authored children, which are items of their own, nor lights and light effects). Nodes
@@ -766,7 +790,7 @@ func input(event: InputEvent) -> bool:
 		match mode:
 			"handle":
 				drag.node.set_plan_handle(drag.id, _snap_plan(cursor, [drag.node]))
-				_collect()
+				_refresh_nodes([drag.node])
 			"move":
 				var raw: Vector2 = drag.ref + (cursor - drag.start)
 				var d: Vector2 = _snap_plan(raw, drag.nodes) - drag.ref - drag.applied
@@ -774,7 +798,7 @@ func input(event: InputEvent) -> bool:
 					for n in drag.nodes:
 						Ops.move_plan(structure, n, d)
 					drag.applied += d
-					_collect()
+					_refresh_nodes(drag.nodes)
 			"":
 				hover = _pick(event.position).get("node")
 				hover_handle = _pick_handle(event.position)
@@ -1158,7 +1182,7 @@ func _draw_item(it: Dictionary, grey := false) -> void:
 		for q in pts:
 			canvas.draw_circle(q, 3.0, col[1])
 	elif pts.size() >= 3:
-		if col[0].a > 0.0 and Geometry2D.triangulate_polygon(pts).size() > 0:
+		if col[0].a > 0.0 and bool(it.get("can_fill", false)):
 			canvas.draw_colored_polygon(pts, col[0])
 		if it.kind in ["trigger", "mover", "assembly", "env"]:
 			_dashed(pts, col[1])

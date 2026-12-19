@@ -2206,6 +2206,8 @@ func _matches_structure_node(n: Node) -> bool:
 	for _depth in 3:
 		if cur == null:
 			break
+		if cur.has_method("plan_kind") and cur.has_method("plan_outline"):
+			return true
 		var scr := cur.get_script()
 		var sname := str(scr.get_global_name()) if scr is Script else ""
 		if sname in ["AcademyLevelBase", "LevelStructure3D", "WhiteboxZoneLoader3D", "StructurePiece3D", "StructureAssembly3D", "Colonnade3D", "StructureArch3D", "StructureColumn3D", "StructureMass3D", "StructureParapet3D", "StructureRamp3D", "LevelMover3D", "LevelStation3D", "LevelAnchor3D", "LevelNote3D", "LevelTrigger3D"]:

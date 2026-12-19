@@ -71,7 +71,7 @@ infill = Color(0.25098, 0.34118, 0.44314, 1)
 [node name="RearScreen" parent="." instance=ExtResource("period")]
 position = Vector3(0, 0, -1.4)
 recipe = "Lattice"
-width = 4.2
+width = 4.16
 height = 2.6
 depth = 0.125
 section = 0.087

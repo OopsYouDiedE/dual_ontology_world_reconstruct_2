@@ -35,14 +35,14 @@ const _SPINE_WAYPOINTS: Array[Vector3] = [
 	Vector3(1.0, 6.9, -8.0),
 	Vector3(16.0, 7.2, -8.0),
 	# S4: Cliffside Diaojiaolou Boardwalk Overlook Platform 1 -> top landing
-	Vector3(14.8, 9.0, -18.8),
+	Vector3(16.0, 9.0, -18.8),
 	Vector3(16.0, 12.0, -44.0),
 	# S5: Kuixing Plaza through-hall exit / compass medallion -> south stair entry (via Z=-32)
 	Vector3(36.0, 12.0, -44.0),
 	Vector3(36.0, 12.0, -22.0),
 	# S6: Cliffside steps top -> Baixiang Skybridge East Viewing Balcony (above S5) -> north end
 	Vector3(54.0, 16.8, -22.0),
-	Vector3(56.5, 16.8, -40.0),
+	Vector3(54.0, 16.8, -40.0),
 	Vector3(54.0, 16.8, -56.0),
 	# S7: Corner Tea Plaza Tiger Stove -> Archway Gate exit onto S8
 	Vector3(82.0, 17.4, -56.0),

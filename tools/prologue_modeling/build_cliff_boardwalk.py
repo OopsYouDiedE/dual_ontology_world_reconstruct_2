@@ -455,7 +455,7 @@ def build_walkway_and_stairs(pal: dict):
             add_box_g(bm, xw - 0.04, xw + 0.04, y0 - 0.30, y0 - 0.02, z0, z1, mat_idx=1)
         else:
             # Continuous sloped sub-slab under stair flight (zero toe-gaps!)
-            add_sloped_slab_g(bm, xw + 0.14, WALKWAY_X_EAST - 0.14, z0, z1, y0 - 0.02, y1 - 0.02, 0.24, mat_idx=1)
+            add_sloped_slab_g(bm, xw + 0.148, WALKWAY_X_EAST - 0.148, z0, z1, y0 - 0.02, y1 - 0.02, 0.24, mat_idx=1)
             # Twin timber stair stringers (梯帮) on west & east edges
             add_sloped_slab_g(bm, xw, xw + 0.14, z0, z1, y0 + 0.08, y1 + 0.08, 0.34, mat_idx=1)
             add_sloped_slab_g(bm, WALKWAY_X_EAST - 0.14, WALKWAY_X_EAST, z0, z1, y0 + 0.08, y1 + 0.08, 0.34, mat_idx=1)
@@ -471,9 +471,9 @@ def build_walkway_and_stairs(pal: dict):
             sy_base = fy0 + s * RISER_H
             sy_top = sy_base + RISER_H
             # Dark timber riser backing board
-            add_box_g(bm, WALKWAY_X_WEST + 0.12, WALKWAY_X_EAST - 0.12, sy_base - 0.02, sy_top - 0.048, sz0, sz1, mat_idx=1)
+            add_box_g(bm, WALKWAY_X_WEST + 0.128, WALKWAY_X_EAST - 0.128, sy_base - 0.02, sy_top - 0.048, sz0, sz1, mat_idx=1)
             # Carved bluestone tread slab with 12mm bullnose overhang
-            add_box_g(bm, WALKWAY_X_WEST + 0.12, WALKWAY_X_EAST - 0.12, sy_top - 0.052, sy_top, sz0 + 0.012, sz1, mat_idx=2)
+            add_box_g(bm, WALKWAY_X_WEST + 0.124, WALKWAY_X_EAST - 0.124, sy_top - 0.052, sy_top, sz0 + 0.012, sz1, mat_idx=2)
             total_risers += 1
     assert total_risers == 32, f"Expected 32 risers, got {total_risers}"
 
@@ -485,7 +485,7 @@ def build_walkway_and_stairs(pal: dict):
     # Inner 220mm slotted stone drain trench (X = +17.60 .. +17.82) along full 36.0m
     for (z0, z1, y0, y1, _xw, is_ramp) in PROFILE_SEGS:
         # Dark recessed trough
-        add_sloped_slab_g(bm, WALKWAY_X_EAST, CLIFF_WALL_X, z0, z1, y0 - 0.03, y1 - 0.03, 0.18, mat_idx=4)
+        add_sloped_slab_g(bm, WALKWAY_X_EAST + 0.004, CLIFF_WALL_X - 0.004, z0, z1, y0 - 0.03, y1 - 0.03, 0.18, mat_idx=4)
         # Side stone channel cheeks
         add_sloped_slab_g(bm, WALKWAY_X_EAST, WALKWAY_X_EAST + 0.035, z0, z1, y0, y1, 0.18, mat_idx=3)
         add_sloped_slab_g(bm, CLIFF_WALL_X - 0.035, CLIFF_WALL_X, z0, z1, y0, y1, 0.18, mat_idx=3)
@@ -519,9 +519,10 @@ def build_stilt_substructure(pal: dict):
     col_r = 0.120   # phi-240mm stilt column
 
     # Longitudinal cedar stringers connecting all 16 frames
-    for (z0, z1, y0, y1, _xw, _is_ramp) in PROFILE_SEGS:
+    for seg_i, (z0, z1, y0, y1, _xw, _is_ramp) in enumerate(PROFILE_SEGS):
+        sw = 0.172 if (seg_i % 2 == 0) else 0.188
         for sx in (WALKWAY_X_WEST + 0.18, X_CENTER, WALKWAY_X_EAST - 0.18):
-            add_beam_between_g(bm, (sx, y0 - 0.24, z0), (sx, y1 - 0.24, z1), 0.18, 0.22, mat_idx=0)
+            add_beam_between_g(bm, (sx, y0 - 0.24, z0), (sx, y1 - 0.24, z1), sw, 0.22, mat_idx=0)
     # Extra longitudinal stringers under Platform 1 & 2 overhangs
     for (pz0, pz1, py) in [(PLAT1_Z0, PLAT1_Z1, PLAT1_Y), (PLAT2_Z0, PLAT2_Z1, PLAT2_Y)]:
         for sx in (PLATFORM_X_WEST + 0.20, PLATFORM_X_WEST + 0.80):
@@ -657,7 +658,8 @@ def build_cliff_and_retaining_wall(pal: dict):
         # Subtle ashlar horizontal course ledges every ~1.25m
         cy = math.floor(wall_bot) + 1.0
         while cy < tier_top - 0.3:
-            add_box_g(bm, CLIFF_WALL_X - 0.025, CLIFF_WALL_X + 0.04, cy - 0.06, cy + 0.06, z0, z1, mat_idx=4)
+            x_led = CLIFF_WALL_X - (0.025 if i % 2 == 0 else 0.033)
+            add_box_g(bm, x_led, CLIFF_WALL_X + 0.04, cy - 0.06, cy + 0.06, z0, z1, mat_idx=4)
             cy += 1.25
         # Retaining wall top coping cap
         add_box_g(bm, CLIFF_WALL_X - 0.05, CLIFF_WALL_X + 0.62, tier_top - 0.14, tier_top + 0.04, z0, z1, mat_idx=4)
@@ -701,7 +703,7 @@ def build_cliff_and_retaining_wall(pal: dict):
             if yb_eff < deck_y(z_mid) - 2.8:
                 x_face = max(CLIFF_WALL_X - 0.15, 17.95 + wave)
             else:
-                x_face = max(CLIFF_WALL_X + 0.55 + x_exit_pad, 18.75 + wave + upper_taper + x_exit_pad)
+                x_face = max(CLIFF_WALL_X + 0.55 + x_exit_pad + 0.018 * ((sz_idx + st_idx) % 3), 18.75 + wave + upper_taper + x_exit_pad)
             # Taper back face slightly near ridge crest so cliff doesn't look like a rectangular slab
             back_taper = max(0.0, (ya - 15.5) * 0.22) + (0.45 if (sz_idx + st_idx) % 3 == 0 else 0.0)
             x_back = max(x_face + 1.2, CLIFF_MAX_X - back_taper)
@@ -885,7 +887,7 @@ def build_diaojiaolou_facades(pal: dict):
             sy0 = y_base + 0.24 + st * story_h
             sy1 = sy0 + story_h
             # Timber wainscot band (裙板)
-            add_box_g(bm, x_front - 0.04, x_front + 0.03, sy0, sy0 + 0.72, tz0, tz1, mat_idx=2)
+            add_box_g(bm, x_front - 0.04, x_front + 0.03, sy0, sy0 + 0.72, tz0 - 0.004, tz1 + 0.004, mat_idx=2)
             # Horizontal chuan-dou tie beams (穿枋)
             add_box_g(bm, x_front - 0.08, x_front + 0.06, sy0 + 0.70, sy0 + 0.84, tz0, tz1, mat_idx=1)
             add_box_g(bm, x_front - 0.08, x_front + 0.06, sy1 - 0.16, sy1, tz0, tz1, mat_idx=1)
@@ -904,8 +906,8 @@ def build_diaojiaolou_facades(pal: dict):
                 # Balcony floor plank & joist beams
                 add_box_g(bm, bx_outer, x_front, sy0 - 0.12, sy0 + 0.04, tz0 - 0.15, tz1 + 0.15, mat_idx=1)
                 # Balcony handrail & vertical timber lattice slats
-                add_box_g(bm, bx_outer, bx_outer + 0.08, sy0 + 0.86, sy0 + 0.94, tz0 - 0.15, tz1 + 0.15, mat_idx=2)
-                add_box_g(bm, bx_outer, bx_outer + 0.07, sy0 + 0.10, sy0 + 0.17, tz0 - 0.15, tz1 + 0.15, mat_idx=2)
+                add_box_g(bm, bx_outer - 0.008, bx_outer + 0.08, sy0 + 0.86, sy0 + 0.94, tz0 - 0.158, tz1 + 0.158, mat_idx=2)
+                add_box_g(bm, bx_outer - 0.004, bx_outer + 0.07, sy0 + 0.10, sy0 + 0.17, tz0 - 0.154, tz1 + 0.154, mat_idx=2)
                 # Balcony end rails
                 add_box_g(bm, bx_outer, x_front, sy0 + 0.86, sy0 + 0.94, tz0 - 0.12, tz0 - 0.20, mat_idx=2)
                 add_box_g(bm, bx_outer, x_front, sy0 + 0.86, sy0 + 0.94, tz1 + 0.20, tz1 + 0.12, mat_idx=2)

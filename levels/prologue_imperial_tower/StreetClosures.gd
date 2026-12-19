@@ -11,6 +11,7 @@ var body := StaticBody3D.new()
 var iron := Kit._make_granite_mat("#364257", 0.38)
 var stone := Kit._make_granite_mat("#B1A597")
 var brass := Kit._make_granite_mat("#C68B43", 0.32)
+var porcelain := Kit._make_granite_mat("#ECE7DC", 0.25)
 
 func _box(center: Vector3, size: Vector3, material: StandardMaterial3D, basis := Basis.IDENTITY) -> void:
 	center = frame_xf * center
@@ -66,6 +67,68 @@ func _rail(a: Vector3, b: Vector3, existing_guard := false) -> void:
 		var bars := ceili(pitch / 0.145)
 		for k in range(1, bars):
 			_box(p + axis * (pitch * k / bars) + Vector3.UP * 0.54, Vector3(0.022, 0.74, 0.022), iron)
+
+
+func _add_catenary_span(
+	a: Vector3,
+	b: Vector3,
+	sag: float = 0.52,
+	segs: int = 10,
+	thickness: float = 0.032,
+	material: StandardMaterial3D = null
+) -> void:
+	var mat := material if material != null else iron
+	# Porcelain insulator stubs at both crossarm tie points.
+	_box(a + Vector3.UP * 0.055, Vector3(0.075, 0.11, 0.075), porcelain)
+	_box(b + Vector3.UP * 0.055, Vector3(0.075, 0.11, 0.075), porcelain)
+	var prev := a
+	for i in range(1, segs + 1):
+		var t := float(i) / float(segs)
+		var next := a.lerp(b, t)
+		next.y -= 4.0 * sag * t * (1.0 - t)
+		var seg_vec := next - prev
+		var seg_len := seg_vec.length()
+		if seg_len < 0.005:
+			prev = next
+			continue
+		var axis := seg_vec / seg_len
+		var up_ref := Vector3.UP if absf(axis.dot(Vector3.UP)) < 0.98 else Vector3.RIGHT
+		var side := axis.cross(up_ref).normalized()
+		var normal := side.cross(axis).normalized()
+		var frame := Basis(axis, normal, side)
+		_box((prev + next) * 0.5, Vector3(seg_len + 0.006, thickness, thickness), mat, frame)
+		prev = next
+
+
+func _add_telegraph_lines() -> void:
+	# Exact pole bases from StreetFurniture.tscn lines 506-536.
+	var s8_n0 := Vector3(92.85, 18.18, -41.95)
+	var s8_s0 := Vector3(92.85, 18.18, -30.05)
+	var s8_n1 := Vector3(110.0, 18.18, -41.95)
+	var s8_s1 := Vector3(110.0, 18.18, -30.05)
+
+	var s10_n0 := Vector3(185.0, 20.4875, -46.0)
+	var s10_s0 := Vector3(185.0, 20.4875, -26.0)
+	var s10_n1 := Vector3(201.0, 21.0875, -46.0)
+	var s10_s1 := Vector3(201.0, 21.0875, -26.0)
+
+	# 3 parallel wires per longitudinal side seated cleanly above the 5.80m pole crown (zero pole penetration).
+	var offsets := [
+		Vector3(0.0, 5.88, -0.22),
+		Vector3(0.0, 5.94, 0.0),
+		Vector3(0.0, 5.88, 0.22),
+	]
+	for off: Vector3 in offsets:
+		_add_catenary_span(s8_n0 + off + Vector3(0.18, 0.0, 0.0), s8_n1 + off + Vector3(-0.18, 0.0, 0.0), 0.52, 10, 0.030, iron)
+		_add_catenary_span(s8_s0 + off + Vector3(0.18, 0.0, 0.0), s8_s1 + off + Vector3(-0.18, 0.0, 0.0), 0.52, 10, 0.030, iron)
+		_add_catenary_span(s10_n0 + off + Vector3(0.18, 0.0, 0.0), s10_n1 + off + Vector3(-0.18, 0.0, 0.0), 0.48, 10, 0.032, iron)
+		_add_catenary_span(s10_s0 + off + Vector3(0.18, 0.0, 0.0), s10_s1 + off + Vector3(-0.18, 0.0, 0.0), 0.48, 10, 0.032, iron)
+
+	# High cross-street tie wires at each pole pair (y+5.94, offset outside Z crossarm).
+	_add_catenary_span(s8_n0 + Vector3(0.0, 5.94, 0.22), s8_s0 + Vector3(0.0, 5.94, -0.22), 0.36, 8, 0.026, iron)
+	_add_catenary_span(s8_n1 + Vector3(0.0, 5.94, 0.22), s8_s1 + Vector3(0.0, 5.94, -0.22), 0.36, 8, 0.026, iron)
+	_add_catenary_span(s10_n0 + Vector3(0.0, 5.94, 0.22), s10_s0 + Vector3(0.0, 5.94, -0.22), 0.62, 10, 0.028, iron)
+	_add_catenary_span(s10_n1 + Vector3(0.0, 5.94, 0.22), s10_s1 + Vector3(0.0, 5.94, -0.22), 0.62, 10, 0.028, iron)
 
 
 func _open_plaza(architecture: Node3D) -> void:
@@ -167,6 +230,8 @@ func build(architecture: Node3D) -> void:
 	# Width changes at both bridgeheads and the forecourt wings.
 	for side in [-1,1]:
 		_solid(Vector3(204,21.87,-36+side*12.15),Vector3(0.60,1.34,3.30))
+	frame_xf = Transform3D.IDENTITY
+	_add_telegraph_lines()
 	# Static accessories share the street surface, not the guard collision.
 	var inverse := root.global_transform.affine_inverse()
 	for node in architecture.find_children("*", "Node3D", true, false):

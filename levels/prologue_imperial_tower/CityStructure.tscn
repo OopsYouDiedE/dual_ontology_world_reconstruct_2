@@ -26,6 +26,7 @@
 
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/HillsidePiece.tscn" id="hill"]
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PeriodPiece.tscn" id="period"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WorkshopPiece.tscn" id="workshop"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter1.res" id="planter1"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom0.res" id="bloom0"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom1.res" id="bloom1"]
@@ -179,6 +180,113 @@ model = ExtResource("planter1")
 position = Vector3(0, 0.4096, 0)
 rotation = Vector3(0, 0, 0)
 model = ExtResource("nest1")
+
+[node name="IndustrialFiller_1900" type="Node3D" parent="."]
+
+[node name="S1_West_Cistern" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(-9.5, 0.0, -4.2)
+rotation = Vector3(0, 1.5707963, 0)
+pattern = "Cistern"
+width = 1.4
+height = 1.3
+depth = 1.0
+solid = false
+
+[node name="S1_East_FireWall" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(9.2, 0.0, -13.5)
+rotation = Vector3(0, -1.5707963, 0)
+pattern = "FireWall"
+width = 3.2
+height = 5.2
+depth = 0.65
+solid = false
+
+[node name="S5_North_RainAwning" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(24.0, 14.8, -46.2)
+pattern = "RainAwning"
+width = 4.2
+height = 1.1
+depth = 1.6
+solid = false
+
+[node name="S5_North_WallSconce" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(28.5, 14.3, -46.6)
+pattern = "WallSconce"
+width = 0.45
+height = 0.68
+depth = 0.42
+luminous = true
+solid = false
+
+[node name="S7_North_Chimney" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(61.5, 17.2, -62.4)
+pattern = "Chimney"
+width = 1.1
+height = 6.2
+depth = 1.1
+solid = false
+
+[node name="S8_North_CableDrum" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(91.2, 18.18, -43.4)
+rotation = Vector3(0, 0.2617994, 0)
+pattern = "CableDrum"
+width = 1.15
+height = 1.25
+depth = 1.0
+solid = false
+
+[node name="S8_North_RoofVent" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(101.0, 24.2, -45.6)
+pattern = "RoofVent"
+width = 1.2
+height = 1.35
+depth = 1.2
+solid = false
+
+[node name="S8_South_Flywheel" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(108.4, 18.18, -28.4)
+rotation = Vector3(0, 1.5707963, 0)
+pattern = "Flywheel"
+width = 1.6
+height = 1.85
+depth = 0.55
+solid = false
+
+[node name="S8_North_WallSconce" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(113.8, 20.8, -42.9)
+pattern = "WallSconce"
+width = 0.45
+height = 0.68
+depth = 0.42
+luminous = true
+solid = false
+
+[node name="S10_North_StoneLight" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(189.0, 20.65, -47.4)
+pattern = "StoneLight"
+width = 0.75
+height = 1.85
+depth = 0.75
+luminous = true
+solid = false
+
+[node name="S10_South_StoneLight" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(189.0, 20.65, -24.6)
+rotation = Vector3(0, 3.1415927, 0)
+pattern = "StoneLight"
+width = 0.75
+height = 1.85
+depth = 0.75
+luminous = true
+solid = false
+
+[node name="S10_North_Chimney" parent="IndustrialFiller_1900" instance=ExtResource("workshop")]
+position = Vector3(216.0, 21.2, -49.5)
+pattern = "Chimney"
+width = 1.3
+height = 7.2
+depth = 1.3
+solid = false
 
 [node name="Junctions" parent="." instance=ExtResource("17")]
 

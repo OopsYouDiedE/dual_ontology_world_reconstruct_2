@@ -32,10 +32,11 @@ static func add_colliders(parent: Node3D, recipe: Dictionary) -> void:
 		var box := core(key)
 		var shape := BoxShape3D.new()
 		shape.size = box.size
-		for i in recipe[key].size():
+		var items: Array = recipe.get(key, [])
+		for i in items.size():
 			var node := CollisionShape3D.new()
 			node.name = "%s_%d" % [key, i]
 			node.shape = shape
-			node.transform = recipe[key][i] * Transform3D(Basis.IDENTITY, box.get_center())
+			node.transform = items[i] * Transform3D(Basis.IDENTITY, box.get_center())
 			body.add_child(node)
 	parent.add_child(body)

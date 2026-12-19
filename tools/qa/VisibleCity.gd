@@ -31,9 +31,10 @@ func collect(level: Node3D) -> void:
 				add_mesh(str(level.get_path_to(node)), node.mesh, node.global_transform)
 	for node: MultiMeshInstance3D in level.get_node("UrbanBotanicalProps").find_children("*", "MultiMeshInstance3D", false, false):
 		var mm := node.multimesh
-		var transforms: Array = mm.get_meta(&"placements")
+		var has_placements := mm.has_meta(&"placements")
+		var transforms: Array = mm.get_meta(&"placements") if has_placements else []
 		for i in mm.instance_count:
-			var local: Transform3D = transforms[i] if DisplayServer.get_name() == "headless" else mm.get_instance_transform(i)
+			var local: Transform3D = transforms[i] if (DisplayServer.get_name() == "headless" and i < transforms.size()) else mm.get_instance_transform(i)
 			var xf := node.global_transform * local
 			props.append({"id": "%s[%d]" % [node.name, i], "xf": xf, "mesh": mm.mesh})
 

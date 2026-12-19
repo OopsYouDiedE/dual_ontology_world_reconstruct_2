@@ -88,6 +88,8 @@ func _gate_wings(architecture: Node3D) -> void:
 		if not String(node.get_parent().name).begins_with("Col_FlankingFacades"):
 			continue
 		var source := node.shape as ConcavePolygonShape3D
+		if source == null:
+			continue
 		var faces := source.get_faces()
 		for i in faces.size():
 			if is_equal_approx(faces[i].x, 3.2) and faces[i].z < -7.0:
@@ -132,15 +134,19 @@ func _collect_spans(group: Node3D) -> void:
 
 
 func build(architecture: Node3D) -> void:
+	var existing := architecture.get_node_or_null("StreetClosures")
+	if existing != null:
+		return
 	begin()
 	architecture.add_child(root)
-	var junctions := architecture.get_node("Junctions") as Node3D
-	if junctions.visible:
+	var junctions := architecture.get_node_or_null("Junctions") as Node3D
+	if junctions != null and junctions.visible:
 		_collect_spans(junctions)
 	frame_xf = Transform3D.IDENTITY
 	_open_plaza(architecture)
 	frame_xf = Transform3D.IDENTITY
 	_gate_wings(architecture)
+	frame_xf = Transform3D.IDENTITY
 	# Fixed tram buffers and supplementary collision at the tower approach.
 	for sign_z in [-1,1]:
 		var z: float = -36.0 + 0.7175 * sign_z

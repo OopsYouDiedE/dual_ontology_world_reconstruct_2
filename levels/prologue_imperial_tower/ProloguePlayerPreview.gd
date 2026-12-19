@@ -14,7 +14,7 @@ var _guard: Node
 
 
 func _process(_delta: float) -> void:
-	if is_instance_valid(_player):
+	if is_instance_valid(_player) and is_instance_valid(_guard) and is_instance_valid(_hud):
 		_guard.sync_mouse_look(_player.controls and _player.state == Player.EXPLORE
 			and not _hud.is_menu_open() and not get_viewport().gui_is_dragging()
 			and not get_viewport().gui_get_focus_owner() is LineEdit)

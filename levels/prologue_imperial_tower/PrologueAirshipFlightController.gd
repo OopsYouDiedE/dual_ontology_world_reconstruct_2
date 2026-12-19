@@ -456,7 +456,7 @@ func _evaluate_first_gaze(delta: float) -> void:
 	if pitch_ok and angle_ok and frustum_ok and raycast_ok:
 		_gaze_dwell_sec += delta
 	else:
-		_gaze_dwell_sec = 0.0
+		_gaze_dwell_sec = maxf(0.0, _gaze_dwell_sec - delta * 2.0)
 
 	var dwell_ok := _gaze_dwell_sec >= GAZE_DWELL_REQUIRED_SEC
 	_last_gaze_criteria = {
@@ -602,7 +602,7 @@ func _apply_orbit_transform(delta: float) -> void:
 	)
 	var fwd := Vector3(-sin(_orbit_angle_rad), 0.0, cos(_orbit_angle_rad)).normalized()
 	# CW turn bends right -> bank right into the turn (clamped to ±6 deg).
-	var orbit_curvature := -1.0 / ORBIT_RADIUS
+	var orbit_curvature := 1.0 / ORBIT_RADIUS
 	var target_bank := clampf(orbit_curvature * BANK_GAIN * (_speed_mps / CRUISE_MAX_SPEED_MPS), -MAX_BANK_DEG, MAX_BANK_DEG)
 	_current_bank_deg = lerpf(_current_bank_deg, target_bank, 1.0 - exp(-delta / BANK_SMOOTH_TAU))
 	_set_node_world_pos(_hero_airship, pos)
@@ -626,6 +626,8 @@ func _apply_airship_basis(ship: Node3D, forward_dir: Vector3, bank_deg: float, b
 	var cur_quat := cur_basis.orthonormalized().get_rotation_quaternion()
 	var dst_quat := target_basis.orthonormalized().get_rotation_quaternion()
 	var blended := cur_quat.slerp(dst_quat, clampf(blend, 0.0, 1.0))
+	var blended_fwd := -(Basis(blended).z).normalized()
+	_current_pitch_deg = rad_to_deg(asin(clampf(blended_fwd.y, -1.0, 1.0)))
 	var new_basis := Basis(blended).scaled(current_scale)
 	if ship.is_inside_tree():
 		ship.global_transform.basis = new_basis
@@ -649,7 +651,7 @@ func _update_distant_airship(delta: float) -> void:
 		var pos := _compute_distant_position(_distant_angle_rad)
 		var fwd := Vector3(-sin(_distant_angle_rad), 0.0, cos(_distant_angle_rad)).normalized()
 		_set_node_world_pos(_distant_airship, pos)
-		var target_basis := Basis.looking_at(fwd, Vector3.UP).rotated(fwd, deg_to_rad(-2.2))
+		var target_basis := Basis.looking_at(fwd, Vector3.UP).rotated(fwd, deg_to_rad(2.2))
 		var cur_basis := _distant_airship.global_transform.basis if _distant_airship.is_inside_tree() else _distant_airship.transform.basis
 		var new_basis := target_basis.scaled(cur_basis.get_scale())
 		if _distant_airship.is_inside_tree():
@@ -719,7 +721,7 @@ func _sample_spline_signed_curvature(dist: float) -> float:
 	var dot_v := clampf(p_flat.dot(n_flat), -1.0, 1.0)
 	var d_yaw := atan2(cross_y, dot_v)
 	# Negative cross_y in (X, Z) means turning left, positive means turning right (CW).
-	return -d_yaw / (2.0 * ds)
+	return d_yaw / (2.0 * ds)
 
 
 func _get_active_camera() -> Camera3D:

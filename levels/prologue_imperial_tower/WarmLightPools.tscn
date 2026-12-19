@@ -29,7 +29,7 @@ omni_attenuation = 1.5
 
 [node name="WarmPool_S4_CliffPlatform1" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 11.2, -18.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 11.8, -21.2)
 
 [node name="Device" type="OmniLight3D" parent="WarmPool_S4_CliffPlatform1"]
 light_color = Color(1, 0.722, 0.329, 1)
@@ -71,24 +71,24 @@ shadow_enabled = false
 omni_range = 14.0
 omni_attenuation = 1.4
 
-[node name="WarmPool_S10_TowerPortico_N" type="Node3D" parent="."]
+[node name="WarmPool_S9_CeremonialBridge" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215.0, 24.5, -41.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.0, 22.0, -36.0)
 
-[node name="Device" type="OmniLight3D" parent="WarmPool_S10_TowerPortico_N"]
+[node name="Device" type="OmniLight3D" parent="WarmPool_S9_CeremonialBridge"]
 light_color = Color(1, 0.722, 0.329, 1)
-light_energy = 4.6
+light_energy = 3.2
 shadow_enabled = false
 omni_range = 18.0
-omni_attenuation = 1.35
+omni_attenuation = 1.5
 
-[node name="WarmPool_S10_TowerPortico_S" type="Node3D" parent="."]
+[node name="WarmPool_S10_TowerPortico" type="Node3D" parent="."]
 script = ExtResource("piece")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215.0, 24.5, -31.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 215.0, 24.8, -36.0)
 
-[node name="Device" type="OmniLight3D" parent="WarmPool_S10_TowerPortico_S"]
+[node name="Device" type="OmniLight3D" parent="WarmPool_S10_TowerPortico"]
 light_color = Color(1, 0.722, 0.329, 1)
-light_energy = 4.6
+light_energy = 4.2
 shadow_enabled = false
 omni_range = 18.0
-omni_attenuation = 1.35
+omni_attenuation = 1.55

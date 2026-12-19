@@ -57,7 +57,7 @@ func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
 	for p in [
 		[-12.8,-0.5,9,8.6,-3.55], [8.4,-17.5,9,13,-3.12], [-21.5,-17.5,9,9,1.25],
 		[-8,-35.5,9,13,0.46], [26,-54.2,9,13,8.88], [68,-65.5,9,9,13.68],
-		[0,-10,6,29,-0.51], [-8,-26,17,4,0.06], [-14,-15,4,19,0.05],
+		[0,-10,6,29,-0.51], [-8,-26,17,4,0.06], [-14,-14.5,4,18.2,0.05],
 		[19,-26,8.6,36,-4.39], [24,-44,16,6.55,0.08], [38,-34.6,11.7,25,0.08],
 		[45.75,-21.9,19.7,4.3,9.9], [54,-40,5.8,5.4,0.1], [53.8,-56,3.1,4.8,16.53],
 		[84,-56,11.8,9.7,15.05], [80,-42.9,4.6,13,15.86], [76,-42.5,3.1,12.8,17.74], [79.75,-32.4,4.25,7,17.72],
@@ -67,6 +67,7 @@ func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
 		lots.append(Rect2(p[0]-p[2]*0.5,p[1]-p[3]*0.5,p[2],p[3]))
 	for x in [57.0,63.0,69.0,75.0]:
 		_pier(x,-55.64,5.95,4.0,14.02+(x-54)*0.6/28.0)
+		lots.append(Rect2(x-2.975,-57.64,5.95,4.0))
 	# Lower water-front and the terraces visible between the two bridges.
 	_row(24,53,-16.0,-3,5)
 	_row(58,73,-46,-3,10)
@@ -80,7 +81,7 @@ func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
 	_row(-60,5,-49,10,13,true)
 	for i in 3:
 		_row(-41,119,-80-i*16,11+i*9,13)
-		_row(-40,120,19+i*16,5+i*9,13)
+		_row(-40,119.5,19+i*16,5+i*9,13)
 		_row(-111,58,-65-i*16,9+i*7,13,true)
 	# Uneven descending skirts around the ridge instead of a rectangular
 	# skyline cut-off. Keep the entire x >= 120 tower vista unobstructed.

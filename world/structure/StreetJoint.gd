@@ -9,7 +9,8 @@ static func fit(source: ArrayMesh, profiles: Dictionary, socket := AABB()) -> Ar
 		var arrays := source.surface_get_arrays(i)
 		var material := source.surface_get_material(i)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var raw_idx: Variant = arrays[Mesh.ARRAY_INDEX]
+		var indices: PackedInt32Array = raw_idx if raw_idx is PackedInt32Array else PackedInt32Array()
 		if socket.has_volume() and not indices.is_empty():
 			var kept := PackedInt32Array()
 			for t in range(0, indices.size(), 3):

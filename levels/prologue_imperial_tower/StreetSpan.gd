@@ -47,7 +47,8 @@ func plan_outline() -> PackedVector2Array:
 		var d := deck_size * 0.5
 		return PackedVector2Array([to_plan(Vector3(-d.x,0,-d.y)), to_plan(Vector3(d.x,0,-d.y)),
 			to_plan(Vector3(d.x,0,d.y)), to_plan(Vector3(-d.x,0,d.y))])
-	var edge := end_offset.cross(Vector3.UP).normalized() * 0.105
+	var raw_edge := end_offset.cross(Vector3.UP)
+	var edge := (raw_edge.normalized() if raw_edge.length_squared() > 1e-6 else Vector3.RIGHT) * 0.105
 	return PackedVector2Array([to_plan(edge), to_plan(end_offset + edge),
 		to_plan(end_offset - edge), to_plan(-edge)])
 

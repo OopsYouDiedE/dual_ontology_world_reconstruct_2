@@ -50,14 +50,18 @@ func _process(_delta: float) -> void:
 		active = null
 	if active == _camera and (active == null or is_instance_valid(_edge)):
 		return
-	# A Camera3D's children still draw after switching to another camera.
-	if is_instance_valid(_edge):
-		_edge.set_meta(&"resume_visible", _edge.visible)
-		_edge.hide()
+	# Reuse a single edge-pass quad across camera switches instead of leaking hidden children.
+	var prior_edge := _edge if is_instance_valid(_edge) else null
+	var resume_visible := true
+	if prior_edge != null:
+		resume_visible = prior_edge.visible
+		prior_edge.hide()
 	_camera = active
 	_edge = null
 	if active != null:
+		var existing := active.get_node_or_null(Edges.EDGE_NODE_NAME) as MeshInstance3D
+		if existing == null and prior_edge != null and prior_edge.get_parent() != active:
+			prior_edge.reparent(active, false)
 		_edge = Edges.attach_edge_pass(active, active.get_meta(&"stage_ink_settings", {}))
-		if _edge.has_meta(&"resume_visible"):
-			_edge.visible = _edge.get_meta(&"resume_visible")
-			_edge.remove_meta(&"resume_visible")
+		if _edge != null:
+			_edge.visible = resume_visible

@@ -153,7 +153,8 @@ static func update_altitude_mood(env: Environment, player_y: float, delta: float
 	if night:
 		target_ambient = lerpf(0.38, 0.52, t)
 		target_fog_density = lerpf(0.0032, 0.0020, t)
-		target_fog_color = Color("435888").lerp(Color("41588a"), t)
+		target_height_density = lerpf(0.036, 0.016, t)
+		target_fog_color = Color("3c5080").lerp(Color("4a6398"), t)
 		target_horizon = Color("6a6b99").lerp(Color("59679e"), t)
 
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, target_ambient, weight)

@@ -995,7 +995,7 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
     y_pipe = -0.665
     x_steam = -0.68
     x_water = +0.68
-    mb.add_cylinder((x_steam, y_pipe, z0), (x_steam, y_pipe, z1), radius=0.080, segments=6, mat_key="steam_pipe")
+    mb.add_cylinder((x_steam, y_pipe, z0), (x_steam, y_pipe, z1), radius=0.080, segments=6, mat_key="zinc_roof")
     mb.add_cylinder((x_water, y_pipe, z0), (x_water, y_pipe, z1), radius=0.055, segments=6, mat_key="teal_copper")
     # Pipe flanges at z = 0.0 (max radius 0.105 -> bottom local Y = -0.770 -> world Y = 16.030m >= 16.02m!)
     mb.add_cylinder((x_steam, y_pipe, -0.04), (x_steam, y_pipe, 0.04), radius=0.105, segments=8, mat_key="brass")

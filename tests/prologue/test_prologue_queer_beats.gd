@@ -163,3 +163,11 @@ func _test_vertical_overlap_and_sampling() -> void:
 		prev_p = cur_p
 	_check(neg_sample_y == 0, "200-step progress sampling has zero backward Y drops", "neg=%d" % neg_sample_y)
 	_check(max_step_y < 0.75, "200-step progress sampling has no sudden Y jumps", "max_step_dy=%.3fm" % max_step_y)
+
+	# Regression: S3 overpass beat trigger must not bleed down to S1 player head height (y=1.8m)
+	var s3_beat: Dictionary = QueerBeats.get_story_beats()[2]
+	var s3_center: Vector3 = s3_beat["trigger_pos"]
+	var s3_radius: float = float(s3_beat["radius"])
+	var s1_head_pos := Vector3(0.0, 1.8, -8.0)
+	var s1_to_s3_dist := s1_head_pos.distance_to(s3_center)
+	_check(s1_to_s3_dist > s3_radius + 1.0, "S3 overpass beat does not bleed into S1 (0,1.8,-8)", "dist=%.2fm, radius=%.2fm" % [s1_to_s3_dist, s3_radius])

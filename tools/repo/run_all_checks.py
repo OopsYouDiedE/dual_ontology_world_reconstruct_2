@@ -18,10 +18,24 @@ import os
 from pathlib import Path
 import re
 import shutil
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import fnmatch
 import subprocess
 import sys
 import time
 from typing import Callable
+
+# Tests that mutate shared files, rely on strict timing, or touch user:// state run sequentially.
+SEQUENTIAL_TESTS = frozenset({
+    "test_city_space.gd",
+    "scholar_rig_test.gd",
+    "project_look_test.gd",
+    "street_cast_test.gd",
+    "interactable_library_test.gd",
+    "traversal_props_test.gd",
+    "test_inventory_system.gd",
+    "newspaper_unified_system_test.gd",
+})
 
 ROOT = Path(__file__).resolve().parents[2]
 LINUX_DEFAULT_GODOT = Path(
@@ -432,6 +446,19 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         help="Write machine-readable JSON report to this path.",
     )
     parser.add_argument(
+        "--jobs",
+        "-j",
+        type=int,
+        default=1,
+        help="Parallel worker count for independent Godot tests (default: 1).",
+    )
+    parser.add_argument(
+        "--filter",
+        type=str,
+        default="",
+        help="Optional substring or glob pattern to filter Godot test paths (e.g. 'prologue' or '*audio*').",
+    )
+    parser.add_argument(
         "--no-color",
         action="store_true",
         help="Disable ANSI colors in output.",
@@ -606,11 +633,18 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
     if "godot" in suites and godot_path and not import_failed:
-        # The press archive is generated from the canonical tracked CSV and articles.
-        # A clean checkout has no artifacts/press; deliberately regenerate so tests
-        # also cannot pass against stale data after the source archive changes.
+        godot_scripts = discover_godot_tests()
+        if args.filter:
+            pat = args.filter.strip()
+            godot_scripts = [
+                s for s in godot_scripts
+                if pat in s.relative_to(ROOT).as_posix()
+                or fnmatch.fnmatch(s.relative_to(ROOT).as_posix(), pat)
+                or fnmatch.fnmatch(s.name, pat)
+            ]
+        # Regenerate press fixtures only when press_selection_test.gd is included.
         press_script = ROOT / "tests/framework/press_selection_test.gd"
-        if press_script.is_file():
+        if press_script.is_file() and press_script in godot_scripts:
             results.append(
                 run_check(
                     "godot",
@@ -621,36 +655,55 @@ def main(argv: list[str] | None = None) -> int:
                     timeout=args.timeout,
                 )
             )
-        for script in discover_godot_tests():
+
+        def _run_one_godot(script: Path) -> CheckResult:
             rel = script.relative_to(ROOT).as_posix()
             per_timeout = max(args.timeout, 180) if (
                 script.name == "interactable_library_test.gd" or "stress" in script.name
             ) else args.timeout
-            results.append(
-                run_check(
-                    "godot",
-                    rel,
-                    [
-                        godot_path,
-                        "--headless",
-                        "--path",
-                        str(ROOT),
-                        "--audio-driver",
-                        "Dummy",
-                        "--fixed-fps",
-                        "60",
-                        "--script",
-                        f"res://{rel}",
-                        "--",
-                        "--no-mouse-capture",
-                        "--no-rule-save",
-                    ],
-                    cwd=ROOT,
-                    env=env,
-                    timeout=per_timeout,
-                    validator=validate_godot_script(rel),
-                )
+            return run_check(
+                "godot",
+                rel,
+                [
+                    godot_path,
+                    "--headless",
+                    "--path",
+                    str(ROOT),
+                    "--audio-driver",
+                    "Dummy",
+                    "--fixed-fps",
+                    "60",
+                    "--script",
+                    f"res://{rel}",
+                    "--",
+                    "--no-mouse-capture",
+                    "--no-rule-save",
+                ],
+                cwd=ROOT,
+                env=env,
+                timeout=per_timeout,
+                validator=validate_godot_script(rel),
             )
+
+        jobs = max(1, int(args.jobs))
+        if jobs == 1:
+            for script in godot_scripts:
+                results.append(_run_one_godot(script))
+        else:
+            seq_scripts = [
+                s for s in godot_scripts
+                if s.name in SEQUENTIAL_TESTS or s.name.startswith("interaction_gallery_")
+            ]
+            par_scripts = [s for s in godot_scripts if s not in seq_scripts]
+            par_results: dict[Path, CheckResult] = {}
+            with ThreadPoolExecutor(max_workers=jobs) as pool:
+                fut_map = {pool.submit(_run_one_godot, s): s for s in par_scripts}
+                for fut in as_completed(fut_map):
+                    par_results[fut_map[fut]] = fut.result()
+            for s in par_scripts:
+                results.append(par_results[s])
+            for s in seq_scripts:
+                results.append(_run_one_godot(s))
 
     total_s = time.monotonic() - t0
     json_path: Path | None = None

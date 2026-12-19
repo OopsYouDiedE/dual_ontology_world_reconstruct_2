@@ -202,7 +202,9 @@ func _try_step_up(
 	# Clamp final forward displacement to actual frame travel when we over-probed for min_step_depth,
 	# but keep a minimum forward placement so the capsule bottom clears the sharp 90-deg stair nosing.
 	var applied_horiz := fwd_travel
-	var min_apply := minf(horiz_advance, maxf(frame_motion.length(), min_step_depth * 0.65))
+	var slow_min := minf(frame_motion.length() * 1.15, min_step_depth * 0.65)
+	var step_clear := slow_min if planar_vel.length() < 2.2 else min_step_depth * 0.65
+	var min_apply := minf(horiz_advance, maxf(frame_motion.length(), step_clear))
 	if horiz_advance > min_apply and min_apply > 0.0005:
 		applied_horiz = fwd_travel * (min_apply / horiz_advance)
 
@@ -220,7 +222,9 @@ func _try_step_up(
 	if tread_normal.dot(up_dir) < min_floor_y:
 		var ray_n := _refine_surface_normal(body, tread_point + planar_dir * 0.04, up_dir)
 		if ray_n.dot(up_dir) < min_floor_y:
-			return fail
+			ray_n = _refine_surface_normal(body, tread_point + planar_dir * 0.08, up_dir)
+			if ray_n.dot(up_dir) < min_floor_y:
+				return fail
 
 	var landed_y := (down_xform.origin + _test_result.get_travel()).dot(up_dir)
 	var landed_pos := pre_pos + applied_horiz

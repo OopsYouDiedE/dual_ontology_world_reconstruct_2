@@ -387,7 +387,7 @@ def build_tier1_podium_and_portico(pal: dict):
     add_box_g(bm, -(pw + 0.25), -pw + 0.30, 1.20, 9.0,  2.05,  2.55, mat_idx=1)
     add_arch_voussoirs_x(bm, -(pw + 0.22), 0.55, 9.0, 0.0, 2.25, n_stones=9, mat_idx=1, keystone_idx=2)
     # Monumental double bronze doors (slightly recessed into portal)
-    add_box_g(bm, -(pw + 0.06), -pw + 0.22, 1.20, 9.0, -2.05, 2.05, mat_idx=3)
+    add_box_g(bm, -(pw + 0.06), -pw + 0.22, 1.20, 9.0, -2.05, 2.05, mat_idx=4)
     # Center bronze astragal & coffered relief ribs + giant brass door rings
     add_box_g(bm, -(pw + 0.14), -(pw + 0.04), 1.20, 9.0, -0.10, 0.10, mat_idx=4)
     for dy in (3.0, 5.2, 7.4):

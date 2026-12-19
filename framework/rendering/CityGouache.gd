@@ -4,9 +4,9 @@ const PAINT := preload("res://framework/rendering/surfaces/CityGouache.gdshader"
 const SKY := preload("res://framework/rendering/surfaces/ValleySky.gdshader")
 const MIST := preload("res://framework/rendering/surfaces/ValleyMist.gdshader")
 const INK := {
-	"edge_radius": 1.22, "crease_weight": 0.65, "lit_ink_opacity": 0.72,
-	"lit_ink_color": Color("261d39"), "dark_edge_color": Color("151b38"),
-	"dark_edge_opacity": 0.60, "fade_start": 19.0, "fade_end": 46.0,
+	"edge_radius": 1.22, "crease_weight": 0.65, "lit_ink_opacity": 0.48,
+	"lit_ink_color": Color("261d39"), "dark_edge_color": Color("384d7a"),
+	"dark_edge_opacity": 0.45, "fade_start": 19.0, "fade_end": 46.0,
 }
 var cache := {}
 var night := false
@@ -40,7 +40,7 @@ func material(source: Material) -> Material:
 		finish = 3
 	elif "window" in key or "glass" in key or "lampglowwarm" in key:
 		finish = 4
-	elif "stone" in key or "ashlar" in key or "granite" in key or key.is_empty():
+	elif "stone" in key or "ashlar" in key or "granite" in key:
 		finish = 5
 	out.set_shader_parameter(&"finish", finish)
 	out.set_shader_parameter(&"night", night)
@@ -81,11 +81,12 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 		lamp_feet = points.duplicate()
 		lamp_feet.resize(MAX_LAMPS)
 		var moon := level.get_node("KeySun") as DirectionalLight3D
-		moon.light_color = Color("92bdff")
-		moon.light_energy = 0.85
+		moon.light_color = Color("82aef8")
+		moon.light_energy = 0.68
 		moon.rotation_degrees = Vector3(-32,62,0)
+		sky_paint.set_shader_parameter(&"moon_dir", moon.global_basis.z.normalized())
 		environment.ambient_light_color = Color("526da9")
-		environment.ambient_light_energy = 0.38
+		environment.ambient_light_energy = 0.46
 		environment.fog_light_color = Color("435888")
 		environment.fog_density = 0.0032
 		environment.fog_sun_scatter = 0.05
@@ -98,16 +99,22 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 		environment.glow_intensity = 0.86
 		environment.glow_bloom = 0.08
 		for pool: OmniLight3D in level.get_node("WarmLightPools").get_children():
-			pool.light_energy *= 1.55
+			if not pool.has_meta(&"_base_energy"):
+				pool.set_meta(&"_base_energy", pool.light_energy)
+			pool.light_energy = float(pool.get_meta(&"_base_energy")) * 1.55
 			pool.light_color = Color("ffb161")
+	var mist_cache := {}
 	for layer: MeshInstance3D in level.get_node("MistLayers").get_children():
 		var original := layer.material_override as StandardMaterial3D
 		if original:
-			var mist := ShaderMaterial.new()
-			mist.shader = MIST
-			mist.set_shader_parameter(&"night",night)
-			mist.set_shader_parameter(&"opacity", original.albedo_color.a)
-			layer.material_override = mist
+			var alpha_key := snappedi(int(round(original.albedo_color.a * 1000.0)), 1)
+			if not mist_cache.has(alpha_key):
+				var mist := ShaderMaterial.new()
+				mist.shader = MIST
+				mist.set_shader_parameter(&"night", night)
+				mist.set_shader_parameter(&"opacity", original.albedo_color.a)
+				mist_cache[alpha_key] = mist
+			layer.material_override = mist_cache[alpha_key]
 	for node: MeshInstance3D in level.get_node("Architecture").find_children("*", "MeshInstance3D", true, false):
 		if not node.mesh:
 			continue

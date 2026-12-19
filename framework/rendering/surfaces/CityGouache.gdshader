@@ -37,14 +37,16 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 n = abs(normalize(facing));
+	vec3 fn = normalize(facing) * (FRONT_FACING ? 1.0 : -1.0);
+	vec3 n = abs(fn);
 	vec2 p = n.y > max(n.z,n.x) ? pos.xz : (n.z > n.x ? pos.xy : pos.zy);
-	float pixel = max(length(dFdx(p)), length(dFdy(p)));
+	float pixel = max(length(dFdx(pos)), length(dFdy(pos)));
 	float detail = 1.0 - smoothstep(0.018, 0.095, pixel);
 	float broad = wash(p * vec2(0.89, 1.42));
 	vec2 brush = vec2(p.x + p.y * 0.72, p.y - p.x * 0.21);
 	float stroke = wash(brush * vec2(5.0, 31.0) + broad * 3.0);
-	float stain = (broad - 0.5) * 0.27 + (stroke - 0.5) * detail * 0.17;
+	float stroke_amp = finish == 0 ? 0.10 : 0.17;
+	float stain = (broad - 0.5) * 0.27 + (stroke - 0.5) * detail * stroke_amp;
 	vec3 paint = pigment.rgb * texture(base_map, UV).rgb;
 	if (vertex_tint) { paint *= COLOR.rgb; }
 	float shine = power;
@@ -64,11 +66,11 @@ void fragment() {
 		float leaves = wash(brush * vec2(9.0, 16.0));
 		float fleck = smoothstep(0.62, 0.69, leaves + 0.23 * (broad - 0.5)) * detail;
 		paint = mix(vec3(0.025,0.125,0.11), vec3(0.28,0.52,0.10),
-			smoothstep(0.12,0.83, broad + facing.y * 0.33));
+			smoothstep(0.12,0.83, broad + fn.y * 0.33));
 		paint += vec3(0.32,0.30,0.045) * fleck;
 	} else if (finish == 4) {
 		// The boulevard GLB batches glass globes with its shop windows.
-		float globe = 1.0 - smoothstep(0.975, 0.999, max(n.x, n.z));
+		float globe = (1.0 - smoothstep(0.975, 0.999, max(n.x, n.z))) * step(n.y, 0.7);
 		float ribbon = fract(p.y * 0.69 - p.x * 0.33 + 0.12 * broad);
 		float reflection = smoothstep(0.72,0.75,ribbon) - smoothstep(0.84,0.87,ribbon);
 		float pane = wash(p * vec2(1.6, 0.48));
@@ -85,24 +87,27 @@ void fragment() {
 	ROUGHNESS = clamp((finish == 6 ? UV2.y : tooth) + stain * 0.15, 0.08, 1.0);
 	SPECULAR = reflectance;
 	// Cool reflected skylight and warm contact bounce, even under covered stairs.
-	EMISSION = glow * shine * (night ? vec3(1.55,0.97,0.55) : vec3(1.0))
-		+ (night ? vec3(0.004,0.009,0.024) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
-		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-facing.y,0.0);
-	if (night && pos.y < 26.0 && pos.y > 0.0 && pos.x < 210.0) {
+	EMISSION = glow * shine * (night ? vec3(1.32,0.88,0.52) : vec3(1.0))
+		+ (night ? vec3(0.009,0.016,0.036) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
+		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-fn.y,0.0);
+	if (night && pos.y < 26.0 && pos.y > -4.0 && pos.x < 210.0) {
 		float bounce = 0.0;
 		for (int i = 0; i < lamp_count; i++) {
 			vec3 v = (pos - lamp_feet[i])*vec3(1.0,1.14,1.0);
-			float w = max(0.0, 1.0-dot(v,v)/24.0);
+			float w = max(0.0, 1.0-dot(v,v)/36.0);
 			bounce += w*w;
 		}
-		EMISSION += (paint + 0.065) * vec3(0.97,0.39,0.105) * bounce * (0.52 + 0.64*broad);
+		float y_fade = smoothstep(-4.0, 1.0, pos.y);
+		EMISSION += (paint + 0.065) * vec3(0.97,0.39,0.105) * bounce * y_fade * (0.52 + 0.64*broad);
 	}
 }
 
 void light() {
 	float nl = dot(NORMAL, LIGHT);
 	float nv = max(dot(NORMAL, VIEW), 0.001);
-	vec3 half_dir = normalize(LIGHT + VIEW);
+	vec3 hv = LIGHT + VIEW;
+	float hv_len = length(hv);
+	vec3 half_dir = hv_len > 1e-4 ? hv / hv_len : NORMAL;
 	float nh = max(dot(NORMAL, half_dir), 0.0);
 	float vh = max(dot(VIEW, half_dir), 0.0);
 	// Two cuts in the sun wash, but a continuous falloff around local lamps.
@@ -111,10 +116,12 @@ void light() {
 	float diffuse = (LIGHT_IS_DIRECTIONAL ? mix(value, bands, 0.75) : value) * ATTENUATION;
 	DIFFUSE_LIGHT += LIGHT_COLOR * diffuse * (1.0 - METALLIC) / PI;
 	// GGX normal distribution, Smith masking and Schlick colour for lacquer vs brass.
-	float a2 = pow(max(ROUGHNESS,0.19), 4.0);
+	float r = max(ROUGHNESS, 0.19);
+	float r2 = r * r;
+	float a2 = r2 * r2;
 	float w = nh * nh * (a2 - 1.0) + 1.0;
 	float d = a2 / max(PI * w * w, 0.00001);
-	float k = (ROUGHNESS + 1.0) * (ROUGHNESS + 1.0) * 0.125;
+	float k = (r + 1.0) * (r + 1.0) * 0.125;
 	float g = 0.25 / (mix(nv,1.0,k) * mix(max(nl,0.0),1.0,k));
 	vec3 f0 = mix(vec3(0.08 * reflectance), ALBEDO, METALLIC);
 	vec3 f = mix(f0, vec3(1.0), pow(1.0 - vh, 5.0));

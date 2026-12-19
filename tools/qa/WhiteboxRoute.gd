@@ -50,7 +50,8 @@ func solve(a: Vector3, b: Vector3) -> PackedVector3Array:
 	var graph := AStar3D.new()
 	var delta := (b - a) * Vector3(1, 0, 1)
 	var steps := maxi(1, ceili(delta.length() / PITCH))
-	var side := delta.normalized().cross(Vector3.UP) * PITCH
+	var dir := delta.normalized() if delta.length_squared() > 1e-6 else Vector3.FORWARD
+	var side := dir.cross(Vector3.UP) * PITCH
 	var stride := LANES * 2 + 1
 	for row in steps + 1:
 		for lane in stride:

@@ -52,7 +52,9 @@ float view_depth(vec2 uv, mat4 inverse_projection) {
 
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 vec3 face_normal(vec2 uv) {
-	return texture(normals, uv).xyz * 2.0 - 1.0;
+	vec3 fn = texture(normals, uv).xyz * 2.0 - 1.0;
+	float fl = length(fn);
+	return fl > 1e-4 ? fn / fl : vec3(0.0, 0.0, 1.0);
 }
 
 #endif
@@ -83,9 +85,12 @@ void fragment() {
 		float crease = 0.0;
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 		vec4 nr = texture(normals, uv);
-		vec3 n = nr.xyz * 2.0 - 1.0;
-		float ndotv = clamp(n.z / max(length(n), 1e-4), 0.0, 1.0);
-		grazing = 1.0 + grazing_gain * pow(1.0 - ndotv, 3.0);
+		vec3 n_raw = nr.xyz * 2.0 - 1.0;
+		float n_len = length(n_raw);
+		vec3 n = n_len > 1e-4 ? n_raw / n_len : vec3(0.0, 0.0, 1.0);
+		float ndotv = clamp(n.z, 0.0, 1.0);
+		float om = 1.0 - ndotv;
+		grazing = 1.0 + grazing_gain * (om * om * om);
 
 		float jump = max(
 			max(length(n - face_normal(uv - dx)), length(n - face_normal(uv + dx))),

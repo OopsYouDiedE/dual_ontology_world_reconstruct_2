@@ -6,6 +6,9 @@ var _bounds := AABB()
 var _preview: MeshInstance3D
 
 func rebuild() -> void:
+	if not is_inside_tree():
+		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
+		return
 	var first := true
 	for visual: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if not visual.mesh:
@@ -20,6 +23,7 @@ func show_mesh(value: Mesh) -> void:
 	if not is_instance_valid(_preview):
 		_preview = MeshInstance3D.new()
 		_preview.name = "Preview"
+		_preview.set_meta(GENERATED_META, true)
 		add_child(_preview)
 	_preview.mesh = value
 
@@ -40,5 +44,9 @@ func handle_height(_id: StringName) -> float:
 
 func set_plan_handle(_id: StringName, point: Vector2) -> void:
 	var delta := point - to_plan(_bounds.get_center())
+	if absf(basis.determinant()) < 1e-6:
+		return
 	var parent_basis := to_scope().basis * basis.inverse()
+	if absf(parent_basis.determinant()) < 1e-6:
+		return
 	position += parent_basis.inverse() * Vector3(delta.x, 0, delta.y)

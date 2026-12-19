@@ -495,7 +495,7 @@ def build_leg1_floor(mb: GodotMeshBuilder) -> None:
     mb.add_top_quad(16.0, 32.0, 11.999, -41.90, -41.30, "AshlarGranite")
 
     # Central terrazzo field
-    mb.add_top_quad(16.0, 32.0, 11.998, -46.10, -41.90, "Terrazzo")
+    mb.add_top_quad(16.0, 32.0, 11.998, -46.10, -41.90, "WhiteGranite")
 
     # Longitudinal brass divider strips
     for z_strip in (-46.10, -45.35, -42.65, -41.90):

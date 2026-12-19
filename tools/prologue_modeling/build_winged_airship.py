@@ -893,7 +893,7 @@ def build_propeller_object(
 
     # Brass aerodynamic nose spinner cone (+Y forward) & bolted central hub
     add_cylinder(bm, (0.0, 0.16, 0.0), 0.21, 0.04, 0.34, 12, m["brass"], (math.pi * 0.5, 0.0, 0.0))
-    add_cylinder(bm, (0.0, -0.06, 0.0), 0.22, 0.22, 0.16, 12, m["iron"], (math.pi * 0.5, 0.0, 0.0))
+    add_cylinder(bm, (0.0, -0.06, 0.0), 0.22, 0.22, 0.16, 12, m["brass"], (math.pi * 0.5, 0.0, 0.0))
 
     # 4 sculpted twisted wood blades sweeping in Blender X-Z plane (Godot X-Y plane)
     blade_len = 1.48  # Diameter = 2.96m

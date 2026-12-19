@@ -14,7 +14,9 @@ void vertex() {
     VERTEX += cloth_motion(UV2, VERTEX);
     VERTEX = fold_hem(UV2, VERTEX, MODEL_MATRIX);
     VERTEX = trim_trouser_clipping(UV2, VERTEX);
-    pigment_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+    vec3 world_n = MODEL_NORMAL_MATRIX * NORMAL;
+    float world_n_len = length(world_n);
+    pigment_world_normal = world_n_len > 1e-4 ? world_n / world_n_len : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
@@ -31,20 +33,21 @@ void fragment() {
         }
         color = mix(color, target, min(abs(ink), 1.0));
     }
-    vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
-    if (panel >= 2 && dot(n, normalize(vec3(-0.52, 0.68, 0.63))) < -0.08) {
+    float wn_len = length(pigment_world_normal);
+    vec3 wn = wn_len > 1e-4 ? pigment_world_normal / wn_len : vec3(0.0, 1.0, 0.0);
+    vec3 key_d = normalize(vec3(-0.36, 0.76, 0.52));
+    if (panel >= 2 && dot(wn, key_d) < -0.08) {
         color *= vec3(0.67, 0.63, 0.69);
     }
     if (panel == 3 && fabric_tint_highlights) {
         // Restrict the diffuse lift to very dark base pigments so pale trims
         // and the warm jacket keep their authored colors.
-        vec3 textile_light = normalize(vec3(-0.36, 0.76, 0.52));
-        float textile_band = smoothstep(-0.45, 0.75, dot(normalize(pigment_world_normal), textile_light));
+        float textile_band = smoothstep(-0.45, 0.75, dot(wn, key_d));
         color += dark_textile * mix(vec3(0.025, 0.029, 0.036), vec3(0.085, 0.097, 0.125), textile_band);
     }
     if (panel == 3 && stage_lock_shade) {
         vec3 lit = normalize(vec3(-0.42, 0.72, 0.55));
-        float band = smoothstep(-0.25, 0.8, dot(normalize(pigment_world_normal), lit));
+        float band = smoothstep(-0.25, 0.8, dot(wn, lit));
         float mark = clamp((texture(pen, UV).r * 255.0 - 128.0) / 127.0, -0.8, 0.6);
         vec3 low = vec3(0.14, 0.090, 0.065);
         vec3 high = vec3(0.45, 0.33, 0.25);
@@ -58,7 +61,7 @@ void fragment() {
                                   length(color - vec3(0.9047,0.5029,0.2747)));
         float skin = 1.0 - smoothstep(0.012,0.048,skin_distance);
         vec3 balanced = mix(color, vec3(0.77,0.60,0.48), 0.8);
-        float cast_shade = mix(0.87,1.05,smoothstep(-0.55,0.45,dot(normalize(pigment_world_normal),normalize(vec3(-0.36,0.76,0.52)))));
+        float cast_shade = mix(0.87,1.05,smoothstep(-0.55,0.45,dot(wn,key_d)));
         color = mix(color, balanced*cast_shade, skin*stage_skin_blend);
     }
     ALBEDO = color;

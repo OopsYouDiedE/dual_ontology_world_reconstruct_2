@@ -328,6 +328,8 @@ func _test_airship_flight_and_first_gaze() -> void:
 	var orbit_max_r := 0.0
 	var orbit_cw_steps := 0
 	var orbit_ccw_steps := 0
+	var orbit_bank_inward := 0
+	var orbit_bank_outward := 0
 	var prev_orbit_angle := 0.0
 	var has_prev_orbit_angle := false
 	var final_orbit_speed := 0.0
@@ -376,6 +378,12 @@ func _test_airship_flight_and_first_gaze() -> void:
 					orbit_ccw_steps += 1
 			prev_orbit_angle = ang
 			has_prev_orbit_angle = true
+			var orbit_bank := float(tel.get("bank_deg", 0.0))
+			if orbit_cw_steps > 30:
+				if orbit_bank > 0.5:
+					orbit_bank_inward += 1
+				elif orbit_bank < -0.5:
+					orbit_bank_outward += 1
 
 		# Track propeller rotation deltas
 		prop_port_accum += absf(wrapf(prop_port.rotation.z - prev_port_z, -PI, PI))
@@ -411,6 +419,11 @@ func _test_airship_flight_and_first_gaze() -> void:
 		reached_orbit and orbit_cw_steps > 50 and orbit_ccw_steps == 0,
 		"Orbit direction is strictly clockwise (viewed from +Y)",
 		"cw=%d, ccw=%d" % [orbit_cw_steps, orbit_ccw_steps]
+	)
+	_check(
+		reached_orbit and orbit_bank_inward > 20 and orbit_bank_outward == 0,
+		"CW orbit banks inward (+bank_deg)",
+		"inward=%d, outward=%d" % [orbit_bank_inward, orbit_bank_outward]
 	)
 	_check(
 		reached_orbit and absf(final_orbit_speed - 7.5) <= 0.5,

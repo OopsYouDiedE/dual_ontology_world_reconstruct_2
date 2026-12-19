@@ -158,6 +158,26 @@ func _editable_layout() -> void:
 	pool.light_energy = 1.25
 	root.add_child(level)
 	check(level.get_audit_camera(1).fov == 55 and is_equal_approx(pool.light_energy, 1.25 * 1.55), "authored lens and light retained")
+	# Regression: repeated CityGouache.apply(night) must not compound WarmLightPools energy
+	const Gouache := preload("res://framework/rendering/CityGouache.gd")
+	var world_env := level.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var energy_once := pool.light_energy
+	if world_env and world_env.environment:
+		Gouache.new().apply(level, world_env.environment, true)
+		check(is_equal_approx(pool.light_energy, energy_once), "CityGouache.apply(night) is idempotent on WarmLightPools")
+	# Regression: ValleySky moon_dir uniform stays aligned with MoonLight forward vector
+	var moon_light := level.get_node_or_null("MoonLight") as DirectionalLight3D
+	if world_env and world_env.environment and world_env.environment.sky and moon_light:
+		var sky_mat := world_env.environment.sky.sky_material as ShaderMaterial
+		if sky_mat:
+			var moon_dir: Vector3 = sky_mat.get_shader_parameter("moon_dir")
+			var expected_moon_dir := moon_light.global_transform.basis.z.normalized()
+			check(moon_dir.distance_to(expected_moon_dir) < 0.02, "ValleySky moon_dir aligns with MoonLight")
+	# Regression: fit_joints() called twice does not duplicate closure children
+	var closures := arch.get_node("StreetClosures")
+	var child_count_before := closures.get_child_count()
+	arch._ready()
+	check(closures.get_child_count() == child_count_before, "fit_joints() is idempotent")
 	var batch := props.get_node("MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
 	check(expected.is_equal_approx(batch.multimesh.get_meta(&"placements")[0]), "nested prop batch transform")
 	var core := props.get_node("StreetFurniture/CastIronGasLamp_1900_0") as CollisionShape3D

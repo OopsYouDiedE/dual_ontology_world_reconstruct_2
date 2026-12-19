@@ -134,7 +134,8 @@ func compute_spine_progress(world_pos: Vector3) -> float:
 		if seg_len_sq > 1e-6:
 			t = clampf((world_pos - a).dot(ab) / seg_len_sq, 0.0, 1.0)
 		var proj := a + ab * t
-		var d_sq := world_pos.distance_squared_to(proj)
+		var diff := world_pos - proj
+		var d_sq := diff.x * diff.x + (diff.y * 1.5) * (diff.y * 1.5) + diff.z * diff.z
 		if d_sq < best_dist_sq:
 			best_dist_sq = d_sq
 			best_arc_len = accum_len + seg_len * t
@@ -230,18 +231,21 @@ func _ensure_wav_looping(stream: AudioStream) -> void:
 		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
+			if wav.loop_end <= 0 and wav.mix_rate > 0:
+				wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
 
 
 func _apply_gains_to_players() -> void:
 	if _players.size() != 3:
 		return
-	var gains := [_current_gains.x, _current_gains.y, _current_gains.z]
 	for i in range(3):
 		var player := _players[i]
 		if not is_instance_valid(player):
 			continue
-		var g := clampf(float(gains[i]), 0.0, 1.0)
-		player.volume_db = SILENCE_DB if g <= MIN_LINEAR_GAIN else base_volume_db + linear_to_db(g)
+		var g := clampf(_current_gains[i], 0.0, 1.0)
+		var target_db := SILENCE_DB if g <= MIN_LINEAR_GAIN else base_volume_db + linear_to_db(g)
+		if absf(player.volume_db - target_db) > 0.01:
+			player.volume_db = target_db
 
 
 func _rebuild_spine_metrics() -> void:

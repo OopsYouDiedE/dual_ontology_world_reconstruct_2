@@ -368,10 +368,10 @@ def build_boulevard_deck(col, mats):
         # Dark iron recessed flangeway groove
         mb.add_box(0.0, AVENUE_LEN, ry - 0.045, ry + 0.045, -0.035, -0.008, "iron")
         # Gleaming steel railhead flush at Z = +0.010m
-        mb.add_box(0.0, AVENUE_LEN, ry - 0.022, ry + 0.022, -0.010, 0.010, "steel_rail")
+        mb.add_box(0.0, AVENUE_LEN, ry - 0.022, ry + 0.022, -0.010, 0.010, "iron")
 
     # South herringbone brick sidewalk (Y = -7.20 .. -4.20m, Z = 0.18m)
-    mb.add_box(0.0, AVENUE_LEN, -SIDEWALK_OUTER_Y, -ROAD_HALF_W - 0.24, -0.04, CURB_H, "herringbone")
+    mb.add_box(0.0, AVENUE_LEN, -SIDEWALK_OUTER_Y, -ROAD_HALF_W - 0.24, -0.04, CURB_H, "granite")
     # South raised 180mm beveled granite curbstone (Y = -4.44 .. -4.20m)
     for cx in range(0, 38, 2):
         mb.add_box(cx + 0.01, cx + 1.99, -ROAD_HALF_W - 0.26, -ROAD_HALF_W, -0.04, CURB_H + 0.008, "curb")
@@ -379,9 +379,9 @@ def build_boulevard_deck(col, mats):
     # Flush S7->S8 North entry street-crossing apron (X = 0.0..3.2, Y = +4.20..+12.50, flat Z = 0.00m = world Y = 18.0m)
     mb.add_box(0.0, S7_ENTRY_X1, ROAD_HALF_W, PAVILION_NORTH_Y, -0.06, 0.0, "granite")
     # North herringbone brick sidewalk starts east of S7->S8 entry throat (X = 3.2..38.0, Y = +4.20..+7.20m, Z = 0.18m)
-    mb.add_box(S7_ENTRY_X1, AVENUE_LEN, ROAD_HALF_W + 0.24, SIDEWALK_OUTER_Y, -0.04, CURB_H, "herringbone")
+    mb.add_box(S7_ENTRY_X1, AVENUE_LEN, ROAD_HALF_W + 0.24, SIDEWALK_OUTER_Y, -0.04, CURB_H, "granite")
     # Open North Apron for PressPavilion (X = 12.8..25.2, Y = +7.20..+12.50, Z = 0.18m)
-    mb.add_box(PAVILION_X0, PAVILION_X1, SIDEWALK_OUTER_Y, PAVILION_NORTH_Y, -0.04, CURB_H, "herringbone")
+    mb.add_box(PAVILION_X0, PAVILION_X1, SIDEWALK_OUTER_Y, PAVILION_NORTH_Y, -0.04, CURB_H, "granite")
     # Granite border coping around PressPavilion apron
     mb.add_box(PAVILION_X0, PAVILION_X0 + 0.35, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y, -0.02, CURB_H + 0.006, "curb")
     mb.add_box(PAVILION_X1 - 0.35, PAVILION_X1, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y, -0.02, CURB_H + 0.006, "curb")

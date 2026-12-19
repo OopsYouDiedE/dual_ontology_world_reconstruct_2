@@ -521,7 +521,7 @@ def build_deck(mb: MeshBuilder) -> None:
     mb.add_curved_deck_strip(x0, x1, -HALF_W, HALF_W, -0.62, 0.0, "stone", segs=22)
 
     # Central ceremonial granite runner strip (2.30m wide, subtle 2% crown)
-    mb.add_curved_deck_strip(x0, x1, -1.15, +1.15, -0.02, +0.018, "runner_stone", segs=22)
+    mb.add_curved_deck_strip(x0, x1, -1.15, +1.15, -0.02, +0.018, "dark_stone", segs=22)
     for sy in (-1.0, 1.0):
         ya, yb = sorted((sy * 1.15, sy * 1.38))
         mb.add_curved_deck_strip(x0, x1, ya, yb, -0.02, +0.022, "white_stone", segs=22)
@@ -768,7 +768,7 @@ def build_balustrades_and_pylons(mb: MeshBuilder) -> None:
             mb.add_box(Vector((xp, yp - sy * 0.57, zp + 1.95)), Vector((0.56, 0.05, 0.86)), "brass")
             # Oxidized teal-copper pyramidal roof cap + glowing lantern cupola + brass finial
             mb.add_frustum((xp, yp), zp + 3.24, zp + 3.68, 0.38, 0.38, 0.38, 0.38, 4, "lantern", angle_offset=math.pi / 4.0)
-            mb.add_frustum((xp, yp), zp + 3.68, zp + 4.48, 0.88, 0.88, 0.12, 0.12, 4, "teal_copper", angle_offset=math.pi / 4.0)
+            mb.add_frustum((xp, yp), zp + 3.68, zp + 4.48, 0.88, 0.88, 0.12, 0.12, 4, "iron", angle_offset=math.pi / 4.0)
             mb.add_frustum((xp, yp), zp + 4.48, zp + 4.92, 0.09, 0.09, 0.015, 0.015, 4, "brass", angle_offset=math.pi / 4.0)
 
     # 2. 5 pairs of twin-globe cast-iron lamp piers (10 total)

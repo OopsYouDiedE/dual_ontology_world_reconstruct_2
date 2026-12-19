@@ -2714,7 +2714,7 @@ func _explore_target(delta := 0.0) -> Transform3D:
 		_side_free_smooth = move_toward(_side_free_smooth, side_exp, camera_feel.side_recover_speed * delta)
 	var shoulder := pivot + (raw_shoulder - pivot) * _side_free_smooth
 	# In tight corridors when moving, gently assist camera yaw toward travel heading only after 0.8s of no mouse input.
-	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= camera_feel.auto_turn_delay:
+	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and pitch <= deg_to_rad(18.0) and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= camera_feel.auto_turn_delay:
 		var mv := Vector2(_last_velocity.x, _last_velocity.z)
 		if mv.length() > 0.5:
 			var move_yaw := atan2(-mv.x, -mv.y)
@@ -2751,7 +2751,10 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	if delta <= 0.0:
 		_direct_free_smooth = direct_target
 	elif direct_target < _direct_free_smooth:
-		_direct_free_smooth = direct_target
+		if direct_target > 0.72:
+			_direct_free_smooth = lerpf(_direct_free_smooth, direct_target, Feel.exp_damp(camera_feel.lambda_in, delta))
+		else:
+			_direct_free_smooth = direct_target
 	else:
 		var direct_exp := lerpf(_direct_free_smooth, direct_target, Feel.exp_damp(camera_feel.recovery, delta))
 		_direct_free_smooth = move_toward(_direct_free_smooth, direct_exp, camera_feel.direct_recover_speed * delta)
@@ -2816,7 +2819,11 @@ func _tight_target(pivot: Vector3) -> float:
 		_ray_query.from = pivot
 		_ray_query.to = pivot + right * s * camera_feel.tight_clearance
 		total += pivot.distance_to(_ray_result.position) if space.intersect_ray_into(_ray_query, _ray_result) else camera_feel.tight_clearance
-	return 1.0 if total < camera_feel.tight_clearance else 0.0
+	var ceil_probe := camera_feel.tight_clearance * 0.72
+	_ray_query.from = pivot
+	_ray_query.to = pivot + Vector3.UP * ceil_probe
+	var low_ceiling := space.intersect_ray_into(_ray_query, _ray_result)
+	return 1.0 if (total < camera_feel.tight_clearance or low_ceiling) else 0.0
 
 
 func _update_crouch_capsule(delta: float) -> void:

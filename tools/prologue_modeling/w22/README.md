@@ -53,3 +53,18 @@ python -B $tool --build artifacts/hillside/shapes.csv
 python -B $tool --pages artifacts/hillside/pages
 godot --headless --path . -s res://tests/prologue/test_shape_studies.gd -- --no-mouse-capture --no-rule-save --pages=res://artifacts/hillside/pages
 ```
+
+## 原创工坊与批量试配
+
+在 Godot 中打开 `levels/prologue_imperial_tower/WorkshopLibrary.tscn` 检查 41 款独立设计样件。选中 WorkshopPiece 可编辑尺寸、分格、色调等，字段作用随款式而异。默认不启用碰撞，静态物件可开启 solid 构建三角网格碰撞。StreetWorkshop 生成主体并将最终包围盒对齐目标尺寸，宽叶曲面移植自上述 MIT 授权的 w22_grove.leaf。WorkshopFinish 仅在最高细节层添加各款专用构件。独立预览有两档简化索引，合入街道静态表面后不保留单件 LOD。样件库和分页均未挂入主关卡。
+
+`--mode production` 为每条普查记录生成可编辑的候选件。使用三角形数、水平与竖直面积占比、高度分布和五段径向统计量推断样式。原始记录可能是一块场景或局部构件，样式和尺寸需要美术复核。生成覆盖率只统计 ID，不能衡量原件相似度。默认模式仍使用旧的 fit / proxy 口径。
+
+```powershell
+$tool = 'tools/prologue_modeling/w22/catalog.py'
+python -B $tool --mode library --limit 41 --out artifacts/hillside/Library.tscn
+python -B $tool --mode production --pages artifacts/hillside/workshop
+godot --headless --path . -s res://tests/prologue/test_workshop.gd -- --no-mouse-capture --no-rule-save --workshop=res://artifacts/hillside/workshop
+```
+
+输出需指定未占用的路径。全量测试逐页加载 227 页，检查 28,936 个不同 ID、41 种样式、包围盒、三角形和简化索引计数。另在样件库上验证顶点、法线、尺寸手柄、碰撞和场景序列化。复用随库的 `features.tsv` 即可离线出图。重算特征需要 NumPy，每条记录最多采样 4,096 个三角形。仅当更新普查时，用 `python -B tools/prologue_modeling/w22/features.py <本地数据目录>` 重算统计表，该步骤核对记录顺序与签名种子，不输出源网格。

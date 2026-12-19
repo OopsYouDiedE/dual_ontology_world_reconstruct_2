@@ -1,0 +1,665 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WorkshopPiece.tscn" id="authored"]
+
+[node name="ShapeStudies" type="Node3D"]
+script = ExtResource("root")
+editor_grid = 0.01
+editor_magnet = 0.0
+
+[node name="SD_0_Canal" parent="." instance=ExtResource("authored")]
+position = Vector3(3.00000, 0, 0)
+metadata/source_id = "D:0"
+metadata/design_status = "authored"
+pattern = "Canal"
+width = 6
+height = 0.25
+depth = 4
+design_seed = 1900
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_1_Terrace" parent="." instance=ExtResource("authored")]
+position = Vector3(10.00000, 0, 0)
+metadata/source_id = "D:1"
+metadata/design_status = "authored"
+pattern = "Terrace"
+width = 6
+height = 2
+depth = 5
+design_seed = 1901
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.5215686274509804, 0.4745098039215686, 0.40784313725490196, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_2_Cliff" parent="." instance=ExtResource("authored")]
+position = Vector3(16.50000, 0, 0)
+metadata/source_id = "D:2"
+metadata/design_status = "authored"
+pattern = "Cliff"
+width = 5
+height = 4
+depth = 3
+design_seed = 1902
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.5215686274509804, 0.4745098039215686, 0.40784313725490196, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_3_Lotus" parent="." instance=ExtResource("authored")]
+position = Vector3(20.25000, 0, 0)
+metadata/source_id = "D:3"
+metadata/design_status = "authored"
+pattern = "Lotus"
+width = 0.5
+height = 0.35
+depth = 0.5
+design_seed = 1903
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.8627450980392157, 0.38823529411764707, 0.4627450980392157, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_4_Petal" parent="." instance=ExtResource("authored")]
+position = Vector3(21.58000, 0, 0)
+metadata/source_id = "D:4"
+metadata/design_status = "authored"
+pattern = "Petal"
+width = 0.16
+height = 0.08
+depth = 0.16
+design_seed = 1904
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.8627450980392157, 0.38823529411764707, 0.4627450980392157, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_5_Willow" parent="." instance=ExtResource("authored")]
+position = Vector3(24.66000, 0, 0)
+metadata/source_id = "D:5"
+metadata/design_status = "authored"
+pattern = "Willow"
+width = 4
+height = 6
+depth = 4
+design_seed = 1905
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.3176470588235294, 0.5137254901960784, 0.33725490196078434, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_6_Bamboo" parent="." instance=ExtResource("authored")]
+position = Vector3(28.41000, 0, 0)
+metadata/source_id = "D:6"
+metadata/design_status = "authored"
+pattern = "Bamboo"
+width = 1.5
+height = 4
+depth = 1.5
+design_seed = 1906
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.3176470588235294, 0.5137254901960784, 0.33725490196078434, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_7_Grass" parent="." instance=ExtResource("authored")]
+position = Vector3(30.43500, 0, 0)
+metadata/source_id = "D:7"
+metadata/design_status = "authored"
+pattern = "Grass"
+width = 0.55
+height = 0.43
+depth = 0.55
+design_seed = 1907
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.3176470588235294, 0.5137254901960784, 0.33725490196078434, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_8_Camellia" parent="." instance=ExtResource("authored")]
+position = Vector3(31.88500, 0, 0)
+metadata/source_id = "D:8"
+metadata/design_status = "authored"
+pattern = "Camellia"
+width = 0.35
+height = 0.42
+depth = 0.35
+design_seed = 1908
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.8627450980392157, 0.38823529411764707, 0.4627450980392157, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_9_Pine" parent="." instance=ExtResource("authored")]
+position = Vector3(34.56000, 0, 0)
+metadata/source_id = "D:9"
+metadata/design_status = "authored"
+pattern = "Pine"
+width = 3
+height = 5
+depth = 3
+design_seed = 1909
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.3176470588235294, 0.5137254901960784, 0.33725490196078434, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_10_TileRoof" parent="." instance=ExtResource("authored")]
+position = Vector3(39.56000, 0, 0)
+metadata/source_id = "D:10"
+metadata/design_status = "authored"
+pattern = "TileRoof"
+width = 5
+height = 1.5
+depth = 3.6
+design_seed = 1910
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_11_Canopy" parent="." instance=ExtResource("authored")]
+position = Vector3(44.56000, 0, 0)
+metadata/source_id = "D:11"
+metadata/design_status = "authored"
+pattern = "Canopy"
+width = 3
+height = 0.8
+depth = 1.4
+design_seed = 1911
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7137254901960784, 0.21568627450980393, 0.15294117647058825, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_12_Warehouse" parent="." instance=ExtResource("authored")]
+position = Vector3(50.56000, 0, 0)
+metadata/source_id = "D:12"
+metadata/design_status = "authored"
+pattern = "Warehouse"
+width = 7
+height = 4
+depth = 5
+design_seed = 1912
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.9294117647058824, 0.8352941176470589, 0.6705882352941176, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_13_Townhouse" parent="." instance=ExtResource("authored")]
+position = Vector3(57.56000, 0, 0)
+metadata/source_id = "D:13"
+metadata/design_status = "authored"
+pattern = "Townhouse"
+width = 5
+height = 7
+depth = 4
+design_seed = 1913
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.9294117647058824, 0.8352941176470589, 0.6705882352941176, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_14_Arcade" parent="." instance=ExtResource("authored")]
+position = Vector3(65.06000, 0, 0)
+metadata/source_id = "D:14"
+metadata/design_status = "authored"
+pattern = "Arcade"
+width = 8
+height = 7
+depth = 5
+design_seed = 1914
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.9294117647058824, 0.8352941176470589, 0.6705882352941176, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_15_Viaduct" parent="." instance=ExtResource("authored")]
+position = Vector3(76.06000, 0, 0)
+metadata/source_id = "D:15"
+metadata/design_status = "authored"
+pattern = "Viaduct"
+width = 12
+height = 4
+depth = 3
+design_seed = 1915
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.5215686274509804, 0.4745098039215686, 0.40784313725490196, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_16_Fence" parent="." instance=ExtResource("authored")]
+position = Vector3(84.46000, 0, 0)
+metadata/source_id = "D:16"
+metadata/design_status = "authored"
+pattern = "Fence"
+width = 2.8
+height = 1.2
+depth = 0.22
+design_seed = 1916
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_17_Pier" parent="." instance=ExtResource("authored")]
+position = Vector3(88.86000, 0, 0)
+metadata/source_id = "D:17"
+metadata/design_status = "authored"
+pattern = "Pier"
+width = 4
+height = 1.3
+depth = 3
+design_seed = 1917
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_18_Stair" parent="." instance=ExtResource("authored")]
+position = Vector3(92.86000, 0, 0)
+metadata/source_id = "D:18"
+metadata/design_status = "authored"
+pattern = "Stair"
+width = 2
+height = 1.5
+depth = 2.6
+design_seed = 1918
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.5215686274509804, 0.4745098039215686, 0.40784313725490196, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_19_Window" parent="." instance=ExtResource("authored")]
+position = Vector3(95.56000, 0, 0)
+metadata/source_id = "D:19"
+metadata/design_status = "authored"
+pattern = "Window"
+width = 1.4
+height = 1.6
+depth = 0.14
+design_seed = 1919
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_20_Screen" parent="." instance=ExtResource("authored")]
+position = Vector3(98.16000, 0, 0)
+metadata/source_id = "D:20"
+metadata/design_status = "authored"
+pattern = "Screen"
+width = 1.8
+height = 1.8
+depth = 0.12
+design_seed = 1920
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_21_Gate" parent="." instance=ExtResource("authored")]
+position = Vector3(101.26000, 0, 0)
+metadata/source_id = "D:21"
+metadata/design_status = "authored"
+pattern = "Gate"
+width = 2.4
+height = 3
+depth = 0.32
+design_seed = 1921
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7137254901960784, 0.21568627450980393, 0.15294117647058825, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_22_Lightbox" parent="." instance=ExtResource("authored")]
+position = Vector3(104.36000, 0, 0)
+metadata/source_id = "D:22"
+metadata/design_status = "authored"
+pattern = "Lightbox"
+width = 1.8
+height = 0.65
+depth = 0.18
+design_seed = 1922
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7137254901960784, 0.21568627450980393, 0.15294117647058825, 1)
+luminous = true
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_23_Shutter" parent="." instance=ExtResource("authored")]
+position = Vector3(106.76000, 0, 0)
+metadata/source_id = "D:23"
+metadata/design_status = "authored"
+pattern = "Shutter"
+width = 1
+height = 1.6
+depth = 0.18
+design_seed = 1923
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_24_Cabinet" parent="." instance=ExtResource("authored")]
+position = Vector3(108.96000, 0, 0)
+metadata/source_id = "D:24"
+metadata/design_status = "authored"
+pattern = "Cabinet"
+width = 1.4
+height = 1.7
+depth = 0.55
+design_seed = 1924
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_25_Chest" parent="." instance=ExtResource("authored")]
+position = Vector3(111.16000, 0, 0)
+metadata/source_id = "D:25"
+metadata/design_status = "authored"
+pattern = "Chest"
+width = 1
+height = 0.65
+depth = 0.55
+design_seed = 1925
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_26_Settle" parent="." instance=ExtResource("authored")]
+position = Vector3(113.51000, 0, 0)
+metadata/source_id = "D:26"
+metadata/design_status = "authored"
+pattern = "Settle"
+width = 1.7
+height = 0.94
+depth = 0.62
+design_seed = 1926
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_27_Desk" parent="." instance=ExtResource("authored")]
+position = Vector3(116.01000, 0, 0)
+metadata/source_id = "D:27"
+metadata/design_status = "authored"
+pattern = "Desk"
+width = 1.3
+height = 0.8
+depth = 0.68
+design_seed = 1927
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_28_Bookcase" parent="." instance=ExtResource("authored")]
+position = Vector3(118.36000, 0, 0)
+metadata/source_id = "D:28"
+metadata/design_status = "authored"
+pattern = "Bookcase"
+width = 1.4
+height = 1.9
+depth = 0.44
+design_seed = 1928
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_29_Crate" parent="." instance=ExtResource("authored")]
+position = Vector3(120.52500, 0, 0)
+metadata/source_id = "D:29"
+metadata/design_status = "authored"
+pattern = "Crate"
+width = 0.93
+height = 0.76
+depth = 0.66
+design_seed = 1929
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_30_Flywheel" parent="." instance=ExtResource("authored")]
+position = Vector3(122.49000, 0, 0)
+metadata/source_id = "D:30"
+metadata/design_status = "authored"
+pattern = "Flywheel"
+width = 1
+height = 1
+depth = 0.3
+design_seed = 1930
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_31_CableDrum" parent="." instance=ExtResource("authored")]
+position = Vector3(124.49000, 0, 0)
+metadata/source_id = "D:31"
+metadata/design_status = "authored"
+pattern = "CableDrum"
+width = 1
+height = 1
+depth = 0.75
+design_seed = 1931
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_32_Valve" parent="." instance=ExtResource("authored")]
+position = Vector3(126.24000, 0, 0)
+metadata/source_id = "D:32"
+metadata/design_status = "authored"
+pattern = "Valve"
+width = 0.5
+height = 0.5
+depth = 0.36
+design_seed = 1932
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_33_Vase" parent="." instance=ExtResource("authored")]
+position = Vector3(127.65500, 0, 0)
+metadata/source_id = "D:33"
+metadata/design_status = "authored"
+pattern = "Vase"
+width = 0.33
+height = 0.53
+depth = 0.33
+design_seed = 1933
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_34_Urn" parent="." instance=ExtResource("authored")]
+position = Vector3(129.03000, 0, 0)
+metadata/source_id = "D:34"
+metadata/design_status = "authored"
+pattern = "Urn"
+width = 0.42
+height = 0.45
+depth = 0.42
+design_seed = 1934
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_35_Kettle" parent="." instance=ExtResource("authored")]
+position = Vector3(130.38500, 0, 0)
+metadata/source_id = "D:35"
+metadata/design_status = "authored"
+pattern = "Kettle"
+width = 0.29
+height = 0.28
+depth = 0.29
+design_seed = 1935
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.19607843137254902, 0.4588235294117647, 0.47843137254901963, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_36_Barrel" parent="." instance=ExtResource("authored")]
+position = Vector3(131.84000, 0, 0)
+metadata/source_id = "D:36"
+metadata/design_status = "authored"
+pattern = "Barrel"
+width = 0.62
+height = 0.94
+depth = 0.62
+design_seed = 1936
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_37_Beacon" parent="." instance=ExtResource("authored")]
+position = Vector3(133.40000, 0, 0)
+metadata/source_id = "D:37"
+metadata/design_status = "authored"
+pattern = "Beacon"
+width = 0.5
+height = 0.75
+depth = 0.5
+design_seed = 1937
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = true
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_38_Pendant" parent="." instance=ExtResource("authored")]
+position = Vector3(134.90000, 0, 0)
+metadata/source_id = "D:38"
+metadata/design_status = "authored"
+pattern = "Pendant"
+width = 0.5
+height = 0.7
+depth = 0.5
+design_seed = 1938
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7137254901960784, 0.21568627450980393, 0.15294117647058825, 1)
+luminous = true
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_39_Bollard" parent="." instance=ExtResource("authored")]
+position = Vector3(136.34000, 0, 0)
+metadata/source_id = "D:39"
+metadata/design_status = "authored"
+pattern = "Bollard"
+width = 0.38
+height = 0.94
+depth = 0.38
+design_seed = 1939
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SD_40_StreetLamp" parent="." instance=ExtResource("authored")]
+position = Vector3(137.93500, 0, 0)
+metadata/source_id = "D:40"
+metadata/design_status = "authored"
+pattern = "StreetLamp"
+width = 0.81
+height = 3.6
+depth = 0.81
+design_seed = 1940
+rows = 3
+bays = 5
+curve = 0.18
+tint = Color(0.7254901960784313, 0.47843137254901963, 0.30196078431372547, 1)
+luminous = true
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)

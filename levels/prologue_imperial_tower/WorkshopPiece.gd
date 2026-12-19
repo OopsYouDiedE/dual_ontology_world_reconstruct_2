@@ -1,0 +1,92 @@
+@tool
+extends "res://levels/prologue_imperial_tower/CityPiece.gd"
+## A proposed original design, editable independently of the survey.
+const Workshop := preload("res://world/structure/WorkshopFinish.gd")
+@export_enum("Canal", "Terrace", "Cliff", "Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine", "TileRoof", "Canopy", "Warehouse", "Townhouse", "Arcade", "Viaduct", "Fence", "Pier", "Stair", "Window", "Screen", "Gate", "Lightbox", "Shutter", "Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate", "Flywheel", "CableDrum", "Valve", "Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp") var pattern := "Townhouse":
+	set(value):
+		pattern = value
+		shape_changed()
+@export_range(.001,50000,.001,"or_greater") var width := 1.0:
+	set(value):
+		width = maxf(.001,value)
+		shape_changed()
+@export_range(.001,50000,.001,"or_greater") var height := 1.0:
+	set(value):
+		height = maxf(.001,value)
+		shape_changed()
+@export_range(.001,50000,.001,"or_greater") var depth := 1.0:
+	set(value):
+		depth = maxf(.001,value)
+		shape_changed()
+@export_range(1,10) var bays := 5:
+	set(value):
+		bays = clampi(value,1,10)
+		shape_changed()
+@export_range(1,8) var rows := 3:
+	set(value):
+		rows = clampi(value,1,8)
+		shape_changed()
+@export_range(0,.38,.01) var curve := .16:
+	set(value):
+		curve = clampf(value,0,.38)
+		shape_changed()
+@export_color_no_alpha var tint := Color("c98f5c"):
+	set(value):
+		tint = value
+		shape_changed()
+@export var luminous := false:
+	set(value):
+		luminous = value
+		shape_changed()
+@export var design_seed := 1900:
+	set(value):
+		design_seed = value
+		shape_changed()
+@export var profile := PackedFloat32Array([.5,.6,.7,.6,.4]):
+	set(value):
+		profile = value if value.size()==5 else profile
+		shape_changed()
+@export var solid := false:
+	set(value):
+		solid = value
+		shape_changed()
+var _body: StaticBody3D
+
+func shape_key() -> Array:
+	return [pattern,width,height,depth,bays,rows,curve,tint,luminous,design_seed,profile,solid]
+
+func rebuild() -> void:
+	if not is_inside_tree(): return
+	if is_instance_valid(_body): _body.free()
+	var mesh := Workshop.new().build(self)
+	show_mesh(mesh)
+	_bounds = mesh.get_aabb()
+	if solid and not Engine.is_editor_hint() and is_visible_in_tree():
+		_body = StaticBody3D.new()
+		_body.collision_layer = 4
+		_body.collision_mask = 0
+		var collider := CollisionShape3D.new()
+		collider.shape = mesh.create_trimesh_shape()
+		_body.add_child(collider)
+		add_child(_body)
+
+func batch_hillside(target: SurfaceTool, inverse: Transform3D) -> void:
+	if not is_visible_in_tree(): return
+	preload("res://world/structure/TeaForms.gd").append(target,_preview.mesh,inverse*global_transform)
+	_preview.free()
+
+
+func plan_handles() -> Array:
+	return [{"id": &"size", "position": to_plan(Vector3(width*.5,0,depth*.5))},
+		{"id": &"move", "position": to_plan(Vector3.ZERO)}]
+
+func handle_height(id: StringName) -> float:
+	return height if id == &"size" else height*.5
+
+func set_plan_handle(id: StringName, point: Vector2) -> void:
+	var local := from_plan(point)
+	if id == &"size":
+		width = absf(local.x)*2
+		depth = absf(local.z)*2
+	else:
+		position += basis * local

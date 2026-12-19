@@ -10,6 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 from size_studies import BANDS
+import production
 
 LEDGER = Path(__file__).with_name('recipes.jsonl')
 PALETTE = {'地表':'746960', '水面':'418994', '植被':'547658', '玻璃':'9ccdd5',
@@ -74,7 +75,7 @@ def scene(records):
     base = 'res://levels/prologue_imperial_tower/'
     lines = ['[gd_scene format=3]','',
              '[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]']
-    for status,name in [('fit','PeriodPiece'),('proxy','EnvelopePiece')]:
+    for status,name in [('fit','PeriodPiece'),('proxy','EnvelopePiece'),('inferred','WorkshopPiece'),('authored','WorkshopPiece')]:
         if any(r['status']==status for r in records):
             lines.append(f'[ext_resource type="PackedScene" path="{base}{name}.tscn" id="{status}"]')
     lines += ['', '[node name="ShapeStudies" type="Node3D"]','script = ExtResource("root")',
@@ -83,13 +84,15 @@ def scene(records):
     for r in records:
         p = r['params']
         name = r['id'].replace(':','_')
-        style = p.get('recipe') or 'Proxy'+p['form']
+        style = p.get('pattern') or p.get('recipe') or 'Proxy'+p['form']
         lines += ['',f'[node name="S{name}_{style}" parent="." instance=ExtResource("{r["status"]}")]',
                   f'position = Vector3({x+p["width"]/2:.5f}, 0, 0)',f'metadata/source_id = "{r["id"]}"',
                   f'metadata/design_status = "{r["status"]}"']
         x += p['width']+1
         for key,value in p.items():
-            if key == 'tint':
+            if key == 'profile':
+                literal = 'PackedFloat32Array('+', '.join(map(str,value))+')'
+            elif key == 'tint':
                 literal = 'Color('+', '.join(str(int(value[i:i+2],16)/255) for i in (0,2,4))+', 1)'
             else:
                 literal = json.dumps(value)
@@ -108,6 +111,7 @@ def main():
     parser.add_argument('--limit',type=int,default=12)
     action.add_argument('--out',type=Path)
     action.add_argument('--pages',type=Path,help='export all matches to a new directory, 128 per page')
+    parser.add_argument('--mode',choices=['survey','production','library'],default='survey')
     args = parser.parse_args()
     if args.build:
         records = list(compile_rows(args.build))
@@ -118,6 +122,11 @@ def main():
         return
     records = [json.loads(line) for line in LEDGER.read_text(encoding='utf8').splitlines()]
     validate(records)
+    if args.mode == 'production':
+        records = list(production.generate(records))
+        print('Inferred:',Counter(r['params']['pattern'] for r in records))
+    elif args.mode == 'library':
+        records = list(production.samples())
     if args.ids:
         index = {r['id']:r for r in records}
         if set(args.ids)-index.keys() or len(set(args.ids))!=len(args.ids):
@@ -125,7 +134,7 @@ def main():
         records = [index[i] for i in args.ids]
     matches = [r for r in records if (not args.archive or r['id'].split(':')[0]==args.archive)
                and (not args.region or args.region==r['region']) and (not args.group or args.group==r['group'])
-               and (not args.style or args.style in (r['status'],r['params'].get('recipe'),r['params'].get('form')))]
+               and (not args.style or args.style in (r['status'],r['params'].get('recipe'),r['params'].get('form'),r['params'].get('pattern')))]
     if args.pages:
         if not matches or args.pages.exists() or args.offset or args.limit != 12:
             parser.error('choose a new directory, nonempty selection and no pagination flags')

@@ -1,5 +1,17 @@
 @tool
 extends "res://world/structure/StreetWorkshop.gd"
+
+static var _sides_f: Array[float] = [-1.0, 1.0]
+static var _sides_i: Array[int] = [-1, 1]
+static var _petal_spans: Array[float] = [0.13, 0.20, 0.21, 0.155]
+static var _petal_bends: Array[float] = [0.085, 0.125, 0.13, 0.095]
+static var _petal_lifts: Array[float] = [0.095, 0.105, 0.105, 0.095]
+static var _petal_rises: Array[float] = [0.215, 0.235, 0.225, 0.205]
+static var _pine_root_angles: Array[float] = [0.62, 2.18, 3.68, 5.32]
+static var _window_xs: Array[float] = [-0.28, -0.095, 0.095, 0.28]
+static var _cab_leg_z: Array[float] = [-0.400, 0.400]
+static var _barrel_hoop_ys: Array[float] = [0.11, 0.53, 0.93]
+static var _barrel_hoop_zs: Array[float] = [0.430, 0.488, 0.430]
 ## Close-range geometry appended after the second LOD cut.
 
 func _finish(kind: String) -> void:
@@ -144,7 +156,7 @@ func _detail_lotus() -> void:
 	var pod_mid: Vector3 = Vector3(0.0, 0.76, 0.0)
 	var pod_top: Vector3 = Vector3(0.0, 0.935, 0.0)
 	var stem_yaw: float = 0.45 + curve * 0.35
-	_rod(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.048, 0.0), 0.034, JADE, 0.016, 10)
+	_rod(Vector3(0.0, 0.002, 0.0), Vector3(0.0, 0.048, 0.0), 0.034, JADE, 0.016, 10)
 	_rod(Vector3(0.0, 0.24, 0.0), Vector3(0.0, 0.275, 0.0), 0.024, JADE, 0.016, 8)
 	_rod(Vector3(0.0, 0.49, 0.0), base, 0.018, JADE, 0.058, 10)
 	_rod(base, pod_mid, 0.014, JADE, 0.024, 10)
@@ -168,10 +180,10 @@ func _detail_petal() -> void:
 	var base: Vector3 = Vector3(0.0, 0.0, -0.48)
 	var mid_end: Vector3 = Vector3(0.0, 0.65, 0.22)
 	var vein_col: Color = CREAM.lerp(tint.lightened(0.35), 0.28)
-	var spans: Array[float] = [0.13, 0.20, 0.21, 0.155]
-	var bends: Array[float] = [0.085, 0.125, 0.13, 0.095]
-	var lifts: Array[float] = [0.095, 0.105, 0.105, 0.095]
-	var rises: Array[float] = [0.215, 0.235, 0.225, 0.205]
+	var spans: Array[float] = _petal_spans
+	var bends: Array[float] = _petal_bends
+	var lifts: Array[float] = _petal_lifts
+	var rises: Array[float] = _petal_rises
 	_rod(mid_end, Vector3(0.0, 0.85, 0.42), 0.006, CREAM, 0.002, 8)
 	for side_i: int in 2:
 		var sx: float = -1.0 if side_i == 0 else 1.0
@@ -240,9 +252,9 @@ func _detail_grass() -> void:
 	var ring_y: float = 0.22
 	var ring_r: float = 0.205
 	_rod(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.052, 0.0), 0.155, tint.darkened(0.42), 0.092, 10)
-	_rod(Vector3(-0.105, 0.0, 0.145), Vector3(-0.105, 0.042, 0.145), 0.048, TILE, 0.032, 6)
-	_rod(Vector3(0.125, 0.0, 0.120), Vector3(0.125, 0.034, 0.120), 0.040, CREAM.darkened(0.28), 0.026, 6)
-	_rod(Vector3(-0.045, 0.0, -0.155), Vector3(-0.045, 0.046, -0.155), 0.052, TILE.darkened(0.12), 0.034, 6)
+	_rod(Vector3(-0.105, 0.002, 0.145), Vector3(-0.105, 0.042, 0.145), 0.048, TILE, 0.032, 6)
+	_rod(Vector3(0.125, 0.0035, 0.120), Vector3(0.125, 0.034, 0.120), 0.040, CREAM.darkened(0.28), 0.026, 6)
+	_rod(Vector3(-0.045, 0.005, -0.155), Vector3(-0.045, 0.046, -0.155), 0.052, TILE.darkened(0.12), 0.034, 6)
 	for i in 8:
 		var a0: float = float(i) * TAU / 8.0
 		var a1: float = float(i + 1) * TAU / 8.0
@@ -288,7 +300,7 @@ func _detail_camellia() -> void:
 		_leaf(bud_seat + bud_axis * 0.025 + bd * 0.044, bud_seat + bud_axis * 0.115 + bd * 0.060, bd.cross(bud_axis) * 0.032, sepal_jade)
 
 func _detail_pine() -> void:
-	var root_angles: Array[float] = [0.62, 2.18, 3.68, 5.32]
+	var root_angles: Array[float] = _pine_root_angles
 	for i: int in 4:
 		var a: float = root_angles[i]
 		var reach: float = 0.145 + 0.012 * float(i % 2)
@@ -326,7 +338,7 @@ func _detail_tile_roof() -> void:
 	_rod(Vector3(0.0, 1.045, 0.0), Vector3(0.0, 1.095, 0.0), 0.026, JADE, 0.036, 12)
 	_rod(Vector3(0.0, 1.092, 0.0), Vector3(0.0, 1.132, 0.0), 0.036, JADE, 0.016, 12)
 	_rod(Vector3(0.0, 1.126, 0.0), Vector3(0.0, 1.21, 0.0), 0.012, BRASS, 0.004, 8)
-	var sides: Array[float] = [-1.0, 1.0]
+	var sides: Array[float] = _sides_f
 	for s: float in sides:
 		_rod(Vector3(s * 0.226, ry, 0.0), Vector3(s * 0.254, ry, 0.0), 0.062, IRON, -1, 12)
 		_rod(Vector3(s * 0.442, ry, 0.0), Vector3(s * 0.474, ry, 0.0), 0.062, IRON, -1, 12)
@@ -339,7 +351,7 @@ func _detail_tile_roof() -> void:
 		_rod(Vector3(s * 0.465, 1.077, -0.026), Vector3(s * 0.465, 1.077, 0.026), 0.015, JADE, -1, 10)
 
 func _detail_canopy() -> void:
-	var sides: Array[int] = [-1, 1]
+	var sides: Array[int] = _sides_i
 	_box(0.0, 0.942, -0.46, 0.936, 0.056, 0.072, WOOD)
 	_rod(Vector3(-0.468, 0.978, -0.46), Vector3(0.468, 0.978, -0.46), 0.014, BRASS, -1.0, 10)
 	_box(0.0, 0.942, -0.419, 0.076, 0.068, 0.016, BRASS)
@@ -537,7 +549,7 @@ func _detail_window() -> void:
 	var y_lo: float = 0.14
 	var y_hi: float = 0.265
 	var y_mid: float = 0.2025
-	var xs: Array[float] = [-0.28, -0.095, 0.095, 0.28]
+	var xs: Array[float] = _window_xs
 	_box(0.0, 0.985, 0.476, 0.98, 0.026, 0.048, WOOD)
 	_box(0.0, 0.942, 0.476, 0.076, 0.06, 0.026, BRASS)
 	_box(0.0, 0.015, 0.476, 0.98, 0.026, 0.048, WOOD)
@@ -660,8 +672,8 @@ func _detail_cabinet() -> void:
 	_box(0.0, 0.100, 0.402, 0.800, 0.044, 0.038, WOOD)
 	_box(0.0, 0.072, 0.422, 0.120, 0.046, 0.014, RED)
 	_rod(Vector3(0.0, 0.072, 0.426), Vector3(0.0, 0.072, 0.438), 0.017, JADE, 0.014, 8)
-	var sides: Array[float] = [-1.0, 1.0]
-	var leg_z: Array[float] = [-0.400, 0.400]
+	var sides: Array[float] = _sides_f
+	var leg_z: Array[float] = _cab_leg_z
 	for sx: float in sides:
 		_box(sx * 0.486, 0.955, 0.503, 0.032, 0.046, 0.014, BRASS)
 		_rod(Vector3(sx * 0.402, 0.052, 0.402), Vector3(sx * 0.270, 0.092, 0.402), 0.015, WOOD, 0.012, 6)
@@ -674,7 +686,7 @@ func _detail_cabinet() -> void:
 			_rod(Vector3(lx, 0.002, lz), Vector3(lx, 0.036, lz), 0.046, BRASS, 0.0472, 8)
 
 func _detail_chest() -> void:
-	var signs: Array[float] = [-1.0, 1.0]
+	var signs: Array[float] = _sides_f
 	for sx: float in signs:
 		for sz: float in signs:
 			_box(sx * 0.466, 0.968, sz * 0.466, 0.088, 0.084, 0.088, BRASS)
@@ -739,7 +751,7 @@ func _detail_desk() -> void:
 	_box(0.345, 1.015, -0.22, 0.115, 0.034, 0.27, RED)
 
 func _detail_bookcase() -> void:
-	var sides: Array[float] = [-1.0, 1.0]
+	var sides: Array[float] = _sides_f
 	var step: float = 0.74 / float(rows)
 	var rail_lift: float = minf((step - 0.05) * 0.22, 0.055)
 	_box(0.0, 0.964, 0.504, 0.88, 0.036, 0.012, RED)
@@ -943,8 +955,8 @@ func _detail_kettle() -> void:
 
 func _detail_barrel() -> void:
 	var clasp: Color = IRON.darkened(0.15)
-	var hoop_ys: Array[float] = [0.11, 0.53, 0.93]
-	var hoop_zs: Array[float] = [0.430, 0.488, 0.430]
+	var hoop_ys: Array[float] = _barrel_hoop_ys
+	var hoop_zs: Array[float] = _barrel_hoop_zs
 	for i in 3:
 		_box(0.0, hoop_ys[i], hoop_zs[i], 0.068, 0.034, 0.024, clasp)
 	_rod(Vector3(0.0, 0.200, 0.415), Vector3(0.0, 0.200, 0.452), 0.038, IRON, 0.030, 8)
@@ -1036,7 +1048,7 @@ func _detail_street_lamp() -> void:
 	_rod(Vector3(0.038, 0.295, 0.135), Vector3(0.038, 0.295, 0.152), 0.012, BRASS, 0.007, 6)
 	_rod(Vector3(0.0, 0.598, 0.0), Vector3(0.0, 0.622, 0.0), 0.092, IRON, 0.092, 8)
 	_rod(Vector3(-0.360, 0.610, 0.0), Vector3(0.360, 0.610, 0.0), 0.012, IRON, 0.012, 8)
-	var sides: Array[float] = [-1.0, 1.0]
+	var sides: Array[float] = _sides_f
 	for s: float in sides:
 		_rod(Vector3(s * 0.348, 0.610, 0.0), Vector3(s * 0.405, 0.610, 0.0), 0.025, BRASS, 0.010, 8)
 		_rod(Vector3(s * 0.060, 0.555, 0.0), Vector3(s * 0.138, 0.576, 0.0), 0.010, IRON, 0.010, 6)

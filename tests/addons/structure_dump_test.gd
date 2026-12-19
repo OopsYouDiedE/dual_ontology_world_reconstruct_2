@@ -98,5 +98,13 @@ func run() -> void:
 	pv.free()
 	empty_s.queue_free()
 	await process_frame
+	# ── R17: malformed-dict & NaN/partial-bounds guards in Dump.to_svg() ──
+	check(Dump.to_svg({"scene": "partial"}) == "", "R17: to_svg returns empty when structure missing")
+	check(Dump.to_svg({"structure": "not_a_dict"}) == "", "R17: to_svg returns empty when structure is non-dict")
+	check(Dump.to_svg({"structure": {"bounds": {"min": [0.0]}}}) == "", "R17: to_svg returns empty on short bounds.min")
+	check(Dump.to_svg({"structure": {"bounds": {"min": [NAN, 0.0], "size": [1.0, 1.0]}}}) == "", "R17: to_svg rejects NaN bounds")
+	var minimal_svg := Dump.to_svg({"structure": {"bounds": {"min": [0.0, 0.0], "size": [2.0, 2.0]}}})
+	check(minimal_svg.begins_with("<svg"), "R17: to_svg accepts partial dict without pieces/routes/scene")
+
 	print("STRUCTURE_DUMP_SUMMARY failed=%d" % failed)
 	quit(1 if failed > 0 else 0)

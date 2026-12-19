@@ -14,12 +14,14 @@ float noise2d(vec2 p) {
 }
 void sky() {
 	float h = EYEDIR.y;
-	vec2 stars_all = EYEDIR.xz * 168.0 / (max(h, 0.0) + 0.34);
-	float star_aa = max(0.26, length(fwidth(stars_all)) * 0.75);
+	vec2 stars_all = vec2(0.0);
+	float star_aa = 0.26;
 	vec3 blue = mix(vec3(0.17,0.65,1.18),vec3(0.025,0.16,0.55),smoothstep(0.12,0.87,h));
 	vec3 day = mix(horizon * 1.45,blue,smoothstep(-0.10,0.31,h));
 	if (night) {
 		day = mix(horizon*0.78,vec3(0.034,0.058,0.145),smoothstep(-0.09,0.52,h));
+		stars_all = EYEDIR.xz * 168.0 / (max(h, 0.0) + 0.34);
+		star_aa = max(0.26, length(fwidth(stars_all)) * 0.75);
 	}
 	if (!AT_CUBEMAP_PASS && h > 0.0) {
 		vec2 p = EYEDIR.xz * 2.65 / (h + 0.21) + vec2(3.4,7.5);

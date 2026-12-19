@@ -1,6 +1,8 @@
 @tool
 extends "res://world/structure/StreetWorkshop.gd"
 
+static var _sg: Array[float] = [-1.0, 1.0]
+
 func _construct(kind: String) -> void:
 	match kind:
 		"Dougong": _make_dougong()
@@ -153,7 +155,7 @@ func _make_rainbow_beam() -> void:
 		_box(0.0, cy0, s * 0.305, 0.048, 0.115, 0.042, BRASS)
 		_box(0.0, cy0, s * 0.320, 0.034, 0.082, 0.032, JADE)
 		_box(0.0, cy0, s * 0.332, 0.012, 0.032, 0.024, LIGHT)
-	_drum(pb + 0.045, pb + 0.090, 0.017, 10, LIGHT)
+	_drum(pb + 0.045, pb + 0.088, 0.017, 10, LIGHT)
 	_rod(Vector3(0.0, pb + 0.045, 0.0), Vector3(0.0, pb, 0.0), 0.011, BRASS, 0.002, 8)
 	for d_i: int in bays * 2: _rod(Vector3(-0.42 + 0.84 * (float(d_i) + 0.5) / float(bays * 2), 0.88, -0.35), Vector3(-0.42 + 0.84 * (float(d_i) + 0.5) / float(bays * 2), 0.88, 0.35), 0.006, BRASS if d_i % 2 == 0 else tint, -1.0, 6)
 
@@ -205,9 +207,9 @@ func _make_king_truss() -> void:
 		sz = s
 		_box(0.0, 0.165, sz * 0.231, 0.042, 0.26, 0.030, IRON)
 		_box(0.0, 0.805, sz * 0.222, 0.088, 0.14, 0.030, IRON)
-		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.028, RED)
-		_box(-0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
-		_box(0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
+		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.024, RED)
+		_box(-0.42, 0.135, sz * 0.229, 0.095, 0.14, 0.036, IRON)
+		_box(0.42, 0.135, sz * 0.229, 0.095, 0.14, 0.036, IRON)
 		for r:int in range(nr):
 			var rt:float = 0.16 + 0.72 * (float(r) + 0.5) / float(nr)
 			var ry:float = 0.86 - 0.695 * rt - cv * 0.26 * sin(PI * rt)
@@ -420,7 +422,7 @@ func _make_ceiling_grid() -> void:
 	var rd: Color = RED.darkened(0.18)
 	var jd: Color = JADE.lerp(CREAM, 0.26)
 	var cr: Color = CREAM.lerp(tint, 0.14)
-	var sg: Array[float] = [-1.0, 1.0]
+	var sg: Array[float] = _sg
 	var dx: float = 0.92 / float(nx)
 	var dz: float = 0.92 / float(nz)
 	var bw: float = clampf(minf(dx, dz) * 0.16, 0.018, 0.052)

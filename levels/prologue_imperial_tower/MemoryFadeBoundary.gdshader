@@ -135,7 +135,9 @@ vec2 mf_triplanar_uv(vec3 wp, vec3 wn) {
 void vertex() {
 	vec4 wp = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	v_world_pos = wp.xyz;
-	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 wn_raw = MODEL_NORMAL_MATRIX * NORMAL;
+	float wn_raw_len = length(wn_raw);
+	v_world_normal = wn_raw_len > 1e-4 ? wn_raw / wn_raw_len : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {

@@ -863,10 +863,12 @@ def _add_truss_wall_side(
         mb.add_box(x_wall - 0.04, x_wall + 0.04, 0.06, 0.11, gz0, gz1, "cast_iron")
         mb.add_box(x_wall - 0.05, x_wall + 0.05, y_rail - 0.045, y_rail, gz0, gz1, "cast_iron")
         # Heavy structural X-braced steel flats across the panel
-        mb.add_bar((x_wall + outward_sign * 0.014, 0.08, gz0), (x_wall + outward_sign * 0.014, y_rail - 0.04, gz1),
-                   width=0.055, thick=0.014, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
-        mb.add_bar((x_wall + outward_sign * 0.044, y_rail - 0.04, gz0), (x_wall + outward_sign * 0.044, 0.08, gz1),
-                   width=0.055, thick=0.014, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
+        w_a = 0.055 if outward_sign > 0 else 0.049
+        w_b = 0.049 if outward_sign > 0 else 0.055
+        mb.add_bar((x_wall + outward_sign * 0.014, 0.084, gz0), (x_wall + outward_sign * 0.014, y_rail - 0.044, gz1),
+                   width=w_a, thick=0.012, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
+        mb.add_bar((x_wall + outward_sign * 0.044, y_rail - 0.036, gz0), (x_wall + outward_sign * 0.044, 0.076, gz1),
+                   width=w_b, thick=0.014, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
         # Central riveted X-brace gusset diamond
         z_mid = (gz0 + gz1) * 0.5
         y_mid = (0.08 + y_rail - 0.04) * 0.5

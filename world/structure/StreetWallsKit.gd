@@ -217,10 +217,10 @@ func _make_skirt_wall() -> void:
 	for r: int in range(rows + 1):
 		_box(0.0, 0.15 + rh * float(r), 0.09 if (r == 0 or r == rows) else 0.08, 0.996, rt * (1.15 if (r == 0 or r == rows) else 0.9), 0.44 if (r == 0 or r == rows) else 0.40, c_wood)
 	for i: int in range(bays + 1):
-		_box(-0.5 + bw * float(i) + (sw_e * 0.5 if i == 0 else (-sw_e * 0.5 if i == bays else 0.0)), 0.495, 0.06, sw_e if (i == 0 or i == bays) else sw, 0.72, 0.56, c_wood)
+		_box(-0.5 + bw * float(i) + (sw_e * 0.5 if i == 0 else (-sw_e * 0.5 if i == bays else 0.0)), 0.495, 0.06, sw_e if (i == 0 or i == bays) else sw, 0.72, 0.56 - float(i % 5) * 0.0016, c_wood)
 		if i < bays:
-			_quad(Vector3(-0.5 + bw * float(i), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.368 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i), 0.92, 0.368 + sin(float(i) * bw * PI) * curve * 0.16), c_red)
-			_quad(Vector3(-0.5 + bw * float(i), 0.92, 0.37 + sin(float(i) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.37 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.958, 0.44), Vector3(-0.5 + bw * float(i), 0.958, 0.44), c_wood)
+			_quad(Vector3(-0.5 + bw * float(i), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.366 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i), 0.92, 0.366 + sin(float(i) * bw * PI) * curve * 0.16), c_red)
+			_quad(Vector3(-0.5 + bw * float(i), 0.92, 0.372 + sin(float(i) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.372 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.958, 0.44), Vector3(-0.5 + bw * float(i), 0.958, 0.44), c_wood)
 	_cut()
 	for i: int in range(bays + 1):
 		var pw: float = sw_e if (i == 0 or i == bays) else sw
@@ -392,8 +392,8 @@ func _make_fire_wall() -> void:
 		var by_j: float = 0.002 + float(i % 5) * 0.0015
 		_box(bx, (0.127 + wb) * 0.5, 0.0, bw - 0.002, wb - 0.127 - by_j, bay_d, lime)
 		_box(bx, (wt + bh) * 0.5, 0.0, bw - 0.002, bh - wt - by_j, bay_d - 0.0008, lime)
-		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.002, wt - wb - by_j, bay_d - 0.004, lime)
-		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.002, wt - wb - by_j, bay_d - 0.005, lime)
+		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.004, lime)
+		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.005, lime)
 		_rod(Vector3(x0, yr + 0.012, 0.0), Vector3(x1, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
 		_tri(Vector3(x1, yr, 0.0), Vector3(x1, bh - 0.032, 0.43), Vector3(x1, bh - 0.032, -0.43), slate)
 		_tri(Vector3(x0, yr, 0.0), Vector3(x0, bh - 0.032, -0.43), Vector3(x0, bh - 0.032, 0.43), slate)
@@ -811,7 +811,7 @@ func _make_fanlight() -> void:
 		_quad(Vector3(ix - pw, 0.06, -0.398), Vector3(ix + pw, 0.06, -0.398), Vector3(ix + pw, 0.048, -0.398), Vector3(ix - pw, 0.048, -0.398), JADE)
 		for si: int in range(2):
 			var s: float = 1.0 if si == 0 else -1.0
-			var zb: float = (0.192 + float(k % 5) * 0.0016) * s
+			var zb: float = (0.192 + float(k) * 0.0022) * s
 			var zt: float = 0.245 * s
 			var va: Vector3 = Vector3(bx - 0.014, by, zb)
 			var vb: Vector3 = Vector3(bx, by - 0.028, zb)

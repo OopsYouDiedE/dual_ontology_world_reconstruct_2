@@ -126,9 +126,10 @@ void light() {
 	float r2 = r * r;
 	float a2 = r2 * r2;
 	float w = nh * nh * (a2 - 1.0) + 1.0;
-	float d = a2 / max(PI * w * w, 0.00001);
+	float d_denom = PI * w * w;
+	float d = d_denom > 1e-4 ? a2 / d_denom : 24.0;
 	float k = (r + 1.0) * (r + 1.0) * 0.125;
-	float g = 0.25 / max(mix(nv, 1.0, k) * mix(max(nl, 0.0), 1.0, k), 1e-5);
+	float g = 0.25 / max(mix(nv, 1.0, k) * mix(max(nl, 0.0), 1.0, k), 1e-4);
 	vec3 f0 = mix(vec3(0.08 * reflectance), ALBEDO, METALLIC);
 	float omv = max(1.0 - vh, 0.0);
 	float omv2 = omv * omv;

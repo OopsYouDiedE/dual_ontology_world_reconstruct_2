@@ -258,8 +258,8 @@ def add_chain_link_g(
     bars = [
         ((0.0, 0.0, +half_a), (width_b + d, d, d)),
         ((0.0, 0.0, -half_a), (width_b + d, d, d)),
-        ((+half_b, 0.0, 0.0), (d, d, length_a)),
-        ((-half_b, 0.0, 0.0), (d, d, length_a)),
+        ((+half_b, 0.0, 0.0), (d * 0.90, d * 0.90, length_a - d * 0.20)),
+        ((-half_b, 0.0, 0.0), (d * 0.90, d * 0.90, length_a - d * 0.20)),
     ]
     for lpos, lsize in bars:
         xform = (

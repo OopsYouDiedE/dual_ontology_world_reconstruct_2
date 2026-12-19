@@ -57,7 +57,10 @@ func neighbor_margin() -> float:
 func plan_outline() -> PackedVector2Array:
 	var a := to_plan(start_point)
 	var b := to_plan(end_point)
-	var side := (b - a).orthogonal().normalized() * depth * 0.5
+	var dir := b - a
+	if dir.length() < 0.01:
+		dir = Vector2.RIGHT
+	var side := dir.orthogonal().normalized() * depth * 0.5
 	return PackedVector2Array([a + side, b + side, b - side, a - side])
 
 func plan_handles() -> Array:

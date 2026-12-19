@@ -166,7 +166,7 @@ func _make_gable_infill() -> void:
 			var y0: float = 0.44 if (i == 4 or i == 5) else 0.055
 			if i == 4 or i == 5: _quad(Vector3(pa, 0.055, sz * 0.10), Vector3(pb, 0.055, sz * 0.10), Vector3(pb, 0.20, sz * 0.10), Vector3(pa, 0.20, sz * 0.10), plaster)
 			_quad(Vector3(pa, y0, sz * 0.10), Vector3(pb, y0, sz * 0.10), Vector3(pb, qb, sz * 0.10), Vector3(pa, qa, sz * 0.10), plaster)
-			var tz: float = sz * (0.46 + float(i % 5) * 0.0008)
+			var tz: float = sz * (0.46 + float(i) * 0.0008)
 			_quad(Vector3(pa, qa - 0.015, tz), Vector3(pb, qb - 0.015, tz), Vector3(pb, qb + 0.025, tz), Vector3(pa, qa + 0.025, tz), TILE)
 			_rod(Vector3(xa, ya - 0.012, sz * 0.24), Vector3(xb, yb - 0.012, sz * 0.24), 0.016, WOOD, -1.0, 6)
 		_quad(Vector3(xa, ya + 0.025, 0.46), Vector3(xb, yb + 0.025, 0.46), Vector3(xb, yb + 0.025, -0.46), Vector3(xa, ya + 0.025, -0.46), TILE)
@@ -841,8 +841,8 @@ func _make_ridge_crest() -> void:
 		_quad(Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), dark_c)
 		_quad(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), trim_c)
 		_rod(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), 0.017, trim_c, 0.017, 5)
-	_box(-0.28, 0.026, -0.24, 0.13, 0.048, 0.412, body_c)
-	_box(0.28, 0.026, -0.24, 0.13, 0.048, 0.412, body_c)
+	_box(-0.28, 0.026, -0.236, 0.13, 0.048, 0.412, body_c)
+	_box(0.28, 0.026, -0.236, 0.13, 0.048, 0.412, body_c)
 	_box(0.0, 0.85, 0.07 + lk * 0.5, 0.13, 0.04, 0.16 + lk, trim_c)
 	_drum(0.76, 0.866, 0.072, 12, body_c)
 	_cut()
@@ -860,7 +860,8 @@ func _make_ridge_crest() -> void:
 				var q1: float = float(k + 1) / 6.0
 				var l0: Vector3 = Vector3(s * (0.275 + 0.115 * (1.0 - 0.78 * q0) * cos(2.1 - q0 * 5.2)), 0.19 + 0.115 * (1.0 - 0.78 * q0) * sin(2.1 - q0 * 5.2), 0.0)
 				var l1: Vector3 = Vector3(s * (0.275 + 0.115 * (1.0 - 0.78 * q1) * cos(2.1 - q1 * 5.2)), 0.19 + 0.115 * (1.0 - 0.78 * q1) * sin(2.1 - q1 * 5.2), 0.0)
-				_rod(Vector3(l0.x, l0.y, 0.156 + lk * (l0.y / 0.86) * (l0.y / 0.86)), Vector3(l1.x, l1.y, 0.156 + lk * (l1.y / 0.86) * (l1.y / 0.86)), 0.024 - 0.010 * q0, trim_c, 0.024 - 0.010 * q1, 5)
+				var lkz: float = 0.156 + float(k % 4) * 0.0012
+				_rod(Vector3(l0.x, l0.y, lkz + lk * (l0.y / 0.86) * (l0.y / 0.86)), Vector3(l1.x, l1.y, lkz + lk * (l1.y / 0.86) * (l1.y / 0.86)), 0.024 - 0.010 * q0, trim_c, 0.024 - 0.010 * q1, 5)
 		_rod(Vector3(s * 0.33, 0.56, 0.16 + lk * 0.42), Vector3(s * 0.455, 0.65, 0.15 + lk * 0.57), 0.019, trim_c, 0.014, 5)
 		_rod(Vector3(s * 0.455, 0.65, 0.15 + lk * 0.57), Vector3(s * 0.405, 0.75, 0.15 + lk * 0.76), 0.014, trim_c, 0.008, 5)
 		_leaf(Vector3(s * 0.32, 0.58, 0.145 + lk * 0.45), Vector3(s * 0.45, 0.65, 0.145 + lk * 0.57), Vector3(0.0, 0.036, 0.0), body_c)

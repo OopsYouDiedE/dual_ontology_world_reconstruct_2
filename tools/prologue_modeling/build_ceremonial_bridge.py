@@ -541,11 +541,12 @@ def build_deck(mb: MeshBuilder) -> None:
         ys_c0, ys_c1 = sorted((sy * (HALF_W + 0.004), sy * (HALF_W + 0.336)))
         mb.add_curved_deck_strip(x0 + 0.009, x1 - 0.009, ys_c0, ys_c1, -0.58, -0.444, "dark_stone", segs=22)
 
-        # Transverse granite paving score bands every 4.0m
-        for ix in range(1, 13):
-            xp = ix * 4.0
-            zp = deck_z(xp)
-            mb.add_box(Vector((xp, 0.0, zp + 0.008)), Vector((0.14, 6.45, 0.014)), "dark_stone")
+        # Transverse granite paving score bands every 4.0m (emit once, not per side)
+        if sy < 0.0:
+            for ix in range(1, 13):
+                xp = ix * 4.0
+                zp = deck_z(xp)
+                mb.add_box(Vector((xp, 0.0, zp + 0.008)), Vector((0.14, 6.45, 0.014)), "dark_stone")
 
         # Cast-iron rainwater scuppers & outer gargoyle spouts every 4.0m
         for ix in range(1, 13):

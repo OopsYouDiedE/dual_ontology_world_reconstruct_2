@@ -10,27 +10,27 @@ signal railing_rebuilt()
 
 @export_range(0.5, 2.0, 0.05) var railing_height: float = 0.9:
 	set(v):
-		railing_height = v
+		railing_height = maxf(0.1, v)
 		_queue_rebuild()
 
 @export_range(0.2, 3.0, 0.05) var post_spacing: float = 0.8:
 	set(v):
-		post_spacing = v
+		post_spacing = maxf(0.05, v)
 		_queue_rebuild()
 
 @export_range(0.01, 0.2, 0.005) var post_radius: float = 0.03:
 	set(v):
-		post_radius = v
+		post_radius = maxf(0.005, v)
 		_queue_rebuild()
 
 @export_range(0.02, 0.3, 0.005) var newel_post_radius: float = 0.06:
 	set(v):
-		newel_post_radius = v
+		newel_post_radius = maxf(0.005, v)
 		_queue_rebuild()
 
 @export_range(0.02, 0.2, 0.005) var handrail_radius: float = 0.04:
 	set(v):
-		handrail_radius = v
+		handrail_radius = maxf(0.005, v)
 		_queue_rebuild()
 
 @export var railing_material: Material:

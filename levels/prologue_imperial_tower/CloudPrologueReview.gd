@@ -5,11 +5,18 @@ const Bases := preload("res://levels/prologue_imperial_tower/BaileyBuildingBases
 const Granite := preload("res://levels/prologue_imperial_tower/BaileyCarriage.gdshader")
 
 static func mount(parent: Node3D, asset: String, label: String) -> Node3D:
+	if parent == null:
+		return null
 	var res := load(P + asset + ".glb") as PackedScene
 	if res == null:
 		push_error("Prologue review asset unavailable: " + asset)
 		return null
-	var part := res.instantiate() as Node3D
+	var inst := res.instantiate()
+	if not (inst is Node3D):
+		if inst != null:
+			inst.free()
+		return null
+	var part := inst as Node3D
 	part.name = label
 	parent.add_child(part)
 	return part

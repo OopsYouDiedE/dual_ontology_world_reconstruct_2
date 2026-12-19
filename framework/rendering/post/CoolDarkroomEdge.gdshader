@@ -47,7 +47,7 @@ float view_depth(vec2 uv, mat4 inverse_projection) {
 #else
 	vec4 view = inverse_projection * vec4(uv * 2.0 - 1.0, z, 1.0);
 #endif
-	return -view.z / (abs(view.w) > 1e-5 ? view.w : 1.0);
+	return -view.z / (abs(view.w) > 1e-4 ? view.w : 1.0);
 }
 
 #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS

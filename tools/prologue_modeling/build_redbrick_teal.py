@@ -533,8 +533,8 @@ def build_redbrick_teal():
                 z_g_spring + sg_open_r - 0.04, z_g_spring + sg_open_r + 0.30,
             )
             stone.add_box(bx - sg_open_r, bx + sg_open_r, ya, yb, z_g0, z_g0 + 0.74)
-            yg0 = y_in - 0.06 if side_sign < 0 else y_in
-            yg1 = y_in if side_sign < 0 else y_in + 0.06
+            yg0 = y_in - 0.066 if side_sign < 0 else y_in + 0.006
+            yg1 = y_in - 0.006 if side_sign < 0 else y_in + 0.066
             glow.add_box(bx - sg_open_r + 0.02, bx + sg_open_r - 0.02, yg0, yg1, z_g0 + 0.74, z_g_spring + sg_open_r - 0.02)
             ym0 = y_in - 0.14 if side_sign < 0 else y_in + 0.06
             ym1 = y_in - 0.06 if side_sign < 0 else y_in + 0.14
@@ -577,7 +577,7 @@ def build_redbrick_teal():
             cy = 0.5 * (py0 + py1)
             brick.add_box(X0 - 0.09, X0 + 0.02, cy - 0.36, cy + 0.36, z_f2_0, z_f2_1)
         for sz in (6.42, 7.26, 8.10):
-            stone.add_box(X0 - 0.12, X0 + 0.76, py0 - 0.02, py1 + 0.02, sz, sz + 0.22)
+            stone.add_box(X0 - 0.12, X0 + 0.76, py0 - 0.02, py1 + 0.02, sz, sz + 0.214)
         stone.add_box(X0 - 0.14, X0 + 0.76, py0 - 0.04, py1 + 0.04, z_f2_spring - 0.14, z_f2_spring + 0.06)
 
     for by in front_bays_y:
@@ -686,8 +686,8 @@ def build_redbrick_teal():
                 y_pro0 - 0.06, y_pro1 + 0.06, bx, 0.18, 0.30,
                 z_f2_spring + sf2_open_r - 0.04, z_f2_spring + sf2_open_r + 0.28,
             )
-            yg0 = y_in - 0.06 if side_sign < 0 else y_in
-            yg1 = y_in if side_sign < 0 else y_in + 0.06
+            yg0 = y_in - 0.066 if side_sign < 0 else y_in + 0.006
+            yg1 = y_in - 0.006 if side_sign < 0 else y_in + 0.066
             glow.add_box(bx - sf2_open_r + 0.02, bx + sf2_open_r - 0.02, yg0, yg1, z_f2_sill + 0.06, z_f2_spring + sf2_open_r - 0.02)
             ym0 = y_in - 0.14 if side_sign < 0 else y_in + 0.06
             ym1 = y_in - 0.06 if side_sign < 0 else y_in + 0.14
@@ -908,7 +908,7 @@ def build_redbrick_teal():
     # 10A. Second-Floor Curved Cast-Iron Balcony Railings (-X front 3 bays, strictly >= -4.37m)
     for by in front_bays_y:
         bw = 1.12
-        z_deck_top = z_f2_sill + 0.08
+        z_deck_top = z_f2_sill + 0.086
         z_deck_bot = z_f2_sill - 0.10
         z_rail_bot = z_deck_top + 0.06
         z_rail_mid = z_deck_top + 0.44

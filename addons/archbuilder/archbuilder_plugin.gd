@@ -1175,6 +1175,9 @@ func _add_structure_root() -> void:
 		s.add_child(g)
 		groups.append(g)
 	var undo := get_undo_redo()
+	if undo == null:
+		s.free()
+		return
 	undo.create_action("新建%s" % Ops.describe([s]), UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(root, "add_child", s, true)
 	undo.add_do_method(s, "set_owner", root)

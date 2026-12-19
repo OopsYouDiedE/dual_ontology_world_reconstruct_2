@@ -166,7 +166,8 @@ func _make_gable_infill() -> void:
 			var y0: float = 0.44 if (i == 4 or i == 5) else 0.055
 			if i == 4 or i == 5: _quad(Vector3(pa, 0.055, sz * 0.10), Vector3(pb, 0.055, sz * 0.10), Vector3(pb, 0.20, sz * 0.10), Vector3(pa, 0.20, sz * 0.10), plaster)
 			_quad(Vector3(pa, y0, sz * 0.10), Vector3(pb, y0, sz * 0.10), Vector3(pb, qb, sz * 0.10), Vector3(pa, qa, sz * 0.10), plaster)
-			_quad(Vector3(pa, qa - 0.015, sz * 0.46), Vector3(pb, qb - 0.015, sz * 0.46), Vector3(pb, qb + 0.025, sz * 0.46), Vector3(pa, qa + 0.025, sz * 0.46), TILE)
+			var tz: float = sz * (0.46 + float(i % 5) * 0.0008)
+			_quad(Vector3(pa, qa - 0.015, tz), Vector3(pb, qb - 0.015, tz), Vector3(pb, qb + 0.025, tz), Vector3(pa, qa + 0.025, tz), TILE)
 			_rod(Vector3(xa, ya - 0.012, sz * 0.24), Vector3(xb, yb - 0.012, sz * 0.24), 0.016, WOOD, -1.0, 6)
 		_quad(Vector3(xa, ya + 0.025, 0.46), Vector3(xb, yb + 0.025, 0.46), Vector3(xb, yb + 0.025, -0.46), Vector3(xa, ya + 0.025, -0.46), TILE)
 		_quad(Vector3(xa, ya - 0.015, -0.46), Vector3(xb, yb - 0.015, -0.46), Vector3(xb, yb - 0.015, 0.46), Vector3(xa, ya - 0.015, 0.46), WOOD)
@@ -177,7 +178,7 @@ func _make_gable_infill() -> void:
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0
 		var ye: float = 0.06 + 0.88 * 0.14 * (1.0 - c * 0.86)
-		_box(s * 0.465, 0.042, 0.0, 0.066, 0.076, 0.72, WOOD)
+		_box(s * 0.465, 0.042, 0.0, 0.060, 0.076, 0.72, WOOD)
 		_box(s * 0.105, 0.03 + yj * 0.5, 0.0, 0.032, yj - 0.06, 0.42, WOOD)
 		_box(s * 0.43, 0.03 + ye * 0.5, 0.0, 0.030, ye - 0.06, 0.40, WOOD)
 		_rod(Vector3(s * 0.105, yj - 0.035, -0.45), Vector3(s * 0.105, yj - 0.035, 0.45), 0.015, WOOD, -1.0, 8)

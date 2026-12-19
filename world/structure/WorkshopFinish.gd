@@ -214,7 +214,7 @@ func _detail_willow() -> void:
 
 func _detail_bamboo() -> void:
 	_rod(Vector3.ZERO, Vector3(0.0, 0.014, 0.0), 0.195, CREAM, 0.185, 8)
-	_rod(Vector3(0.0, 0.014, 0.0), Vector3(0.0, 0.028, 0.0), 0.150, TILE, 0.138, 8)
+	_rod(Vector3(0.0, 0.0155, 0.0), Vector3(0.0, 0.028, 0.0), 0.150, TILE, 0.138, 8)
 	_rod(Vector3(0.0, 0.050, 0.0), Vector3(0.0, 0.064, 0.0), 0.074, IRON, 0.072, 10)
 	_rod(Vector3(0.0, 0.134, 0.0), Vector3(0.0, 0.152, 0.0), 0.078, BRASS, 0.076, 10)
 	for i: int in range(3):
@@ -795,7 +795,7 @@ func _detail_flywheel() -> void:
 	for k: int in 5:
 		var a0: float = PI - 0.78 + 0.312 * float(k) - 0.025
 		var a1: float = PI - 0.78 + 0.312 * float(k + 1) + 0.025
-		_rod(c + Vector3(cos(a0), sin(a0), 0.0) * 0.356, c + Vector3(cos(a1), sin(a1), 0.0) * 0.356, 0.06, RED, -1.0, 10)
+		_rod(c + Vector3(cos(a0), sin(a0), 0.0) * 0.356, c + Vector3(cos(a1), sin(a1), 0.0) * 0.356, 0.060 - float(k) * 0.0012, RED, -1.0, 10)
 	for j: int in 2:
 		var side: float = -1.0 if j == 0 else 1.0
 		var cd: Vector3 = Vector3(cos(PI + side * 0.78), sin(PI + side * 0.78), 0.0)

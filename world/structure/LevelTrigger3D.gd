@@ -87,7 +87,7 @@ func rebuild() -> void:
 		if is_generated(child):
 			remove_child(child)
 			child.queue_free()
-	if how in [How.ZONE_ENTER, How.ZONE_EXIT]:
+	if how in [How.ZONE_ENTER, How.ZONE_EXIT] and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var area := Area3D.new()
 		area.name = "Zone"
 		area.monitorable = false

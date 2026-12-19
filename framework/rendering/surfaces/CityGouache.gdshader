@@ -125,7 +125,7 @@ void light() {
 	float w = nh * nh * (a2 - 1.0) + 1.0;
 	float d = a2 / max(PI * w * w, 0.00001);
 	float k = (r + 1.0) * (r + 1.0) * 0.125;
-	float g = 0.25 / (mix(nv,1.0,k) * mix(max(nl,0.0),1.0,k));
+	float g = 0.25 / max(mix(nv, 1.0, k) * mix(max(nl, 0.0), 1.0, k), 1e-5);
 	vec3 f0 = mix(vec3(0.08 * reflectance), ALBEDO, METALLIC);
 	float omv = max(1.0 - vh, 0.0);
 	float omv2 = omv * omv;

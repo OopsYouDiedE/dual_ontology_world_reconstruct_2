@@ -265,7 +265,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	if _world_env != null and _world_env.environment != null:
 		var player_y := _get_tracked_player_position().y
@@ -273,9 +273,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _active_boundary_occupants.is_empty() or delta <= 0.0:
+	if _active_boundary_occupants.is_empty() or not is_finite(delta) or delta <= 0.0:
 		return
-	var empty_zones: Array = []
+	var empty_zones = null
 	for zone_id in _active_boundary_occupants:
 		var bodies: Array = _active_boundary_occupants[zone_id]
 		for i in range(bodies.size() - 1, -1, -1):
@@ -298,9 +298,12 @@ func _physics_process(delta: float) -> void:
 				cb.velocity.z += back_dir_z * (intensity - 0.72) * 8.5 * delta
 			memory_boundary_approached.emit(String(zone_id), intensity)
 		if bodies.is_empty():
+			if empty_zones == null:
+				empty_zones = []
 			empty_zones.append(zone_id)
-	for zone_id in empty_zones:
-		_active_boundary_occupants.erase(zone_id)
+	if empty_zones != null:
+		for zone_id in empty_zones:
+			_active_boundary_occupants.erase(zone_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -603,7 +606,7 @@ func _build_prologue_beat_triggers() -> void:
 
 func _on_beat_trigger_body_entered(body: Node3D, beat: Dictionary) -> void:
 	var beat_id := String(beat["id"])
-	if not body is CharacterBody3D or _triggered_beats.has(beat_id):
+	if not is_instance_valid(body) or not body is CharacterBody3D or _triggered_beats.has(beat_id):
 		return
 	_triggered_beats[beat_id] = true
 	prologue_beat_reached.emit(beat_id)
@@ -638,7 +641,7 @@ func _build_memory_fade_boundary_zones() -> void:
 
 
 func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
-	if not body is CharacterBody3D:
+	if not is_instance_valid(body) or not body is CharacterBody3D:
 		return
 	if not _active_boundary_occupants.has(zone_id):
 		_active_boundary_occupants[zone_id] = []
@@ -653,7 +656,10 @@ func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
 
 
 func _modify_fade_motion(body: ShoulderPlayer3D, target: Vector2) -> Vector2:
-	for occupants in _active_boundary_occupants.values():
+	if not is_instance_valid(body):
+		return target
+	for zone_id in _active_boundary_occupants:
+		var occupants: Array = _active_boundary_occupants[zone_id]
 		if body in occupants:
 			var outward := signf(body.global_position.z - AVENUE_SPINE_Z)
 			if outward * target.y > 0.0:
@@ -668,9 +674,10 @@ func _on_memory_boundary_body_exited(body: Node3D, zone_id: String) -> void:
 		return
 	var occupants: Array = _active_boundary_occupants[zone_id]
 	occupants.erase(body)
-	if body is ShoulderPlayer3D:
+	if is_instance_valid(body) and body is ShoulderPlayer3D:
 		var active_elsewhere := false
-		for occupants_in_zone in _active_boundary_occupants.values():
+		for other_zone_id in _active_boundary_occupants:
+			var occupants_in_zone: Array = _active_boundary_occupants[other_zone_id]
 			if body in occupants_in_zone:
 				active_elsewhere = true
 				break

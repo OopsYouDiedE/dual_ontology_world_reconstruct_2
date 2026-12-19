@@ -33,7 +33,10 @@ static func add_colliders(parent: Node3D, recipe: Dictionary) -> void:
 	for key in CORES:
 		if key == "StoneDrainGrate_Curb":
 			continue
-		var items: Array = recipe.get(key, [])
+		var raw_items: Variant = recipe.get(key, [])
+		if not (raw_items is Array):
+			continue
+		var items: Array = raw_items
 		if items.is_empty():
 			continue
 		var box := core(key)
@@ -45,4 +48,7 @@ static func add_colliders(parent: Node3D, recipe: Dictionary) -> void:
 			node.shape = shape
 			node.transform = items[i] * Transform3D(Basis.IDENTITY, box.get_center())
 			body.add_child(node)
+	if body.get_child_count() == 0:
+		body.free()
+		return
 	parent.add_child(body)

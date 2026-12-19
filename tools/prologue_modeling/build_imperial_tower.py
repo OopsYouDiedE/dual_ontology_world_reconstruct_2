@@ -462,14 +462,17 @@ def build_tier2_masonry_shaft(pal: dict):
         add_box_g(bm, -hw, hw, y0, y1, -hw, hw, mat_idx=0)
         # Tatsuno pale sandstone horizontal stripe bands every 2.5m
         by = y0 + 1.2
+        band_i = 0
         while by < y1 - 0.6:
-            add_box_g(bm, -(hw + 0.14), hw + 0.14, by, by + 0.36, -(hw + 0.14), hw + 0.14, mat_idx=1)
+            b_pad = 0.14 + 0.004 * (band_i % 2)
+            add_box_g(bm, -(hw + b_pad), hw + b_pad, by, by + 0.36, -(hw + b_pad), hw + b_pad, mat_idx=1)
             by += 2.5
+            band_i += 1
         # Stepped/chamfered corner masonry buttresses (2-step quoined piers at all 4 corners)
         for sx in (-1, 1):
             for sz in (-1, 1):
                 add_box_g(bm, sx * (hw - 1.9), sx * (hw + 0.55), y0 + 0.01, y1 - 0.01, sz * (hw - 1.9), sz * (hw + 0.55), mat_idx=2)
-                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0 + 0.02, y1 - 0.02, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
+                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0 + 0.026, y1 - 0.026, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
         # Major stone stringcourse cornice at top of each zone
         add_box_g(bm, -(hw + 0.65), hw + 0.65, y1 - 0.55, y1 + 0.05, -(hw + 0.65), hw + 0.65, mat_idx=1)
 

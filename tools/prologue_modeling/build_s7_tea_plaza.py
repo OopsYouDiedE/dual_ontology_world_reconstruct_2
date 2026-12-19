@@ -776,12 +776,13 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
                     fb.material_index = mat_cloth
 
     # Exposed underside bamboo eaves rafters & ridge purlin tails extending 0.35m beyond frame
-    for rz_tail in (-4.15, -3.15, -2.15, -1.15, -0.15, 0.85, 1.85, 2.85, 3.85):
+    for r_i, rz_tail in enumerate((-4.15, -3.15, -2.15, -1.15, -0.15, 0.85, 1.85, 2.85, 3.85)):
+        dy_r = 0.003 * (r_i % 3)
         add_pipe_between_g(
             bm,
-            (29.25, roof_y(29.25) + 0.02, rz_tail),
-            (36.20, roof_y(36.20) + 0.02, rz_tail),
-            0.024, 5, m["timber_dark"],
+            (29.25, roof_y(29.25) + 0.02 + dy_r, rz_tail),
+            (36.20, roof_y(36.20) + 0.02 + dy_r, rz_tail),
+            0.024 + 0.002 * (r_i % 2), 5, m["timber_dark"],
         )
 
     # Eave fascia beams & scalloped valance tabs along West, North, and South overhangs
@@ -794,7 +795,8 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         vz1 = vz0 + 0.56
         tab_h = 0.28 if (iz % 2 == 0) else 0.18
         mat_v = m["oilcloth_a"] if (iz % 2 == 0) else m["bamboo_pole"]
-        add_box_g(bm, (29.34, roof_y(29.34) - tab_h * 0.5, (vz0 + vz1) * 0.5), (0.022, tab_h, vz1 - vz0), mat_v)
+        dx_v = 0.003 * (iz % 2)
+        add_box_g(bm, (29.34 - dx_v, roof_y(29.34) - tab_h * 0.5, (vz0 + vz1) * 0.5), (0.022 + 0.002 * (iz % 2), tab_h, vz1 - vz0), mat_v)
 
     # Scalloped valance tabs along North (z=-4.42) & South (z=+4.12) gable eaves
     for ix in range(9):
@@ -803,8 +805,9 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         vcx = 0.5 * (vx0 + vx1)
         tab_h = 0.26 if (ix % 2 == 0) else 0.17
         mat_v = m["oilcloth_a"] if (ix % 2 == 0) else m["bamboo_pole"]
-        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5, -4.42), (vx1 - vx0, tab_h, 0.022), mat_v)
-        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5,  4.12), (vx1 - vx0, tab_h, 0.022), mat_v)
+        dz_v = 0.003 * (ix % 2)
+        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5, -4.42 - dz_v), (vx1 - vx0, tab_h, 0.022), mat_v)
+        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5,  4.12 + dz_v), (vx1 - vx0, tab_h, 0.022), mat_v)
 
 
 def add_baxian_table(

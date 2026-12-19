@@ -514,7 +514,8 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
                 mb.add_box(bx_mid - w_half - 0.14, bx_mid + w_half + 0.14, min(y_front, by), max(y_front, by), floor_z - 0.084, floor_z + 0.016, "curb")
                 mb.add_box(bx_mid - w_half - 0.10, bx_mid + w_half + 0.10, by - 0.02, by + 0.02, floor_z + 0.62, floor_z + 0.67, "iron")
                 for b_k in range(-3, 4):
-                    mb.add_box(bx_mid + b_k * 0.22 - 0.015, bx_mid + b_k * 0.22 + 0.015, by - 0.015, by + 0.015, floor_z, floor_z + 0.64, "iron")
+                    by_off = 0.003 * (b_k % 2)
+                    mb.add_box(bx_mid + b_k * 0.22 - 0.015, bx_mid + b_k * 0.22 + 0.015, by - 0.015 + by_off, by + 0.015 + by_off, floor_z, floor_z + 0.64, "iron")
 
     # Projecting stone roof cornice with crisp dentil molding underneath
     mb.add_box(x0 - 0.18, x1 + 0.18, y_all0 - 0.24, y_all1 + 0.24, z_cornice, z_cornice + 0.34, "curb", bevel=0.015)
@@ -538,14 +539,18 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
 
     # Crisp standing-seam ribs across front, rear, and end mansard slopes
     seam_x = mx0 + 0.50
+    seam_i = 0
     while seam_x < mx1 - 0.35:
-        mb.add_box(seam_x - 0.03, seam_x + 0.03, my0 - 0.03, my1 + 0.03, z_m0 + 0.02, z_m1 - 0.04, "iron")
+        s_off = 0.003 * (seam_i % 2)
+        mb.add_box(seam_x - 0.03, seam_x + 0.03, my0 - 0.03 - s_off, my1 + 0.03 + s_off, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
         seam_x += 1.50
+        seam_i += 1
     for end_x in (mx0 + 0.04, mx1 - 0.04):
-        for sy_off in (0.9, 2.5, 4.1):
+        for s_j, sy_off in enumerate((0.9, 2.5, 4.1)):
             sy_pos = my0 + sy_off
             if sy_pos < my1 - 0.35:
-                mb.add_box(end_x - 0.06, end_x + 0.06, sy_pos - 0.03, sy_pos + 0.03, z_m0 + 0.02, z_m1 - 0.04, "iron")
+                s_off = 0.003 * (s_j % 2)
+                mb.add_box(end_x - 0.06 - s_off, end_x + 0.06 + s_off, sy_pos - 0.03, sy_pos + 0.03, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
 
     # Framed attic dormer vents (老虎窗) aligned with each street-facing bay
     y_dorm_face = y_front + side * 0.12

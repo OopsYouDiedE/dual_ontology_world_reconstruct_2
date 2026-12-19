@@ -508,8 +508,10 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Carved vertical balusters (6 per bay)
             for k in range(6):
                 bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
-                mb.add_bar((gal_x - 0.05, floor_y + 0.044, bz), (gal_x - 0.05, y_seat - 0.004, bz), width=0.032, thick=0.032, mat_key="timber_warm")
-                mb.add_bar((gal_x - 0.04, y_seat + 0.004, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
+                ox = 0.003 * (k % 3)
+                dw = 0.002 * (k % 2)
+                mb.add_bar((gal_x - 0.05 - ox, floor_y + 0.044, bz), (gal_x - 0.05 - ox, y_seat - 0.004, bz), width=0.032 + dw, thick=0.032 + dw, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.04 - ox, y_seat + 0.004, bz), (gal_x + 0.12 - ox, y_rail - 0.04, bz), width=0.030 + dw, thick=0.030 + dw, mat_key="timber_warm")
 
         # Return end railings on -Z and +Z gallery ends
         for z_end in (Z_COLS[0], Z_COLS[-1]):

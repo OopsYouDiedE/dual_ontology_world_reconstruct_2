@@ -100,15 +100,16 @@ def make_material(
 
 
 def create_materials() -> dict[str, bpy.types.Material]:
-    """11 disciplined PBR materials (<= 12 budget), matching Master Palette."""
+    """10 disciplined PBR materials (<= 12 budget), matching Master Palette (iron aliased to steel for -1 DC)."""
+    m_steel = make_material("Mat_RivetedSteel", "#2B2E33", roughness=0.42, metallic=0.78)
     return {
         "stone": make_material("Mat_AshlarStone", "#B8AFA2", roughness=0.86, metallic=0.0),
         "dark_stone": make_material("Mat_DarkAshlar", "#7A7268", roughness=0.90, metallic=0.0),
         "white_stone": make_material("Mat_WhiteGranite", "#DDD5C7", roughness=0.80, metallic=0.0),
         "runner_stone": make_material("Mat_RunnerStone", "#857D73", roughness=0.72, metallic=0.0),
         "pier_damp": make_material("Mat_PierDamp", "#525960", roughness=0.56, metallic=0.0),
-        "steel": make_material("Mat_RivetedSteel", "#2B2E33", roughness=0.42, metallic=0.78),
-        "iron": make_material("Mat_CastIron", "#22252A", roughness=0.46, metallic=0.80),
+        "steel": m_steel,
+        "iron": m_steel,
         "teal_copper": make_material("Mat_TealCopper", "#4C7A72", roughness=0.42, metallic=0.55),
         "brass": make_material("Mat_BrassGold", "#CBA45C", roughness=0.28, metallic=0.86),
         "lantern": make_material(
@@ -419,7 +420,8 @@ class MeshBuilder:
                     zp = intrados_z(u) + 0.16
                     pt = Vector((xp, y_rib, zp))
                     if prev_pt is not None:
-                        self.add_beam_3d(prev_pt, pt, 0.14, 0.24, "steel")
+                        rib_w = 0.140 if (i % 2 == 0) else 0.132
+                        self.add_beam_3d(prev_pt, pt, rib_w, 0.24, "steel")
                     prev_pt = pt
                     # Vertical riveted steel spandrel strut from steel arch rib up to deck cornice
                     if i in (1, 2, 3, segs - 3, segs - 2, segs - 1):
@@ -521,22 +523,23 @@ def build_deck(mb: MeshBuilder) -> None:
     mb.add_curved_deck_strip(x0, x1, -HALF_W, HALF_W, -0.62, 0.0, "stone", segs=22)
 
     # Central ceremonial granite runner strip (2.30m wide, subtle 2% crown)
-    mb.add_curved_deck_strip(x0, x1, -1.15, +1.15, -0.016, +0.018, "dark_stone", segs=22)
+    mb.add_curved_deck_strip(x0 + 0.004, x1 - 0.004, -1.15, +1.15, -0.016, +0.018, "dark_stone", segs=22)
     for sy in (-1.0, 1.0):
         ya, yb = sorted((sy * 1.15, sy * 1.38))
-        mb.add_curved_deck_strip(x0, x1, ya, yb, -0.012, +0.022, "white_stone", segs=22)
+        mb.add_curved_deck_strip(x0 + 0.006, x1 - 0.006, ya, yb, -0.012, +0.022, "white_stone", segs=22)
 
         # Raised granite sidewalk (|Y| = 3.25 .. 5.20, +0.12m above carriageway)
         ys0, ys1 = sorted((sy * (CARRIAGE_HALF_W + 0.242), sy * (HALF_W - 0.004)))
-        mb.add_curved_deck_strip(x0, x1, ys0, ys1, -0.036, SIDEWALK_DZ, "dark_stone", segs=22)
+        mb.add_curved_deck_strip(x0 + 0.008, x1 - 0.008, ys0, ys1, -0.036, SIDEWALK_DZ, "dark_stone", segs=22)
         # White granite curb stone
         yk0, yk1 = sorted((sy * CARRIAGE_HALF_W, sy * (CARRIAGE_HALF_W + 0.24)))
-        mb.add_curved_deck_strip(x0, x1, yk0, yk1, -0.008, SIDEWALK_DZ + 0.015, "white_stone", segs=22)
+        mb.add_curved_deck_strip(x0 + 0.010, x1 - 0.010, yk0, yk1, -0.008, SIDEWALK_DZ + 0.015, "white_stone", segs=22)
 
         # Projecting classical stone cornice fascia + riveted steel drip trim along outer deck edge
         yc0, yc1 = sorted((sy * HALF_W, sy * (HALF_W + 0.34)))
-        mb.add_curved_deck_strip(x0, x1, yc0, yc1, -0.44, -0.14, "white_stone", segs=22)
-        mb.add_curved_deck_strip(x0, x1, yc0, yc1, -0.58, -0.44, "dark_stone", segs=22)
+        mb.add_curved_deck_strip(x0 + 0.005, x1 - 0.005, yc0, yc1, -0.44, -0.14, "white_stone", segs=22)
+        ys_c0, ys_c1 = sorted((sy * (HALF_W + 0.004), sy * (HALF_W + 0.336)))
+        mb.add_curved_deck_strip(x0 + 0.009, x1 - 0.009, ys_c0, ys_c1, -0.58, -0.444, "dark_stone", segs=22)
 
         # Transverse granite paving score bands every 4.0m
         for ix in range(1, 13):

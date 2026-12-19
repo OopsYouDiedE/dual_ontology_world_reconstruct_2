@@ -55,6 +55,7 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 		solid = value
 		mesh_changed()
 var _body: StaticBody3D
+var _gen_cache := {}
 
 func plan_kind() -> String:
 	return "workshop_piece"
@@ -63,16 +64,26 @@ func shape_key() -> Array:
 	return [pattern,width,height,depth,bays,rows,curve,profile]
 
 func generator() -> RefCounted:
+	var key: StringName
 	match pattern:
 		"RoundColumn", "StonePedestal", "CornerPost", "IronCapital", "StiltBent", "BundledPier", "FootCollar", "LintelGate":
-			return preload("res://world/structure/StreetColumnsKit.gd").new()
+			key = &"columns"
 		"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam":
-			return preload("res://world/structure/StreetFramingKit.gd").new()
+			key = &"framing"
 		"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest":
-			return preload("res://world/structure/StreetRoofsKit.gd").new()
+			key = &"roofs"
 		"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight":
-			return preload("res://world/structure/StreetWallsKit.gd").new()
-	return Workshop.new()
+			key = &"walls"
+		_:
+			key = &"workshop"
+	if not _gen_cache.has(key):
+		match key:
+			&"columns": _gen_cache[key] = preload("res://world/structure/StreetColumnsKit.gd").new()
+			&"framing": _gen_cache[key] = preload("res://world/structure/StreetFramingKit.gd").new()
+			&"roofs": _gen_cache[key] = preload("res://world/structure/StreetRoofsKit.gd").new()
+			&"walls": _gen_cache[key] = preload("res://world/structure/StreetWallsKit.gd").new()
+			_: _gen_cache[key] = Workshop.new()
+	return _gen_cache[key]
 
 func rebuild() -> void:
 	if not is_inside_tree(): return

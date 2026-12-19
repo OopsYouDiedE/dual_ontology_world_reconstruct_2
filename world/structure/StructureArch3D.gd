@@ -186,7 +186,7 @@ func rebuild() -> void:
 	mi.mesh = mesh
 	mi.material_override = material if material != null else _fallback_material()
 	add_child(mi)
-	if collision and mesh.get_surface_count() > 0:
+	if collision and mesh.get_surface_count() > 0 and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var body := StaticBody3D.new()
 		body.name = "Collision"
 		var col := CollisionShape3D.new()

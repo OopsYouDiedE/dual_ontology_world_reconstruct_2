@@ -21,6 +21,9 @@ var curve: float
 var profile: PackedFloat32Array
 var luminous: bool
 static var _shared_mat: StandardMaterial3D
+static var _bevel_ring := PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vector2(-.86,1),Vector2(-1,.86),Vector2(-1,-.86),Vector2(-.86,-1),Vector2(.86,-1),Vector2(1,-.86)])
+static var _default_profile := PackedFloat32Array([.5,.6,.7,.6,.4])
+static var _book_colors: Array[Color] = [RED, JADE, IRON, CREAM]
 
 static func _get_shared_mat() -> StandardMaterial3D:
 	if _shared_mat == null:
@@ -37,8 +40,10 @@ func build(p) -> ArrayMesh:
 	rows = maxi(1, p.rows)
 	tint = p.tint
 	curve = p.curve
-	profile = p.profile
+	profile = p.profile if p.profile.size() >= 5 else _default_profile
 	luminous = p.luminous
+	cuts.clear()
+	emitted = 0
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_construct(p.pattern)
 	_finish(p.pattern)
@@ -55,7 +60,7 @@ func build(p) -> ArrayMesh:
 	var counts := {}
 	for distance in lods: counts[distance] = lods[distance].size()
 	mesh.set_meta("lod_counts",counts)
-	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()==2 else 0)
+	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()>=2 else 0)
 	mesh.surface_set_material(0, _get_shared_mat())
 	return mesh
 
@@ -103,7 +108,7 @@ func _tri(a: Vector3,b: Vector3,c: Vector3,color: Color) -> void:
 		return
 	st.set_normal(n.normalized())
 	st.set_color(Color(color.srgb_to_linear(),0.0 if luminous and color == LIGHT else 1.0))
-	st.set_uv2(Vector2(.78,.29) if color in [BRASS,IRON] else Vector2(.0,.32 if color == JADE else .71))
+	st.set_uv2(Vector2(.78,.29) if (color == BRASS or color == IRON) else Vector2(.0,.32 if color == JADE else .71))
 	st.add_vertex(a)
 	st.add_vertex(c)
 	st.add_vertex(b)
@@ -121,12 +126,14 @@ func _sweep(a: Vector3,b: Vector3,r: Vector2,s: Vector2,color: Color,count := 12
 	var u := Vector3.RIGHT if absf(axis.x)<.9 else Vector3.BACK
 	u = (u-axis*u.dot(axis)).normalized()
 	var v := axis.cross(u)
-	var ring := PackedVector2Array()
+	var ring: PackedVector2Array
 	if bevel:
-		ring = PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vector2(-.86,1),Vector2(-1,.86),Vector2(-1,-.86),Vector2(-.86,-1),Vector2(.86,-1),Vector2(1,-.86)])
+		ring = _bevel_ring
 	else:
+		ring = PackedVector2Array()
+		ring.resize(count)
 		for i in count:
-			ring.append(Vector2.from_angle(TAU*i/count))
+			ring[i] = Vector2.from_angle(TAU*i/count)
 	for i in ring.size():
 		var j := (i+1)%ring.size()
 		var x := u*ring[i].x
@@ -282,7 +289,7 @@ func _furniture(kind: String) -> void:
 				var x := .77*((j+.5)/(bays*2)-.5)
 				var h := (step-.05)*rng.randf_range(.52,.91)
 				var y := bottom+.062+step*i
-				_box(x,y+h*.5,.14,.35/bays,h,.44,[RED,JADE,IRON,CREAM][rng.randi()%4])
+				_box(x,y+h*.5,.14,.35/bays,h,.44,_book_colors[rng.randi()%4])
 				_box(x,y+h*.68,.37,.27/bays,h*.075,.025,BRASS)
 	else:
 		for x in [-.33,.33]:
@@ -601,7 +608,8 @@ func _garden(kind: String) -> void:
 					var start := p.lerp(tip,.47+j*.087)
 					for k in 6:
 						var v := start-Vector3.UP*((.032+.015*sin(j*4.0)) * k)
-						_leaf(v,v-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032,tint.lightened(.028*k))
+						var lv := v + dir * (float(k % 5) * 0.0012)
+						_leaf(lv,lv-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032+dir*(float(k%4)*0.0015),tint.lightened(.028*k))
 						_rod(v,v-Vector3.UP*(.032+.015*sin(j*4.0)),.005,JADE,.004,4)
 			else:
 				for j in 9:

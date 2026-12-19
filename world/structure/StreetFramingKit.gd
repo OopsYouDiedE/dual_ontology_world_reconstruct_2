@@ -586,8 +586,8 @@ func _make_floor_joist() -> void:
 		_rod(Vector3(xm - 0.026, 0.47, 0.365), Vector3(xm + 0.026, 0.47, 0.365), 0.017, BRASS, -1.0, 8)
 		var jz: float = 0.444 + float(i % 5) * 0.0008
 		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, jz), Vector3(xm, 0.77, jz), 0.006, JADE, -1.0, 6)
-		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, jz + 0.0006), Vector3(xm, 0.77, jz + 0.0006), 0.006, JADE, -1.0, 6)
-		var qz: float = 0.448 + float(i % 5) * 0.0008
+		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, jz + 0.0012), Vector3(xm, 0.77, jz + 0.0012), 0.006, JADE, -1.0, 6)
+		var qz: float = 0.453 + float(i % 5) * 0.0008
 		_quad(Vector3(xm, 0.755, qz), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, qz), Vector3(xm, 0.665, qz), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, qz), BRASS)
 
 func _make_carved_beam() -> void:

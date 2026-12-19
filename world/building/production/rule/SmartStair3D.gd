@@ -122,7 +122,8 @@ func rebuild() -> void:
 		add_child(visual_root)
 
 	var collision_root := get_node_or_null("CollisionRoot") as StaticBody3D
-	if collision_root == null:
+	var can_collide := not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6
+	if collision_root == null and can_collide:
 		collision_root = StaticBody3D.new()
 		collision_root.name = "CollisionRoot"
 		collision_root.collision_layer = 1
@@ -132,9 +133,10 @@ func rebuild() -> void:
 	for c in visual_root.get_children():
 		visual_root.remove_child(c)
 		c.queue_free()
-	for c in collision_root.get_children():
-		collision_root.remove_child(c)
-		c.queue_free()
+	if collision_root != null:
+		for c in collision_root.get_children():
+			collision_root.remove_child(c)
+			c.queue_free()
 
 	if run_length < 0.2 or absf(total_rise) < 0.1:
 		return
@@ -221,12 +223,13 @@ func rebuild() -> void:
 		# Right side triangle
 		p_bot_r, p_top_r, p_base_top_r
 	])
-	var ramp_shape := ConcavePolygonShape3D.new()
-	ramp_shape.set_faces(ramp_faces)
-	var col_shape := CollisionShape3D.new()
-	col_shape.name = "RampCollision"
-	col_shape.shape = ramp_shape
-	collision_root.add_child(col_shape)
+	if collision_root != null:
+		var ramp_shape := ConcavePolygonShape3D.new()
+		ramp_shape.set_faces(ramp_faces)
+		var col_shape := CollisionShape3D.new()
+		col_shape.name = "RampCollision"
+		col_shape.shape = ramp_shape
+		collision_root.add_child(col_shape)
 
 	# 3. Synchronized Railings
 	_sync_railings(half_width, normal)

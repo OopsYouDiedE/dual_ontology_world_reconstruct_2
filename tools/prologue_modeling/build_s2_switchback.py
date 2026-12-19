@@ -732,11 +732,12 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dx = (x1 - x0) / n_ribs
         for i in range(n_ribs + 1):
             rx = x0 + i * dx
-            dy_r = 0.004 * (i % 4)
-            r0 = Vector((rx - 0.032, y_low + 0.037 + dy_r, z_low - 0.018))
-            r1 = Vector((rx - 0.032, y_high + 0.037 + dy_r, z_high - 0.002))
-            r2 = Vector((rx - 0.032, y_high + 0.087 + dy_r, z_high - 0.002))
-            r3 = Vector((rx - 0.032, y_low + 0.087 + dy_r, z_low - 0.018))
+            dy_r = 0.003 * (i % 6)
+            dz_r = 0.003 * (i % 5)
+            r0 = Vector((rx - 0.032, y_low + 0.037 + dy_r, z_low - 0.018 - dz_r))
+            r1 = Vector((rx - 0.032, y_high + 0.037 + dy_r, z_high - 0.002 + dz_r))
+            r2 = Vector((rx - 0.032, y_high + 0.087 + dy_r, z_high - 0.002 + dz_r))
+            r3 = Vector((rx - 0.032, y_low + 0.087 + dy_r, z_low - 0.018 - dz_r))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.064, 0.0, 0.0)), mat_idx=3)
         # High crest ridge cap & lower eaves fascia/drip-edge
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_high + 0.02, y_high + 0.16, z_high - 0.12, z_high + 0.06, mat_idx=4)
@@ -745,7 +746,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((x1 - x0) / 1.20)))
         for i in range(n_raf + 1):
             rx = x0 + i * ((x1 - x0) / n_raf)
-            dy_f = 0.004 * (i % 3)
+            dy_f = 0.003 * (i % 5)
             add_gbeam_between(
                 bm,
                 Vector((rx, y_low - 0.116 + dy_f, z_low + 0.056)),
@@ -772,11 +773,12 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dz = (z1 - z0) / n_ribs
         for i in range(n_ribs + 1):
             rz = z0 + i * dz
-            dy_r = 0.004 * (i % 4)
-            r0 = Vector((x_low - 0.018, y_low + 0.037 + dy_r, rz - 0.032))
-            r1 = Vector((x_high - 0.002, y_high + 0.037 + dy_r, rz - 0.032))
-            r2 = Vector((x_high - 0.002, y_high + 0.087 + dy_r, rz - 0.032))
-            r3 = Vector((x_low - 0.018, y_low + 0.087 + dy_r, rz - 0.032))
+            dy_r = 0.003 * (i % 6)
+            dx_r = 0.003 * (i % 5)
+            r0 = Vector((x_low - 0.018 - dx_r, y_low + 0.037 + dy_r, rz - 0.032))
+            r1 = Vector((x_high - 0.002 + dx_r, y_high + 0.037 + dy_r, rz - 0.032))
+            r2 = Vector((x_high - 0.002 + dx_r, y_high + 0.087 + dy_r, rz - 0.032))
+            r3 = Vector((x_low - 0.018 - dx_r, y_low + 0.087 + dy_r, rz - 0.032))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.0, 0.0, 0.064)), mat_idx=3)
         # High crest ridge & lower eaves fascia
         add_gbox(bm, x_high - 0.06, x_high + 0.12, y_high + 0.02, y_high + 0.16, z0 - 0.04, z1 + 0.04, mat_idx=4)
@@ -785,7 +787,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((z1 - z0) / 1.20)))
         for i in range(n_raf + 1):
             rz = z0 + i * ((z1 - z0) / n_raf)
-            dy_f = 0.004 * (i % 3)
+            dy_f = 0.003 * (i % 5)
             add_gbeam_between(
                 bm,
                 Vector((x_low + 0.056, y_low - 0.116 + dy_f, rz)),

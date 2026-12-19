@@ -9,7 +9,7 @@ extends Node
 ##   through S3 flyby P2 (24, 21, -10), S6 Baixiang window P4 (64, 27, -34),
 ##   S9 climb P6..P8, into C1-continuous CW orbit entry P9 (210.0, 114.0, -74.105).
 ## - Exact 5-criterion first-look-up gaze detector in _physics_process.
-## - Curvature-driven banking (±6 deg), pitch clamp (±18 deg), propeller rad/s scaling,
+## - Curvature-driven banking (±6 deg), pitch clamp (±26 deg), propeller rad/s scaling,
 ##   F8 debug HUD, and headless QA helper APIs.
 
 signal airship_first_gaze_triggered()

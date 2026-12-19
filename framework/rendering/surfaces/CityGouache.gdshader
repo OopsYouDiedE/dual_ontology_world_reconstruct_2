@@ -6,7 +6,7 @@ render_mode cull_disabled;
 // glazing, sandstone baokan, street metalwork, xiaoqingwa/copper roofs, riveted iron)
 // with screen-space micro-normal relief, 3-band gouache ramp, and hue-shifted shadows.
 uniform vec4 pigment : source_color = vec4(1.0);
-uniform vec3 glow : source_color;
+uniform vec3 glow : source_color = vec3(0.0);
 uniform float power = 0.0;
 uniform float metal = 0.0;
 uniform float tooth = 0.8;
@@ -141,12 +141,12 @@ void fragment() {
 		shine = mix(shine, max(shine, power * 0.72), occupied);
 	}
 
-	// Screen-space finite-difference micro-normal relief (zero tangent needed, det-guarded)
+	// Screen-space finite-difference micro-normal relief (hoisted out of non-uniform branch)
+	vec3 dpdx = dFdx(VERTEX);
+	vec3 dpdy = dFdy(VERTEX);
+	float dhdx = dFdx(height_h);
+	float dhdy = dFdy(height_h);
 	if (bump_str > 0.001) {
-		vec3 dpdx = dFdx(VERTEX);
-		vec3 dpdy = dFdy(VERTEX);
-		float dhdx = dFdx(height_h);
-		float dhdy = dFdy(height_h);
 		vec3 r1 = cross(dpdy, NORMAL);
 		vec3 r2 = cross(NORMAL, dpdx);
 		float det = dot(dpdx, r1);

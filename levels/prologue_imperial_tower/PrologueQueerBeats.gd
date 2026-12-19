@@ -271,7 +271,7 @@ static func get_story_beats() -> Array[Dictionary]:
 			"trigger_pos": Vector3(101.0, 18.18, -41.5),
 			"radius": 6.0,
 			"speaker": "雀儿",
-			"text": "大道北侧的报社亭挂着机械翻页时刻牌，头版正写着今日邮政飞艇进港。顺着石槽铁轨往东直行，就能踏上雾海仪典石桥。",
+			"text": "大道北侧的报社亭挂着木格翻牌时刻牌，头版正写着今日邮政飞艇进港。顺着石槽铁轨往东直行，就能踏上雾海仪典石桥。",
 			"look_target": Vector3(101.0, 20.5, -44.5),
 			"lead_ahead_m": 3.4,
 			"pause_sec": 3.2,

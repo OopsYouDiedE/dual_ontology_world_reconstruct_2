@@ -763,6 +763,18 @@ def build_steam_gondola_and_nacelles(bm: bmesh.types.BMesh, m: dict[str, int]) -
             yb, hwb, _, ztb = hull_stations[i + 1]
             add_tube(bm, (side * hwa * 0.94, ya, zta - 0.04), (side * hwb * 0.94, yb, ztb - 0.04), 0.045, 0.045, 6, m["brass"])
 
+
+    # Round 19: Riveted brass transverse hull frame ribs & keel saddle straps
+    for y_rib, hw, zb, zt in hull_stations[1:-1]:
+        zm = 0.5 * (zb + zt) - 0.12
+        for side in (-1.0, 1.0):
+            p_keel = (side * hw * 0.46, y_rib, zb - 0.015)
+            p_chine = (side * (hw * 0.98 + 0.018), y_rib, zm)
+            p_gunwale = (side * (hw * 0.92 + 0.018), y_rib, zt - 0.02)
+            add_tube(bm, p_keel, p_chine, 0.026, 0.028, 4, m["brass"])
+            add_tube(bm, p_chine, p_gunwale, 0.028, 0.024, 4, m["brass"])
+            add_box(bm, (p_chine[0], y_rib, zm), (0.048, 0.075, 0.075), m["brass"])
+        add_tube(bm, (-hw * 0.46, y_rib, zb - 0.015), (hw * 0.46, y_rib, zb - 0.015), 0.026, 0.026, 4, m["brass"])
     # 2. Forward Wheelhouse / Bridge Superstructure with Arched Brass-Mullioned Glowing Windows
     # Cabin box (y = -3.4 .. +4.3, z = -2.60 .. -1.82)
     add_box(bm, (0.0, 0.45, -2.22), (1.72, 7.60, 0.78), m["mahogany"])
@@ -812,6 +824,13 @@ def build_steam_gondola_and_nacelles(bm: bmesh.types.BMesh, m: dict[str, int]) -
         add_cylinder(bm, (fx + side * 0.14, fy - 0.07, -0.88), 0.18, 0.18, 0.07, 10, m["brass"])
         add_cylinder(bm, (fx + side * 0.28, fy - 0.15, 0.18), 0.16, 0.22, 0.14, 12, m["iron"])
 
+        # Round 19: Twin additional riveted brass collar bands & diagonal sway brace
+        for frac, r_col in ((0.28, 0.186), (0.76, 0.172)):
+            bx = fx + side * 0.28 * frac
+            by = fy - 0.15 * frac
+            bz = -1.92 + 2.07 * frac
+            add_cylinder(bm, (bx, by, bz), r_col, r_col, 0.06, 8, m["brass"])
+        add_tube(bm, (side * 0.88, fy, -1.76), (fx + side * 0.19, fy - 0.10, -0.52), 0.022, 0.022, 4, m["iron"])
     # 4. Brass Steam Whistle Pipe mounted forward of the boiler funnels (x = +0.96, y = -0.35)
     wx_w, wy_w = 0.96, -0.35
     add_tube(bm, (0.72, wy_w, -2.18), (wx_w, wy_w, -2.10), 0.055, 0.055, 8, m["brass"])
@@ -848,6 +867,26 @@ def build_steam_gondola_and_nacelles(bm: bmesh.types.BMesh, m: dict[str, int]) -
             z_k = ENV_CENTER_Z - env_radius_at_y(y_k) - 0.20
             add_tube(bm, (side * 0.92, y_g, -2.55), (side * 0.42, y_k, z_k), 0.024, 0.024, 5, m["iron"])
 
+    # Round 19: Taut opposing X-braced keel guy-wires, brass turnbuckles & flank envelope wires
+    for side in (-1.0, 1.0):
+        stations_g = ((3.4, 5.2), (1.8, 3.0), (0.0, 0.0), (-1.8, -3.0), (-3.4, -5.2))
+        for i in range(len(stations_g) - 1):
+            y_g0, y_k0 = stations_g[i]
+            y_g1, y_k1 = stations_g[i + 1]
+            z_k1 = ENV_CENTER_Z - env_radius_at_y(y_k1) - 0.20
+            p0 = (side * 0.92, y_g0, -2.55)
+            p1 = (side * 0.42, y_k1, z_k1)
+            add_tube(bm, p0, p1, 0.015, 0.015, 4, m["iron"])
+            mid = ((p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5, (p0[2] + p1[2]) * 0.5)
+            add_cylinder(bm, mid, 0.030, 0.030, 0.14, 5, m["brass"])
+        ang_env = math.radians(-50.0)
+        for y_gw in (-3.2, 0.0, 3.2):
+            r_e = env_radius_at_y(y_gw) + 0.02
+            p_env = (side * r_e * math.cos(ang_env), y_gw, ENV_CENTER_Z + r_e * math.sin(ang_env))
+            p_gon = (side * 1.18, y_gw, -2.62)
+            add_tube(bm, p_gon, p_env, 0.016, 0.016, 4, m["iron"])
+            mid = ((p_gon[0] + p_env[0]) * 0.5, y_gw, (p_gon[2] + p_env[2]) * 0.5)
+            add_cylinder(bm, mid, 0.028, 0.028, 0.12, 5, m["brass"])
     # 7. Outrigger Steel Engine Nacelles (Port & Starboard, hub at x=±3.85, y=+0.20, z=-3.05)
     for side in (-1.0, 1.0):
         nx, ny, nz = side * PROP_HUB_X, PROP_HUB_Y - 1.15, PROP_HUB_Z

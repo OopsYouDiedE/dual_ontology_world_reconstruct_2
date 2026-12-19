@@ -424,6 +424,12 @@ def build_kiosk_body(pal: dict):
             Vector((cx + out_dir.x * 0.28, EAVES_Y + 0.01, cz + out_dir.z * 0.28)),
             0.026, 0.026, mat_idx=4,
         )
+        # R19: Secondary lower C-scroll wrought-iron bracket & brass rivet boss
+        p_low = Vector((cx + out_dir.x * 0.08, EAVES_Y - 0.72, cz + out_dir.z * 0.08))
+        p_kn  = Vector((cx + out_dir.x * 0.24, EAVES_Y - 0.56, cz + out_dir.z * 0.24))
+        add_gbeam_between(bm, p_low, p_kn, 0.028, 0.032, mat_idx=2)
+        add_gbeam_between(bm, p_kn, p_mid, 0.026, 0.030, mat_idx=2)
+        add_gbox(bm, p_kn.x - 0.022, p_kn.x + 0.022, p_kn.y - 0.022, p_kn.y + 0.022, p_kn.z - 0.022, p_kn.z + 0.022, mat_idx=4)
 
     # --- Helper: Panelled Wainscoting + Multi-Pane Leaded Window Grid on Each Face ---
     n_c = len(corners)
@@ -507,6 +513,24 @@ def build_kiosk_body(pal: dict):
                 add_gbox(bm, pxa, pxb, by - 0.24, by + 0.24, bz - 0.34, bz + 0.34, mat_idx=6)
                 # Red masthead stripe at top of each newspaper sheet
                 add_gbox(bm, pxb, vx + side_sign * 0.048, by + 0.16, by + 0.21, bz - 0.30, bz + 0.30, mat_idx=7)
+
+    # R19: Exterior Wooden Newspaper Posting Board Frame (报栏木框) on North Rear Face
+    nz = -BODY_HZ
+    bx0, bx1 = -1.24, 1.24
+    by0, by1 = 1.32, 2.78
+    add_gbox(bm, bx0, bx1, by0, by1, nz - 0.09, nz + 0.02, mat_idx=0)
+    add_gbox(bm, bx0 + 0.08, bx1 - 0.08, by0 + 0.08, by1 - 0.08, nz - 0.105, nz - 0.085, mat_idx=5)
+    add_gbox(bm, bx0 - 0.06, bx1 + 0.06, by1 - 0.04, by1 + 0.07, nz - 0.19, nz + 0.02, mat_idx=0)
+    add_gbox(bm, bx0 - 0.04, bx1 + 0.04, by0 - 0.04, by0 + 0.06, nz - 0.15, nz + 0.02, mat_idx=0)
+    add_gbox(bm, bx0, bx0 + 0.07, by0 + 0.06, by1 - 0.04, nz - 0.13, nz - 0.06, mat_idx=0)
+    add_gbox(bm, bx1 - 0.07, bx1, by0 + 0.06, by1 - 0.04, nz - 0.13, nz - 0.06, mat_idx=0)
+    add_gbox(bm, -0.028, 0.028, by0 + 0.06, by1 - 0.04, nz - 0.13, nz - 0.06, mat_idx=0)
+    add_gbox(bm, bx0 - 0.08, bx1 + 0.08, by1 + 0.07, by1 + 0.10, nz - 0.21, nz + 0.02, mat_idx=2)
+    add_gbox(bm, bx0 + 0.02, bx1 - 0.02, by1 - 0.06, by1 - 0.02, nz - 0.155, nz - 0.125, mat_idx=4)
+    for px_c in (-0.58, 0.58):
+        for py_c in (1.72, 2.34):
+            add_gbox(bm, px_c - 0.42, px_c + 0.42, py_c - 0.23, py_c + 0.23, nz - 0.122, nz - 0.106, mat_idx=6)
+            add_gbox(bm, px_c - 0.38, px_c + 0.38, py_c + 0.15, py_c + 0.20, nz - 0.130, nz - 0.121, mat_idx=7)
 
     return finalize_mesh("PressPavilion_KioskBody", bm, mats, uv_scale=0.55)
 
@@ -665,6 +689,24 @@ def build_copper_pagoda_roof(pal: dict):
     add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.30, CUPOLA_TOP_Y + 0.44, 0.16, 0.11, segs=8, mat_idx=2)
     add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.44, CUPOLA_TOP_Y + 0.58, 0.13, 0.13, segs=8, mat_idx=2)
     add_gcylinder(bm, 0.0, 0.0, CUPOLA_TOP_Y + 0.58, FINIAL_TOP_Y, 0.055, 0.012, segs=8, mat_idx=2)
+    # R19: 8 Upturned xiaoqingwa corner eave fins (飞檐翼角), strictly clamped inside X[-2.98,2.98] Z[-2.48,2.48]
+    for sx_c, sz_c in eave_pts:
+        out_r = Vector((sx_c, 0.0, sz_c)).normalized()
+        tx = max(-2.98, min(2.98, sx_c + out_r.x * 0.22))
+        tz = max(-2.48, min(2.48, sz_c + out_r.z * 0.22))
+        p_base = Vector((sx_c - out_r.x * 0.08, EAVES_Y + 0.01, sz_c - out_r.z * 0.08))
+        p_mid  = Vector((sx_c + out_r.x * 0.06, EAVES_Y + 0.06, sz_c + out_r.z * 0.06))
+        p_tip  = Vector((tx, EAVES_Y + 0.22, tz))
+        add_gbeam_between(bm, p_base, p_mid, 0.056, 0.052, mat_idx=1)
+        add_gbeam_between(bm, p_mid, p_tip, 0.044, 0.044, mat_idx=1)
+        add_gbox(bm, p_tip.x - 0.028, p_tip.x + 0.028, p_tip.y - 0.01, p_tip.y + 0.045, p_tip.z - 0.028, p_tip.z + 0.028, mat_idx=2)
+    # R19: Brass wind-vane crossbars & directional arrow (Y=7.12..7.18 <= FINIAL_TOP_Y=7.30m)
+    vy = CUPOLA_TOP_Y + 0.62
+    add_gbox(bm, -0.26, 0.26, vy - 0.012, vy + 0.012, -0.012, 0.012, mat_idx=2)
+    add_gbox(bm, -0.012, 0.012, vy - 0.012, vy + 0.012, -0.26, 0.26, mat_idx=2)
+    add_oriented_gbox(bm, Vector((0.0, vy + 0.05, 0.0)), (0.58, 0.024, 0.018), yaw_y_rad=0.42, mat_idx=2)
+    add_oriented_gbox(bm, Vector((-0.24 * math.cos(0.42), vy + 0.05, +0.24 * math.sin(0.42))), (0.14, 0.11, 0.014), yaw_y_rad=0.42, mat_idx=2)
+    add_oriented_gbox(bm, Vector((+0.27 * math.cos(0.42), vy + 0.05, -0.27 * math.sin(0.42))), (0.10, 0.07, 0.022), yaw_y_rad=0.42, mat_idx=2)
 
     return finalize_mesh("PressPavilion_CopperPagodaRoof", bm, mats, uv_scale=0.45)
 

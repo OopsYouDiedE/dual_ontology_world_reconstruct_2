@@ -334,6 +334,45 @@ def add_weep_pipe(
         add_box_g(bm, (gx - 0.018, gy - 0.08 - 0.5 * drip_h, gz), (0.016, drip_h, 0.14), mat_moss)
 
 
+def add_weep_arch_lintel(bm, gx, gy, gz, facing, mat_stone=0, mat_mortar=2):
+    """R19: Compact 5-voussoir weathered Sichuan sandstone weep-arch lintel."""
+    angles = (-0.52, -0.26, 0.0, 0.26, 0.52)
+    r = 0.22
+    for i, ang in enumerate(angles):
+        is_key = (i == 2)
+        h_v = 0.14 if is_key else 0.11
+        w_v = 0.085
+        d_v = 0.09 if is_key else 0.075
+        ox = math.sin(ang) * r
+        oy = math.cos(ang) * r - 0.04
+        m = mat_stone if (i % 2 == 0) else mat_mortar
+        if facing == "-Z":
+            add_box_g(bm, (gx + ox, gy + oy, gz - d_v * 0.45),
+                      (w_v, h_v, d_v), mat_idx=m, rot_blender_euler=(0.0, ang, 0.0))
+        else:
+            sgn = 1.0 if facing == "+X" else -1.0
+            add_box_g(bm, (gx + sgn * d_v * 0.45, gy + oy, gz + ox),
+                      (d_v, h_v, w_v), mat_idx=m, rot_blender_euler=(ang, 0.0, 0.0))
+
+
+def add_stone_drainage_spout(bm, gx, gy, gz_wall, mat_stone=0, mat_dark=2, mat_shadow=22):
+    """R19: Carved Sichuan stone drainage spout (石水嘴) projecting -Z; stays behind Z=+0.50."""
+    add_box_g(bm, (gx, gy, gz_wall - 0.04), (0.28, 0.20, 0.10), mat_idx=mat_dark)
+    add_box_g(bm, (gx, gy - 0.02, gz_wall - 0.20), (0.18, 0.13, 0.30), mat_idx=mat_stone)
+    add_box_g(bm, (gx, gy - 0.045, gz_wall - 0.35), (0.20, 0.08, 0.09), mat_idx=mat_stone,
+              rot_blender_euler=(0.14, 0.0, 0.0))
+    add_box_g(bm, (gx, gy + 0.025, gz_wall - 0.24), (0.09, 0.04, 0.26), mat_idx=mat_shadow)
+
+
+def add_tie_rod_washer(bm, gx, gy, gz, mat_iron=8):
+    """R19: 1900s cast-iron cruciform tie-rod anchor washer facing -Z."""
+    add_cylinder_g(bm, (gx, gy, gz - 0.012), 0.115, 0.110, 0.024, segments=8,
+                   mat_idx=mat_iron, rot_blender_euler=(1.5707963, 0.0, 0.0))
+    add_box_g(bm, (gx, gy, gz - 0.026), (0.28, 0.055, 0.022), mat_idx=mat_iron)
+    add_box_g(bm, (gx, gy, gz - 0.026), (0.055, 0.28, 0.022), mat_idx=mat_iron)
+    add_box_g(bm, (gx, gy, gz - 0.042), (0.055, 0.055, 0.030), mat_idx=mat_iron)
+
+
 def add_slotted_grate(
     bm: bmesh.types.BMesh,
     center_g: tuple[float, float, float],
@@ -622,6 +661,7 @@ def build_back_alley_baokan() -> None:
     for wx, wy in front_weeps:
         wz = front_wall_z(wy) - 0.02
         add_weep_pipe(bm_wall, wx, wy, wz, "-Z", mat_stone=7, mat_iron=8, mat_dark=22, mat_moss=4)
+        add_weep_arch_lintel(bm_wall, wx, wy, wz, "-Z", mat_stone=0, mat_mortar=2)
 
     alley_weeps = [
         (-1, 1.14, 3.35),
@@ -633,6 +673,15 @@ def build_back_alley_baokan() -> None:
         wx = side * (2.02 + wy * BATTER - 0.02)
         facing = "+X" if side == -1 else "-X"
         add_weep_pipe(bm_wall, wx, wy, wz, facing, mat_stone=7, mat_iron=8, mat_dark=22, mat_moss=4)
+        add_weep_arch_lintel(bm_wall, wx, wy, wz, facing, mat_stone=0, mat_mortar=2)
+
+    # R19: 4 carved stone drainage spouts (石水嘴) & 4 lower retaining-wall cast-iron tie-rod washers
+    z_coping_front = front_wall_z(3.97) + 0.25 - 0.36
+    for sx in (-5.90, -3.20, 3.20, 5.90):
+        add_stone_drainage_spout(bm_wall, sx, 3.92, z_coping_front, mat_stone=0, mat_dark=2, mat_shadow=22)
+    z_washer_low = front_wall_z(3.15)
+    for wx_t in (-5.20, -2.70, 2.70, 5.20):
+        add_tie_rod_washer(bm_wall, wx_t, 3.15, z_washer_low, mat_iron=8)
 
     # Wet moss skirt strips along base of front retaining wings (Y = 0.0..0.24m)
     for side in (-1, 1):
@@ -973,6 +1022,8 @@ def build_back_alley_baokan() -> None:
     add_box_g(bm_arcade, (0.0, 10.75, 4.475), (15.52, 4.00, 6.65), mat_idx=6)
     for by_s in (9.15, 10.70, 12.35):
         add_box_g(bm_arcade, (0.0, by_s, FACADE_Z - 0.025), (16.0, 0.22, 0.09), mat_idx=7)
+    for px_t in (-4.60, -2.30, 2.30, 4.60):
+        add_tie_rod_washer(bm_arcade, px_t, 9.15, FACADE_Z - 0.075, mat_iron=8)
     for wi, wx in enumerate(win_xs):
         add_shuttered_window_bay(
             bm_arcade,

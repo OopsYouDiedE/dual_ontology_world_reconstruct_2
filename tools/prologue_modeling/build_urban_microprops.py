@@ -830,6 +830,13 @@ def build_cast_iron_gas_lamp(materials, m_idx):
     ]
     add_lathe_profile(bm, (0.0, 0.0), plinth_profile, segments=8, mat_idx=m_iron, smooth=False)
 
+    # R19: Cast-iron fluted base torus collars & 4 plinth anchor ribs (within r<=0.22m bbox)
+    add_torus_ring(bm, Vector((0.0, 0.0, 0.145)), Vector((0.0, 0.0, 1.0)), 0.190, 0.018, 12, 5, m_iron, smooth=True)
+    add_torus_ring(bm, Vector((0.0, 0.0, 0.565)), Vector((0.0, 0.0, 1.0)), 0.178, 0.014, 12, 5, m_iron, smooth=True)
+    for k in range(4):
+        ang = k * (math.pi * 0.5) + math.pi * 0.25
+        c, s = math.cos(ang), math.sin(ang)
+        add_box(bm, (c * 0.172, s * 0.172, 0.35), (0.030, 0.022, 0.32), m_iron, rot_euler=(0.0, 0.0, ang))
     # Tapered fluted cast-iron column (Z = 0.68..2.72m)
     col_pts = [
         Vector((0.0, 0.0, 0.68)),
@@ -917,8 +924,8 @@ def build_wooden_telegraph_pole(materials, m_idx):
     """
     bm = bmesh.new()
     m_timber = m_idx["timber"]
-    m_iron = m_idx["timber"]  # consolidated to 1 DC (timber)
-    m_porc = m_idx["timber"]
+    m_iron = m_idx["iron"]  # consolidated to 1 DC (timber)
+    m_porc = m_idx["porcelain"]
 
     # Cast-iron base guard collar (Z = 0.00..0.42m)
     add_lathe_profile(bm, (0.0, 0.0), [(0.148, 0.003), (0.142, 0.38), (0.126, 0.42)], segments=10, mat_idx=m_iron, smooth=True)
@@ -941,6 +948,9 @@ def build_wooden_telegraph_pole(materials, m_idx):
         # Mounting U-bolt collar plate
         add_box(bm, (0.0, 0.0, arm_z), (0.17, 0.22, 0.08), m_iron, bevel=0.005)
         # Diagonal flat-iron V-braces
+        # R19: End-cap iron clamp bands (zero width/height growth, stays strictly <= 5.80m)
+        for sx in (-1.0, 1.0):
+            add_box(bm, (sx * (arm_w * 0.5 - 0.035), arm_y, arm_z), (0.024, 0.098, 0.112), m_iron)
         for sx in (-1.0, 1.0):
             p_pole = Vector((0.0, arm_y - 0.02, arm_z - 0.38))
             p_arm = Vector((sx * arm_w * 0.28, arm_y - 0.02, arm_z - 0.03))
@@ -978,7 +988,7 @@ def build_stone_bollard_chain(materials, m_idx):
     """Beveled Chongqing bluestone street bollard with forged iron collar, rings, and short chain links."""
     bm = bmesh.new()
     m_stone = m_idx["stone"]
-    m_iron = m_idx["stone"]  # consolidated to 1 DC (stone)
+    m_iron = m_idx["iron"]  # consolidated to 1 DC (stone)
 
     # Chamfered square plinth (Z = 0.00..0.14m)
     add_box(bm, (0.0, 0.0, 0.07), (0.34, 0.34, 0.14), m_stone, bevel=0.018)
@@ -1020,7 +1030,7 @@ def build_bamboo_tea_stool_table(materials, m_idx):
     bm = bmesh.new()
     m_timber = m_idx["timber"]
     m_porc = m_idx["porcelain"]
-    m_cobalt = m_idx["porcelain"]  # consolidated to 2 DC (timber + porcelain)
+    m_cobalt = m_idx["cobalt"]  # consolidated to 2 DC (timber + porcelain)
     m_brass = m_idx["timber"]
 
     # Eight-Immortal square tea table (0.84 x 0.84m, H = 0.76m)
@@ -1100,7 +1110,7 @@ def build_enamel_street_sign_post(materials, m_idx):
     m_iron = m_idx["iron"]
     m_brass = m_idx["iron"]  # consolidated to 2 DC (iron + cobalt)
     m_cobalt = m_idx["cobalt"]
-    m_porc = m_idx["cobalt"]
+    m_porc = m_idx["porcelain"]
 
     # Stepped octagonal base & fluted cast-iron post (Z = 0.00..2.28m)
     add_lathe_profile(bm, (0.0, 0.0), [(0.14, 0.00), (0.14, 0.08), (0.10, 0.14), (0.085, 0.45), (0.055, 0.52)], segments=8, mat_idx=m_iron, smooth=False)
@@ -1203,7 +1213,7 @@ def build_stone_drain_grate_curb(materials, m_idx):
     """Carved bluestone street drainage trough with heavy cast-iron slotted grate."""
     bm = bmesh.new()
     m_stone = m_idx["stone"]
-    m_iron = m_idx["stone"]  # consolidated to 1 DC (stone)
+    m_iron = m_idx["iron"]  # consolidated to 1 DC (stone)
 
     # Outer carved bluestone trough frame (0.90 x 0.48 x 0.16m, recessed gutter trough)
     L, W, H = 0.90, 0.48, 0.16
@@ -1243,7 +1253,7 @@ def build_hanging_cloth_sign_banner(materials, m_idx):
     m_iron = m_idx["timber"]
     m_brass = m_idx["timber"]
     m_cobalt = m_idx["cobalt"]
-    m_porc = m_idx["cobalt"]
+    m_porc = m_idx["porcelain"]
 
     # Carved bluestone post socket plinth (Z = 0.00..0.34m)
     add_box(bm, (0.0, 0.0, 0.17), (0.28, 0.28, 0.34), m_stone, bevel=0.018)
@@ -1331,8 +1341,8 @@ def build_wooden_handcart_rickshaw_wheel(materials, m_idx):
     """1900s Chongqing wooden cargo handcart with spoked iron-rimmed wheels and pulling shafts."""
     bm = bmesh.new()
     m_timber = m_idx["timber"]
-    m_iron = m_idx["timber"]  # consolidated to 1 DC (timber)
-    m_porc = m_idx["timber"]
+    m_iron = m_idx["iron"]  # consolidated to 1 DC (timber)
+    m_porc = m_idx["porcelain"]
 
     wheel_r = 0.41
     axle_z = wheel_r

@@ -603,6 +603,8 @@ func to_screen(p: Vector2) -> Vector2:
 	return xform * p
 
 func to_plan(s: Vector2) -> Vector2:
+	if absf(xform.determinant()) < 1e-6:
+		return Vector2.ZERO
 	return xform.affine_inverse() * s
 
 func snap_targets(exclude: Array) -> PackedVector2Array:

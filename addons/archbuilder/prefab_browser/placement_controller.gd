@@ -44,6 +44,8 @@ var _drag_rot := 0
 var _ghost: Node3D
 var _ghost_mesh: MeshInstance3D
 var _ghost_mat: StandardMaterial3D
+var _drag_boards: Array = []
+var _drag_boards_cached := false
 
 
 func setup(p: EditorPlugin) -> void:
@@ -75,6 +77,11 @@ func _install_proxies() -> void:
 func begin_drag(payload: Dictionary) -> void:
 	_active_drag = payload.duplicate(true)
 	_drag_rot = int(payload.get("rot", 0))
+	_drag_boards.clear()
+	_drag_boards_cached = false
+	var root := EditorInterface.get_edited_scene_root()
+	if is_instance_valid(root):
+		_cache_drag_boards(root)
 	for px in _proxies:
 		if is_instance_valid(px):
 			px.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -82,8 +89,17 @@ func begin_drag(payload: Dictionary) -> void:
 	_ensure_ghost()
 
 
+func _cache_drag_boards(root: Node) -> void:
+	_drag_boards = root.find_children("*", "Node3D", true, false).filter(func(n): return n is BoardScript)
+	if root is BoardScript:
+		_drag_boards.push_front(root)
+	_drag_boards_cached = true
+
+
 func cancel_drag() -> void:
 	_active_drag.clear()
+	_drag_boards.clear()
+	_drag_boards_cached = false
 	for px in _proxies:
 		if is_instance_valid(px):
 			px.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -169,10 +185,11 @@ func on_viewport_drop(vp: SubViewport, local_pos: Vector2, data: Dictionary) -> 
 
 
 func _find_board_hit(root: Node, ray_o: Vector3, ray_d: Vector3) -> Dictionary:
-	var boards := root.find_children("*", "Node3D", true, false).filter(func(n): return n is BoardScript)
-	if root is BoardScript:
-		boards.push_front(root)
-	for b in boards:
+	if not _drag_boards_cached:
+		_cache_drag_boards(root)
+	for b in _drag_boards:
+		if not is_instance_valid(b):
+			continue
 		var board := b as BoardScript
 		var cell := board.raycast_grid_cell(ray_o, ray_d)
 		if cell.x >= 0:
@@ -209,8 +226,8 @@ func _drop_onto_board(root: Node, board: BoardScript, cell: Vector2i, data: Dict
 	if not board.can_place_cells(cells_arr, cell, rot_deg):
 		return
 	var piece := _build_puzzle_piece(board, data, cells_arr)
-	if plugin != null:
-		var ur := plugin.get_undo_redo()
+	var ur := plugin.get_undo_redo() if plugin != null else null
+	if ur != null:
 		ur.create_action("拖放房间到拼图盘：%s" % piece.display_name, UndoRedo.MERGE_DISABLE, board)
 		ur.add_do_method(self, "_do_register_piece", board, piece, cell, rot_deg, root)
 		ur.add_do_reference(piece)
@@ -260,8 +277,8 @@ func _drop_into_world(root: Node, world_pos: Vector3, data: Dictionary, rot_deg:
 	else:
 		node.position = world_pos
 		node.rotation = Vector3(0.0, -deg_to_rad(float(rot_deg)), 0.0)
-	if plugin != null:
-		var ur := plugin.get_undo_redo()
+	var ur := plugin.get_undo_redo() if plugin != null else null
+	if ur != null:
 		ur.create_action("拖放资产到场景：%s" % str(data.get("display_name", node.name)), UndoRedo.MERGE_DISABLE, root)
 		ur.add_do_method(self, "_do_add_world_node", root, target, node)
 		ur.add_do_reference(node)

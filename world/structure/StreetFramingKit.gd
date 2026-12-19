@@ -534,17 +534,17 @@ func _make_floor_joist() -> void:
 		var x0: float = -0.45 + float(i) * (0.90 / float(na))
 		var y0: float = arch * (1.0 - (x0 / 0.45) * (x0 / 0.45)) + 0.024
 		var y1: float = arch * (1.0 - ((x0 + 0.90 / float(na)) / 0.45) * ((x0 + 0.90 / float(na)) / 0.45)) + 0.024
-		var web_d: float = 0.085 - float(i % 2) * 0.004
-		var wy_off: float = 0.002 + float(i % 2) * 0.002
+		var web_d: float = 0.085 - float(i % 6) * 0.0012
+		var wy_off: float = 0.002 + float(i % 6) * 0.0008
 		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
 		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
 		_rod(Vector3(x0, y0, 0.29), Vector3(x0 + 0.90 / float(na), y1, 0.29), 0.022, RED, -1.0, 8)
 		_rod(Vector3(x0, y0, -0.35), Vector3(x0 + 0.90 / float(na), y1, -0.35), 0.022, RED, -1.0, 8)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		var jy_off: float = float(i % 2) * 0.002
-		_box(xi, 0.72, 0.0, tw, 0.276 - jy_off, 0.94, WOOD)
-		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.16, WOOD)
+		var jy_off: float = float(i % 6) * 0.0012
+		_box(xi, 0.72, 0.0, tw, 0.276 - jy_off, 0.94 - float(i % 6) * 0.0012, WOOD)
+		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.16 - float(i % 6) * 0.0012, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
 		_box(0.0, 0.78, zj, 0.92, 0.22, pd, WOOD)
@@ -561,9 +561,9 @@ func _make_floor_joist() -> void:
 		_rod(Vector3(s * 0.425, 0.14, -0.35), Vector3(s * 0.34, 0.45, -0.35), 0.011, IRON, -1.0, 6)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		var ip_off: float = float(i % 2) * 0.003
-		_box(xi, 0.58, 0.342 + float(i % 2) * 0.0015, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
-		_box(xi, 0.58, -0.402 - float(i % 2) * 0.0015, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
+		var ip_off: float = float(i % 6) * 0.0014
+		_box(xi, 0.58, 0.342 + float(i % 6) * 0.0008, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
+		_box(xi, 0.58, -0.402 - float(i % 6) * 0.0008, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
 	for i: int in range(nb):
 		var ax: float = -0.45 + float(i) * bw + tw * 0.45
 		var bx: float = ax + bw - tw * 0.90
@@ -577,7 +577,7 @@ func _make_floor_joist() -> void:
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
 		_leaf(Vector3(xi, 0.44, 0.34), Vector3(xi, 0.62, 0.46), Vector3(0.016, 0.0, 0.0), JADE)
-		var sz_off: float = float(i % 2) * 0.0015
+		var sz_off: float = float(i % 6) * 0.0008
 		_rod(Vector3(xi, 0.77, 0.462 + sz_off), Vector3(xi, 0.77, 0.486 - sz_off), 0.015, BRASS, -1.0, 8)
 		_rod(Vector3(xi, 0.52, 0.462 + sz_off), Vector3(xi, 0.52, 0.484 - sz_off), 0.012, BRASS, -1.0, 6)
 	for i: int in range(nb):
@@ -617,8 +617,8 @@ func _make_carved_beam() -> void:
 	for i: int in range(nb + 1):
 		var px: float = -0.41 + float(i) * bw
 		var py: float = 0.25 + arch * (1.0 - (px / 0.41) * (px / 0.41))
-		var top_y: float = 0.68 - float(i % 2) * 0.003
-		_box(px, (py + top_y) * 0.5, 0.0, pw, top_y - py, 0.36, WOOD)
+		var top_y: float = 0.68 - float(i % 6) * 0.0012
+		_box(px, (py + top_y) * 0.5, 0.0, pw, top_y - py, 0.36 - float(i % 6) * 0.0012, WOOD)
 	_cut()
 	var brk: float = minf(0.08, bw * 0.42)
 	for s: int in range(2):
@@ -632,7 +632,7 @@ func _make_carved_beam() -> void:
 	for i: int in range(1, nb):
 		var ix: float = -0.41 + float(i) * bw
 		var iy: float = 0.25 + arch * (1.0 - (ix / 0.41) * (ix / 0.41))
-		_box(ix, 0.785, 0.0, 0.013, 0.28 - float(i % 2) * 0.004, 0.80, IRON)
+		_box(ix, 0.785, 0.0, 0.013, 0.28 - float(i % 6) * 0.0014, 0.80 - float(i % 6) * 0.0014, IRON)
 		_box(ix, iy - 0.055, 0.0, pw * 0.85, 0.09, 0.30, RED)
 	for b: int in range(nb):
 		var bx0: float = -0.41 + float(b) * bw + pw * 0.42
@@ -652,10 +652,10 @@ func _make_carved_beam() -> void:
 				_rod(Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), Vector3(bx1, lerpf(yb1, 0.665, t2), 0.0), 0.008, lc, -1.0, 5)
 	_cut()
 	for d: int in range(nb * 2 + 1):
-		_box(-0.46 + float(d) * (0.92 / float(nb * 2)), 0.915, 0.0, 0.015, 0.032 - float(d % 2) * 0.004, 0.87, CREAM)
+		_box(-0.46 + float(d) * (0.92 / float(nb * 2)), 0.915, 0.0, 0.015, 0.032 - float(d % 11) * 0.0008, 0.87 - float(d % 11) * 0.0008, CREAM)
 	for b: int in range(nb):
 		var xm: float = -0.41 + (float(b) + 0.5) * bw
-		_box(xm, 0.785, 0.0, bw * 0.64, 0.09 - float(b % 2) * 0.004, 0.66, JADE)
+		_box(xm, 0.785, 0.0, bw * 0.64, 0.09 - float(b % 5) * 0.0014, 0.66 - float(b % 5) * 0.0014, JADE)
 		for f: int in range(2):
 			var fz: float = -0.34 if f == 0 else 0.34
 			_rod(Vector3(xm - bw * 0.34, 0.745, fz), Vector3(xm, 0.835, fz), 0.007, BRASS, -1.0, 5)

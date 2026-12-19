@@ -337,6 +337,32 @@ func run() -> void:
 	check(child_wall.transform.is_equal_approx(before_xf), "Ops.rotate_plan is a safe no-op under singular parent basis")
 	singular_arch.queue_free()
 	singular_parent.queue_free()
+	var deg_station: Node3D = Station.new()
+	s.add_child(deg_station)
+	deg_station.height = 0.0
+	deg_station.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var st_size_before: Vector2 = deg_station.footprint
+	deg_station.set_plan_handle(&"east", Vector2(8.0, 0.0))
+	check(deg_station.footprint.is_equal_approx(st_size_before), "LevelStation3D ignores set_plan_handle on singular basis")
+	deg_station.queue_free()
+	var deg_trig: Node3D = Trigger.new()
+	s.add_child(deg_trig)
+	deg_trig.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var tr_size_before: Vector3 = deg_trig.size
+	deg_trig.set_plan_handle(&"east", Vector2(8.0, 0.0))
+	check(deg_trig.size.is_equal_approx(tr_size_before), "LevelTrigger3D ignores set_plan_handle on singular basis")
+	deg_trig.queue_free()
+	var deg_wall: Node3D = Wall.new()
+	s.add_child(deg_wall)
+	deg_wall.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var dw_before: Vector3 = deg_wall.end_point
+	deg_wall.set_plan_handle(&"end", Vector2(5.0, 0.0))
+	check(deg_wall.end_point.is_equal_approx(dw_before), "SmartWall3D ignores set_plan_handle on singular basis")
+	deg_wall.basis = Basis.IDENTITY
+	deg_wall.start_point = Vector3.ZERO
+	deg_wall.end_point = Vector3(0.01, 0.0, 0.0)
+	check(deg_wall.add_opening_at(Vector2.ZERO, 1.0, 0.0, 2.0) == -1, "SmartWall3D add_opening_at rejects <0.05m walls")
+	deg_wall.queue_free()
 	var mf: Dictionary = Ops.make("floor", c)
 	check(mf.node.polygon.size() == 4 and absf(mf.node.polygon[0].x + 2.0) < 0.001, "preview floor is the 4 x 4 m floor add_floor builds")
 	mw.node.free()

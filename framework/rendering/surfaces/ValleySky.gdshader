@@ -66,13 +66,13 @@ void sky() {
 			vec3 rock = mix(vec3(0.57,0.66,0.83),vec3(0.105,0.26,0.38),layer*0.5);
 			vec3 haze = mix(vec3(0.91,0.84,0.81),vec3(0.51,0.68,0.82),layer*0.5);
 			if (night) {
-				rock *= vec3(0.22,0.26,0.40);
-				haze *= vec3(0.22,0.26,0.42);
+				rock *= vec3(0.25,0.30,0.45);
+				haze *= vec3(0.25,0.30,0.47);
 			}
 			// A common valley haze below the ridgelines avoids vertical bands.
 			vec3 bank = night ? vec3(0.076,0.120,0.232) : vec3(0.46,0.64,0.80);
 			day = mix(day,mix(mix(rock,haze,veil),bank,1.0-smoothstep(-0.20,0.025,h)),crest);
 		}
 	}
-	COLOR = mix(night ? vec3(0.028,0.052,0.125) : vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
+	COLOR = mix(night ? vec3(0.034,0.062,0.142) : vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
 }

@@ -15,12 +15,16 @@ var brass := Kit._make_granite_mat("#C68B43", 0.32)
 func _box(center: Vector3, size: Vector3, material: StandardMaterial3D, basis := Basis.IDENTITY) -> void:
 	center = frame_xf * center
 	basis = frame_xf.basis * basis
+	var lin_col := material.albedo_color.srgb_to_linear()
+	var uv2_val := Vector2(material.metallic, material.roughness)
+	var norms: PackedVector3Array = cube[Mesh.ARRAY_NORMAL]
+	var verts: PackedVector3Array = cube[Mesh.ARRAY_VERTEX]
 	# One draw for all rails and landings. Store alloy/roughness in UV2.
 	for index: int in cube[Mesh.ARRAY_INDEX]:
-		surface.set_normal(basis * cube[Mesh.ARRAY_NORMAL][index])
-		surface.set_color(material.albedo_color.srgb_to_linear())
-		surface.set_uv2(Vector2(material.metallic, material.roughness))
-		surface.add_vertex(center + basis * (size * cube[Mesh.ARRAY_VERTEX][index]))
+		surface.set_normal(basis * norms[index])
+		surface.set_color(lin_col)
+		surface.set_uv2(uv2_val)
+		surface.add_vertex(center + basis * (size * verts[index]))
 
 
 func _solid(center: Vector3, size: Vector3, basis := Basis.IDENTITY) -> void:
@@ -174,6 +178,8 @@ func build(architecture: Node3D) -> void:
 func finish() -> void:
 	surface.index()
 	root.mesh = surface.commit()
+	if root.mesh == null or root.mesh.get_surface_count() == 0:
+		return
 	var finish := StandardMaterial3D.new()
 	finish.resource_name = "StreetAlloys"
 	finish.vertex_color_use_as_albedo = true

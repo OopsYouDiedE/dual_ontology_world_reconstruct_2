@@ -134,6 +134,8 @@ func plan_handles() -> Array:
 	return out
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if id in [&"start", &"end"] and absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start": start_point = from_plan(plan_position, start_point.y)
 		&"end": end_point = from_plan(plan_position, end_point.y)
@@ -168,6 +170,8 @@ func add_opening_at(plan_position: Vector2, width: float, bottom: float, top: fl
 	var a := to_plan(start_point)
 	var b := to_plan(end_point)
 	var length := a.distance_to(b)
+	if length < 0.05:
+		return -1
 	var along := clampf((plan_position - a).dot((b - a).normalized()), width * 0.5, maxf(width * 0.5, length - width * 0.5))
 	var next := openings.duplicate()
 	next.append({"from": snappedf(along - width * 0.5, 0.01), "to": snappedf(along + width * 0.5, 0.01), "bottom": bottom, "top": top})

@@ -450,7 +450,7 @@ func _works(kind: String) -> void:
 	else:
 		for i in bays+1:
 			var x := .92*(float(i)/bays-.5)
-			_box(x,.47,0,.071,.94,.84,tint)
+			_box(x,.471,0,.071,.938,.84,tint)
 			_box(x,.07,0,.111,.14,.98,IRON)
 		_box(0,.91,0,1,.095,.99,WOOD)
 	_cut()
@@ -474,7 +474,7 @@ func _works(kind: String) -> void:
 	_cut()
 	for i in bays+1:
 		var x := .92*(float(i)/bays-.5)
-		_rod(Vector3(x,.95,-.4),Vector3(x,1,-.4),.026,BRASS,.017)
+		_rod(Vector3(x,.95,-.4),Vector3(x,1.002,-.4),.026,BRASS,.017)
 
 func _land(kind: String) -> void:
 	var n := 5+bays
@@ -564,7 +564,7 @@ func _garden(kind: String) -> void:
 			_rod(p,tip,.023,JADE if kind=="Bamboo" else WOOD,.009)
 			_leaf(p,tip,side*(.19 if kind=="Pine" else .066),tint)
 			if kind=="Willow":
-				_rod(tip,tip-Vector3.UP*.29,.009,tint,.003)
+				_rod(tip,tip-Vector3.UP*(.29+float(i%2)*.004),.009,tint,.003)
 			if kind=="Pine":
 				for k in 8:
 					var angle := TAU*k/8

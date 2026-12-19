@@ -321,21 +321,23 @@ func rebuild() -> void:
 	visual_root.visible = draw_mesh or Engine.is_editor_hint()
 	floor_zone_rebuilt.emit()
 
+static var _grid_mat: StandardMaterial3D
+
 func _build_reference_grid(parent: Node3D) -> void:
+	var aabb := get_zone_aabb()
+	if grid_step < 0.01 or aabb.size.x <= 0.0 or aabb.size.z <= 0.0:
+		return
 	var im := ImmediateMesh.new()
 	var inst := MeshInstance3D.new()
 	inst.name = "ReferenceGrid"
 	inst.mesh = im
 
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.2, 0.6, 1.0, 0.25)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	inst.material_override = mat
-
-	var aabb := get_zone_aabb()
-	if grid_step < 0.01 or aabb.size.x <= 0.0 or aabb.size.z <= 0.0:
-		return
+	if _grid_mat == null:
+		_grid_mat = StandardMaterial3D.new()
+		_grid_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_grid_mat.albedo_color = Color(0.2, 0.6, 1.0, 0.25)
+		_grid_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	inst.material_override = _grid_mat
 	im.surface_begin(Mesh.PRIMITIVE_LINES)
 	var x := aabb.position.x
 	while x <= aabb.end.x:

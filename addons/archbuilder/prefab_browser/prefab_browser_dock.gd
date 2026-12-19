@@ -19,7 +19,10 @@ class DraggableAssetGrid extends ItemList:
 		var idx := get_item_at_position(at_position, true)
 		if idx < 0 or not is_instance_valid(dock_ref):
 			return null
-		var item: Dictionary = get_item_metadata(idx)
+		var raw = get_item_metadata(idx)
+		if not (raw is Dictionary):
+			return null
+		var item: Dictionary = raw
 		if item.is_empty():
 			return null
 		var payload: Dictionary = dock_ref.make_drag_payload(item)

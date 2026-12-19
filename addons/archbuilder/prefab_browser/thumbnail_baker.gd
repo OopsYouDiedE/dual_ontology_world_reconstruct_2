@@ -135,8 +135,7 @@ func _bake_one(item: Dictionary, cache_key: String) -> Texture2D:
 		await get_tree().process_frame
 
 	if not is_instance_valid(subject) or not is_inside_tree():
-		if is_instance_valid(subject):
-			subject.queue_free()
+		_release_subject(subject)
 		return null
 
 	_prep_for_thumbnail(subject, str(item.get("group", "")) == "rooms")
@@ -148,8 +147,7 @@ func _bake_one(item: Dictionary, cache_key: String) -> Texture2D:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
-		if is_instance_valid(subject):
-			subject.queue_free()
+		_release_subject(subject)
 		return null
 
 	var vp_tex := _viewport.get_texture()
@@ -160,12 +158,17 @@ func _bake_one(item: Dictionary, cache_key: String) -> Texture2D:
 		img.save_png(disk_path)
 		tex = ImageTexture.create_from_image(img)
 
+	_release_subject(subject)
+	return tex
+
+
+func _release_subject(subject: Node) -> void:
 	if is_instance_valid(subject):
 		if subject.get_parent() != null:
 			subject.get_parent().remove_child(subject)
 		subject.queue_free()
-	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	return tex
+	if is_instance_valid(_viewport):
+		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func _instantiate_item(item: Dictionary) -> Node3D:

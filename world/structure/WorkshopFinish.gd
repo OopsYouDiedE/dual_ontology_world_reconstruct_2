@@ -207,7 +207,8 @@ func _detail_willow() -> void:
 	_rod(Vector3(0.0, 0.095, 0.066), Vector3(0.0, 0.095, 0.102), 0.007, BRASS, 0.007, 6)
 	var ring_pts: Array[Vector3] = [Vector3(0.0, 0.092, 0.096), Vector3(0.028, 0.072, 0.096), Vector3(0.0, 0.052, 0.096), Vector3(-0.028, 0.072, 0.096)]
 	for i: int in 4:
-		_rod(ring_pts[i], ring_pts[(i + 1) % 4], 0.006, BRASS, 0.006, 6)
+		var rr: float = 0.006 if i % 2 == 0 else 0.0052
+		_rod(ring_pts[i], ring_pts[(i + 1) % 4], rr, BRASS, rr, 6)
 	_leaf(Vector3(0.034, 0.175, 0.061), Vector3(0.060, 0.085, 0.096), Vector3(0.012, 0.0, -0.008), RED)
 	_leaf(Vector3(-0.034, 0.175, 0.061), Vector3(-0.056, 0.100, 0.092), Vector3(0.011, 0.0, 0.008), RED)
 

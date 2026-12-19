@@ -346,5 +346,37 @@ func run() -> void:
 			check(true, "%s batch_hillside() survives empty/valid preview" % expected_kind)
 	host.queue_free()
 	await process_frame
+	const PlacementCtrl := preload("res://addons/archbuilder/prefab_browser/placement_controller.gd")
+	const AssetRegistry := preload("res://addons/archbuilder/prefab_browser/asset_registry.gd")
+	for expected_kind in kind_scripts:
+		check(Ops.GROUPS.has(expected_kind), "Ops.GROUPS has %s" % expected_kind)
+		var made_p: Dictionary = Ops.make(expected_kind, c)
+		check(made_p.get("node") is Node3D and made_p.get("kind") == expected_kind, "Ops.make(%s) creates piece" % expected_kind)
+		if made_p.get("node") != null:
+			check(made_p.node.get_parent() == null, "Ops.make(%s) leaves node unplaced" % expected_kind)
+			made_p.node.free()
+	var scene_root := Node3D.new()
+	var nested_struct := Structure.new()
+	scene_root.add_child(nested_struct)
+	var pc := PlacementCtrl.new()
+	check(pc._drop_parent(scene_root) == nested_struct, "PlacementController._drop_parent finds nested LevelStructure3D")
+	check(pc._drop_parent(nested_struct) == nested_struct, "PlacementController._drop_parent returns root when it is LevelStructure3D")
+	var plain_root := Node3D.new()
+	check(pc._drop_parent(plain_root) == plain_root, "PlacementController._drop_parent falls back to plain root")
+	pc.free()
+	scene_root.free()
+	plain_root.free()
+	var idx: Array = AssetRegistry.build_index()
+	check(idx.any(func(it): return str(it.get("path", "")).begins_with("res://interactables/")), "AssetRegistry keeps res://interactables/ entries")
+	for expected_scene in [
+		"res://levels/prologue_imperial_tower/TeaKiosk.tscn",
+		"res://levels/prologue_imperial_tower/ParcelOffice.tscn",
+		"res://levels/prologue_imperial_tower/PeriodPiece.tscn",
+		"res://levels/prologue_imperial_tower/WorkshopPiece.tscn",
+		"res://levels/prologue_imperial_tower/HillsidePiece.tscn",
+		"res://levels/prologue_imperial_tower/TeaPiece.tscn",
+		"res://levels/prologue_imperial_tower/EnvelopePiece.tscn",
+	]:
+		check(idx.any(func(it): return str(it.get("path", "")) == expected_scene and str(it.get("group", "")) == "assemblies"), "AssetRegistry indexes %s under assemblies" % expected_scene.get_file())
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

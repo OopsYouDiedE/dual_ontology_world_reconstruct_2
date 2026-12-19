@@ -129,7 +129,7 @@ func _roof(paired: bool) -> void:
 		for j in rows:
 			var z: float = side*length*((j+.5)/rows-.5)
 			_box(p+frame*Vector3(0,-gauge*.81,z),Vector3(w*.97,gauge*.7,minf(gauge,length/rows*.75)),wood,frame)
-		_box(Vector3(0,0,side*d*.5), Vector3(w+gauge*.36,gauge*1.5,gauge*1.27),wood)
+		_box(Vector3(0,gauge*.75,side*d*.5), Vector3(w+gauge*.36,gauge*1.5,gauge*1.27),wood)
 	if paired:
 		_box(Vector3(0,h+gauge*.45,0), Vector3(w+gauge*.57,gauge*1.44,gauge*2.15),BRASS)
 

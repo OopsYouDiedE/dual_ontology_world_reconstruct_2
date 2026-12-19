@@ -26,7 +26,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.32,0.49,0.69),vec3(1.12,1.00,0.88), 0.60 * mist + 0.40 * bank);
 	if (night) {
 		float dither = (value(FRAGCOORD.xy) - 0.5) / 255.0;
-		ALBEDO = max(ALBEDO * vec3(0.033, 0.059, 0.132) + dither, vec3(0.0));
+		ALBEDO = max(ALBEDO * vec3(0.050, 0.085, 0.175) + dither, vec3(0.0));
 	}
 	ALPHA = opacity * smoothstep(0.0,0.24,min(border.x, border.y)) * (0.57 + 0.43 * bank);
 }

@@ -68,9 +68,11 @@ func plan_handles() -> Array:
 		{"id": &"move", "position": to_plan(Vector3.ZERO)}]
 
 func handle_height(id: StringName) -> float:
-	return height if id == &"size" else height*.5
+	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	var local := from_plan(point)
 	if id == &"size":
 		width = maxf(0.05, absf(local.x)*2.0)

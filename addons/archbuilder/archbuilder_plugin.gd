@@ -1054,16 +1054,22 @@ func _update_info() -> void:
 	_update_assembly_panel()
 	_update_landing()
 
+static var _stats_re: RegEx
+static var _stats_detail_re: RegEx
+
 func _stats_text(summary: String) -> String:
 	var parts := PackedStringArray()
-	var re := RegEx.create_from_string("(\\d+) (floors|walls|anchors|stations|triggers|movers)")
-	for m in re.search_all(summary):
+	if _stats_re == null:
+		_stats_re = RegEx.create_from_string("(\\d+) (floors|walls|anchors|stations|triggers|movers)")
+	for m in _stats_re.search_all(summary):
 		if int(m.get_string(1)) > 0:
 			parts.append("%s %s" % [m.get_string(1), STAT_NAMES[m.get_string(2)]])
 	return " · ".join(parts) if not parts.is_empty() else "空结构"
 
 func _stats_detail(summary: String) -> String:
-	var m := RegEx.create_from_string("(\\d+) walkable cells · (\\d+) wall edges · (\\d+) lot objects").search(summary)
+	if _stats_detail_re == null:
+		_stats_detail_re = RegEx.create_from_string("(\\d+) walkable cells · (\\d+) wall edges · (\\d+) lot objects")
+	var m := _stats_detail_re.search(summary)
 	if m == null:
 		return summary
 	return "可走格子 %s · 墙边 %s · 关卡物件 %s" % [m.get_string(1), m.get_string(2), m.get_string(3)]

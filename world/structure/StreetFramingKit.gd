@@ -300,11 +300,11 @@ func _make_purlin_rack() -> void:
 			_rod(Vector3(xi, 0.0, float(si) * 0.41), Vector3(xi, 0.232, float(si) * 0.41), 0.022, WOOD.darkened(0.14), -1.0, 6)
 	for i: int in range(nb + 1):
 		var xi: float = -0.44 + 0.88 * float(i) / float(nb)
-		_box(xi, 0.094, 0.0, 0.030, 0.072, 0.910, cb)
+		_box(xi, 0.095, 0.0, 0.030, 0.068, 0.910, cb)
 		var pt: float = 0.130
 		for k: int in range(1, nr):
 			var bt: float = ys[k] - 0.020
-			_box(xi, bt - bh * 0.5, 0.0, 0.026, bh, (zs[k] + 0.036) * 2.0, cb)
+			_box(xi, bt - bh * 0.5 - 0.002, 0.0, 0.026, bh - 0.004, (zs[k] + 0.036) * 2.0 - float(k % 2) * 0.004, cb)
 			for si: int in range(-1, 2, 2):
 				_rod(Vector3(xi, pt - 0.005, float(si) * zs[k]), Vector3(xi, bt - bh + 0.005, float(si) * zs[k]), 0.017, cp, 0.014, 6)
 			pt = bt
@@ -318,10 +318,10 @@ func _make_purlin_rack() -> void:
 			var xi: float = -0.44 + 0.88 * float(i) / float(nb)
 			_rod(Vector3(xi, ys[nr - 1] - 0.022 if nr > 1 else 0.126, s * (zs[nr - 1] * 0.78 if nr > 1 else 0.266)), Vector3(xi, 0.808, s * 0.016), 0.010, cp, -1.0, 4)
 			if si > 0:
-				_rod(Vector3(maxf(xi - 0.052, -0.478), 0.825, 0.0), Vector3(minf(xi + 0.052, 0.478), 0.825, 0.0), 0.016, WOOD.darkened(0.16), -1.0, 4)
+				_rod(Vector3(maxf(xi - 0.052, -0.478), 0.825, 0.0), Vector3(minf(xi + 0.052, 0.478), 0.825, 0.0), 0.014, WOOD.darkened(0.16), -1.0, 4)
 			for k: int in range(nr):
 				_rod(Vector3(xi, yt if k == 0 else ys[k] + 0.024, s * (0.474 if k == 0 else zs[k])), Vector3(xi, ys[k + 1] + 0.024, s * zs[k + 1]), 0.011, WOOD.lightened(0.08), -1.0, 4)
-				_rod(Vector3(maxf(xi - 0.052, -0.478), ys[k] - 0.022, s * zs[k]), Vector3(minf(xi + 0.052, 0.478), ys[k] - 0.022, s * zs[k]), 0.015, WOOD.darkened(0.16), -1.0, 4)
+				_rod(Vector3(maxf(xi - 0.052, -0.478), ys[k] - 0.024, s * zs[k]), Vector3(minf(xi + 0.052, 0.478), ys[k] - 0.024, s * zs[k]), 0.013, WOOD.darkened(0.16), -1.0, 4)
 			if i < nb:
 				var u: bool = (i % 2 == 0)
 				var mi: int = maxi(nr / 2, 1)

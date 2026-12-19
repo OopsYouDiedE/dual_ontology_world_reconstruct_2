@@ -146,9 +146,12 @@ func _bake_one(item: Dictionary, cache_key: String) -> Texture2D:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
+		if is_instance_valid(subject):
+			subject.queue_free()
 		return null
 
-	var img := _viewport.get_texture().get_image()
+	var vp_tex := _viewport.get_texture()
+	var img := vp_tex.get_image() if vp_tex != null else null
 	var tex: ImageTexture = null
 	if img != null and not img.is_empty():
 		var disk_path := ProjectSettings.globalize_path(CACHE_DIR.path_join(cache_key + ".png"))

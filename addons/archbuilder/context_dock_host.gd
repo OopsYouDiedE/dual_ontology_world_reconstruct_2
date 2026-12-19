@@ -197,6 +197,8 @@ func _route_now() -> void:
 
 	if not nodes.is_empty():
 		var primary: Node = nodes[0]
+		if not is_instance_valid(primary):
+			return
 		for pid in sorted_ids:
 			var matcher: Callable = _providers[pid]["matcher"]
 			if matcher.is_valid() and bool(matcher.call(primary)):

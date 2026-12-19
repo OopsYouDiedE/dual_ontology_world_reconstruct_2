@@ -147,7 +147,7 @@ func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
 			var along := clampf((plan_position - a).dot((b - a).normalized()), 0.0, length)
 			var op: Dictionary = openings[i].duplicate()
 			var half := (float(op.get("to", 0)) - float(op.get("from", 0))) * 0.5
-			along = clampf(along, half, length - half)
+			along = clampf(along, half, maxf(half, length - half))
 			op["from"] = snappedf(along - half, 0.01)
 			op["to"] = snappedf(along + half, 0.01)
 			var next := openings.duplicate()
@@ -157,7 +157,9 @@ func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
 
 func handle_height(id: StringName) -> float:
 	if str(id).begins_with("op"):
-		var op: Dictionary = openings[str(id).trim_prefix("op").to_int()]
+		var i := str(id).trim_prefix("op").to_int()
+		if i < 0 or i >= openings.size(): return start_point.y
+		var op: Dictionary = openings[i]
 		return start_point.y + float(op.get("bottom", 0))
 	return (start_point if id == &"start" else end_point).y
 
@@ -176,8 +178,10 @@ func add_opening_at(plan_position: Vector2, width: float, bottom: float, top: fl
 func plan_remove_handle(id: StringName) -> bool:
 	if not str(id).begins_with("op"):
 		return false
+	var i := str(id).trim_prefix("op").to_int()
+	if i < 0 or i >= openings.size(): return false
 	var next := openings.duplicate()
-	next.remove_at(str(id).trim_prefix("op").to_int())
+	next.remove_at(i)
 	openings = next
 	_queue_rebuild()
 	return true
@@ -248,8 +252,10 @@ static func outline(child: Node3D) -> PackedVector2Array:
 	if child.has_meta(&"assembly_outline"): return child.get_meta(&"assembly_outline")
 	var mesh_root := child.get_node_or_null("Generated")
 	if mesh_root and mesh_root.has_meta(&"opening_profile_json"):
-		for point in JSON.parse_string(mesh_root.get_meta(&"opening_profile_json")):
-			points.append(Vector2(point[0],point[1]))
+		var parsed = JSON.parse_string(str(mesh_root.get_meta(&"opening_profile_json")))
+		if parsed is Array:
+			for point in parsed:
+				points.append(Vector2(point[0],point[1]))
 	return points
 
 static func aperture(child: Node3D) -> Rect2:

@@ -468,8 +468,8 @@ func _make_stone_revetment() -> void:
 	var wd: Color = WOOD.darkened(0.28)
 	var ir: Color = IRON.darkened(0.20)
 	_box(0.0, 0.045, -0.01, 1.0, 0.09, 0.98, ir.lerp(JADE, 0.32))
-	_box(0.0, 0.115, -0.03, 1.0, 0.07, 0.94, dm)
-	_box(0.0, 0.495, (-0.5 + cf) * 0.5, 1.0, 0.72, cf + 0.5, sb.darkened(0.28))
+	_box(0.0, 0.115, -0.028, 0.996, 0.068, 0.936, dm)
+	_box(0.0, 0.495, (-0.496 + cf) * 0.5, 0.992, 0.716, cf + 0.496, sb.darkened(0.28))
 	var ch: float = 0.70 / float(nr)
 	var weeps: Array[Vector2] = []
 	for r: int in range(nr):
@@ -494,7 +494,7 @@ func _make_stone_revetment() -> void:
 				_quad(Vector3(xc - 0.016, cy - ch * 0.48, zf - 0.042), Vector3(xc + 0.016, cy - ch * 0.48, zf - 0.042), Vector3(xc + 0.016, cy + ch * 0.48, zf - 0.042), Vector3(xc - 0.016, cy + ch * 0.48, zf - 0.042), ir.darkened(0.55))
 				weeps.append(Vector2(xc, zf))
 			else: _box(xc, cy, sz, sw, ch - 0.004, sd, sc)
-	_box(0.0, 0.864, (-0.5 + zt + 0.024) * 0.5, 1.0, 0.038, zt + 0.524, TILE.lerp(IRON, 0.34))
+	_box(0.0, 0.864, (-0.494 + zt + 0.024) * 0.5, 0.994, 0.038, zt + 0.518, TILE.lerp(IRON, 0.34))
 	for b: int in range(nb): _box(-0.5 + (float(b) + 0.5) / float(nb), 0.914, (-0.5 + zt + 0.068) * 0.5, 1.0 / float(nb) - 0.006, 0.064, zt + 0.568, cp.darkened(0.03 * float(b % 2)))
 	_cut()
 	var pw: float = minf(0.052, 0.26 / float(nb + 1))
@@ -507,8 +507,8 @@ func _make_stone_revetment() -> void:
 		_rod(Vector3(px, 0.03, z0 + 0.066), Vector3(px, 0.895, zt + 0.066), 0.010, wd, 0.0085, 8)
 		_box(px, 0.37, lerpf(z0, zt, 0.393) + 0.062, pw * 0.62, 0.052, 0.042, ir)
 		_box(px, 0.72, lerpf(z0, zt, 0.798) + 0.062, pw * 0.62, 0.052, 0.042, ir)
-	_box(0.0, 0.37, lerpf(z0, zt, 0.393) + 0.062, 0.99, 0.044, 0.032, wd.lightened(0.08))
-	_box(0.0, 0.72, lerpf(z0, zt, 0.798) + 0.062, 0.99, 0.044, 0.032, wd.lightened(0.08))
+	_box(0.0, 0.37, lerpf(z0, zt, 0.393) + 0.058, 0.99, 0.040, 0.032, wd.lightened(0.08))
+	_box(0.0, 0.72, lerpf(z0, zt, 0.798) + 0.058, 0.99, 0.040, 0.032, wd.lightened(0.08))
 	var wy: float = 0.145 + ch * 0.5
 	var wh: float = minf(ch - 0.018, 0.13) * 0.5
 	for wp: Vector2 in weeps:

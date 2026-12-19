@@ -118,12 +118,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.98, 16.952, -53.6)
 end_offset = Vector3(21.99, 0.472, 0.0)
 
 [node name="Rail_23" parent="S7_Ramp" instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.12, 17.37, -53.54)
-end_offset = Vector3(0.0, 0.03, 2.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.12, 17.321, -53.54)
+end_offset = Vector3(0.0, 0.079, 2.52)
 
 [node name="Rail_24" parent="S7_Ramp" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.12, 17.54, -50.98)
-end_offset = Vector3(0.0, 0.6, 1.98)
+end_offset = Vector3(0.0, 0.46, 1.98)
 
 [node name="S7_S8" type="Node3D" parent="."]
 
@@ -133,11 +133,11 @@ end_offset = Vector3(3.57, 0.0, 0.0)
 
 [node name="Rail_26" parent="S7_S8" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.92, 17.54, -50.98)
-end_offset = Vector3(0.0, 0.6, 1.98)
+end_offset = Vector3(0.0, 0.454, 1.98)
 
 [node name="Rail_27" parent="S7_S8" instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.96, 18.08, -49.0)
-end_offset = Vector3(0.36, 0.1, 0.71)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85.96, 17.994, -49.0)
+end_offset = Vector3(0.36, 0.186, 0.71)
 
 [node name="Landing_28" parent="S7_S8" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 76.04, 18.0, -42.49)

@@ -99,6 +99,8 @@ func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
 	var i := str(id).trim_prefix("v").to_int()
 	if i < 0 or i >= polygon.size():
 		return
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	var local := from_plan(plan_position)
 	var next := polygon.duplicate()
 	next[i] = Vector2(local.x, local.z)
@@ -124,6 +126,8 @@ func plan_insert_handle(plan_position: Vector2) -> bool:
 			best_d = d
 			best = i
 	if best < 0:
+		return false
+	if absf(to_scope().basis.determinant()) < 1e-6:
 		return false
 	var local := from_plan(plan_position)
 	var next := polygon.duplicate()
@@ -234,6 +238,8 @@ func rebuild() -> void:
 			var swap := a_2d
 			a_2d = b_2d
 			b_2d = swap
+		if (b_2d - a_2d).length_squared() < 1e-8:
+			continue
 		var t0 := Vector3(a_2d.x, 0.0, a_2d.y)
 		var t1 := Vector3(b_2d.x, 0.0, b_2d.y)
 		var b1 := Vector3(b_2d.x, -floor_thickness, b_2d.y)
@@ -328,6 +334,8 @@ func _build_reference_grid(parent: Node3D) -> void:
 	inst.material_override = mat
 
 	var aabb := get_zone_aabb()
+	if grid_step < 0.01 or aabb.size.x <= 0.0 or aabb.size.z <= 0.0:
+		return
 	im.surface_begin(Mesh.PRIMITIVE_LINES)
 	var x := aabb.position.x
 	while x <= aabb.end.x:

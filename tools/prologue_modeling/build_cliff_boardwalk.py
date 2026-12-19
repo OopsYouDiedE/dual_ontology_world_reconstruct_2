@@ -438,7 +438,7 @@ def build_walkway_and_stairs(pal: dict):
     for (z0, z1, y0, y1, xw, is_ramp) in PROFILE_SEGS:
         if not is_ramp:
             # Solid timber sub-deck
-            add_box_g(bm, xw, WALKWAY_X_EAST, y0 - 0.14, y0 - 0.035, z0, z1, mat_idx=1)
+            add_box_g(bm, xw + 0.006, WALKWAY_X_EAST - 0.006, y0 - 0.14, y0 - 0.035, z0 - 0.004, z1 + 0.004, mat_idx=1)
             # Transverse timber deck planks (0.28m pitch, 20mm crisp joint)
             seg_len = abs(z1 - z0)
             n_planks = max(2, int(round(seg_len / 0.40)))
@@ -605,11 +605,13 @@ def build_stilt_substructure(pal: dict):
             if cy0 < yb0 + 0.3 or cy1 < yb1 + 0.3:
                 continue
             # Horizontal longitudinal tie beam
-            add_beam_between_g(bm, (x0 - 0.02, cy0, z0), (x1 - 0.02, cy1, z1), 0.13, 0.15, mat_idx=1)
+            dx_tie = -0.024 if (i % 2 == 0) else -0.016
+            add_beam_between_g(bm, (x0 + dx_tie, cy0, z0), (x1 + dx_tie, cy1, z1), 0.13, 0.15, mat_idx=1)
             # Diagonal X-bracing (剪刀撑) in first two tiers for classic Hongyadong truss
             if idx_t < 2:
-                add_beam_between_g(bm, (x0 + 0.055, prev_y0, z0), (x1 + 0.055, cy1, z1), 0.09, 0.10, mat_idx=1)
-                add_beam_between_g(bm, (x0 - 0.055, cy0, z0), (x1 - 0.055, prev_y1, z1), 0.09, 0.10, mat_idx=1)
+                dx_bay = 0.004 if (i % 2 == 0) else -0.004
+                add_beam_between_g(bm, (x0 + 0.055 + dx_bay, prev_y0, z0), (x1 + 0.055 + dx_bay, cy1, z1), 0.088, 0.10, mat_idx=1)
+                add_beam_between_g(bm, (x0 - 0.055 - dx_bay, cy0, z0), (x1 - 0.055 - dx_bay, prev_y1, z1), 0.088, 0.10, mat_idx=1)
             prev_y0, prev_y1 = cy0, cy1
 
     return finalize_mesh("Boardwalk_StiltSubstructure", bm, mats, uv_scale=0.45)
@@ -659,10 +661,10 @@ def build_cliff_and_retaining_wall(pal: dict):
         cy = math.floor(wall_bot) + 1.0
         while cy < tier_top - 0.3:
             x_led = CLIFF_WALL_X - (0.025 if i % 2 == 0 else 0.033)
-            add_box_g(bm, x_led, CLIFF_WALL_X + 0.04, cy - 0.06, cy + 0.06, z0, z1, mat_idx=4)
+            add_box_g(bm, x_led, CLIFF_WALL_X + 0.04, cy - 0.06, cy + 0.06, z0 - 0.004, z1 + 0.004, mat_idx=4)
             cy += 1.25
         # Retaining wall top coping cap
-        add_box_g(bm, CLIFF_WALL_X - 0.05, CLIFF_WALL_X + 0.62, tier_top - 0.14, tier_top + 0.04, z0, z1, mat_idx=4)
+        add_box_g(bm, CLIFF_WALL_X - 0.05, CLIFF_WALL_X + 0.62, tier_top - 0.14, tier_top + 0.04, z0 - 0.004, z1 + 0.004, mat_idx=4)
 
         # Staggered drainage weep pipes (two alternating heights above drain trench)
         pipe_z = 0.5 * (z0 + z1)
@@ -727,16 +729,16 @@ def build_cliff_and_retaining_wall(pal: dict):
         # Stepped lower sandstone crag bench anchoring stilt back into cliff mass down to Y=-4.5m
         x_crag_w = (PLATFORM_X_WEST - 0.25) if on_plat else (col_x - 0.58)
         crag_jitter = 0.22 * math.sin(i * 1.3)
-        add_box_g(bm, x_crag_w + crag_jitter, 18.6, -4.50, y_col_bot + 0.06, z_a, z_b, mat_idx=(i % 3))
+        add_box_g(bm, x_crag_w + crag_jitter, 18.6, -4.52 - 0.01 * (i % 2), y_col_bot + 0.06, z_a, z_b, mat_idx=(i % 3))
         # Mid-slope stepped rock shelf backing inner cliff stilts
-        add_box_g(bm, WALKWAY_X_EAST - 0.75 + crag_jitter * 0.5, 18.8, -4.50, y_col_bot + 2.15, z_a, z_b, mat_idx=((i + 1) % 3))
+        add_box_g(bm, WALKWAY_X_EAST - 0.75 + crag_jitter * 0.5, 18.8, -4.55 - 0.01 * (i % 2), y_col_bot + 2.15, z_a, z_b, mat_idx=((i + 1) % 3))
 
         # Extra carved stone plinth & extended rock outcrop for outer platform stilts (X=13.22)
         if on_plat:
             plat_col_x = PLATFORM_X_WEST + 0.22
             y_plat_bot = y_col_bot + 0.60
             add_box_g(bm, plat_col_x - 0.32, plat_col_x + 0.32, y_plat_bot - 0.12, y_plat_bot + 0.26, fz + 0.32, fz - 0.32, mat_idx=4)
-            add_box_g(bm, plat_col_x - 0.52, col_x + 0.10, -4.50, y_plat_bot + 0.04, fz + 1.25, fz - 1.25, mat_idx=((i + 2) % 3))
+            add_box_g(bm, plat_col_x - 0.52, col_x + 0.10, -4.58 - 0.01 * (i % 2), y_plat_bot + 0.04, fz + 1.25, fz - 1.25, mat_idx=((i + 2) % 3))
 
     return finalize_mesh("Boardwalk_SandstoneCliffAndWall", bm, mats, uv_scale=0.35)
 
@@ -768,10 +770,10 @@ def build_lattice_window_meshes(pal: dict):
         add_box_g(bm, 0.02, 0.05, -half_h + 0.04, half_h - 0.04, -half_w + 0.04, half_w - 0.04, mat_idx=2)
         # Outer timber frame (top, bottom, left, right)
         ft = 0.065
-        add_box_g(bm, -0.05, 0.06, half_h - ft, half_h, -half_w, half_w, mat_idx=0)
-        add_box_g(bm, -0.08, 0.06, -half_h, -half_h + ft, -half_w - 0.04, half_w + 0.04, mat_idx=1)
-        add_box_g(bm, -0.05, 0.06, -half_h, half_h, -half_w, -half_w + ft, mat_idx=0)
-        add_box_g(bm, -0.05, 0.06, -half_h, half_h, half_w - ft, half_w, mat_idx=0)
+        add_box_g(bm, -0.05, 0.056, half_h - ft, half_h, -half_w, half_w, mat_idx=0)
+        add_box_g(bm, -0.08, 0.054, -half_h, -half_h + ft, -half_w - 0.04, half_w + 0.04, mat_idx=1)
+        add_box_g(bm, -0.05, 0.058, -half_h + ft, half_h - ft, -half_w, -half_w + ft, mat_idx=0)
+        add_box_g(bm, -0.05, 0.058, -half_h + ft, half_h - ft, half_w - ft, half_w, mat_idx=0)
         # Center vertical casement stile
         add_box_g(bm, -0.04, 0.04, -half_h + ft, half_h - ft, -0.022, 0.022, mat_idx=0)
         return bm
@@ -798,8 +800,9 @@ def build_lattice_window_meshes(pal: dict):
         (( 0.20, -0.34), ( 0.02, -0.46)),
         (( 0.20, -0.34), ( 0.38, -0.57)),
     ]
-    for (za, ya), (zb, yb) in ice_segs:
-        add_beam_between_g(bm_ice, (-0.015, ya, za), (-0.015, yb, zb), 0.022, 0.026, mat_idx=0)
+    for seg_i, ((za, ya), (zb, yb)) in enumerate(ice_segs):
+        xc = -0.018 if (seg_i % 2 == 0) else -0.012
+        add_beam_between_g(bm_ice, (xc, ya, za), (xc, yb, zb), 0.022, 0.026, mat_idx=0)
     mesh_ice = build_mesh_data("Window_Bingliewen_Shared", bm_ice, mats, uv_scale=1.2)
 
     # 2. 步步锦 (Step-by-Step Brocade) lattice: nested stepped rectangular fretwork
@@ -807,7 +810,7 @@ def build_lattice_window_meshes(pal: dict):
     for side in (-1.0, 1.0):
         zc = side * 0.27
         # Outer & inner nested stepped bars
-        for (dz_lo, dz_hi, dy_lo, dy_hi) in [
+        for bar_i, (dz_lo, dz_hi, dy_lo, dy_hi) in enumerate([
             (-0.22, 0.22,  0.30,  0.33),
             (-0.22, 0.22, -0.33, -0.30),
             (-0.14, 0.14,  0.14,  0.17),
@@ -818,8 +821,14 @@ def build_lattice_window_meshes(pal: dict):
             (-0.02,  0.02, -0.57, -0.33),
             (-0.22, -0.14, -0.02, 0.02),
             ( 0.14,  0.22, -0.02, 0.02),
-        ]:
-            add_box_g(bm_bubu, -0.028, 0.022, dy_lo, dy_hi, zc + dz_lo, zc + dz_hi, mat_idx=0)
+        ]):
+            if bar_i < 4:
+                x0, x1 = -0.028, 0.022
+            elif bar_i < 6:
+                x0, x1 = -0.022, 0.016
+            else:
+                x0, x1 = -0.025, 0.019
+            add_box_g(bm_bubu, x0, x1, dy_lo, dy_hi, zc + dz_lo, zc + dz_hi, mat_idx=0)
     mesh_bubu = build_mesh_data("Window_Bubujin_Shared", bm_bubu, mats, uv_scale=1.2)
 
     return mesh_ice, mesh_bubu
@@ -916,7 +925,7 @@ def build_diaojiaolou_facades(pal: dict):
                 for bp in range(n_bal_posts + 1):
                     bpz = (tz0 - 0.18) + (bp / float(n_bal_posts)) * ((tz1 + 0.18) - (tz0 - 0.18))
                     pw = 0.065 if (bp % 4 == 0) else 0.032
-                    add_box_g(bm, bx_outer + 0.01, bx_outer + 0.07, sy0 + 0.02, sy0 + 0.90, bpz + pw * 0.5, bpz - pw * 0.5, mat_idx=1 if bp % 4 == 0 else 2)
+                    add_box_g(bm, bx_outer + 0.014, bx_outer + 0.064, sy0 + 0.02, sy0 + 0.90, bpz + pw * 0.5, bpz - pw * 0.5, mat_idx=1 if bp % 4 == 0 else 2)
 
             # Intermediate 1.10m projecting grey-tile rain eave (披水檐) between stories (or at floor base)
             if st == 0:

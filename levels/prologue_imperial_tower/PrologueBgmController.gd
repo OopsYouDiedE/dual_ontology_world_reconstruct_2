@@ -115,13 +115,14 @@ func _exit_tree() -> void:
 	_player_node = null
 
 
-func set_player_node(node: Node3D) -> void:
+func set_player_node(node: Node3D, snap_gains: bool = true) -> void:
 	_player_node = node
 	if is_instance_valid(_player_node):
 		_spine_progress = compute_spine_progress(_player_node.global_position)
 		_target_gains = compute_equal_power_gains(_spine_progress)
-		_current_gains = _target_gains
-		_apply_gains_to_players()
+		if snap_gains:
+			_current_gains = _target_gains
+			_apply_gains_to_players()
 
 
 ## Updates spine waypoints at runtime if a level supplies custom S1..S10 anchors.

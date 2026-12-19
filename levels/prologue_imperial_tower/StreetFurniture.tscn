@@ -288,7 +288,7 @@ part = "HangingClothSign_Banner"
 [node name="HuanggeTree_CliffRoot" type="Node3D" parent="."]
 
 [node name="HuanggeTree_CliffRoot_00" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(0.8609924, 0, 0.40148735, 0, 0.95, 0, -0.40148735, 0, 0.8609924, -16.2, 3.6, -24.5)
+transform = Transform3D(0.8609924, 0, 0.40148735, 0, 0.95, 0, -0.40148735, 0, 0.8609924, -15.85, 3.6, -24.5)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_01" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
@@ -300,7 +300,7 @@ transform = Transform3D(0.1562834, 0, -0.8863269, 0, 0.9, 0, 0.8863269, 0, 0.156
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_03" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]
-transform = Transform3D(-0.08715574, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715574, 19.2, 9.0, -13.5)
+transform = Transform3D(-0.08715574, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715574, 18.82, 9.0, -13.5)
 part = "HuanggeTree_CliffRoot"
 
 [node name="HuanggeTree_CliffRoot_04" parent="HuanggeTree_CliffRoot" instance=ExtResource("1")]

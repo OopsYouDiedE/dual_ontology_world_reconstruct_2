@@ -455,7 +455,7 @@ def build_redbrick_teal():
             ashlar.add_box(X0 + 0.12, X0 + 0.56, by - g_open_r, by + g_open_r, 0.18, 0.36)
             z_sf_bot = 0.36
             glow.add_box(
-                x_sf_back, X0 + 0.74, by - g_open_r + 0.04, by + g_open_r - 0.04,
+                x_sf_back, X0 + 0.734, by - g_open_r + 0.04, by + g_open_r - 0.04,
                 z_sf_bot + 0.72, z_g_spring + g_open_r - 0.04,
             )
             iron.add_box(x_sf_front + 0.04, x_sf_back - 0.004, by - g_open_r + 0.06, by + g_open_r - 0.06, z_sf_bot, z_sf_bot + 0.72)
@@ -468,8 +468,8 @@ def build_redbrick_teal():
                 brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by + dy - 0.045, by + dy + 0.045, 1.24, 1.92)
                 brass.add_cylinder_z(x_sf_front - 0.085, by + dy, 1.30, 1.86, 0.022, segs=6)
         else:
-            ashlar.add_box(X0 + 0.08, X0 + 0.74, by - g_open_r, by + g_open_r, z_g0, z_g0 + 0.62)
-            stone.add_box(X0 - 0.06, X0 + 0.74, by - g_open_r - 0.04, by + g_open_r + 0.04, z_g0 + 0.62, z_g0 + 0.76)
+            ashlar.add_box(X0 + 0.08, X0 + 0.730, by - g_open_r, by + g_open_r, z_g0, z_g0 + 0.62)
+            stone.add_box(X0 - 0.06, X0 + 0.736, by - g_open_r - 0.04, by + g_open_r + 0.04, z_g0 + 0.62, z_g0 + 0.76)
             z_sf_bot = z_g0 + 0.76
             glow.add_box(
                 X0 + 0.98, X0 + 1.06, by - g_open_r + 0.04, by + g_open_r - 0.04,
@@ -583,7 +583,7 @@ def build_redbrick_teal():
     for by in front_bays_y:
         brick.add_box(X0, X0 + 0.74, by - f2_open_r, by + f2_open_r, z_f2_0, z_f2_sill)
         stone.add_box(
-            X0 - 0.18, X0 + 0.74, by - f2_open_r - 0.14, by + f2_open_r + 0.14,
+            X0 - 0.18, X0 + 0.734, by - f2_open_r - 0.14, by + f2_open_r + 0.14,
             z_f2_sill - 0.10, z_f2_sill + 0.08,
         )
         for br_y in (by - f2_open_r + 0.14, by + f2_open_r - 0.14):
@@ -607,7 +607,7 @@ def build_redbrick_teal():
         )
         # Deep 0.66m window reveal with warm interior glow (#FFDA93) & crisp sash mullions
         glow.add_box(
-            X0 + 0.66, X0 + 0.74, by - f2_open_r + 0.03, by + f2_open_r - 0.03,
+            X0 + 0.66, X0 + 0.732, by - f2_open_r + 0.03, by + f2_open_r - 0.03,
             z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03,
         )
         iron.add_box(X0 + 0.562, X0 + 0.658, by - f2_open_r, by - f2_open_r + 0.06, z_f2_sill + 0.08, z_f2_spring)

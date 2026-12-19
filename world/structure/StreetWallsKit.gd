@@ -390,14 +390,14 @@ func _make_fire_wall() -> void:
 		var x1: float = bx + bw * 0.5 + (0.022 if bx >= 0.0 else 0.0)
 		var bay_d: float = 0.44 - float(i % 5) * 0.0016
 		var by_j: float = 0.002 + float(i % 5) * 0.0015
-		_box(bx, (0.127 + wb) * 0.5, 0.0, bw - 0.002, wb - 0.127 - by_j, bay_d, lime)
-		_box(bx, (wt + bh) * 0.5, 0.0, bw - 0.002, bh - wt - by_j, bay_d - 0.0008, lime)
+		_box(bx, (0.127 + wb) * 0.5, 0.0, bw - 0.004, wb - 0.127 - by_j, bay_d, lime)
+		_box(bx, (wt + bh) * 0.5, 0.0, bw - 0.006, bh - wt - by_j, bay_d - 0.0008, lime)
 		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.004, lime)
 		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.005, lime)
 		_rod(Vector3(x0, yr + 0.012, 0.0), Vector3(x1, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
 		_tri(Vector3(x1, yr, 0.0), Vector3(x1, bh - 0.032, 0.43), Vector3(x1, bh - 0.032, -0.43), slate)
 		_tri(Vector3(x0, yr, 0.0), Vector3(x0, bh - 0.032, -0.43), Vector3(x0, bh - 0.032, 0.43), slate)
-		for sg: int in [-1, 1]:
+		for sg: int in _signs_i:
 			var xa: float = x0 if sg > 0 else x1
 			var xb: float = x1 if sg > 0 else x0
 			var r_s: float = float(i % 5) * 0.0012
@@ -409,7 +409,7 @@ func _make_fire_wall() -> void:
 				_rod(Vector3(tx, yr + 0.008, 0.0), Vector3(tx, bh + 0.004, sz), 0.013, TILE, 0.015, 6)
 	_cut()
 	_box(0.0, 0.892, 0.0, 0.075, 0.026, 0.16, stone)
-	for sg: int in [-1, 1]:
+	for sg: int in _signs_i:
 		_rod(Vector3(float(sg) * (kw * 0.5 + 0.015), 0.888, 0.0), Vector3(float(sg) * (kw * 0.5 + 0.048), 0.905 + lift, 0.0), 0.014, TILE, 0.006, 6)
 	for r: int in range(rows):
 		_box(0.0, 0.145 + float(r + 1) * (0.14 / float(rows + 1)), 0.0, 0.90, 0.015 if rows <= 4 else 0.009, 0.48, stone.darkened(0.08))
@@ -423,7 +423,7 @@ func _make_fire_wall() -> void:
 		var x1: float = bx + bw * 0.5 + (0.022 if bx >= 0.0 else 0.0)
 		_box(bx, wb - 0.008, 0.0, ww + 0.036, 0.020 - float(i % 5) * 0.0008, 0.52 - float(i % 5) * 0.0014, timber)
 		_box(bx, wt + 0.008, 0.0, ww + 0.036, 0.020 - float(i % 5) * 0.0008, 0.518 - float(i % 5) * 0.0014, timber)
-		for sg: int in [-1, 1]:
+		for sg: int in _signs_i:
 			var xa: float = x0 if sg > 0 else x1
 			var xb: float = x1 if sg > 0 else x0
 			var sz: float = float(sg) * (0.43 - float(i % 5) * 0.0012)

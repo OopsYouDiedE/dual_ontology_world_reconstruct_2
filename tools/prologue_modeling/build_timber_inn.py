@@ -699,8 +699,9 @@ def build_instanced_details(
         ((+0.05, -0.30), (-0.12, -0.62)),
     ]
     for seg_i, ((z0, y0), (z1, y1)) in enumerate(ice_edges):
-        xc = 0.019 if (seg_i % 2 == 0) else 0.026
-        mb_ice.add_bar((xc, y0, z0), (xc, y1, z1), width=0.024, thick=0.024, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
+        xc = 0.018 + 0.004 * (seg_i % 4)
+        w_seg = 0.022 + 0.003 * (seg_i % 3)
+        mb_ice.add_bar((xc, y0, z0), (xc, y1, z1), width=w_seg, thick=0.022, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
     mesh_ice = mb_ice.to_mesh_data()
 
     # B. Instanced 万字纹 (Wanzi / Key-Fret) Lattice Window (local 1.32m wide Z x 1.38m tall Y)

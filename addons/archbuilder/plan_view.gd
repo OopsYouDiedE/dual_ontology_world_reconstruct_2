@@ -322,7 +322,7 @@ func _fit_slice_range() -> void:
 	for it in items:
 		lo = minf(lo, it.y.x)
 		hi = maxf(hi, it.y.y)
-	if lo > hi:
+	if lo > hi or not is_finite(lo) or not is_finite(hi):
 		return
 	slice_slider.min_value = minf(floorf(lo), slice_h)
 	slice_slider.max_value = maxf(ceilf(hi), slice_h)
@@ -416,7 +416,8 @@ func refresh() -> void:
 	redraw()
 
 func grid() -> float:
-	return float(structure.editor_grid) if _has_structure() and float(structure.editor_grid) > 0.0 else 0.25
+	var g := float(structure.editor_grid) if _has_structure() else 0.0
+	return g if is_finite(g) and g > 0.0 else 0.25
 
 func _authored(n: Node) -> bool:
 	var root := EditorInterface.get_edited_scene_root()
@@ -518,7 +519,8 @@ func _height_of(n: Node3D) -> Vector2:
 	return r
 
 func _visual_height(n: Node3D, with_authored: bool) -> Vector2:
-	if not _has_structure() or absf(structure.global_transform.basis.determinant()) < 1e-6:
+	var det := structure.global_transform.basis.determinant() if _has_structure() else 0.0
+	if not _has_structure() or not is_finite(det) or absf(det) < 1e-6:
 		return Vector2(INF, -INF)
 	var inv := structure.global_transform.affine_inverse()
 	var lo := INF
@@ -551,7 +553,8 @@ func _plan_of(n: Node3D) -> Vector2:
 
 ## Plan footprint of a non-piece node: its visual bounds (generated meshes included).
 func _generic_outline(n: Node3D) -> PackedVector2Array:
-	if not _has_structure() or absf(structure.global_transform.basis.determinant()) < 1e-6:
+	var det := structure.global_transform.basis.determinant() if _has_structure() else 0.0
+	if not _has_structure() or not is_finite(det) or absf(det) < 1e-6:
 		return PackedVector2Array()
 	var inv := structure.global_transform.affine_inverse()
 	var box := AABB()
@@ -603,7 +606,8 @@ func to_screen(p: Vector2) -> Vector2:
 	return xform * p
 
 func to_plan(s: Vector2) -> Vector2:
-	if absf(xform.determinant()) < 1e-6:
+	var det := xform.determinant()
+	if not is_finite(det) or absf(det) < 1e-6:
 		return Vector2.ZERO
 	return xform.affine_inverse() * s
 
@@ -660,7 +664,7 @@ func frame_view(whole := false) -> bool:
 	var box := _selection_bounds() if not selected.is_empty() and not whole else Rect2()
 	if box == Rect2():
 		box = bounds()
-	if box == Rect2():
+	if box == Rect2() or not box.position.is_finite() or not box.size.is_finite():
 		return false
 	box = box.grow(maxf(1.0, maxf(box.size.x, box.size.y) * 0.08))
 	var vp := EditorInterface.get_editor_viewport_2d()
@@ -1193,9 +1197,11 @@ func _draw_grid() -> void:
 	var g := grid()
 	var lo := to_plan(Vector2.ZERO)
 	var hi := to_plan(canvas.size)
+	if not lo.is_finite() or not hi.is_finite():
+		return
 	for spec in [[g, Color(1, 1, 1, 0.035)], [1.0, Color(1, 1, 1, 0.07)], [5.0, Color(1, 1, 1, 0.13)]]:
 		var step: float = spec[0]
-		if step * zoom < 6.0:
+		if not is_finite(step) or step <= 0.0 or step * zoom < 6.0:
 			continue
 		var x := floorf(lo.x / step) * step
 		while x <= hi.x:
@@ -1272,7 +1278,8 @@ func _draw_steps(stair: Node3D) -> void:
 	var b: Vector2 = stair.to_plan(stair.end_point)
 	if a.distance_squared_to(b) < 1e-8:
 		return
-	var steps := maxi(1, roundi(absf(float(stair.end_point.y - stair.start_point.y)) / float(stair.standard_step_height)))
+	var step_h := maxf(0.05, float(stair.standard_step_height))
+	var steps := maxi(1, roundi(absf(float(stair.end_point.y - stair.start_point.y)) / step_h))
 	var side := (b - a).orthogonal().normalized() * float(stair.stair_width) * 0.5
 	for i in range(1, steps):
 		var p := a.lerp(b, float(i) / float(steps))

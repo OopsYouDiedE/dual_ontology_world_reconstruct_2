@@ -38,7 +38,8 @@ static func _collect_parts(group: Node, parent_xf: Transform3D, recipe: Dictiona
 			continue
 		var xf: Transform3D = parent_xf * item.transform
 		if item is Prop:
-			recipe[item.part].append(xf)
+			if recipe.has(item.part):
+				recipe[item.part].append(xf)
 		else:
 			_collect_parts(item, xf, recipe)
 
@@ -52,6 +53,8 @@ static func populate_multimeshes(
 	kit_scene: PackedScene,
 	shadow_mode: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
 ) -> int:
+	if parent == null or kit_scene == null:
+		return 0
 	var markers: Array[Node] = parent.get_children()
 	var recipe := _read_layout(parent)
 	var count := StreetKit.assemble(parent, kit_scene, recipe, shadow_mode, NO_SHADOW_PROPS)

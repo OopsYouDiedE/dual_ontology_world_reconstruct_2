@@ -535,5 +535,37 @@ func run() -> void:
 	cw._update_materials()
 	check(caps.size() == 1 and caps[0] is MeshInstance3D, "SmartWall3D._update_materials preserves CutawayCap without error")
 	cw.free()
+	# ── Round-17: SmartRailing3D, SmartStair3D, StructureArch3D degenerate guards ──
+	var r17_rail: Node3D = rail_cls.new()
+	r17_rail.railing_height = 0.0
+	r17_rail.post_spacing = 0.0
+	r17_rail.post_radius = 0.0
+	r17_rail.newel_post_radius = 0.0
+	r17_rail.handrail_radius = 0.0
+	check(r17_rail.railing_height >= 0.1 and r17_rail.post_spacing >= 0.05 and r17_rail.post_radius >= 0.005 and r17_rail.newel_post_radius >= 0.005 and r17_rail.handrail_radius >= 0.005, "SmartRailing3D clamps zero/non-positive dimensions")
+	r17_rail.free()
+
+	const Stair := preload("res://world/building/production/rule/SmartStair3D.gd")
+	var r17_stair: Node3D = Stair.new()
+	r17_stair.tread_thickness = 0.0
+	r17_stair.tread_nosing = -0.2
+	check(r17_stair.tread_thickness >= 0.005 and r17_stair.tread_nosing >= 0.0, "SmartStair3D clamps tread_thickness and tread_nosing")
+	r17_stair.start_point = Vector3.ZERO
+	r17_stair.end_point = Vector3(0.0, 2.0, 0.0)
+	var st_ol: PackedVector2Array = r17_stair.plan_outline()
+	check(st_ol.size() == 4 and st_ol[0].is_finite() and st_ol[1].is_finite() and st_ol[0].distance_to(st_ol[3]) > 0.1, "SmartStair3D plan_outline survives zero-run vertical stair")
+	root.add_child(r17_stair)
+	var tc: Vector3 = r17_stair.tread_contact(Vector3(0.0, 1.0, 0.0))
+	check(tc.is_finite(), "SmartStair3D tread_contact returns finite point on degenerate run")
+	root.remove_child(r17_stair)
+	r17_stair.free()
+
+	var r17_arch: Node3D = Arch.new()
+	r17_arch.start_point = Vector3.ZERO
+	r17_arch.end_point = Vector3(0.0, 3.0, 0.0)
+	var ar_ol: PackedVector2Array = r17_arch.plan_outline()
+	check(ar_ol.size() == 4 and ar_ol[0].is_finite() and ar_ol[1].is_finite() and ar_ol[0].distance_to(ar_ol[3]) > 0.05, "StructureArch3D plan_outline survives zero-plan-length arch")
+	r17_arch.free()
+
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

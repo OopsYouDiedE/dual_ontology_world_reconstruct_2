@@ -673,12 +673,12 @@ func _make_carved_beam() -> void:
 		var fz: float = -0.37 if f == 0 else 0.37
 		for p: int in range(2):
 			var sg: float = -1.0 if p == 0 else 1.0
-			_leaf(Vector3(0.0, 0.785, fz), Vector3(sg * 0.048, 0.785, fz), Vector3(0.0, 0.042, 0.0), BRASS)
-			_leaf(Vector3(0.0, 0.785, fz * 1.004), Vector3(0.0, 0.785 + sg * 0.105, fz * 1.004), Vector3(0.013, 0.0, 0.0), CREAM)
+			_leaf(Vector3(0.0, 0.785, fz + sg * 0.0006), Vector3(sg * 0.048, 0.785, fz + sg * 0.0006), Vector3(0.0, 0.042, 0.0), BRASS)
+			_leaf(Vector3(0.0, 0.785, fz * 1.004 + sg * 0.0006), Vector3(0.0, 0.785 + sg * 0.105, fz * 1.004 + sg * 0.0006), Vector3(0.013, 0.0, 0.0), CREAM)
 		for s: int in range(2):
 			var sx: float = -1.0 if s == 0 else 1.0
 			_rod(Vector3(sx * 0.445, 0.65, fz * 1.15), Vector3(sx * 0.482, 0.80, fz * 1.15), 0.009, BRASS, 0.006, 5)
-			_leaf(Vector3(sx * 0.445, 0.56, fz * 0.99), Vector3(sx * 0.418, 0.30, fz * 0.99), Vector3(sx * 0.016, 0.022, 0.0), CREAM)
+			_leaf(Vector3(sx * 0.445, 0.56, fz * 0.99 + sx * 0.0006), Vector3(sx * 0.418, 0.30, fz * 0.99 + sx * 0.0006), Vector3(sx * 0.016, 0.022, 0.0), CREAM)
 	for s: int in range(2):
 		var sx: float = -1.0 if s == 0 else 1.0
 		_box(sx * 0.402, 0.73, 0.0, 0.008, 0.032, 0.88, BRASS)

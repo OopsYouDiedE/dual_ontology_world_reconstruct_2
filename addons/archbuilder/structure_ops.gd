@@ -100,7 +100,7 @@ func commit_drag(action: String, node: Node, before: Dictionary) -> void:
 
 func commit(action: String, nodes: Array, before: Array) -> void:
 	var changes: Array = []
-	for i in nodes.size():
+	for i in mini(nodes.size(), before.size()):
 		var node: Object = nodes[i]
 		if not is_instance_valid(node):
 			continue
@@ -181,6 +181,11 @@ func _group_in(structure: Node3D, title: String, ur: EditorUndoRedoManager) -> N
 func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY, children: Array = [], action := "") -> Node3D:
 	var ur := undo()
 	if ur == null:
+		if is_instance_valid(node):
+			node.free()
+		for c in children:
+			if c.size() > 0 and is_instance_valid(c[0]):
+				(c[0] as Node).free()
 		return null
 	node.name = title
 	var action_name := action

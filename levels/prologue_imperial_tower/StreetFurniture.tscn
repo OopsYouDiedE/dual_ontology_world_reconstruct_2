@@ -402,7 +402,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.2, 18, -41.2)
 part = "StoneBollard_Chain"
 
 [node name="StoneBollard_Chain_06" parent="StoneBollard_Chain" instance=ExtResource("1")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 85.8, 18.18, -41.2)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 85.8, 18.18, -41.38)
 part = "StoneBollard_Chain"
 
 [node name="StoneBollard_Chain_07" parent="StoneBollard_Chain" instance=ExtResource("1")]
@@ -448,7 +448,7 @@ part = "StoneBollard_Chain"
 [node name="StoneDrainGrate_Curb" type="Node3D" parent="."]
 
 [node name="StoneDrainGrate_Curb_00" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.65, -0.05, -3.2)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.65, -0.002, -3.2)
 part = "StoneDrainGrate_Curb"
 
 [node name="StoneDrainGrate_Curb_01" parent="StoneDrainGrate_Curb" instance=ExtResource("1")]

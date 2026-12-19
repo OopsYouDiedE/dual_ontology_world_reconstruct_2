@@ -337,7 +337,8 @@ func _make_iron_capital() -> void:
 		_rod(fv * 0.415 + Vector3.UP * 0.925, fv * 0.448 + Vector3.UP * 0.925, 0.036, BRASS, 0.030, 6)
 		_rod(fv * 0.444 + Vector3.UP * 0.925, fv * 0.460 + Vector3.UP * 0.925, 0.019, JADE, 0.013, 6)
 		for p: int in 4:
-			_leaf(fv * 0.422 + Vector3.UP * 0.925, fv * 0.432 + Vector3.UP * 0.925 + (Vector3(-fv.z, 0.0, fv.x) * cos(float(p) * PI * 0.5) + Vector3.UP * sin(float(p) * PI * 0.5)) * 0.042, (Vector3.UP * cos(float(p) * PI * 0.5) - Vector3(-fv.z, 0.0, fv.x) * sin(float(p) * PI * 0.5)) * 0.016, BRASS)
+			var pf: float = float(p % 2) * 0.002
+			_leaf(fv * (0.422 + pf) + Vector3.UP * 0.925, fv * (0.432 + pf) + Vector3.UP * 0.925 + (Vector3(-fv.z, 0.0, fv.x) * cos(float(p) * PI * 0.5) + Vector3.UP * sin(float(p) * PI * 0.5)) * 0.042, (Vector3.UP * cos(float(p) * PI * 0.5) - Vector3(-fv.z, 0.0, fv.x) * sin(float(p) * PI * 0.5)) * 0.016, BRASS)
 	for i: int in 12:
 		_rod(Vector3(cos(float(i) * TAU / 12.0) * 0.263, 0.094, sin(float(i) * TAU / 12.0) * 0.263), Vector3(cos(float(i) * TAU / 12.0) * 0.263, 0.116, sin(float(i) * TAU / 12.0) * 0.263), 0.013, BRASS, 0.013, 4)
 	for i: int in 8:

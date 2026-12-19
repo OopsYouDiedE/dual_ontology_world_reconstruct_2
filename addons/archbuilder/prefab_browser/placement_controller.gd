@@ -114,7 +114,7 @@ func cancel_drag() -> void:
 func _input(event: InputEvent) -> void:
 	if _active_drag.is_empty():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R and not event.ctrl_pressed and not event.alt_pressed:
 		_drag_rot = (_drag_rot + 90) % 360
 		_active_drag["rot"] = _drag_rot
 		if is_instance_valid(_ghost):

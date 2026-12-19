@@ -883,7 +883,7 @@ def _add_truss_wall_side(
         z_cur = gz0 - h_g
         lat_i = 0
         while z_cur < gz1 + h_g:
-            lat_off = (lat_i % 3) * 0.002
+            lat_off = (lat_i % 3) * 0.004
             # +slope bar: (z_cur, y_g0) -> (z_cur + h_g, y_g1)
             za, ya = z_cur, y_g0
             zb, yb = z_cur + h_g, y_g1
@@ -893,7 +893,7 @@ def _add_truss_wall_side(
                 if t1 - t0 > 0.05:
                     p_a = (x_wall - outward_sign * (0.018 + lat_off), ya + t0 * (yb - ya), za + t0 * (zb - za))
                     p_b = (x_wall - outward_sign * (0.018 + lat_off), ya + t1 * (yb - ya), za + t1 * (zb - za))
-                    mb.add_bar(p_a, p_b, width=0.016, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+                    mb.add_bar(p_a, p_b, width=0.016 if (lat_i % 2 == 0) else 0.013, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
             # -slope bar: (z_cur, y_g1) -> (z_cur + h_g, y_g0)
             za, ya = z_cur, y_g1
             zb, yb = z_cur + h_g, y_g0
@@ -903,7 +903,7 @@ def _add_truss_wall_side(
                 if t1 - t0 > 0.05:
                     p_a = (x_wall - outward_sign * (0.034 + lat_off), ya + t0 * (yb - ya), za + t0 * (zb - za))
                     p_b = (x_wall - outward_sign * (0.034 + lat_off), ya + t1 * (yb - ya), za + t1 * (zb - za))
-                    mb.add_bar(p_a, p_b, width=0.016, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+                    mb.add_bar(p_a, p_b, width=0.013 if (lat_i % 2 == 0) else 0.016, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
             z_cur += step_z
             lat_i += 1
 

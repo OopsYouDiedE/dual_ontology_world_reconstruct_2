@@ -25,6 +25,16 @@ static var _bevel_ring := PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vect
 static var _default_profile := PackedFloat32Array([.5,.6,.7,.6,.4])
 static var _book_colors: Array[Color] = [RED, JADE, IRON, CREAM]
 static var _unit_rings := {}
+static var _signs_i: Array[int] = [-1, 1]
+static var _sign_pos_i: Array[int] = [1]
+static var _turned_vase: Array[float] = [0,.23,.06,.27,.19,.22,.42,.46,.59,.49,.72,.39,.82,.18,.95,.16,1,.23]
+static var _turned_urn: Array[float] = [0,.29,.07,.32,.34,.46,.61,.49,.79,.44,.9,.31,.96,.34,1,.32]
+static var _turned_kettle: Array[float] = [0,.23,.08,.29,.28,.34,.47,.3,.55,.2,.59,.23,.65,.07,.7,.045]
+static var _turned_beacon: Array[float] = [0,.46,.08,.49,.16,.34,.64,.32,.7,.46,.79,.49,.94,.16,1,.06]
+static var _turned_pendant: Array[float] = [0,.14,.06,.23,.15,.25,.28,.42,.47,.48,.68,.42,.81,.25,.89,.24,1,.07]
+static var _turned_lamp: Array[float] = [0,.32,.04,.36,.12,.19,.18,.1,.68,.064,.7,.23,.73,.31,.91,.42,.92,.49,.98,.12,1,.05]
+static var _turned_bollard: Array[float] = [0,.47,.08,.49,.13,.32,.74,.31,.79,.43,.88,.44,.98,.25,1,.08]
+static var _turned_barrel: Array[float] = [0,.39,.11,.42,.35,.47,.53,.48,.76,.46,.93,.42,1,.39]
 
 static func _get_shared_mat() -> StandardMaterial3D:
 	if _shared_mat == null:
@@ -169,20 +179,20 @@ func _turned(kind: String) -> void:
 	var points: Array
 	var glaze := tint
 	match kind:
-		"Vase": points = [0,.23,.06,.27,.19,.22,.42,.46,.59,.49,.72,.39,.82,.18,.95,.16,1,.23]
-		"Urn": points = [0,.29,.07,.32,.34,.46,.61,.49,.79,.44,.9,.31,.96,.34,1,.32]
-		"Kettle": points = [0,.23,.08,.29,.28,.34,.47,.3,.55,.2,.59,.23,.65,.07,.7,.045]
-		"Beacon": points = [0,.46,.08,.49,.16,.34,.64,.32,.7,.46,.79,.49,.94,.16,1,.06]
-		"Pendant": points = [0,.14,.06,.23,.15,.25,.28,.42,.47,.48,.68,.42,.81,.25,.89,.24,1,.07]
-		"StreetLamp": points = [0,.32,.04,.36,.12,.19,.18,.1,.68,.064,.7,.23,.73,.31,.91,.42,.92,.49,.98,.12,1,.05]
-		"Bollard": points = [0,.47,.08,.49,.13,.32,.74,.31,.79,.43,.88,.44,.98,.25,1,.08]
-		_: points = [0,.39,.11,.42,.35,.47,.53,.48,.76,.46,.93,.42,1,.39]
+		"Vase": points = _turned_vase
+		"Urn": points = _turned_urn
+		"Kettle": points = _turned_kettle
+		"Beacon": points = _turned_beacon
+		"Pendant": points = _turned_pendant
+		"StreetLamp": points = _turned_lamp
+		"Bollard": points = _turned_bollard
+		_: points = _turned_barrel
 	if kind in ["Bollard","StreetLamp","Beacon"]: glaze = IRON
 	if kind == "Barrel": glaze = WOOD
 	for i in range(0,points.size()-2,2):
 		var y: float = points[i]
 		var pigment := glaze
-		if (kind == "StreetLamp" and i == 12) or (kind == "Beacon" and i == 4) or (kind == "Pendant" and i in [4,6,8,10]):
+		if (kind == "StreetLamp" and i == 12) or (kind == "Beacon" and i == 4) or (kind == "Pendant" and i >= 4 and i <= 10 and i % 2 == 0):
 			pigment = LIGHT
 		var caps := (1 if i == 0 else 0) + (2 if i == points.size()-4 else 0)
 		_turn(y,points[i+2],points[i+1],points[i+3],pigment,caps)
@@ -339,7 +349,7 @@ func _roof_point(x: float,f: float,side: float,paired: bool) -> Vector3:
 	return Vector3(x,.91-.83*f+lift-.31*curve*sin(PI*f),side*f*.5 if paired else f-.5)
 
 func _roof(paired: bool) -> void:
-	var sides := [-1,1] if paired else [1]
+	var sides: Array[int] = _signs_i if paired else _sign_pos_i
 	for side in sides:
 		for i in bays:
 			for j in rows:

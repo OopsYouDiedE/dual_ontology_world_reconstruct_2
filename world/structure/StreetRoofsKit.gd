@@ -771,7 +771,7 @@ func _make_tile_field() -> void:
 		if c % 2 == 0:
 			_box(xm, yf + 0.030, 0.351, 0.068, 0.095, 0.092, BRASS)
 	for s: int in range(ns):
-		_quad(Vector3(-0.455, ybt[s] + 0.032, zbt[s] - 0.014), Vector3(0.455, ybt[s] + 0.032, zbt[s] - 0.014), Vector3(0.455, ybt[s], zbt[s] - 0.014), Vector3(-0.455, ybt[s], zbt[s] - 0.014), mortar)
+		_quad(Vector3(-0.455, ybt[s] + 0.032, zbt[s] - 0.017), Vector3(0.455, ybt[s] + 0.032, zbt[s] - 0.017), Vector3(0.455, ybt[s], zbt[s] - 0.017), Vector3(-0.455, ybt[s], zbt[s] - 0.017), mortar)
 		_quad(Vector3(0.455, ybt[s], zbt[s] - 0.042), Vector3(-0.455, ybt[s], zbt[s] - 0.042), Vector3(-0.455, ybt[s], zbt[s] - 0.014), Vector3(0.455, ybt[s], zbt[s] - 0.014), mortar.darkened(0.14))
 		_quad(Vector3(-0.480, ys[s] + 0.026, zs[s]), Vector3(-0.445, ys[s] + 0.026, zs[s]), Vector3(-0.445, ys[s + 1] + 0.026, zs[s + 1]), Vector3(-0.480, ys[s + 1] + 0.026, zs[s + 1]), vc)
 		_quad(Vector3(-0.445, ys[s] - 0.105, zs[s]), Vector3(-0.480, ys[s] - 0.105, zs[s]), Vector3(-0.480, ys[s + 1] - 0.105, zs[s + 1]), Vector3(-0.445, ys[s + 1] - 0.105, zs[s + 1]), vc.darkened(0.16))

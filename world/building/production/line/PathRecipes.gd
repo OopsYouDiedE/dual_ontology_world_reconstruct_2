@@ -49,6 +49,8 @@ static func gen_clean_polyline(v_points, v_closed = false):
 	for tmp_10 in v_points:
 		v_value = tmp_10
 		v_p = gen_point3(v_value)
+		if v_p == null:
+			return null
 		if Sem.truth(Sem.either_lazy(not Sem.truth(v_result), func(): return ((gen__length(gen__sub(v_p, v_result[Sem.neg(1)])) > EPS)))):
 			v_result.append(v_p)
 	if Sem.truth(Sem.both_lazy(v_closed, func(): return Sem.both_lazy(((Sem.py_len(v_result) > 1)), func(): return ((gen__length(gen__sub(v_result[0], v_result[Sem.neg(1)])) < EPS))))):

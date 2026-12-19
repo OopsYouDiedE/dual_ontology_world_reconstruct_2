@@ -393,7 +393,7 @@ def build_kiosk_body(pal: dict):
 
     # --- 8 Cast-Iron Corner Pilasters (Fluted Shafts + Foliate Capitals + Frieze Brackets) ---
     corners = octagon_ring(BODY_HX + 0.02, BODY_HZ + 0.02, BODY_CHAMFER + 0.01)
-    for cx, cz in corners:
+    for ci, (cx, cz) in enumerate(corners):
         # Moulded cast-iron plinth base (Y = 0.295 .. 0.62)
         add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y + 0.002, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
         add_gbox(bm, cx - 0.115, cx + 0.115, PLINTH_Y + 0.14, PLINTH_Y + 0.32, cz - 0.115, cz + 0.115, mat_idx=2)
@@ -414,8 +414,9 @@ def build_kiosk_body(pal: dict):
         p_bot = Vector((cx + out_dir.x * 0.08, EAVES_Y - 0.58, cz + out_dir.z * 0.08))
         p_mid = Vector((cx + out_dir.x * 0.30, EAVES_Y - 0.22, cz + out_dir.z * 0.30))
         p_top = Vector((cx + out_dir.x * 0.46, EAVES_Y + 0.01, cz + out_dir.z * 0.46))
-        add_gbeam_between(bm, p_bot, p_mid, 0.036, 0.044, mat_idx=2)
-        add_gbeam_between(bm, p_mid, p_top, 0.036, 0.044, mat_idx=2)
+        bw = 0.036 + 0.003 * (ci % 4)
+        add_gbeam_between(bm, p_bot, p_mid, bw, 0.044, mat_idx=2)
+        add_gbeam_between(bm, p_mid, p_top, bw, 0.046, mat_idx=2)
         # Inner scroll curl brace anchored into eaves soffit
         add_gbeam_between(
             bm,

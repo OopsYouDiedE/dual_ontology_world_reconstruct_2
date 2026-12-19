@@ -135,6 +135,8 @@ func _bake_one(item: Dictionary, cache_key: String) -> Texture2D:
 		await get_tree().process_frame
 
 	if not is_instance_valid(subject) or not is_inside_tree():
+		if is_instance_valid(subject):
+			subject.queue_free()
 		return null
 
 	_prep_for_thumbnail(subject, str(item.get("group", "")) == "rooms")

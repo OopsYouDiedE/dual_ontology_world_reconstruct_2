@@ -71,13 +71,6 @@ func set_points(pts: PackedVector3Array) -> void:
 
 func rebuild() -> void:
 	_rebuild_pending = false
-	if curve == null or curve.point_count < 2:
-		return
-
-	var length := curve.get_baked_length()
-	if length < 0.05:
-		return
-
 	var visual_root := get_node_or_null("VisualRoot") as Node3D
 	if visual_root == null:
 		visual_root = Node3D.new()
@@ -99,6 +92,13 @@ func rebuild() -> void:
 		collision_root.remove_child(c)
 		c.queue_free()
 
+	if curve == null or curve.point_count < 2:
+		return
+
+	var length := curve.get_baked_length()
+	if length < 0.05:
+		return
+
 	var col_faces := PackedVector3Array()
 
 	# 1. Newel Posts at control points
@@ -115,20 +115,21 @@ func rebuild() -> void:
 	visual_root.add_child(newel_inst)
 
 	# 2. Intermediate Baluster Posts
-	var baluster_st := SurfaceTool.new()
-	baluster_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var num_intervals := maxi(1, ceili(length / post_spacing))
+	var num_intervals := maxi(1, ceili(length / maxf(0.05, post_spacing)))
 	var step_dist := length / float(num_intervals)
-	for i in range(1, num_intervals):
-		var dist := float(i) * step_dist
-		var p := curve.sample_baked(dist, true)
-		_build_cylinder(baluster_st, col_faces, p, post_radius, railing_height, 6)
-	baluster_st.generate_normals()
-	var baluster_mesh := baluster_st.commit()
-	var baluster_inst := MeshInstance3D.new()
-	baluster_inst.name = "Balusters"
-	baluster_inst.mesh = baluster_mesh
-	visual_root.add_child(baluster_inst)
+	if num_intervals > 1:
+		var baluster_st := SurfaceTool.new()
+		baluster_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(1, num_intervals):
+			var dist := float(i) * step_dist
+			var p := curve.sample_baked(dist, true)
+			_build_cylinder(baluster_st, col_faces, p, post_radius, railing_height, 6)
+		baluster_st.generate_normals()
+		var baluster_mesh := baluster_st.commit()
+		var baluster_inst := MeshInstance3D.new()
+		baluster_inst.name = "Balusters"
+		baluster_inst.mesh = baluster_mesh
+		visual_root.add_child(baluster_inst)
 
 	# 3. Continuous Handrail Mesh
 	var rail_st := SurfaceTool.new()
@@ -143,8 +144,12 @@ func rebuild() -> void:
 	for i in range(path_samples.size() - 1):
 		var p0 := path_samples[i]
 		var p1 := path_samples[i + 1]
-		var seg_dir := (p1 - p0).normalized()
-		var seg_norm := Vector3(-seg_dir.z, 0, seg_dir.x).normalized()
+		var seg_vec := p1 - p0
+		if seg_vec.length_squared() < 1e-8:
+			continue
+		var seg_dir := seg_vec.normalized()
+		var horiz := Vector3(-seg_dir.z, 0, seg_dir.x)
+		var seg_norm := horiz.normalized() if horiz.length_squared() >= 1e-6 else Vector3.RIGHT
 		var seg_up := seg_dir.cross(seg_norm).normalized()
 		_build_segment_prism(rail_st, col_faces, p0, p1, seg_norm, seg_up, handrail_radius)
 

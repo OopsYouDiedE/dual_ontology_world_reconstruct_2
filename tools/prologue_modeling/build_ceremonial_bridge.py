@@ -521,17 +521,17 @@ def build_deck(mb: MeshBuilder) -> None:
     mb.add_curved_deck_strip(x0, x1, -HALF_W, HALF_W, -0.62, 0.0, "stone", segs=22)
 
     # Central ceremonial granite runner strip (2.30m wide, subtle 2% crown)
-    mb.add_curved_deck_strip(x0, x1, -1.15, +1.15, -0.02, +0.018, "dark_stone", segs=22)
+    mb.add_curved_deck_strip(x0, x1, -1.15, +1.15, -0.016, +0.018, "dark_stone", segs=22)
     for sy in (-1.0, 1.0):
         ya, yb = sorted((sy * 1.15, sy * 1.38))
-        mb.add_curved_deck_strip(x0, x1, ya, yb, -0.02, +0.022, "white_stone", segs=22)
+        mb.add_curved_deck_strip(x0, x1, ya, yb, -0.012, +0.022, "white_stone", segs=22)
 
         # Raised granite sidewalk (|Y| = 3.25 .. 5.20, +0.12m above carriageway)
         ys0, ys1 = sorted((sy * CARRIAGE_HALF_W, sy * HALF_W))
-        mb.add_curved_deck_strip(x0, x1, ys0, ys1, -0.04, SIDEWALK_DZ, "dark_stone", segs=22)
+        mb.add_curved_deck_strip(x0, x1, ys0, ys1, -0.036, SIDEWALK_DZ, "dark_stone", segs=22)
         # White granite curb stone
         yk0, yk1 = sorted((sy * CARRIAGE_HALF_W, sy * (CARRIAGE_HALF_W + 0.24)))
-        mb.add_curved_deck_strip(x0, x1, yk0, yk1, 0.0, SIDEWALK_DZ + 0.015, "white_stone", segs=22)
+        mb.add_curved_deck_strip(x0, x1, yk0, yk1, -0.008, SIDEWALK_DZ + 0.015, "white_stone", segs=22)
 
         # Projecting classical stone cornice fascia + riveted steel drip trim along outer deck edge
         yc0, yc1 = sorted((sy * HALF_W, sy * (HALF_W + 0.34)))
@@ -797,9 +797,10 @@ def build_balustrades_and_pylons(mb: MeshBuilder) -> None:
             for ib in range(1, n_bal + 1):
                 xbal = xa + ib * pitch
                 zbal = deck_z(xbal) + SIDEWALK_DZ
+                ang_b = math.pi / 4.0 + (ib % 3) * 0.14
                 # Classical vase-profile baluster (2-part tapered frustum, 4-sided rotated 45 deg)
-                mb.add_frustum((xbal, yb), zbal + 0.24, zbal + 0.58, 0.075, 0.075, 0.115, 0.115, 4, "stone", angle_offset=math.pi / 4.0, cap_bot=False, cap_top=False)
-                mb.add_frustum((xbal, yb), zbal + 0.58, zbal + 0.96, 0.115, 0.115, 0.072, 0.072, 4, "stone", angle_offset=math.pi / 4.0, cap_bot=False, cap_top=False)
+                mb.add_frustum((xbal, yb), zbal + 0.24, zbal + 0.58, 0.075, 0.075, 0.115, 0.115, 4, "stone", angle_offset=ang_b, cap_bot=False, cap_top=False)
+                mb.add_frustum((xbal, yb), zbal + 0.58, zbal + 0.96, 0.115, 0.115, 0.072, 0.072, 4, "stone", angle_offset=ang_b, cap_bot=False, cap_top=False)
 
 
 # ============================================================================

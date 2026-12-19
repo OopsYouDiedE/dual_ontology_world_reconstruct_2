@@ -64,6 +64,8 @@ func plan_handles() -> Array:
 	return [{"id": &"start", "position": to_plan(start_point)}, {"id": &"end", "position": to_plan(end_point)}]
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start": start_point = from_plan(plan_position, start_point.y)
 		&"end": end_point = from_plan(plan_position, end_point.y)
@@ -133,8 +135,12 @@ func rebuild() -> void:
 	var to3 := func(p: Vector2, side: float) -> Vector3:
 		return origin + along * p.x + Vector3.UP * (spring + p.y - base_y) + across * (side * depth * 0.5)
 	for i in segments:
-		var t0 := 0.0 if i == 0 else minf(0.18, voussoir_gap * 0.5 / inner[i].distance_to(inner[i + 1]))
-		var t1 := 1.0 if i + 1 == segments else 1.0 - minf(0.18, voussoir_gap * 0.5 / inner[i].distance_to(inner[i + 1]))
+		var seg_len := inner[i].distance_to(inner[i + 1])
+		if seg_len < 1e-5:
+			continue
+		var gap_t := minf(0.18, voussoir_gap * 0.5 / seg_len)
+		var t0 := 0.0 if i == 0 else gap_t
+		var t1 := 1.0 if i + 1 == segments else 1.0 - gap_t
 		var i0 := inner[i].lerp(inner[i + 1], t0)
 		var i1 := inner[i].lerp(inner[i + 1], t1)
 		var o0 := outer[i].lerp(outer[i + 1], t0)

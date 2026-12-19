@@ -283,7 +283,8 @@ def add_ring_y(bm: bmesh.types.BMesh, y: float, r_in: float, r_out: float, h: fl
         seg_len = 2.0 * rmid * math.sin(math.pi / segments) + 0.02
         p0 = (math.cos(a0) * rmid, y, math.sin(a0) * rmid)
         p1 = (math.cos(a1) * rmid, y, math.sin(a1) * rmid)
-        add_beam_between_g(bm, p0, p1, r_out - r_in, h, mat_idx=mat_idx)
+        h_seg = h - (0.008 if k % 2 == 1 else 0.0)
+        add_beam_between_g(bm, p0, p1, r_out - r_in, h_seg, mat_idx=mat_idx)
 
 
 def add_arch_voussoirs_x(
@@ -373,8 +374,8 @@ def build_tier1_podium_and_portico(pal: dict):
     for cz in (-5.2, -2.9, 2.9, 5.2):
         # Square pedestal plinth + classical column shaft + capital
         add_box_g(bm, -15.85, -14.55, 1.20, 2.80, cz - 0.65, cz + 0.65, mat_idx=1)
-        add_cylinder_y(bm, -15.20, cz, 2.80, 12.20, 0.48, 0.42, segments=12, mat_idx=2)
-        add_cylinder_y(bm, -15.20, cz, 2.80, 3.15, 0.56, 0.52, segments=12, mat_idx=4)  # brass base collar
+        add_cylinder_y(bm, -15.20, cz, 2.82, 12.20, 0.48, 0.42, segments=12, mat_idx=2)
+        add_cylinder_y(bm, -15.20, cz, 2.81, 3.15, 0.56, 0.52, segments=12, mat_idx=4)  # brass base collar
         add_box_g(bm, -15.85, -14.55, 12.20, 12.85, cz - 0.68, cz + 0.68, mat_idx=2)
 
     # Portico architrave & triangular classical pediment (Y = 12.85 .. 16.0m, X = -15.9 .. -pw)
@@ -417,18 +418,18 @@ def build_tier1_podium_and_portico(pal: dict):
             add_box_g(bm, xf + sign * 0.14, xf - sign * 0.10, wy1, wy1 + 0.38, offset_along - hw_win - 0.22, offset_along + hw_win + 0.22, mat_idx=2)
             # Brass grille bars
             for gz in (-0.52, 0.0, 0.52):
-                add_box_g(bm, xf + sign * 0.06, xf - sign * 0.02, wy0, wy1, offset_along + gz - 0.04, offset_along + gz + 0.04, mat_idx=4)
+                add_box_g(bm, xf + sign * 0.052, xf - sign * 0.028, wy0 + 0.01, wy1 - 0.01, offset_along + gz - 0.04, offset_along + gz + 0.04, mat_idx=4)
             for gy in (5.8, 7.4, 9.0):
-                add_box_g(bm, xf + sign * 0.06, xf - sign * 0.02, gy - 0.04, gy + 0.04, offset_along - hw_win, offset_along + hw_win, mat_idx=4)
+                add_box_g(bm, xf + sign * 0.06, xf - sign * 0.02, gy - 0.04, gy + 0.04, offset_along - hw_win + 0.01, offset_along + hw_win - 0.01, mat_idx=4)
         else:
             zf = sign * (pw + 0.08)
             add_box_g(bm, offset_along - hw_win, offset_along + hw_win, wy0, wy1, zf, zf - sign * 0.24, mat_idx=6)
             add_box_g(bm, offset_along - hw_win - 0.25, offset_along + hw_win + 0.25, wy0 - 0.32, wy0, zf + sign * 0.18, zf - sign * 0.10, mat_idx=2)
             add_box_g(bm, offset_along - hw_win - 0.22, offset_along + hw_win + 0.22, wy1, wy1 + 0.38, zf + sign * 0.14, zf - sign * 0.10, mat_idx=2)
             for gx in (-0.52, 0.0, 0.52):
-                add_box_g(bm, offset_along + gx - 0.04, offset_along + gx + 0.04, wy0, wy1, zf + sign * 0.06, zf - sign * 0.02, mat_idx=4)
+                add_box_g(bm, offset_along + gx - 0.04, offset_along + gx + 0.04, wy0 + 0.01, wy1 - 0.01, zf + sign * 0.052, zf - sign * 0.028, mat_idx=4)
             for gy in (5.8, 7.4, 9.0):
-                add_box_g(bm, offset_along - hw_win, offset_along + hw_win, gy - 0.04, gy + 0.04, zf + sign * 0.06, zf - sign * 0.02, mat_idx=4)
+                add_box_g(bm, offset_along - hw_win + 0.01, offset_along + hw_win - 0.01, gy - 0.04, gy + 0.04, zf + sign * 0.06, zf - sign * 0.02, mat_idx=4)
 
     for off in (-7.6, 7.6):
         add_podium_window("X", -1, off)
@@ -466,8 +467,8 @@ def build_tier2_masonry_shaft(pal: dict):
         # Stepped/chamfered corner masonry buttresses (2-step quoined piers at all 4 corners)
         for sx in (-1, 1):
             for sz in (-1, 1):
-                add_box_g(bm, sx * (hw - 1.9), sx * (hw + 0.55), y0, y1, sz * (hw - 1.9), sz * (hw + 0.55), mat_idx=2)
-                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0, y1, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
+                add_box_g(bm, sx * (hw - 1.9), sx * (hw + 0.55), y0 + 0.01, y1 - 0.01, sz * (hw - 1.9), sz * (hw + 0.55), mat_idx=2)
+                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0 + 0.02, y1 - 0.02, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
         # Major stone stringcourse cornice at top of each zone
         add_box_g(bm, -(hw + 0.65), hw + 0.65, y1 - 0.55, y1 + 0.05, -(hw + 0.65), hw + 0.65, mat_idx=1)
 
@@ -484,10 +485,10 @@ def build_tier2_masonry_shaft(pal: dict):
                 add_box_g(bm, xf + sx * 0.16, xf - sx * 0.08, wy1, wy1 + 0.55, off - 1.00, off + 1.00, mat_idx=1)
                 add_box_g(bm, xf + sx * 0.18, xf - sx * 0.08, wy1 + 0.55, wy1 + 0.90, off - 0.65, off + 0.65, mat_idx=2)
                 # Wrought-iron vertical & horizontal muntins
-                add_box_g(bm, xf + sx * 0.05, xf - sx * 0.02, wy0, wy1, off - 0.04, off + 0.04, mat_idx=3)
+                add_box_g(bm, xf + sx * 0.044, xf - sx * 0.026, wy0 + 0.02, wy1 - 0.02, off - 0.04, off + 0.04, mat_idx=3)
                 for ty in (wy0 + 3.2, wy0 + 6.4, wy0 + 9.2):
                     if ty < wy1 - 0.5:
-                        add_box_g(bm, xf + sx * 0.05, xf - sx * 0.02, ty - 0.04, ty + 0.04, off - 0.82, off + 0.82, mat_idx=3)
+                        add_box_g(bm, xf + sx * 0.05, xf - sx * 0.02, ty - 0.04, ty + 0.04, off - 0.80, off + 0.80, mat_idx=3)
             # +Z and -Z faces
             for sz in (-1, 1):
                 zf = sz * (hw + 0.06)
@@ -495,10 +496,10 @@ def build_tier2_masonry_shaft(pal: dict):
                 add_box_g(bm, off - 1.05, off + 1.05, wy0 - 0.30, wy0, zf + sz * 0.18, zf - sz * 0.08, mat_idx=1)
                 add_box_g(bm, off - 1.00, off + 1.00, wy1, wy1 + 0.55, zf + sz * 0.16, zf - sz * 0.08, mat_idx=1)
                 add_box_g(bm, off - 0.65, off + 0.65, wy1 + 0.55, wy1 + 0.90, zf + sz * 0.18, zf - sz * 0.08, mat_idx=2)
-                add_box_g(bm, off - 0.04, off + 0.04, wy0, wy1, zf + sz * 0.05, zf - sz * 0.02, mat_idx=3)
+                add_box_g(bm, off - 0.04, off + 0.04, wy0 + 0.02, wy1 - 0.02, zf + sz * 0.044, zf - sz * 0.026, mat_idx=3)
                 for ty in (wy0 + 3.2, wy0 + 6.4, wy0 + 9.2):
                     if ty < wy1 - 0.5:
-                        add_box_g(bm, off - 0.82, off + 0.82, ty - 0.04, ty + 0.04, zf + sz * 0.05, zf - sz * 0.02, mat_idx=3)
+                        add_box_g(bm, off - 0.80, off + 0.80, ty - 0.04, ty + 0.04, zf + sz * 0.05, zf - sz * 0.02, mat_idx=3)
 
     return finalize_mesh("Tower_Tier2_MasonryShaft", bm, mats, uv_scale=0.22)
 
@@ -515,7 +516,7 @@ def build_clock_face_mesh(pal: dict):
     """
     mats = [
         pal["brass"],       # 0: Ø6.2m molded brass rim & center boss
-        pal["clock_glow"],  # 1: #FFDA93 backlit ivory/amber dial
+        pal["window_glow"],  # 1: #FFDA93 backlit ivory/amber dial
         pal["iron"],        # 2: 12 Roman numeral tick markers & 16:30 hands
     ]
     bm = bmesh.new()
@@ -573,10 +574,10 @@ def build_corner_turret_mesh(pal: dict):
     for by in (0.4, 5.8, 11.6):
         add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.02, 2.02, segments=8, mat_idx=1, smooth=False)
     # Openwork upper turret lantern (Y = 12.0..16.2)
-    add_cylinder_y(bm, 0.0, 0.0, 12.0, 16.0, 1.15, 1.15, segments=8, mat_idx=4, smooth=False)
+    add_cylinder_y(bm, 0.0, 0.0, 12.02, 15.98, 1.15, 1.15, segments=8, mat_idx=4, smooth=False)
     for k in range(8):
         ang = k * (math.tau / 8.0)
-        add_cylinder_y(bm, math.cos(ang) * 1.62, math.sin(ang) * 1.62, 12.0, 16.2, 0.18, 0.16, segments=6, mat_idx=1)
+        add_cylinder_y(bm, math.cos(ang) * 1.62, math.sin(ang) * 1.62, 12.01, 16.19, 0.18, 0.16, segments=6, mat_idx=1)
     add_cylinder_y(bm, 0.0, 0.0, 16.0, 16.7, 2.10, 2.15, segments=8, mat_idx=1, smooth=False)
     # Ribbed verdigris copper ogee cupola (Y = 16.7..21.2)
     cupola_pts = [(16.7, 1.95), (17.9, 1.72), (19.2, 1.15), (20.4, 0.45), (21.2, 0.12)]

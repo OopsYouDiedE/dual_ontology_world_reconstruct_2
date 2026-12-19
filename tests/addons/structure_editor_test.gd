@@ -378,5 +378,37 @@ func run() -> void:
 		"res://levels/prologue_imperial_tower/EnvelopePiece.tscn",
 	]:
 		check(idx.any(func(it): return str(it.get("path", "")) == expected_scene and str(it.get("group", "")) == "assemblies"), "AssetRegistry indexes %s under assemblies" % expected_scene.get_file())
+	# ── Round-6/7 guards: SmartWall3D, StructurePiece3D._magnet, TerraceMesh, STRUCTURE_TILES ──
+	var short_wall: Node3D = Wall.new()
+	short_wall.start_point = Vector3.ZERO
+	short_wall.end_point = Vector3(2.0, 0.0, 0.0)
+	root.add_child(short_wall)
+	short_wall.rebuild()
+	var vr := short_wall.get_node_or_null("VisualRoot")
+	check(vr != null and vr.get_child_count() > 0, "SmartWall3D builds geometry when length >= 0.05m")
+	short_wall.end_point = Vector3(0.02, 0.0, 0.0)
+	short_wall.rebuild()
+	vr = short_wall.get_node_or_null("VisualRoot")
+	check(vr != null and vr.get_child_count() == 0, "SmartWall3D clears VisualRoot when length < 0.05m")
+	short_wall.free()
+	var mag_root := Structure.new()
+	var zero_parent := Node3D.new()
+	zero_parent.scale = Vector3.ZERO
+	var mag_piece: Node3D = Column.new()
+	root.add_child(mag_root)
+	mag_root.add_child(zero_parent)
+	zero_parent.add_child(mag_piece)
+	mag_piece._magnet()
+	check(mag_piece.position.is_finite(), "StructurePiece3D._magnet() guards singular parent basis")
+	mag_root.free()
+	var TerraceMesh := preload("res://world/structure/TerraceMesh.gd")
+	var tm := TerraceMesh.new()
+	tm.volume(Vector3.ZERO, Vector2(0.0, 2.0), 3.0, 1, Color.WHITE)
+	tm.volume(Vector3.ZERO, Vector2(2.0, 2.0), 0.0, 1, Color.WHITE)
+	tm.house(Vector3.ZERO, Vector2(-1.0, 2.0), 2, 0)
+	check(tm.houses == 0, "TerraceMesh ignores non-positive volume/house dimensions")
+	var plugin_src := FileAccess.get_file_as_string("res://addons/archbuilder/archbuilder_plugin.gd")
+	for expected_kind: String in kind_scripts:
+		check(plugin_src.contains('"%s"' % expected_kind), "ArchBuilder STRUCTURE_TILES includes %s" % expected_kind)
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

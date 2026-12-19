@@ -139,14 +139,11 @@ def create_materials() -> dict[str, bpy.types.Material]:
         "steel_rivet": steel,
         "cast_iron": cast_iron,
         "wire": cast_iron,
-        "stone": stone,
-        "sandstone": stone,
-        "stone": dark_stone,
+        "sandstone": dark_stone,
         "collider": dark_stone,
         "stone": white_stone,
         "cedar_dark": cedar_dark,
         "cedar_warm": cedar_warm,
-        "roof_tile": roof_tile,
         "roof_tile": roof_ridge,
         "brass": brass,
         "lantern_glow": lantern_glow,
@@ -517,17 +514,17 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
         mb.add_deck_prism(x_min, x_max, ya, yb, WEB_TOP_DZ - 0.010, TOP_FLANGE_DZ, "cast_iron")
 
         # Paired flange L-angles along web top & bottom
-        mb.add_deck_prism(x_min, x_max, yc - 0.088, yc + 0.088, WEB_TOP_DZ - 0.068, WEB_TOP_DZ, "steel")
-        mb.add_deck_prism(x_min, x_max, yc - 0.088, yc + 0.088, WEB_BOT_DZ, WEB_BOT_DZ + 0.068, "steel")
+        mb.add_deck_prism(x_min, x_max, yc - 0.088, yc + 0.088, WEB_TOP_DZ - 0.068, WEB_TOP_DZ - 0.003, "steel")
+        mb.add_deck_prism(x_min, x_max, yc - 0.088, yc + 0.088, WEB_BOT_DZ + 0.003, WEB_BOT_DZ + 0.068, "steel")
 
         # Vertical stiffeners @ 1.5m pitch (21 stations) + gussets + Ø24mm rivets
         for i in range(21):
             xs = -15.0 + i * 1.5
             zs = deck_z(xs)
             # Through-web vertical stiffener rib + outer T-flange face
-            mb.add_deck_prism(xs - 0.018, xs + 0.018, yc - 0.125, yc + 0.125, WEB_BOT_DZ, WEB_TOP_DZ, "steel")
+            mb.add_deck_prism(xs - 0.018, xs + 0.018, yc - 0.125, yc + 0.125, WEB_BOT_DZ + 0.006, WEB_TOP_DZ - 0.006, "steel")
             ya2, yb2 = sorted((yc + sign * 0.115, yc + sign * 0.132))
-            mb.add_deck_prism(xs - 0.042, xs + 0.042, ya2, yb2, WEB_BOT_DZ + 0.002, WEB_TOP_DZ - 0.002, "steel")
+            mb.add_deck_prism(xs - 0.042, xs + 0.042, ya2, yb2, WEB_BOT_DZ + 0.008, WEB_TOP_DZ - 0.008, "steel")
 
             # Outer face rivets along vertical stiffener (2 rivets per station)
             for dz_r in (WEB_BOT_DZ + 0.04, WEB_TOP_DZ - 0.04):

@@ -165,7 +165,7 @@ func _make_king_truss() -> void:
 	var s:float = 1.0
 	var sz:float = 1.0
 	_box(0.0, 0.10, 0.0, 0.99, 0.11, 0.42, WOOD)
-	_box(0.0, 0.48, 0.0, 0.038, 0.78, 0.42, WOOD)
+	_box(0.0, 0.48, 0.0, 0.038, 0.78, 0.416, WOOD)
 	_box(0.0, 0.21, 0.0, 0.068, 0.11, 0.44, WOOD)
 	_box(0.0, 0.80, 0.0, 0.064, 0.11, 0.44, WOOD)
 	_box(0.0, 0.895, 0.0, 0.074, 0.055, 0.52, IRON)
@@ -183,7 +183,7 @@ func _make_king_truss() -> void:
 			var by:float = (0.205 if side == 0 else 0.86 - 0.695 * 0.46 - cv * 0.26 * sin(PI * 0.46) - 0.01) if st else (0.86 - 0.695 * u1 - cv * 0.26 * sin(PI * u1))
 			var ln:float = maxf(0.001, sqrt((bx - ax) * (bx - ax) * 36.0 + (by - ay) * (by - ay) * 4.84))
 			var ht:float = 0.072 if st else 0.105
-			var zh:float = 0.17 if st else 0.19
+			var zh:float = 0.17 if st else 0.19 - float(k % 2) * 0.002
 			var ox:float = -(by - ay) * 2.2 / ln * ht / 6.0
 			var oy:float = (bx - ax) * 6.0 / ln * ht / 2.2
 			var dz:Vector3 = Vector3(0.0, 0.0, zh * 2.0)
@@ -203,8 +203,8 @@ func _make_king_truss() -> void:
 	for side:int in range(2):
 		s = -1.0 if side == 0 else 1.0
 		sz = s
-		_box(0.0, 0.165, sz * 0.225, 0.042, 0.26, 0.04, IRON)
-		_box(0.0, 0.805, sz * 0.225, 0.088, 0.14, 0.04, IRON)
+		_box(0.0, 0.165, sz * 0.227, 0.042, 0.26, 0.036, IRON)
+		_box(0.0, 0.805, sz * 0.227, 0.088, 0.14, 0.036, IRON)
 		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.028, RED)
 		_box(-0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
 		_box(0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
@@ -297,7 +297,7 @@ func _make_purlin_rack() -> void:
 			_rod(Vector3(-0.482, ys[k], float(si) * zs[k]), Vector3(0.482, ys[k], float(si) * zs[k]), 0.021 if k == 0 else 0.019, cb, -1.0, 8)
 		for i: int in range(nb + 1):
 			var xi: float = -0.44 + 0.88 * float(i) / float(nb)
-			_rod(Vector3(xi, 0.0, float(si) * 0.41), Vector3(xi, 0.232, float(si) * 0.41), 0.022, WOOD.darkened(0.14), -1.0, 6)
+			_rod(Vector3(xi, 0.004, float(si) * 0.41), Vector3(xi, 0.232, float(si) * 0.41), 0.022, WOOD.darkened(0.14), -1.0, 6)
 	for i: int in range(nb + 1):
 		var xi: float = -0.44 + 0.88 * float(i) / float(nb)
 		_box(xi, 0.095, 0.0, 0.030, 0.068, 0.910, cb)
@@ -306,7 +306,7 @@ func _make_purlin_rack() -> void:
 			var bt: float = ys[k] - 0.020
 			_box(xi, bt - bh * 0.5 - 0.002, 0.0, 0.026, bh - 0.004, (zs[k] + 0.036) * 2.0 - float(k % 2) * 0.004, cb)
 			for si: int in range(-1, 2, 2):
-				_rod(Vector3(xi, pt - 0.005, float(si) * zs[k]), Vector3(xi, bt - bh + 0.005, float(si) * zs[k]), 0.017, cp, 0.014, 6)
+				_rod(Vector3(xi, pt - 0.007 - float(i % 2) * 0.002, float(si) * zs[k]), Vector3(xi, bt - bh + 0.007 + float(i % 2) * 0.002, float(si) * zs[k]), 0.017, cp, 0.014, 6)
 			pt = bt
 		_rod(Vector3(xi, pt - 0.005, 0.0), Vector3(xi, 0.832, 0.0), 0.020, RED.darkened(0.28), 0.016, 6)
 	_cut()
@@ -333,10 +333,10 @@ func _make_purlin_rack() -> void:
 	_drum(0.898, 0.926, 0.016, 10, BRASS)
 	_drum(0.926, 0.956, 0.007, 10, BRASS)
 	for ei: int in range(-1, 2, 2):
-		_rod(Vector3(float(ei) * 0.477, 0.85, 0.0), Vector3(float(ei) * 0.493, 0.85, 0.0), 0.028, BRASS, -1.0, 6)
+		_rod(Vector3(float(ei) * 0.477, 0.85, 0.0), Vector3(float(ei) * 0.495, 0.85, 0.0), 0.028, BRASS, -1.0, 6)
 		for si: int in range(-1, 2, 2):
 			for k: int in range(nr):
-				_rod(Vector3(float(ei) * 0.477, ys[k], float(si) * zs[k]), Vector3(float(ei) * 0.493, ys[k], float(si) * zs[k]), 0.024 if k == 0 else 0.022, BRASS, -1.0, 6)
+				_rod(Vector3(float(ei) * 0.477, ys[k], float(si) * zs[k]), Vector3(float(ei) * (0.491 + float(k % 2) * 0.004), ys[k], float(si) * zs[k]), 0.024 if k == 0 else 0.022, BRASS, -1.0, 6)
 	for si: int in range(-1, 2, 2):
 		var s: float = float(si)
 		for i: int in range(nb + 1):

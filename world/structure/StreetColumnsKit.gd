@@ -381,7 +381,7 @@ func _make_stilt_bent() -> void:
 		_box(px, 0.165, 0.0, pw * 0.94, 0.074, 0.76, dark_w)
 		for fi in 2:
 			var zc: float = (-1.0 if fi == 0 else 1.0) * fz
-			for si in 2: _box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19, 0.135, WOOD)
+			for si in 2: _box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19, 0.135 - float(si) * 0.004, WOOD)
 		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.92, 0.928 - ay, 0.80, dark_w)
 	_cut()
 	for fi in 2: _rod(Vector3(-span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), Vector3(span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), 0.007, IRON, 0.007, 6)
@@ -393,7 +393,7 @@ func _make_stilt_bent() -> void:
 			_rod(Vector3(px, hy, -fz - 0.06), Vector3(px, hy, fz + 0.06), 0.009, IRON, 0.009, 4)
 			for fi in 2:
 				var f: float = -1.0 if fi == 0 else 1.0
-				_quad(Vector3(px - pw * 0.52 * f, hy - 0.014, f * (fz + 0.075)), Vector3(px + pw * 0.52 * f, hy - 0.014, f * (fz + 0.075)), Vector3(px + pw * 0.52 * f, hy + 0.014, f * (fz + 0.075)), Vector3(px - pw * 0.52 * f, hy + 0.014, f * (fz + 0.075)), IRON)
+				_quad(Vector3(px - pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), Vector3(px - pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), IRON)
 		_box(px, ay + 0.012, 0.0, pw * 1.30, 0.056, 0.84, warm_w)
 	for b in nb:
 		var mx: float = -span * 0.5 + (float(b) + 0.5) * dx

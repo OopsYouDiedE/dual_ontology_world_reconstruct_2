@@ -147,6 +147,8 @@ static func move_plan(structure: Node3D, node: Node3D, delta: Vector2) -> void:
 ## Rotate about a plan point (structure space), around the vertical axis.
 static func rotate_plan(structure: Node3D, node: Node3D, centre: Vector2, angle: float) -> void:
 	var p := parent_to_structure(structure, node)
+	if absf(p.basis.determinant()) < 1e-6:
+		return
 	var c := Vector3(centre.x, 0, centre.y)
 	var spin := Transform3D(Basis(Vector3.UP, angle), Vector3.ZERO)
 	var world := Transform3D(Basis(), c) * spin * Transform3D(Basis(), -c) * relative(structure, node)

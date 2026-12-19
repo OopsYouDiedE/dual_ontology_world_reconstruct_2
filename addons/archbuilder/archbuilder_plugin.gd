@@ -804,6 +804,7 @@ func _make_tile(label: String, kind: String) -> Button:
 	b.toggle_mode = true
 	b.button_group = _tile_group
 	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, _px(28))
 	_style_toggle(b)
@@ -856,7 +857,7 @@ static func entry_note(entry: Dictionary) -> String:
 ## Toggle buttons: the chosen one must be unmistakable (light fill, thick light border, bold white text);
 ## the accent colour stays reserved for the one primary button.
 func _style_toggle(b: Button) -> void:
-	var m := Vector4(_px(8), _px(4), _px(8), _px(4))
+	var m := Vector4(_px(4), _px(4), _px(4), _px(4))
 	var on := ToolTheme.box(Color("565f75"), _px(5), m, maxi(2, _px(2)), Color("f2f4f8"))
 	b.add_theme_stylebox_override("pressed", on)
 	b.add_theme_stylebox_override("hover_pressed", on)

@@ -431,7 +431,7 @@ func _house(kind: String) -> void:
 		for side in [-1,1]:
 			_box(x+side*.168/bays,base+.46*step,.427,.293/bays,.74*step,.021,RED)
 			_box(x+side*.053/bays,base+.42*step,.445,.012,.022,.014,BRASS)
-		_box(x,.021,.434,.85/bays,.042,.14,IRON)
+		_box(x,.022,.434,.85/bays,.040,.14,IRON)
 	if kind!="Warehouse":
 		_box(0,.75,.4,.99,.031,.2,WOOD)
 		_box(0,.733,.4,.98,.012,.195,BRASS)

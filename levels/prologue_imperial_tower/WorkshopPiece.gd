@@ -2,7 +2,11 @@
 extends "res://levels/prologue_imperial_tower/CityPiece.gd"
 ## A proposed original design, editable independently of the survey.
 const Workshop := preload("res://world/structure/WorkshopFinish.gd")
-@export_enum("Canal", "Terrace", "Cliff", "Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine", "TileRoof", "Canopy", "Warehouse", "Townhouse", "Arcade", "Viaduct", "Fence", "Pier", "Stair", "Window", "Screen", "Gate", "Lightbox", "Shutter", "Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate", "Flywheel", "CableDrum", "Valve", "Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp") var pattern := "Townhouse":
+@export_enum("Canal", "Terrace", "Cliff", "Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine", "TileRoof", "Canopy", "Warehouse", "Townhouse", "Arcade", "Viaduct", "Fence", "Pier", "Stair", "Window", "Screen", "Gate", "Lightbox", "Shutter", "Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate", "Flywheel", "CableDrum", "Valve", "Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp",
+	"RoundColumn", "StonePedestal", "CornerPost", "IronCapital", "StiltBent", "BundledPier", "FootCollar", "LintelGate",
+	"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam",
+	"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest",
+	"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight") var pattern := "Townhouse":
 	set(value):
 		pattern = value
 		shape_changed()
@@ -55,10 +59,22 @@ var _body: StaticBody3D
 func shape_key() -> Array:
 	return [pattern,width,height,depth,bays,rows,curve,tint,luminous,design_seed,profile,solid]
 
+func generator() -> RefCounted:
+	match pattern:
+		"RoundColumn", "StonePedestal", "CornerPost", "IronCapital", "StiltBent", "BundledPier", "FootCollar", "LintelGate":
+			return preload("res://world/structure/StreetColumnsKit.gd").new()
+		"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam":
+			return preload("res://world/structure/StreetFramingKit.gd").new()
+		"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest":
+			return preload("res://world/structure/StreetRoofsKit.gd").new()
+		"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight":
+			return preload("res://world/structure/StreetWallsKit.gd").new()
+	return Workshop.new()
+
 func rebuild() -> void:
 	if not is_inside_tree(): return
 	if is_instance_valid(_body): _body.free()
-	var mesh := Workshop.new().build(self)
+	var mesh: ArrayMesh = generator().build(self)
 	show_mesh(mesh)
 	_bounds = mesh.get_aabb()
 	if solid and not Engine.is_editor_hint() and is_visible_in_tree():

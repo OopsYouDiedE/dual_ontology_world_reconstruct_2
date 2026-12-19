@@ -111,7 +111,7 @@ def main():
     parser.add_argument('--limit',type=int,default=12)
     action.add_argument('--out',type=Path)
     action.add_argument('--pages',type=Path,help='export all matches to a new directory, 128 per page')
-    parser.add_argument('--mode',choices=['survey','production','library'],default='survey')
+    parser.add_argument('--mode',choices=['survey','production','library','members'],default='survey')
     args = parser.parse_args()
     if args.build:
         records = list(compile_rows(args.build))
@@ -127,6 +127,8 @@ def main():
         print('Inferred:',Counter(r['params']['pattern'] for r in records))
     elif args.mode == 'library':
         records = list(production.samples())
+    elif args.mode == 'members':
+        records = list(production.members())
     if args.ids:
         index = {r['id']:r for r in records}
         if set(args.ids)-index.keys() or len(set(args.ids))!=len(args.ids):

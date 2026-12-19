@@ -68,3 +68,23 @@ godot --headless --path . -s res://tests/prologue/test_workshop.gd -- --no-mouse
 ```
 
 输出需指定未占用的路径。全量测试逐页加载 227 页，检查 28,936 个不同 ID、41 种样式、包围盒、三角形和简化索引计数。另在样件库上验证顶点、法线、尺寸手柄、碰撞和场景序列化。复用随库的 `features.tsv` 即可离线出图。重算特征需要 NumPy，每条记录最多采样 4,096 个三角形。仅当更新普查时，用 `python -B tools/prologue_modeling/w22/features.py <本地数据目录>` 重算统计表，该步骤核对记录顺序与签名种子，不输出源网格。
+
+## 建筑构件与续作清单
+
+本批按 35 个 Blender 文件的网格名称提取构件类别。关键词只提供设计线索，同一网格可能命中多个关键词。尺寸按本作设定，独立生成几何，不沿用源网格或场景布局。可在源项目版本 0f4b4c13 下复核。运行以下命令时选择新的输出目录。
+
+```powershell
+& .runtime/blender/blender.exe --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/prologue_modeling/w22/survey_members.py -- ../Gensokyo-3D/Scenes artifacts/hillside/name_check --no-mouse-capture
+python -B tools/prologue_modeling/w22/catalog.py --mode members --limit 31 --out artifacts/hillside/MemberCheck.tscn
+godot --headless --path . -s res://tests/prologue/test_workshop.gd -- --no-mouse-capture --no-rule-save
+```
+
+- `members.tsv` 收录已接入的 31 件，场景为 `levels/prologue_imperial_tower/MemberLibrary.tscn`。通过 `--mode members --group Roofs` 等条件筛选。使用 `workshop_review.gd` 时在 `--` 后加 `--no-mouse-capture --members` 可渲染本批样件。
+- `member_evidence.tsv` 汇总本批全部 88 项的关键词命中数和归档编号。这里的 88 项是选题子集，不能代表全部来源构件。
+- `pending/members.tsv` 单列剩余 57 项，状态 draft 表示有未验证的函数草稿，planned 表示只有规格。未完成项不进入场景、预加载列表或已完成统计。续作先复核 `pending/BayWindow.txt`，再处理 RidgeStack 及剩余各组。没有后台调度。
+
+### 接续方式
+
+按 pattern 独立领取任务。为每项实现独立 GDScript 构件，沿用 StreetWorkshop 的坐标约定，X 与 Z 为 -0.5 到 0.5，Y 为 0 到 1，正 Z 朝街。外包尺寸取表中米制宽高深。先生成可独立辨认的主体，再加次结构和细节，两层之间各调用一次 `_cut()`。注意 `_turn` 第四项是顶半径，等径分段圆柱使用 `_drum`。检查 bays 为 1 和 10、rows 为 1 和 8 时三层仍有有效几何。
+
+验收后接入对应的 Street 组脚本和 WorkshopPiece 的枚举、生成器分支。将该条从待办表转入构件表，保留原 pattern，重新导出样件库到新文件后核对差异，更新测试数量和预览行数。运行构件测试、渲染检查和全仓门禁。原 41 件工坊和 28,936 条试配记录沿用独立口径。

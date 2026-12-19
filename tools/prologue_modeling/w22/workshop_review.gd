@@ -7,15 +7,20 @@ func render() -> void:
 	if not "--no-mouse-capture" in OS.get_cmdline_user_args():
 		quit(2)
 		return
+	var members := "--members" in OS.get_cmdline_user_args()
+	var columns := 8 if members else 7
+	var lines := 4 if members else 6
+	var scene := "MemberLibrary" if members else "WorkshopLibrary"
+	var output := "res://artifacts/hillside/" + ("members" if members else "workshop")
 	var vp := SubViewport.new()
-	vp.size = Vector2i(2520,2160)
+	vp.size = Vector2i(columns,lines)*360
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.mesh_lod_threshold = 0.0
 	root.add_child(vp)
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 12
+	camera.size = lines*2
 	camera.position.z = 18
 	vp.add_child(camera)
 	var env := Environment.new()
@@ -29,19 +34,19 @@ func render() -> void:
 	light.rotation_degrees = Vector3(-42,-32,0)
 	light.light_energy = 1.45
 	vp.add_child(light)
-	var library := (load("res://levels/prologue_imperial_tower/WorkshopLibrary.tscn") as PackedScene).instantiate()
+	var library := (load("res://levels/prologue_imperial_tower/%s.tscn" % scene) as PackedScene).instantiate()
 	vp.add_child(library)
 	var index := 0
 	for piece in library.get_children():
 		var spin := Basis(Vector3.RIGHT,.36)*Basis(Vector3.UP,-.55)
 		var bounds: AABB = Transform3D(spin,Vector3.ZERO)*piece._preview.mesh.get_aabb()
 		var factor := 1.43/maxf(bounds.size.x,bounds.size.y)
-		var cell := Vector3(index%7*2-6,5.06-floori(index/7.0)*2,0)
+		var cell := Vector3(index%columns*2-columns+1,lines-.94-floori(float(index)/columns)*2,0)
 		piece.transform = Transform3D(spin.scaled(Vector3.ONE*factor),cell-bounds.get_center()*factor)
 		var label := Label.new()
 		label.text = piece.pattern
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.position = Vector2(index%7*360, floori(index/7.0)*360+303)
+		label.position = Vector2(index%columns*360, floori(float(index)/columns)*360+303)
 		label.size = Vector2(360,44)
 		label.add_theme_font_size_override("font_size",25)
 		label.modulate = Color("ffe2ae")
@@ -51,7 +56,7 @@ func render() -> void:
 	for i in 5: await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://artifacts/hillside"))
 	var img := vp.get_texture().get_image()
-	var result := img.save_png("res://artifacts/hillside/workshop.png")
-	img.resize(1260,1080,Image.INTERPOLATE_LANCZOS)
-	img.save_png("res://artifacts/hillside/workshop_small.png")
+	var result := img.save_png(output+".png")
+	img.resize(columns*180,lines*180,Image.INTERPOLATE_LANCZOS)
+	img.save_png(output+"_small.png")
 	quit(result)

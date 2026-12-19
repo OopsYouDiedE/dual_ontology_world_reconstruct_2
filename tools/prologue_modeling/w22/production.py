@@ -96,3 +96,17 @@ def samples():
     for i,(pattern,dims) in enumerate(SAMPLES.items()):
         yield dict(id=f'D:{i}',status='authored',group='原型',region='',
                    params=params(pattern,dims,1900+i,[1024,15,30,22,32,39,40,36,25]))
+
+
+def members():
+    with Path(__file__).with_name("members.tsv").open(encoding="utf8") as stream:
+        for i, spec in enumerate(csv.DictReader(stream, delimiter="\t")):
+            key = spec["pattern"]
+            dims = [float(spec[k]) for k in ("width", "height", "depth")]
+            fields = params(key, dims, 2800+i, [1024, 15, 30, 22, 32, 39, 40, 36, 25])
+            fields.update(bays=4, rows=3, curve=.16,
+                          luminous=key in ("HangingLamp", "StoneLight", "WallSconce", "BambooShade"))
+            fields["tint"] = {"Garden": "508450", "Roofs": "406077", "Walls": "c9af88",
+                              "Openings": "428787", "Spans": "958572"}.get(spec["group"], "ac5635")
+            yield dict(id="M:"+key, status="authored", group=spec["group"], region="",
+                       params=fields)

@@ -31,18 +31,7 @@ func build(p) -> ArrayMesh:
 	profile = p.profile
 	luminous = p.luminous
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	match p.pattern:
-		"Canal", "Terrace", "Cliff": _land(p.pattern)
-		"Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine": _garden(p.pattern)
-		"TileRoof", "Canopy": _roof(p.pattern == "TileRoof")
-		"Warehouse", "Townhouse", "Arcade": _house(p.pattern)
-		"Viaduct", "Fence", "Pier", "Stair": _works(p.pattern)
-		"Window", "Screen", "Gate", "Lightbox", "Shutter": _frame(p.pattern)
-		"Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate": _furniture(p.pattern)
-		"Flywheel", "CableDrum", "Valve": _machine(p.pattern)
-		"Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp": _turned(p.pattern)
-		_: push_error("Unknown street pattern: "+p.pattern)
-	var before_finish := emitted
+	_construct(p.pattern)
 	_finish(p.pattern)
 	st.index()
 	var arrays := st.commit_to_arrays()
@@ -57,7 +46,7 @@ func build(p) -> ArrayMesh:
 	var counts := {}
 	for distance in lods: counts[distance] = lods[distance].size()
 	mesh.set_meta("lod_counts",counts)
-	mesh.set_meta("finish_indices",emitted-before_finish)
+	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()==2 else 0)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "StreetAlloys"
 	mat.vertex_color_use_as_albedo = true
@@ -79,6 +68,19 @@ func _fit_envelope(arrays: Array) -> void:
 		normals[i] = (normals[i] / factor).normalized()
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+
+func _construct(kind: String) -> void:
+	match kind:
+		"Canal", "Terrace", "Cliff": _land(kind)
+		"Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine": _garden(kind)
+		"TileRoof", "Canopy": _roof(kind == "TileRoof")
+		"Warehouse", "Townhouse", "Arcade": _house(kind)
+		"Viaduct", "Fence", "Pier", "Stair": _works(kind)
+		"Window", "Screen", "Gate", "Lightbox", "Shutter": _frame(kind)
+		"Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate": _furniture(kind)
+		"Flywheel", "CableDrum", "Valve": _machine(kind)
+		"Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp": _turned(kind)
+		_: push_error("Unknown street pattern: "+kind)
 
 func _finish(_kind: String) -> void:
 	pass
@@ -134,6 +136,9 @@ func _box(x: float,y: float,z: float,w: float,h: float,d: float,color: Color) ->
 
 func _rod(a: Vector3,b: Vector3,r: float,color: Color,end := -1.0,segments := 8) -> void:
 	_sweep(a,b,Vector2.ONE*r,Vector2.ONE*(r if end<0 else end),color,segments)
+
+func _drum(y: float, top: float, radius: float, segments: int, color: Color) -> void:
+	_rod(Vector3.UP*y, Vector3.UP*top, radius, color, -1, segments)
 
 func _turn(y: float,top: float,r: float,s: float,color: Color,caps := 3) -> void:
 	_sweep(Vector3.UP*y,Vector3.UP*top,Vector2.ONE*r,Vector2.ONE*s,color,24,false,caps)

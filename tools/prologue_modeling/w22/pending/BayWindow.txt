@@ -1,0 +1,88 @@
+func _make_BayWindow() -> void:
+	var wood_d: Color = WOOD.darkened(0.26); var wood_m: Color = WOOD.lerp(tint, 0.22); var red_t: Color = RED.darkened(0.10); var tile_d: Color = TILE.darkened(0.20); var brass_d: Color = BRASS.darkened(0.12)
+	var nb: int = maxi(1, bays); var nr: int = maxi(1, rows); var nbk: int = clampi(nb + 1, 2, 6); var nt: int = clampi(nb + 3, 5, 11); var rs: int = 6
+	var bw: float = 0.84 / float(nb); var rh: float = 0.354 / float(nr); var wx: float = 0.42; var z0: float = -0.46; var z1: float = 0.33; var zm: float = -0.065
+	var lr: float = minf(0.0052, minf(bw, rh) * 0.055); var dw: float = minf(0.036, bw * 0.28)
+	_box(0.0, 0.195, -0.472, 0.92, 0.042, 0.052, wood_d); _box(0.0, 0.022, -0.472, 0.88, 0.044, 0.052, wood_d)
+	_box(0.0, 0.222, -0.04, 0.94, 0.030, 0.89, wood_d); _box(0.0, 0.402, z1, 0.88, 0.028, 0.062, wood_d)
+	_box(0.0, 0.785, z1, 0.88, 0.030, 0.062, wood_d); _box(0.0, 0.822, z1 + 0.008, 0.92, 0.034, 0.072, wood_m)
+	_box(0.0, 0.312, z1, 0.84, 0.156, 0.028, CREAM); _box(0.0, 0.882, -0.468, 0.86, 0.128, 0.042, wood_d)
+	for sxi: int in range(2):
+		var sx: float = -1.0 if sxi == 0 else 1.0
+		_box(sx * wx, 0.472, z0, 0.032, 0.944, 0.060, wood_d); _box(sx * wx, 0.525, z1, 0.032, 0.620, 0.060, wood_d)
+		_box(sx * wx, 0.402, zm, 0.030, 0.028, 0.79, wood_d); _box(sx * wx, 0.785, zm, 0.030, 0.030, 0.79, wood_d)
+		_box(sx * wx, 0.822, zm, 0.034, 0.034, 0.81, wood_m); _box(sx * wx, 0.312, zm, 0.014, 0.156, 0.76, CREAM); _box(sx * wx, 0.593, zm, 0.020, 0.365, 0.044, wood_m)
+		if sxi == 0: _tri(Vector3(-wx, 0.838, -0.46), Vector3(-wx, 0.838, 0.35), Vector3(-wx, 0.932 + curve * 0.027, -0.46), wood_d)
+		else: _tri(Vector3(wx, 0.838, 0.35), Vector3(wx, 0.838, -0.46), Vector3(wx, 0.932 + curve * 0.027, -0.46), wood_d)
+	for i: int in range(nbk):
+		var bx: float = lerpf(-0.39, 0.39, float(i) / float(nbk - 1))
+		_box(bx, 0.175, -0.08, 0.026, 0.032, 0.76, wood_d); _box(bx, 0.090, -0.43, 0.028, 0.170, 0.072, wood_d)
+	for i: int in range(1, nb): _box(-wx + bw * float(i), 0.593, z1, 0.020, 0.365, 0.046, wood_m)
+	for ix: int in range(rs):
+		var x0: float = lerpf(-0.496, 0.496, float(ix) / float(rs)); var x1: float = lerpf(-0.496, 0.496, float(ix + 1) / float(rs))
+		var u0: float = x0 / 0.496; var u1: float = x1 / 0.496
+		for iz: int in range(2):
+			var v0: float = float(iz) * 0.5; var v1: float = float(iz + 1) * 0.5; var rz0: float = lerpf(-0.495, 0.495, v0); var rz1: float = lerpf(-0.495, 0.495, v1)
+			var y00: float = lerpf(0.952, 0.868, v0) - curve * 0.075 * sin(v0 * PI) + curve * 0.11 * u0 * u0 * (0.35 + 0.65 * v0)
+			var y10: float = lerpf(0.952, 0.868, v0) - curve * 0.075 * sin(v0 * PI) + curve * 0.11 * u1 * u1 * (0.35 + 0.65 * v0)
+			var y01: float = lerpf(0.952, 0.868, v1) - curve * 0.075 * sin(v1 * PI) + curve * 0.11 * u0 * u0 * (0.35 + 0.65 * v1)
+			var y11: float = lerpf(0.952, 0.868, v1) - curve * 0.075 * sin(v1 * PI) + curve * 0.11 * u1 * u1 * (0.35 + 0.65 * v1)
+			_quad(Vector3(x0, y00, rz0), Vector3(x0, y01, rz1), Vector3(x1, y11, rz1), Vector3(x1, y10, rz0), TILE)
+			_quad(Vector3(x0, y00 - 0.020, rz0), Vector3(x1, y10 - 0.020, rz0), Vector3(x1, y11 - 0.020, rz1), Vector3(x0, y01 - 0.020, rz1), wood_d)
+			if iz == 1: _quad(Vector3(x0, y01 - 0.020, rz1), Vector3(x1, y11 - 0.020, rz1), Vector3(x1, y11, rz1), Vector3(x0, y01, rz1), tile_d)
+			if iz == 0: _quad(Vector3(x1, y10 - 0.020, rz0), Vector3(x0, y00 - 0.020, rz0), Vector3(x0, y00, rz0), Vector3(x1, y10, rz0), wood_d)
+			if ix == 0: _quad(Vector3(x0, y00 - 0.020, rz0), Vector3(x0, y01 - 0.020, rz1), Vector3(x0, y01, rz1), Vector3(x0, y00, rz0), wood_d)
+			if ix == rs - 1: _quad(Vector3(x1, y11 - 0.020, rz1), Vector3(x1, y10 - 0.020, rz0), Vector3(x1, y10, rz0), Vector3(x1, y11, rz1), wood_d)
+	_cut()
+	_box(0.0, 0.165, 0.285, 0.84, 0.022, 0.044, wood_m); _rod(Vector3(-0.43, 0.376, z1 + 0.017), Vector3(0.43, 0.376, z1 + 0.017), 0.008, red_t, -1, 4); _rod(Vector3(-0.43, 0.248, z1 + 0.017), Vector3(0.43, 0.248, z1 + 0.017), 0.008, red_t, -1, 4)
+	for sxi: int in range(2):
+		var sx: float = -1.0 if sxi == 0 else 1.0
+		_rod(Vector3(sx * (wx + 0.010), 0.376, -0.44), Vector3(sx * (wx + 0.010), 0.376, 0.32), 0.007, red_t, -1, 4); _rod(Vector3(sx * (wx + 0.010), 0.248, -0.44), Vector3(sx * (wx + 0.010), 0.248, 0.32), 0.007, red_t, -1, 4)
+		for j: int in range(1, nr): _rod(Vector3(sx * wx, 0.416 + rh * float(j), -0.44), Vector3(sx * wx, 0.416 + rh * float(j), 0.31), 0.008, wood_m, -1, 4)
+	for i: int in range(nbk):
+		var bx: float = lerpf(-0.39, 0.39, float(i) / float(nbk - 1))
+		for s: int in range(2):
+			var t0: float = float(s) * 0.5; var t1: float = float(s + 1) * 0.5
+			_rod(Vector3(bx, lerpf(0.032, 0.165, t0) - (0.020 + curve * 0.10) * sin(t0 * PI), lerpf(-0.42, 0.285, t0)), Vector3(bx, lerpf(0.032, 0.165, t1) - (0.020 + curve * 0.10) * sin(t1 * PI), lerpf(-0.42, 0.285, t1)), 0.012, wood_m, -1, 5)
+	for j: int in range(1, nr): _box(0.0, 0.416 + rh * float(j), z1, 0.84, 0.016, 0.040, wood_m)
+	for j: int in range(nr):
+		var ry0: float = 0.416 + rh * float(j); var ry1: float = ry0 + rh
+		for i: int in range(nb):
+			var fx0: float = -wx + bw * float(i); var fx1: float = fx0 + bw; var fxc: float = (fx0 + fx1) * 0.5
+			_rod(Vector3(fx0, ry0, z1), Vector3(fxc if j == nr - 1 else fx1, ry1, z1), lr, red_t if j == nr - 1 else wood_d, -1, 4); _rod(Vector3(fxc if j == nr - 1 else fx0, ry1, z1), Vector3(fx1, ry0, z1), lr, red_t if j == nr - 1 else wood_d, -1, 4)
+		for sxi: int in range(2):
+			var sx: float = -1.0 if sxi == 0 else 1.0
+			for k: int in range(2):
+				var sz0: float = lerpf(-0.43, 0.30, float(k) * 0.5); var sz1: float = lerpf(-0.43, 0.30, float(k + 1) * 0.5); var szc: float = (sz0 + sz1) * 0.5
+				_rod(Vector3(sx * wx, ry0, sz0), Vector3(sx * wx, ry1, szc if j == nr - 1 else sz1), lr, red_t if j == nr - 1 else wood_d, -1, 4); _rod(Vector3(sx * wx, ry1, szc if j == nr - 1 else sz0), Vector3(sx * wx, ry0, sz1), lr, red_t if j == nr - 1 else wood_d, -1, 4)
+	for ir: int in range(4):
+		var rx0: float = lerpf(-0.492, 0.492, float(ir) * 0.25); var rx1: float = lerpf(-0.492, 0.492, float(ir + 1) * 0.25); var ru0: float = rx0 / 0.496; var ru1: float = rx1 / 0.496
+		_rod(Vector3(rx0, 0.960 + curve * 0.0385 * ru0 * ru0, -0.484), Vector3(rx1, 0.960 + curve * 0.0385 * ru1 * ru1, -0.484), 0.013, tile_d, -1, 5)
+	for it: int in range(nt):
+		var tx: float = lerpf(-0.470, 0.470, float(it) / float(nt - 1)); var tu: float = tx / 0.496
+		var ty0: float = 0.952 + curve * 0.0385 * tu * tu; var tym: float = 0.910 - curve * 0.075 + curve * 0.07425 * tu * tu; var ty1: float = 0.868 + curve * 0.11 * tu * tu
+		_rod(Vector3(tx, ty0 + 0.007, -0.486), Vector3(tx, tym + 0.007, 0.0), 0.010, tile_d, -1, 5); _rod(Vector3(tx, tym + 0.007, 0.0), Vector3(tx, ty1 + 0.007, 0.490), 0.010, tile_d, -1, 5)
+		_rod(Vector3(tx, ty0 - 0.028, -0.450), Vector3(tx, tym - 0.028, 0.0), 0.008, wood_m, -1, 4); _rod(Vector3(tx, tym - 0.028, 0.0), Vector3(tx, ty1 - 0.028, 0.455), 0.008, wood_m, -1, 4)
+	_cut()
+	_box(0.0, 0.954, -0.492, 0.94, 0.020, 0.014, IRON); _box(0.0, 0.54, z1 + 0.026, 0.016, 0.056, 0.012, BRASS); _rod(Vector3(0.0, 0.515, z1 + 0.036), Vector3(0.0, 0.565, z1 + 0.036), 0.006, BRASS, -1, 5)
+	for i: int in range(nb):
+		var px: float = -wx + bw * (float(i) + 0.5); var cy: float = 0.416 + rh * (float(nr) - 0.5); var bz: float = z1 + 0.0165; var jz: float = z1 + 0.0185
+		_quad(Vector3(px, 0.312 - dw * 1.15, bz), Vector3(px + dw * 1.15, 0.312, bz), Vector3(px, 0.312 + dw * 1.15, bz), Vector3(px - dw * 1.15, 0.312, bz), brass_d)
+		_quad(Vector3(px, 0.312 - dw * 0.84, jz), Vector3(px + dw * 0.84, 0.312, jz), Vector3(px, 0.312 + dw * 0.84, jz), Vector3(px - dw * 0.84, 0.312, jz), JADE)
+		_quad(Vector3(px, cy - 0.011, z1 + 0.006), Vector3(px + 0.011, cy, z1 + 0.006), Vector3(px, cy + 0.011, z1 + 0.006), Vector3(px - 0.011, cy, z1 + 0.006), LIGHT)
+	for sxi: int in range(2):
+		var sx: float = -1.0 if sxi == 0 else 1.0; var ypk: float = 0.952 + curve * 0.0385
+		_rod(Vector3(sx * 0.486, ypk + 0.006, -0.486), Vector3(sx * 0.499, ypk + 0.028, -0.486), 0.014, BRASS, 0.005, 6); _rod(Vector3(sx * 0.43, 0.806, 0.345), Vector3(sx * 0.43, 0.766, 0.345), 0.011, red_t, 0.003, 5)
+		_rod(Vector3(sx * (wx - 0.008), 0.47, z1 + 0.030), Vector3(sx * (wx - 0.008), 0.51, z1 + 0.030), 0.005, BRASS, -1, 4); _rod(Vector3(sx * (wx - 0.008), 0.67, z1 + 0.030), Vector3(sx * (wx - 0.008), 0.71, z1 + 0.030), 0.005, BRASS, -1, 4)
+		for k: int in range(2):
+			var sz: float = lerpf(-0.43, 0.30, (float(k) + 0.5) * 0.5); var bx0: float = sx * (wx + 0.009); var jx0: float = sx * (wx + 0.011)
+			if sxi == 0: _quad(Vector3(bx0, 0.270, sz), Vector3(bx0, 0.312, sz + 0.042), Vector3(bx0, 0.354, sz), Vector3(bx0, 0.312, sz - 0.042), brass_d); _quad(Vector3(jx0, 0.281, sz), Vector3(jx0, 0.312, sz + 0.031), Vector3(jx0, 0.343, sz), Vector3(jx0, 0.312, sz - 0.031), JADE)
+			else: _quad(Vector3(bx0, 0.270, sz), Vector3(bx0, 0.312, sz - 0.042), Vector3(bx0, 0.354, sz), Vector3(bx0, 0.312, sz + 0.042), brass_d); _quad(Vector3(jx0, 0.281, sz), Vector3(jx0, 0.312, sz - 0.031), Vector3(jx0, 0.343, sz), Vector3(jx0, 0.312, sz + 0.031), JADE)
+	for i: int in range(nbk):
+		var bx: float = lerpf(-0.39, 0.39, float(i) / float(nbk - 1))
+		_box(bx, 0.175, -0.445, 0.034, 0.022, 0.016, IRON); _rod(Vector3(bx - 0.018, 0.175, 0.285), Vector3(bx + 0.018, 0.175, 0.285), 0.006, BRASS, -1, 5)
+		_quad(Vector3(bx - 0.010, 0.812, z1 + 0.046), Vector3(bx + 0.010, 0.812, z1 + 0.046), Vector3(bx + 0.010, 0.832, z1 + 0.046), Vector3(bx - 0.010, 0.832, z1 + 0.046), brass_d)
+	for it: int in range(nt):
+		var tx: float = lerpf(-0.470, 0.470, float(it) / float(nt - 1)); var tu: float = tx / 0.496; var ty1: float = 0.868 + curve * 0.11 * tu * tu
+		_rod(Vector3(tx, ty1 + 0.006, 0.480), Vector3(tx, ty1 + 0.006, 0.499), 0.015, red_t, -1, 6)
+		_quad(Vector3(tx, ty1 - 0.001, 0.4995), Vector3(tx + 0.007, ty1 + 0.006, 0.4995), Vector3(tx, ty1 + 0.013, 0.4995), Vector3(tx - 0.007, ty1 + 0.006, 0.4995), BRASS)

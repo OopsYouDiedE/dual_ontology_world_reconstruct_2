@@ -127,7 +127,7 @@ func _make_timber_bay() -> void:
 		var ry1: float = 0.838 if r == rows - 1 else lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r + 1) / float(rows))
 		_box(0.0, (ry0 + ry1) * 0.5, 0.0, 0.876, ry1 - ry0, (0.34 if r == 0 else 0.28) - float(r % 2) * 0.004, CREAM.darkened(0.09).lerp(tint, 0.12) if r == 0 else CREAM.lerp(tint, 0.16))
 	for i: int in range(bays + 1):
-		_box(-0.44 + bw * float(i), 0.471, 0.0, pw, 0.730, 0.68, wd)
+		_box(-0.44 + bw * float(i), 0.471, 0.0, pw, 0.728 - float(i % 2) * 0.002, 0.68, wd)
 	for r: int in range(rows + 1):
 		_box(0.0, lerpf(0.104 + bh * 0.5, 0.838 - bh * 0.5, float(r) / float(rows)), 0.0, 0.88 + pw + (0.012 if r == 0 else 0.068), bh - (0.002 if r == 0 or r == rows else 0.0), 0.74 if r == 0 else (0.76 if r == rows else 0.62), wd if (r == 0 or r == rows) else wm)
 	for si: int in range(2):
@@ -145,12 +145,13 @@ func _make_timber_bay() -> void:
 	var dado_y: float = 0.104 + bh + minf(rh - bh, 0.14) * 0.56
 	_box(0.0, dado_y, 0.0, 0.88, 0.018, 0.44, wm)
 	for i: int in range(bays + 1):
-		_box(-0.44 + bw * float(i), 0.129, 0.0, pw * 1.46, 0.046, 0.82, st.lightened(0.05))
-		_box(-0.44 + bw * float(i), 0.856, 0.0, pw * 1.16, 0.038, 0.72, wm)
+		var py_s: float = float(i % 2) * 0.0015
+		_box(-0.44 + bw * float(i), 0.130 + py_s, 0.0, pw * 1.46, 0.044 - py_s * 0.5, 0.82, st.lightened(0.05))
+		_box(-0.44 + bw * float(i), 0.856, 0.0, pw * 1.16, 0.034 - float(i % 2) * 0.002, 0.72, wm)
 	for i: int in range(bays):
 		var bx: float = -0.44 + bw * (float(i) + 0.5)
-		_box(bx, (0.104 + dado_y) * 0.5, 0.0, clampf(bw * 0.10, 0.010, 0.022), dado_y - 0.106, 0.40, wm.darkened(0.08))
-		_box(bx, 0.856, 0.0, clampf(bw * 0.09, 0.010, 0.020), 0.034, 0.44, wd)
+		_box(bx, (0.104 + dado_y) * 0.5, 0.0, clampf(bw * 0.10, 0.010, 0.022), dado_y - 0.108, 0.40, wm.darkened(0.08))
+		_box(bx, 0.856, 0.0, clampf(bw * 0.09, 0.010, 0.020), 0.030 - float(i % 2) * 0.002, 0.44, wd)
 		for si: int in range(2):
 			var s: float = -1.0 if si == 0 else 1.0
 			var xp: float = bx + s * (bw * 0.5 - pw * 0.5)
@@ -186,7 +187,8 @@ func _make_timber_bay() -> void:
 			_rod(Vector3(0.44 * s, 0.174 if ti == 0 else 0.768, -0.378), Vector3(0.44 * s, 0.174 if ti == 0 else 0.768, 0.378), 0.008, BRASS, -1.0, 6)
 		for i: int in range(nb):
 			var tm: float = -0.94 + 1.88 * float(i) / float(maxi(nb - 1, 1))
-			_rod(Vector3(tm * 0.495, 0.898 + curve * 0.044 * tm * tm, 0.478 * s), Vector3(tm * 0.495, 0.898 + curve * 0.044 * tm * tm, 0.496 * s), 0.014, tc.lightened(0.18), 0.012, 6)
+			var tz_s: float = float(i % 2) * 0.0015
+			_rod(Vector3(tm * 0.495, 0.898 + curve * 0.044 * tm * tm, (0.478 - tz_s) * s), Vector3(tm * 0.495, 0.898 + curve * 0.044 * tm * tm, (0.496 - tz_s) * s), 0.014, tc.lightened(0.18), 0.012, 6)
 
 func _make_skirt_wall() -> void:
 	var c_stone: Color = TILE.lerp(IRON, 0.35)

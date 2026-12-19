@@ -187,7 +187,7 @@ def create_palette():
         "sandstone_groove": sandstone_dark,
         "stone_plinth": sandstone_light,
         "moss_damp": sandstone_dark,
-        "drain_void": black_lacquer,
+        "drain_void": wrought_iron,
         "timber_dark": timber_dark,
         "timber_beam": timber_beam,
         "timber_rail": timber_dark,
@@ -527,16 +527,16 @@ def build_retaining_wall(pal: dict):
 
     # Solid core retaining masses down to BASE_Y = -3.00m
     # West Leg lower + upper core
-    add_gbox(bm, WEST_FLIGHT_X0, WEST_START_X, BASE_Y, -0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
+    add_gbox(bm, WEST_FLIGHT_X0, WEST_START_X, BASE_Y, -0.22, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
+    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
     # Stepped base footing plinth at Y = -3.00 .. -2.55
     add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
 
     # South Leg stepped core
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, MID_Y - 0.22, MID_Z0 + 0.005, SOUTH_F2_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, MID_Y - 0.22, MID_Z0 + 0.005, SOUTH_F2_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=0)
     # Sloped triangular under-stair masonry wedges for South Flight 1 & 2
     p0 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z0))
     p1 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z1))
@@ -552,7 +552,7 @@ def build_retaining_wall(pal: dict):
     add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=2)
 
     # Top Junction Landing core (4.0m x 4.0m down to BASE_Y = -3.00m)
-    add_gbox(bm, TOP_X0, TOP_X1, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1, mat_idx=0)
+    add_gbox(bm, TOP_X0 + 0.008, TOP_X1 - 0.008, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1 - 0.008, mat_idx=0)
     add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
 
     # Dry-laid coursed ashlar stone blocks + weep holes along exposed vertical faces
@@ -581,7 +581,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 0):
                                 m_idx = 3  # damp moss stone near base
-                            za = gz_face - outward_sign * 0.006
+                            za = gz_face - outward_sign * 0.012
                             zb = gz_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 x += block_l
@@ -628,7 +628,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 1):
                                 m_idx = 3
-                            xa = gx_face - outward_sign * 0.006
+                            xa = gx_face - outward_sign * 0.012
                             xb = gx_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 z += block_l
@@ -1146,11 +1146,12 @@ def build_lanterns(pal: dict, audit: dict):
         for s in range(segs):
             a0 = 2.0 * math.pi * s / segs
             a1 = 2.0 * math.pi * ((s + 1) % segs) / segs
+            h_seg = 0.016 if s % 2 == 0 else 0.014
             add_gbeam_between(
                 bm,
                 Vector((0.184 * math.cos(a0), hy, 0.184 * math.sin(a0))),
                 Vector((0.184 * math.cos(a1), hy, 0.184 * math.sin(a1))),
-                0.014, 0.016, mat_idx=1,
+                0.014, h_seg, mat_idx=1,
             )
 
     # Bottom wooden collar & crimson silk tassel (ends at local Y = -0.70m)
@@ -1203,9 +1204,10 @@ def build_teahouse_signboard(pal: dict):
     # Raised gold outer border molding on both +X and -X faces
     bw = 0.028
     for face_x0, face_x1 in ((px1 - 0.002, px1 + 0.012), (px0 - 0.012, px0 + 0.002)):
+        fx_in0, fx_in1 = (face_x0, face_x1 + 0.002) if face_x1 > px1 else (face_x0 - 0.002, face_x1)
         # Top, bottom, left, right border bars
-        add_gbox(bm, face_x0, face_x1, py1 - bw, py1, pz0, pz1, mat_idx=1)
-        add_gbox(bm, face_x0, face_x1, py0, py0 + bw, pz0, pz1, mat_idx=1)
+        add_gbox(bm, fx_in0, fx_in1, py1 - bw, py1, pz0, pz1, mat_idx=1)
+        add_gbox(bm, fx_in0, fx_in1, py0, py0 + bw, pz0, pz1, mat_idx=1)
         add_gbox(bm, face_x0, face_x1, py0, py1, pz0, pz0 + bw, mat_idx=1)
         add_gbox(bm, face_x0, face_x1, py0, py1, pz1 - bw, pz1, mat_idx=1)
         # Inner hairline gold frame

@@ -271,8 +271,8 @@ func _make_eave_tile() -> void:
 		var stagger: float = float(i % 2) * 0.002
 		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.165 - stagger, 0.088 - stagger, c_wood)
 		for r:int in range(rows):
-			var zf:float = 0.455 - float(r) * rz
-			var zb2:float = maxf(-0.49, zf - rz - 0.025)
+			var zf:float = 0.455 - float(r) * rz - float(i % 2) * 0.0012
+			var zb2:float = maxf(-0.488 + float(i % 2) * 0.002, zf - rz - 0.025)
 			var tf:float = maxf(0.0, (0.45 - zf) / 0.94)
 			var tb2:float = maxf(0.0, (0.45 - zb2) / 0.94)
 			var lf:float = 0.022 if r > 0 else 0.0
@@ -314,7 +314,7 @@ func _make_eave_tile() -> void:
 		var yw:float = 0.285 + curve * 0.18 * sc * sc
 		for r:int in range(rows):
 			var z0:float = 0.455 - float(r) * rz
-			var z1:float = maxf(-0.49, z0 - rz - 0.025)
+			var z1:float = maxf(-0.486 + float(c % 2) * 0.002, z0 - rz - 0.025)
 			var t0:float = maxf(0.0, (0.45 - z0) / 0.94)
 			var t1:float = maxf(0.0, (0.45 - z1) / 0.94)
 			var y0:float = 0.285 + 0.24 * t0 + curve * (0.18 * sc * sc + 0.14 * t0 * t0) + (0.026 if r > 0 else 0.0)
@@ -333,10 +333,11 @@ func _make_eave_tile() -> void:
 		for s:int in range(12):
 			var w0:float = TAU * float(s + 1) / 12.0
 			var w1:float = TAU * float(s) / 12.0
-			var p0f:Vector3 = Vector3(cx + cos(w0) * rx, yw + sin(w0) * ry, 0.484)
-			var p1f:Vector3 = Vector3(cx + cos(w1) * rx, yw + sin(w1) * ry, 0.484)
-			var p0b:Vector3 = Vector3(cx + cos(w0) * rx, yw + sin(w0) * ry, 0.446)
-			var p1b:Vector3 = Vector3(cx + cos(w1) * rx, yw + sin(w1) * ry, 0.446)
+			var cz_off: float = float(c % 3) * 0.0012
+			var p0f:Vector3 = Vector3(cx + cos(w0) * rx, yw + sin(w0) * ry, 0.484 - cz_off)
+			var p1f:Vector3 = Vector3(cx + cos(w1) * rx, yw + sin(w1) * ry, 0.484 - cz_off)
+			var p0b:Vector3 = Vector3(cx + cos(w0) * rx, yw + sin(w0) * ry, 0.446 + cz_off)
+			var p1b:Vector3 = Vector3(cx + cos(w1) * rx, yw + sin(w1) * ry, 0.446 + cz_off)
 			_quad(p0b, p1b, p1f, p0f, c_tile)
 			_tri(Vector3(cx, yw, 0.484), p0f, p1f, c_dark)
 			_tri(Vector3(cx, yw, 0.446), p1b, p0b, c_dark)
@@ -373,7 +374,7 @@ func _make_eave_tile() -> void:
 		_quad(Vector3(cx + rw * 0.5, yr_b - 0.045, -0.44), Vector3(cx + rw * 0.5, yr_b + 0.045, -0.44), Vector3(cx + rw * 0.5, yr_f + 0.045, 0.38), Vector3(cx + rw * 0.5, yr_f - 0.045, 0.38), c_wood)
 		_box(cx, yr_f, 0.385, rw * 1.08, 0.12, 0.075, c_wood)
 		for r:int in range(rows):
-			var zf:float = 0.452 - float(r) * rz
+			var zf:float = 0.452 - float(r) * rz - float(c % 2) * 0.0012
 			var tf:float = maxf(0.0, (0.45 - zf) / 0.94)
 			var yr:float = 0.285 + 0.24 * tf + curve * (0.18 * sc * sc + 0.14 * tf * tf) + (0.026 if r > 0 else 0.0)
 			for s:int in range(6):

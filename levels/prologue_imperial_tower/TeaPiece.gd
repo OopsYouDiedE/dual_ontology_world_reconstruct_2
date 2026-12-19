@@ -24,6 +24,6 @@ func batch_hillside(surface: SurfaceTool, inverse: Transform3D) -> void:
 	if not is_instance_valid(_preview):
 		return
 	var table := get_parent()
-	if is_visible_in_tree() and (table == null or not "part" in table or table.part == "BambooTeaStool_Table"):
+	if is_visible_in_tree() and _preview.mesh != null and (table == null or not "part" in table or table.part == "BambooTeaStool_Table"):
 		Forms.append(surface, _preview.mesh, inverse * _preview.global_transform)
 	_preview.free()

@@ -212,6 +212,8 @@ func _prep_for_thumbnail(subject: Node3D, hide_roof: bool) -> void:
 func _compute_bounds(subject: Node3D) -> AABB:
 	var box := AABB()
 	var first := true
+	if absf(subject.global_transform.basis.determinant()) < 1e-6:
+		return box
 	var inv := subject.global_transform.affine_inverse()
 	for vi in subject.find_children("*", "VisualInstance3D", true, false) + [subject]:
 		if not (vi is VisualInstance3D) or vi is Light3D or not vi.is_visible_in_tree():

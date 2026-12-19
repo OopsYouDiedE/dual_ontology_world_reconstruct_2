@@ -811,3 +811,16 @@ func _update_debug_hud() -> void:
 		"Y" if bool(g["raycast_ok"]) else "N",
 		float(g["dwell_sec"]), "Y" if bool(g["dwell_ok"]) else "N",
 	]
+
+func _exit_tree() -> void:
+	_hero_airship = null
+	_distant_airship = null
+	_camera_override = null
+	_hero_propellers.clear()
+	_distant_propellers.clear()
+	_hero_collider_rids.clear()
+	_gaze_exclude.clear()
+	_gaze_query = null
+	_curve = null
+	_hud_layer = null
+	_hud_label = null

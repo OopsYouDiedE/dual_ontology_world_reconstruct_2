@@ -10,6 +10,9 @@ func rebuild() -> void:
 		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
 		return
 	var first := true
+	if absf(global_transform.basis.determinant()) < 1e-6:
+		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
+		return
 	for visual: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if not visual.mesh:
 			continue

@@ -136,7 +136,10 @@ static func relative(structure: Node3D, node: Node3D) -> Transform3D:
 
 ## Transform from the node's parent space to structure space.
 static func parent_to_structure(structure: Node3D, node: Node3D) -> Transform3D:
-	return relative(structure, node) * node.transform.affine_inverse()
+	var p := node.get_parent()
+	if p is Node3D and p != structure:
+		return relative(structure, p as Node3D)
+	return Transform3D.IDENTITY
 
 static func move_plan(structure: Node3D, node: Node3D, delta: Vector2) -> void:
 	var p := parent_to_structure(structure, node)
@@ -182,7 +185,8 @@ func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Tra
 		action_name = "添加" + shown
 	ur.create_action(action_name, UndoRedo.MERGE_DISABLE, scene_root())
 	var parent := _group_in(structure, GROUPS.get(kind, "Components"), ur)
-	node.transform = relative(structure, parent).affine_inverse() * at
+	var parent_xf := relative(structure, parent)
+	node.transform = parent_xf.affine_inverse() * at if absf(parent_xf.basis.determinant()) >= 1e-6 else at
 	ur.add_do_method(parent, "add_child", node, true)
 	ur.add_do_method(node, "set_owner", scene_root())
 	ur.add_do_reference(node)
@@ -410,7 +414,9 @@ func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
 	var parent := _group_in(structure, "Structure", ur)
 	var assembly: Node3D = Assembly.new()
 	assembly.name = "Assembly"
-	assembly.transform = relative(structure, parent).affine_inverse() * Transform3D(Basis(), centre)
+	var parent_xf := relative(structure, parent)
+	var target_xf := Transform3D(Basis(), centre)
+	assembly.transform = parent_xf.affine_inverse() * target_xf if absf(parent_xf.basis.determinant()) >= 1e-6 else target_xf
 	ur.add_do_method(parent, "add_child", assembly, true)
 	ur.add_do_method(assembly, "set_owner", scene_root())
 	ur.add_do_reference(assembly)

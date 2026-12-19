@@ -106,7 +106,7 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 	var s := scope.global_transform
 	var h: Vector2 = handles[handle_id].position
 	var xf: Transform3D = node.to_scope()
-	if s.basis.y.length_squared() < 1e-12 or absf(xf.basis.determinant()) < 1e-6:
+	if s.basis.y.length_squared() < 1e-12 or absf(s.basis.determinant()) < 1e-6 or absf(xf.basis.determinant()) < 1e-6:
 		return
 	var hy := (xf * Vector3(0, node.handle_height(id), 0)).y
 	var nid := node.get_instance_id()

@@ -921,7 +921,7 @@ def build_wooden_telegraph_pole(materials, m_idx):
     m_porc = m_idx["timber"]
 
     # Cast-iron base guard collar (Z = 0.00..0.42m)
-    add_lathe_profile(bm, (0.0, 0.0), [(0.148, 0.00), (0.142, 0.38), (0.126, 0.42)], segments=10, mat_idx=m_iron, smooth=True)
+    add_lathe_profile(bm, (0.0, 0.0), [(0.148, 0.003), (0.142, 0.38), (0.126, 0.42)], segments=10, mat_idx=m_iron, smooth=True)
 
     # Tapered creosote timber pole (Z = 0.00..5.72m)
     add_frustum(bm, Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.0, 5.72)), 0.122, 0.072, 10, m_timber, smooth=True)
@@ -1030,10 +1030,10 @@ def build_bamboo_tea_stool_table(materials, m_idx):
     add_box(bm, (0.0, 0.0, th - top_t * 0.5), (tw, tw, top_t), m_timber, bevel=0.008)
     # Recessed apron skirts
     apron_z = th - top_t - 0.055
-    add_box(bm, (0.0, 0.34, apron_z), (0.70, 0.032, 0.095), m_timber, bevel=0.004)
-    add_box(bm, (0.0, -0.34, apron_z), (0.70, 0.032, 0.095), m_timber, bevel=0.004)
-    add_box(bm, (0.34, 0.0, apron_z), (0.032, 0.70, 0.095), m_timber, bevel=0.004)
-    add_box(bm, (-0.34, 0.0, apron_z), (0.032, 0.70, 0.095), m_timber, bevel=0.004)
+    add_box(bm, (0.0, 0.34, apron_z), (0.70, 0.032, 0.087), m_timber, bevel=0.004)
+    add_box(bm, (0.0, -0.34, apron_z), (0.70, 0.032, 0.087), m_timber, bevel=0.004)
+    add_box(bm, (0.34, 0.0, apron_z), (0.032, 0.70, 0.087), m_timber, bevel=0.004)
+    add_box(bm, (-0.34, 0.0, apron_z), (0.032, 0.70, 0.087), m_timber, bevel=0.004)
     # 4 square legs + lower stretchers
     for sx in (-1.0, 1.0):
         for sy in (-1.0, 1.0):
@@ -1222,11 +1222,11 @@ def build_stone_drain_grate_curb(materials, m_idx):
     add_box(bm, (0.343, 0.0, gz), (0.024, 0.30, 0.024), m_iron)
     add_box(bm, (-0.343, 0.0, gz), (0.024, 0.30, 0.024), m_iron)
     # Central longitudinal stiffening rib
-    add_box(bm, (0.0, 0.0, gz - 0.002), (0.68, 0.022, 0.020), m_iron)
+    add_box(bm, (0.0, 0.0, gz - 0.002), (0.68, 0.022, 0.016), m_iron)
     # 9 transverse slotted load bars
     for k in range(9):
         bx = -0.28 + k * 0.07
-        add_box(bm, (bx, 0.0, gz), (0.022, 0.275, 0.024), m_iron, bevel=0.003)
+        add_box(bm, (bx, 0.0, gz - (0.002 if k % 2 == 0 else 0.0)), (0.022, 0.275, 0.020), m_iron, bevel=0.003)
 
     return finalize_mesh("StoneDrainGrate_Curb", bm, materials, uv_scale=1.2)
 
@@ -1383,7 +1383,7 @@ def build_wooden_handcart_rickshaw_wheel(materials, m_idx):
             add_box(bm, (sx * 0.37, 0.0, rz), (0.026, bed_l, 0.068), m_timber, bevel=0.003)
     # Back slatted gate (-Y)
     for rz in (bed_z + 0.14, bed_z + 0.29):
-        add_box(bm, (0.0, -0.59, rz), (bed_w, 0.026, 0.068), m_timber, bevel=0.003)
+        add_box(bm, (0.0, -0.59, rz), (bed_w, 0.026, 0.060), m_timber, bevel=0.003)
 
     # Twin folding timber parking legs grounded flush at Z = 0.00m (Y = +0.54m)
     for sx in (-1.0, 1.0):

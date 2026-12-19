@@ -446,8 +446,9 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         # 7 transverse iron grate bars
         for b_i in range(7):
             bx = gx_gully - 0.24 + b_i * 0.08
+            dz_b = 0.002 * (b_i % 2)
             add_sloped_slab_x(
-                bm, bx - 0.015, bx + 0.015, 1.99, 2.19,
+                bm, bx - 0.015, bx + 0.015, 1.99 + dz_b, 2.19 - dz_b,
                 ramp_y(bx) - 0.007, ramp_y(bx) - 0.007,
                 0.018, m["cast_iron"]
             )
@@ -511,11 +512,11 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             is_anchor = (k == 0 or k == n_spans or (seg_i == 0 and k % 3 == 0) or (seg_i in (2, 3) and k % 2 == 0))
             if is_anchor:
                 # Stout dressed-sandstone & dark-timber anchor pier
-                add_box_g(bm, (px, py + 0.14, pz), (0.24, 0.28, 0.24), m["granite_warm"])
+                add_box_g(bm, (px, py + 0.138, pz), (0.24, 0.284, 0.24), m["granite_warm"])
                 add_box_g(bm, (px, py + 0.66, pz), (0.16, 0.78, 0.16), m["timber_dark"])
                 add_box_g(bm, (px, py + 1.09, pz), (0.22, 0.09, 0.22), m["granite_kerb"])
             else:
-                add_box_g(bm, (px, py + 0.015, pz), (0.12, 0.03, 0.12), m["cast_iron"])
+                add_box_g(bm, (px, py + 0.013, pz), (0.12, 0.034, 0.12), m["cast_iron"])
                 add_cylinder_g(bm, (px, py + 0.53, pz), 0.024, 0.024, 1.06, 6, m["wrought_iron"])
                 add_cylinder_g(bm, (px, py + 1.08, pz), 0.032, 0.020, 0.045, 6, m["wrought_iron"])
 
@@ -597,7 +598,7 @@ def build_tiger_stove(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
 
     # 3. Arched firebox door on front (+Z) face
     fz = sz + sd * 0.5
-    add_box_g(bm, (sx, sy + 0.27, fz - 0.01), (0.34, 0.28, 0.06), m["ember_glow"])
+    add_box_g(bm, (sx, sy + 0.27, fz - 0.01), (0.34, 0.28, 0.06), m["copper"])
     add_box_g(bm, (sx - 0.21, sy + 0.23, fz + 0.02), (0.06, 0.26, 0.05), m["cast_iron"])
     add_box_g(bm, (sx + 0.21, sy + 0.23, fz + 0.02), (0.06, 0.26, 0.05), m["cast_iron"])
     add_box_g(bm, (sx, sy + 0.11, fz + 0.03), (0.48, 0.04, 0.08), m["cast_iron"])
@@ -828,7 +829,7 @@ def add_baxian_table(
         px, pz = rot_pt(0.0, side * leg_off)
         add_box_g(bm, (px, by + 0.22, pz), (tw - 0.12, 0.032, 0.032), m["timber_dark"], (0.0, 0.0, yaw))
         px2, pz2 = rot_pt(side * leg_off, 0.0)
-        add_box_g(bm, (px2, by + 0.22, pz2), (0.032, 0.032, tw - 0.12), m["timber_dark"], (0.0, 0.0, yaw))
+        add_box_g(bm, (px2, by + 0.224, pz2), (0.032, 0.032, tw - 0.12), m["timber_dark"], (0.0, 0.0, yaw))
 
 
 def add_bamboo_chair(
@@ -1049,8 +1050,8 @@ def build_s7c_steps_and_apron(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         (-1.08, 0.14, 0.07, m["granite_warm"]),  # Mid ashlar band
         (-1.98, 0.42, 0.16, m["granite_kerb"]),  # Heavy stepped base plinth
     ):
-        add_box_g(bm, (23.80 - proj * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj, bh, APRON_Z1 - STEP_Z0), bmat)
-        add_box_g(bm, (32.20 + proj * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj, bh, APRON_Z1 - STEP_Z0), bmat)
+        add_box_g(bm, (23.806 - (proj + 0.006) * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj + 0.006, bh, APRON_Z1 - STEP_Z0), bmat)
+        add_box_g(bm, (32.194 + (proj + 0.006) * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj + 0.006, bh, APRON_Z1 - STEP_Z0), bmat)
         add_box_g(bm, (CENTER_X, cy_b, APRON_Z1 + proj * 0.5), (8.40 + 2.0 * proj, bh, proj), bmat)
 
     # Battered sandstone buttress pilasters & recessed drainage weep holes along S7-C west & east retaining walls

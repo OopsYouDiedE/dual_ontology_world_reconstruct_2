@@ -74,6 +74,8 @@ static func _has_authored_children(n: Node, root: Node, structure: Node) -> bool
 	return false
 
 static func _rel(structure: Node3D, n: Node3D) -> Transform3D:
+	if absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return Transform3D.IDENTITY
 	return structure.global_transform.affine_inverse() * n.global_transform
 
 static func _plan_of(structure: Node3D, n: Node3D) -> Vector2:
@@ -81,6 +83,8 @@ static func _plan_of(structure: Node3D, n: Node3D) -> Vector2:
 	return Vector2(o.x, o.z)
 
 static func _generic_outline(structure: Node3D, n: Node3D) -> PackedVector2Array:
+	if absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return PackedVector2Array()
 	var inv := structure.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true

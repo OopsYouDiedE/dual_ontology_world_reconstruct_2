@@ -439,5 +439,39 @@ func run() -> void:
 	var plugin_src := FileAccess.get_file_as_string("res://addons/archbuilder/archbuilder_plugin.gd")
 	for expected_kind: String in kind_scripts:
 		check(plugin_src.contains('"%s"' % expected_kind), "ArchBuilder STRUCTURE_TILES includes %s" % expected_kind)
+	# ── Round-8 guards: StructureMass3D, StructureParapet3D, StructureRamp3D ──
+	const Mass := preload("res://world/structure/StructureMass3D.gd")
+	const Parapet := preload("res://world/structure/StructureParapet3D.gd")
+	const Ramp := preload("res://world/structure/StructureRamp3D.gd")
+	var r8_root := Structure.new()
+	var r8_zero := Node3D.new()
+	r8_zero.scale = Vector3.ZERO
+	root.add_child(r8_root)
+	r8_root.add_child(r8_zero)
+	var bad_mass: Node3D = Mass.new()
+	r8_zero.add_child(bad_mass)
+	var prev_mass_pos: Vector3 = bad_mass.position
+	bad_mass.set_plan_handle(&"radius", Vector2(4.0, 2.0))
+	check(bad_mass.position.is_equal_approx(prev_mass_pos) and bad_mass.position.is_finite(), "StructureMass3D ignores handle drag under singular parent basis")
+	var bad_parapet: Node3D = Parapet.new()
+	r8_zero.add_child(bad_parapet)
+	var prev_parapet_start: Vector3 = bad_parapet.start_point
+	bad_parapet.set_plan_handle(&"start", Vector2(3.0, 1.0))
+	check(bad_parapet.start_point.is_equal_approx(prev_parapet_start), "StructureParapet3D ignores handle drag under singular parent basis")
+	var bad_ramp: Node3D = Ramp.new()
+	r8_zero.add_child(bad_ramp)
+	var prev_ramp_start: Vector3 = bad_ramp.start_point
+	bad_ramp.set_plan_handle(&"start", Vector2(3.0, 1.0))
+	check(bad_ramp.start_point.is_equal_approx(prev_ramp_start), "StructureRamp3D ignores handle drag under singular parent basis")
+	r8_root.free()
+	var ok_parapet: Node3D = Parapet.new()
+	ok_parapet.start_point = Vector3.ZERO
+	ok_parapet.end_point = Vector3(4.0, 0.0, 0.0)
+	ok_parapet.merlon_height = 0.4
+	ok_parapet.merlon_spacing = 0.0
+	root.add_child(ok_parapet)
+	ok_parapet.rebuild()
+	check(ok_parapet.get_child_count() > 0, "StructureParapet3D clamps merlon_spacing=0 and builds cleanly")
+	ok_parapet.free()
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

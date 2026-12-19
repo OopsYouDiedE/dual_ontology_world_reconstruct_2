@@ -429,7 +429,7 @@ func _make_ceiling_grid() -> void:
 	var ko: float = zr * 0.414
 	for s: float in sg:
 		_box(0.0, 0.24, s * 0.48, 1.0, 0.48, 0.04, dk)
-		_box(s * 0.48, 0.24, 0.0, 0.04, 0.476, 0.92, dk)
+		_box(s * 0.48, 0.24, 0.0, 0.04, 0.476, 0.916, dk)
 		_box(0.0, 0.56, s * 0.468, 0.976, 0.20, 0.048, wd)
 		_box(s * 0.468, 0.56, 0.0, 0.048, 0.196, 0.888, wd)
 		_box(0.0, (0.42 + yd) * 0.5, s * zr, zr * 2.0 + 0.036, yd - 0.42, 0.036, dk)
@@ -450,14 +450,15 @@ func _make_ceiling_grid() -> void:
 			for m: int in range(4):
 				_quad(bt[m], bt[(m + 1) % 4], tp[(m + 1) % 4], tp[m], rd)
 			if absf(cx) >= zr * 0.72 or absf(cz) >= zr * 0.72:
-				_box(cx, cy + 0.024, cz, dx * 0.96, 0.048, dz * 0.96, cr if (i + j) % 2 == 0 else jd)
+				var t_off: float = float((i * 3 + j) % 4) * 0.0012
+				_box(cx, cy + 0.024, cz, dx * 0.96, 0.048 - t_off, dz * 0.96, cr if (i + j) % 2 == 0 else jd)
 	if nx == 1 and nz == 1:
 		for s: float in sg:
 			_quad(Vector3(s * 0.46, 0.52, s * 0.46), Vector3(-s * 0.46, 0.52, s * 0.46), Vector3(-s * zr, 0.54 + cv * 0.40, s * zr), Vector3(s * zr, 0.54 + cv * 0.40, s * zr), jd)
 			_quad(Vector3(s * 0.46, 0.52, -s * 0.46), Vector3(s * 0.46, 0.52, s * 0.46), Vector3(s * zr, 0.54 + cv * 0.40, s * zr), Vector3(s * zr, 0.54 + cv * 0.40, -s * zr), jd)
-	_drum(0.81, 0.865, zr * 0.78, 16, LIGHT)
-	_drum(0.865, 0.93, zr * 0.86, 16, BRASS)
-	_drum(0.93, 1.0, zr * 0.96, 16, TILE)
+	_drum(0.812, 0.863, zr * 0.78, 16, LIGHT)
+	_drum(0.867, 0.928, zr * 0.86, 16, BRASS)
+	_drum(0.932, 1.0, zr * 0.96, 16, TILE)
 	_cut()
 	for s: float in sg:
 		_box(0.0, 0.686, s * 0.468, 0.984, 0.05, 0.056, TILE)
@@ -495,22 +496,23 @@ func _make_ceiling_grid() -> void:
 		for j: int in range(nz + 1):
 			var px: float = -0.48 if i == 0 else (0.48 if i == nx else -0.46 + float(i) * dx)
 			var pz: float = -0.48 if j == 0 else (0.48 if j == nz else -0.46 + float(j) * dz)
-			_rod(Vector3(px, 0.0, pz), Vector3(px, 0.055, pz), 0.020, BRASS, 0.011, 6)
+			var r_off: float = float((i + j) % 2) * 0.0015
+			_rod(Vector3(px, 0.002 + r_off, pz), Vector3(px, 0.054 + r_off, pz), 0.020, BRASS, 0.011, 6)
 			if i > 0 and i < nx and j > 0 and j < nz:
 				for m: int in range(4):
 					var aa: float = float(m) * TAU / 4.0
 					_leaf(Vector3(px, 0.008, pz), Vector3(px + cos(aa) * 0.032, 0.008, pz + sin(aa) * 0.032), Vector3(-sin(aa) * 0.010, 0.002, cos(aa) * 0.010), BRASS)
 	for sx: float in sg:
 		for sz: float in sg:
-			_rod(Vector3(sx * 0.488, 0.0, sz * 0.488), Vector3(sx * 0.488, 0.68, sz * 0.488), 0.012, IRON, -1.0, 6)
+			_rod(Vector3(sx * 0.488, 0.004, sz * 0.488), Vector3(sx * 0.488, 0.68, sz * 0.488), 0.012, IRON, -1.0, 6)
 			_leaf(Vector3(sx * 0.465, 0.012, sz * 0.465), Vector3(sx * 0.39, 0.012, sz * 0.39), Vector3(-sz * 0.014, 0.0, sx * 0.014), BRASS)
 	for m: int in range(8):
 		var a: float = float(m) * TAU / 8.0
 		_leaf(Vector3(cos(a) * zr * 0.34, 0.790, sin(a) * zr * 0.34), Vector3(cos(a) * zr * 0.74, 0.806, sin(a) * zr * 0.74), Vector3(-sin(a) * 0.030, 0.0, cos(a) * 0.030), BRASS)
 		_rod(Vector3(cos(a) * 0.032, 0.795, sin(a) * 0.032), Vector3(cos(a) * zr * 0.84, 0.805, sin(a) * zr * 0.84), 0.008, IRON, -1.0, 4)
-	_drum(0.73, 0.81, 0.046, 12, BRASS)
-	_drum(0.66, 0.73, 0.024, 12, rd)
-	_drum(0.62, 0.66, 0.014, 10, BRASS)
+	_drum(0.732, 0.808, 0.046, 12, BRASS)
+	_drum(0.662, 0.728, 0.024, 12, rd)
+	_drum(0.620, 0.658, 0.014, 10, BRASS)
 
 func _make_floor_joist() -> void:
 	var nb: int = maxi(bays, 1)
@@ -533,14 +535,16 @@ func _make_floor_joist() -> void:
 		var y0: float = arch * (1.0 - (x0 / 0.45) * (x0 / 0.45)) + 0.024
 		var y1: float = arch * (1.0 - ((x0 + 0.90 / float(na)) / 0.45) * ((x0 + 0.90 / float(na)) / 0.45)) + 0.024
 		var web_d: float = 0.085 - float(i % 2) * 0.004
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
+		var wy_off: float = 0.002 + float(i % 2) * 0.002
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
 		_rod(Vector3(x0, y0, 0.29), Vector3(x0 + 0.90 / float(na), y1, 0.29), 0.022, RED, -1.0, 8)
 		_rod(Vector3(x0, y0, -0.35), Vector3(x0 + 0.90 / float(na), y1, -0.35), 0.022, RED, -1.0, 8)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		_box(xi, 0.72, 0.0, tw, 0.276, 0.94, WOOD)
-		_box(xi, 0.52, 0.39, tw * 0.88, 0.24, 0.16, WOOD)
+		var jy_off: float = float(i % 2) * 0.002
+		_box(xi, 0.72, 0.0, tw, 0.276 - jy_off, 0.94, WOOD)
+		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.16, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
 		_box(0.0, 0.78, zj, 0.92, 0.22, pd, WOOD)
@@ -557,8 +561,9 @@ func _make_floor_joist() -> void:
 		_rod(Vector3(s * 0.425, 0.14, -0.35), Vector3(s * 0.34, 0.45, -0.35), 0.011, IRON, -1.0, 6)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		_box(xi, 0.58, 0.342, tw + 0.042, 0.24, 0.018, IRON)
-		_box(xi, 0.58, -0.402, tw + 0.042, 0.24, 0.018, IRON)
+		var ip_off: float = float(i % 2) * 0.003
+		_box(xi, 0.58, 0.342 + float(i % 2) * 0.0015, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
+		_box(xi, 0.58, -0.402 - float(i % 2) * 0.0015, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
 	for i: int in range(nb):
 		var ax: float = -0.45 + float(i) * bw + tw * 0.45
 		var bx: float = ax + bw - tw * 0.90
@@ -572,8 +577,9 @@ func _make_floor_joist() -> void:
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
 		_leaf(Vector3(xi, 0.44, 0.34), Vector3(xi, 0.62, 0.46), Vector3(0.016, 0.0, 0.0), JADE)
-		_rod(Vector3(xi, 0.77, 0.462), Vector3(xi, 0.77, 0.486), 0.015, BRASS, -1.0, 8)
-		_rod(Vector3(xi, 0.52, 0.462), Vector3(xi, 0.52, 0.484), 0.012, BRASS, -1.0, 6)
+		var sz_off: float = float(i % 2) * 0.0015
+		_rod(Vector3(xi, 0.77, 0.462 + sz_off), Vector3(xi, 0.77, 0.486 - sz_off), 0.015, BRASS, -1.0, 8)
+		_rod(Vector3(xi, 0.52, 0.462 + sz_off), Vector3(xi, 0.52, 0.484 - sz_off), 0.012, BRASS, -1.0, 6)
 	for i: int in range(nb):
 		var xm: float = -0.45 + (float(i) + 0.5) * bw
 		_rod(Vector3(xm - 0.026, 0.47, 0.365), Vector3(xm + 0.026, 0.47, 0.365), 0.017, BRASS, -1.0, 8)

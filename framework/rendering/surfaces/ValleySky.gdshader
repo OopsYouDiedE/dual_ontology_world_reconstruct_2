@@ -70,7 +70,7 @@ void sky() {
 				haze *= vec3(0.22,0.26,0.42);
 			}
 			// A common valley haze below the ridgelines avoids vertical bands.
-			vec3 bank = night ? vec3(0.070,0.112,0.220) : vec3(0.46,0.64,0.80);
+			vec3 bank = night ? vec3(0.076,0.120,0.232) : vec3(0.46,0.64,0.80);
 			day = mix(day,mix(mix(rock,haze,veil),bank,1.0-smoothstep(-0.20,0.025,h)),crest);
 		}
 	}

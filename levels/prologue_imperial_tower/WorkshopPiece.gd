@@ -79,6 +79,9 @@ func rebuild() -> void:
 	if is_instance_valid(_body): _body.free()
 	var mesh: ArrayMesh = generator().build(self)
 	show_mesh(mesh)
+	if mesh == null:
+		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
+		return
 	_bounds = mesh.get_aabb()
 	if solid and not Engine.is_editor_hint() and is_visible_in_tree():
 		_body = StaticBody3D.new()

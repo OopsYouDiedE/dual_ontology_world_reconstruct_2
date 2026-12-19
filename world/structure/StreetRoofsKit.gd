@@ -10,6 +10,7 @@ func _construct(kind: String) -> void:
 		"FlyingCorner": _make_flying_corner()
 		"TileField": _make_tile_field()
 		"RidgeCrest": _make_ridge_crest()
+		"RidgeStack": _make_ridge_stack()
 		_: push_error("Unknown member: " + kind)
 
 func _make_hip_roof() -> void:
@@ -900,3 +901,54 @@ func _make_ridge_crest() -> void:
 		_box(s * 0.35, 0.04, 0.06, 0.14, 0.08, 0.22, BRASS)
 		_rod(Vector3(s * 0.31, 0.04, 0.165), Vector3(s * 0.31, 0.04, 0.184), 0.012, IRON, 0.009, 4)
 		_rod(Vector3(s * 0.39, 0.04, 0.165), Vector3(s * 0.39, 0.04, 0.184), 0.012, IRON, 0.009, 4)
+
+func _make_ridge_stack() -> void:
+	var nb: int = clampi(bays, 1, 10)
+	var nr: int = clampi(rows, 1, 8)
+	var sc: float = clampf(curve, 0.0, 0.38) * 0.5 / 0.1521
+	var bw: float = 0.78 / float(nb)
+	var ct: float = 0.69 + sc * 0.1521
+	_box(0.0, 0.055, 0.0, 0.94, 0.11, 0.42, TILE)
+	_drum(0.54, 0.69, 0.072, 12, TILE)
+	for s: int in range(-1, 2, 2):
+		_box(float(s) * 0.43, ct * 0.5, 0.0, 0.10, ct, 0.40, CREAM)
+		_box(float(s) * 0.435, ct + 0.015, 0.0, 0.115, 0.04, 0.43, TILE)
+	for i: int in range(nb + 1):
+		var xp: float = -0.39 + float(i) * bw
+		_box(xp, 0.07 + (0.31 + sc * xp * xp) * 0.5, 0.0, minf(0.032, bw * 0.24), 0.31 + sc * xp * xp, 0.27, CREAM)
+	for r: int in range(nr + 2):
+		var y0: float = 0.34 if r == 0 else 0.385 + float(r - 1) * 0.19 / float(nr)
+		var y1: float = 0.39 if r == 0 else (0.625 if r == nr + 1 else y0 + 0.19 / float(nr) + 0.004)
+		var hz: float = 0.162 if r == 0 else (0.186 if r == nr + 1 else (0.172 if r % 2 == 1 else 0.146) - float(r) * 0.004)
+		var col: Color = CREAM if r == 0 else (TILE if r == nr + 1 else (tint if r % 2 == 1 else CREAM))
+		for k: int in range(6):
+			var xa: float = -0.39 + float(k) * 0.13
+			_quad(Vector3(xa, y1 + sc * xa * xa, hz), Vector3(xa + 0.13, y1 + sc * (xa + 0.13) * (xa + 0.13), hz), Vector3(xa + 0.13, y0 + sc * (xa + 0.13) * (xa + 0.13), hz), Vector3(xa, y0 + sc * xa * xa, hz), col)
+			_quad(Vector3(xa + 0.13, y1 + sc * (xa + 0.13) * (xa + 0.13), -hz), Vector3(xa, y1 + sc * xa * xa, -hz), Vector3(xa, y0 + sc * xa * xa, -hz), Vector3(xa + 0.13, y0 + sc * (xa + 0.13) * (xa + 0.13), -hz), col)
+			_quad(Vector3(xa, y1 + sc * xa * xa, -hz), Vector3(xa + 0.13, y1 + sc * (xa + 0.13) * (xa + 0.13), -hz), Vector3(xa + 0.13, y1 + sc * (xa + 0.13) * (xa + 0.13), hz), Vector3(xa, y1 + sc * xa * xa, hz), col)
+			_quad(Vector3(xa, y0 + sc * xa * xa, hz), Vector3(xa + 0.13, y0 + sc * (xa + 0.13) * (xa + 0.13), hz), Vector3(xa + 0.13, y0 + sc * (xa + 0.13) * (xa + 0.13), -hz), Vector3(xa, y0 + sc * xa * xa, -hz), col)
+	_cut()
+	for s: int in range(-1, 2, 2):
+		_box(float(s) * 0.43, ct * 0.34, 0.0, 0.114, 0.026, 0.424, IRON)
+		_box(float(s) * 0.43, ct * 0.80, 0.0, 0.114, 0.026, 0.424, IRON)
+		_rod(Vector3(float(s) * 0.30, 0.09, 0.155), Vector3(float(s) * 0.395, 0.25 + sc * 0.1521, 0.155), 0.012, WOOD, -1, 6)
+		_rod(Vector3(float(s) * 0.30, 0.09, -0.155), Vector3(float(s) * 0.395, 0.25 + sc * 0.1521, -0.155), 0.012, WOOD, -1, 6)
+	for k: int in range(6):
+		var xa: float = -0.39 + float(k) * 0.13
+		_rod(Vector3(xa, 0.345 + sc * xa * xa, 0.166), Vector3(xa + 0.13, 0.345 + sc * (xa + 0.13) * (xa + 0.13), 0.166), 0.013, IRON, -1, 6)
+		_rod(Vector3(xa, 0.345 + sc * xa * xa, -0.166), Vector3(xa + 0.13, 0.345 + sc * (xa + 0.13) * (xa + 0.13), -0.166), 0.013, IRON, -1, 6)
+	for i: int in range(nb):
+		var xp: float = -0.39 + float(i) * bw
+		_box(xp + bw, 0.08 + (0.31 + sc * (xp + bw) * (xp + bw)) * 0.5, 0.0, minf(0.018, bw * 0.14), 0.31 + sc * (xp + bw) * (xp + bw), 0.33, WOOD)
+		_rod(Vector3(xp + 0.008, 0.105, 0.0), Vector3(xp + bw - 0.008, 0.35 + sc * (xp + bw) * (xp + bw), 0.0), 0.008, JADE, -1, 6)
+		_rod(Vector3(xp + 0.008, 0.35 + sc * xp * xp, 0.0), Vector3(xp + bw - 0.008, 0.105, 0.0), 0.008, JADE, -1, 6)
+	_cut()
+	_drum(0.68, 0.77, 0.048, 12, BRASS)
+	_drum(0.76, 0.87, 0.036, 12, JADE)
+	_rod(Vector3(0.0, 0.86, 0.0), Vector3(0.0, 0.99, 0.0), 0.018, BRASS, 0.003, 8)
+	_box(0.0, 0.648, 0.0, 0.024, 0.036, 0.164, LIGHT)
+	for s: int in range(-1, 2, 2):
+		_rod(Vector3(float(s) * 0.435, ct + 0.02, 0.0), Vector3(float(s) * 0.482, ct + 0.055, 0.0), 0.018, BRASS, 0.012, 8)
+		_rod(Vector3(float(s) * 0.482, ct + 0.055, 0.0), Vector3(float(s) * 0.464, minf(0.985, ct + 0.105), 0.0), 0.012, BRASS, 0.004, 8)
+		_box(float(s) * 0.43, ct * 0.56, 0.0, 0.056, 0.17, 0.418, RED)
+		_box(float(s) * 0.43, ct * 0.56, 0.0, 0.026, 0.056, 0.432, BRASS)

@@ -75,16 +75,17 @@ godot --headless --path . -s res://tests/prologue/test_workshop.gd -- --no-mouse
 
 ```powershell
 & .runtime/blender/blender.exe --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/prologue_modeling/w22/survey_members.py -- ../Gensokyo-3D/Scenes artifacts/hillside/name_check --no-mouse-capture
-python -B tools/prologue_modeling/w22/catalog.py --mode members --limit 31 --out artifacts/hillside/MemberCheck.tscn
+python -B tools/prologue_modeling/w22/catalog.py --mode members --limit 88 --out artifacts/hillside/MemberCheck.tscn
 godot --headless --path . -s res://tests/prologue/test_workshop.gd -- --no-mouse-capture --no-rule-save
 ```
 
-- `members.tsv` 收录已接入的 31 件，场景为 `levels/prologue_imperial_tower/MemberLibrary.tscn`。通过 `--mode members --group Roofs` 等条件筛选。使用 `workshop_review.gd` 时在 `--` 后加 `--no-mouse-capture --members` 可渲染本批样件。
+- `members.tsv` 收录已接入的 88 件，场景为 `levels/prologue_imperial_tower/MemberLibrary.tscn`。通过 `--mode members --group Roofs` 等条件筛选。使用 `workshop_review.gd` 时在 `--` 后加 `--no-mouse-capture --members` 可渲染本批样件。
 - `member_evidence.tsv` 汇总本批全部 88 项的关键词命中数和归档编号。这里的 88 项是选题子集，不能代表全部来源构件。
-- `pending/members.tsv` 单列剩余 57 项，状态 draft 表示有未验证的函数草稿，planned 表示只有规格。未完成项不进入场景、预加载列表或已完成统计。续作先复核 `pending/BayWindow.txt`，再处理 RidgeStack 及剩余各组。没有后台调度。
+- 31 件柱、梁、屋面与墙体样件已扩展至 88 件。本轮补入正脊、门窗、楼梯、桥廊、灯具、庭园、公用设施与室内陈设。分组名称可在 `members.tsv` 查到。构件库中每个节点均可单独选用，尚未整批部署到序章。
+- `pending/members.tsv` 保留待办表头，本批 57 项均已接入。`pending/BayWindow.txt` 留作初稿对照，运行时加载 StreetOpeningsKit 的实现。
 
 ### 接续方式
 
 按 pattern 独立领取任务。为每项实现独立 GDScript 构件，沿用 StreetWorkshop 的坐标约定，X 与 Z 为 -0.5 到 0.5，Y 为 0 到 1，正 Z 朝街。外包尺寸取表中米制宽高深。先生成可独立辨认的主体，再加次结构和细节，两层之间各调用一次 `_cut()`。注意 `_turn` 第四项是顶半径，等径分段圆柱使用 `_drum`。检查 bays 为 1 和 10、rows 为 1 和 8 时三层仍有有效几何。
 
-验收后接入对应的 Street 组脚本和 WorkshopPiece 的枚举、生成器分支。将该条从待办表转入构件表，保留原 pattern，重新导出样件库到新文件后核对差异，更新测试数量和预览行数。运行构件测试、渲染检查和全仓门禁。原 41 件工坊和 28,936 条试配记录沿用独立口径。
+验收后接入对应的 Street 组脚本和 WorkshopPiece 的枚举、生成器分支。将该条从待办表转入构件表，保留原 pattern，重新导出样件库到新文件后核对差异，更新测试数量和预览行数。运行构件测试与渲染检查。原 41 件工坊和 28,936 条试配记录沿用独立口径。

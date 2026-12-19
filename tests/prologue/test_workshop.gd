@@ -39,6 +39,8 @@ func inspect(path: String, library: bool) -> void:
 				piece.bays = limits.x
 				piece.rows = limits.y
 				var variant_mesh: ArrayMesh = piece.generator().build(piece)
+				check(variant_mesh.get_meta("lod_counts",{}).size()==2,key+" variant LOD")
+				check(variant_mesh.get_meta("finish_indices",0)>0,key+" variant finish")
 				check(variant_mesh.get_aabb().size.is_equal_approx(size), key+" variant")
 			print(piece.pattern," ",count," triangles ",size," LOD ",lods.values())
 			for v in arrays[Mesh.ARRAY_VERTEX]: check(v.is_finite(),key+" point")
@@ -62,7 +64,7 @@ func run() -> void:
 	inspect("res://levels/prologue_imperial_tower/WorkshopLibrary.tscn",true)
 	check(stats.size()==41 and seen.size()==41,"library")
 	inspect("res://levels/prologue_imperial_tower/MemberLibrary.tscn",true)
-	check(stats.size()==72 and seen.size()==72,"combined library")
+	check(stats.size()==129 and seen.size()==129,"combined library")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--workshop="):
 			seen.clear()

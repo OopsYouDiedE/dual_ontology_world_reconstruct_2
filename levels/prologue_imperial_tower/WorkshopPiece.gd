@@ -5,8 +5,15 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 @export_enum("Canal", "Terrace", "Cliff", "Lotus", "Petal", "Willow", "Bamboo", "Grass", "Camellia", "Pine", "TileRoof", "Canopy", "Warehouse", "Townhouse", "Arcade", "Viaduct", "Fence", "Pier", "Stair", "Window", "Screen", "Gate", "Lightbox", "Shutter", "Cabinet", "Chest", "Settle", "Desk", "Bookcase", "Crate", "Flywheel", "CableDrum", "Valve", "Vase", "Urn", "Kettle", "Barrel", "Beacon", "Pendant", "Bollard", "StreetLamp",
 	"RoundColumn", "StonePedestal", "CornerPost", "IronCapital", "StiltBent", "BundledPier", "FootCollar", "LintelGate",
 	"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam",
-	"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest",
-	"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight") var pattern := "Townhouse":
+	"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest", "RidgeStack",
+	"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight",
+	"BayWindow", "DiamondTransom", "PaperSlider", "PanelSlider", "StudDoor", "SixLight", "Dormer", "SillFrame",
+	"SpiralStair", "CurvedFlight", "StairCabinet", "Landing", "ServiceLadder", "StairWell", "StoneFlight", "BalconyRail",
+	"BridgeAbutment", "PileDock", "CoveredWalk", "ArchedSpan", "BambooHedge", "WovenFence", "PagodaDrum", "GateCanopy",
+	"RainHopper", "RoofVent", "HangingLamp", "StoneLight", "WallSconce", "BambooShade", "RainAwning", "DoorPull",
+	"Cedar", "Maple", "Oak", "ReedBamboo", "MossRock", "GardenStone", "Chrysanthemum", "Yew",
+	"WellHouse", "WaterWheel", "Cistern", "Sluice", "Chimney", "Cookstove", "Lookout", "BambooBlind",
+	"ToolRack", "WallCupboard", "WindowBench", "CashDesk", "ScrollStand", "Parasol", "MedicineSet", "HangingScroll") var pattern := "Townhouse":
 	set(value):
 		pattern = value
 		shape_changed()
@@ -70,10 +77,24 @@ func generator() -> RefCounted:
 			key = &"columns"
 		"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam":
 			key = &"framing"
-		"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest":
+		"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest", "RidgeStack":
 			key = &"roofs"
 		"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight":
 			key = &"walls"
+		"BayWindow", "DiamondTransom", "PaperSlider", "PanelSlider", "StudDoor", "SixLight", "Dormer", "SillFrame":
+			key = &"openings"
+		"SpiralStair", "CurvedFlight", "StairCabinet", "Landing", "ServiceLadder", "StairWell", "StoneFlight", "BalconyRail":
+			key = &"stairs"
+		"BridgeAbutment", "PileDock", "CoveredWalk", "ArchedSpan", "BambooHedge", "WovenFence", "PagodaDrum", "GateCanopy":
+			key = &"spans"
+		"RainHopper", "RoofVent", "HangingLamp", "StoneLight", "WallSconce", "BambooShade", "RainAwning", "DoorPull":
+			key = &"fixtures"
+		"Cedar", "Maple", "Oak", "ReedBamboo", "MossRock", "GardenStone", "Chrysanthemum", "Yew":
+			key = &"garden"
+		"WellHouse", "WaterWheel", "Cistern", "Sluice", "Chimney", "Cookstove", "Lookout", "BambooBlind":
+			key = &"utilities"
+		"ToolRack", "WallCupboard", "WindowBench", "CashDesk", "ScrollStand", "Parasol", "MedicineSet", "HangingScroll":
+			key = &"interior"
 		_:
 			key = &"workshop"
 	if not _gen_cache.has(key):
@@ -82,6 +103,13 @@ func generator() -> RefCounted:
 			&"framing": _gen_cache[key] = preload("res://world/structure/StreetFramingKit.gd").new()
 			&"roofs": _gen_cache[key] = preload("res://world/structure/StreetRoofsKit.gd").new()
 			&"walls": _gen_cache[key] = preload("res://world/structure/StreetWallsKit.gd").new()
+			&"openings": _gen_cache[key] = preload("res://world/structure/StreetOpeningsKit.gd").new()
+			&"stairs": _gen_cache[key] = preload("res://world/structure/StreetStairsKit.gd").new()
+			&"spans": _gen_cache[key] = preload("res://world/structure/StreetSpansKit.gd").new()
+			&"fixtures": _gen_cache[key] = preload("res://world/structure/StreetFixturesKit.gd").new()
+			&"garden": _gen_cache[key] = preload("res://world/structure/StreetGardenKit.gd").new()
+			&"utilities": _gen_cache[key] = preload("res://world/structure/StreetUtilitiesKit.gd").new()
+			&"interior": _gen_cache[key] = preload("res://world/structure/StreetInteriorKit.gd").new()
 			_: _gen_cache[key] = Workshop.new()
 	return _gen_cache[key]
 

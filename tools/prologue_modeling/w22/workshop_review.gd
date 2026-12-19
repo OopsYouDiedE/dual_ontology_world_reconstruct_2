@@ -9,7 +9,7 @@ func render() -> void:
 		return
 	var members := "--members" in OS.get_cmdline_user_args()
 	var columns := 8 if members else 7
-	var lines := 4 if members else 6
+	var lines := 11 if members else 6
 	var scene := "MemberLibrary" if members else "WorkshopLibrary"
 	var output := "res://artifacts/hillside/" + ("members" if members else "workshop")
 	var vp := SubViewport.new()

@@ -78,14 +78,16 @@ def scene(records):
     for status,name in [('fit','PeriodPiece'),('proxy','EnvelopePiece'),('inferred','WorkshopPiece'),('authored','WorkshopPiece')]:
         if any(r['status']==status for r in records):
             lines.append(f'[ext_resource type="PackedScene" path="{base}{name}.tscn" id="{status}"]')
-    lines += ['', '[node name="ShapeStudies" type="Node3D"]','script = ExtResource("root")',
+    root_name = 'MemberLibrary' if all(r['id'].startswith('M:') for r in records) else 'ShapeStudies'
+    lines += ['', f'[node name="{root_name}" type="Node3D"]','script = ExtResource("root")',
               'editor_grid = 0.01','editor_magnet = 0.0']
     x = 0
     for r in records:
         p = r['params']
         name = r['id'].replace(':','_')
         style = p.get('pattern') or p.get('recipe') or 'Proxy'+p['form']
-        lines += ['',f'[node name="S{name}_{style}" parent="." instance=ExtResource("{r["status"]}")]',
+        node = name if r['id'].startswith('M:') else f'{name}_{style}'
+        lines += ['',f'[node name="S{node}" parent="." instance=ExtResource("{r["status"]}")]',
                   f'position = Vector3({x+p["width"]/2:.5f}, 0, 0)',f'metadata/source_id = "{r["id"]}"',
                   f'metadata/design_status = "{r["status"]}"']
         x += p['width']+1

@@ -13,6 +13,8 @@ func rebuild() -> void:
 
 func generate(night: bool) -> void:
 	show_mesh(null)
+	if _preview == null:
+		return
 	preload("res://levels/prologue_imperial_tower/BasinDistrict.gd").new().build(_preview, night, city_seed)
 	_preview.set_meta(&"seed", city_seed)
 	if not Engine.is_editor_hint():
@@ -25,5 +27,6 @@ func plan_open_path() -> bool:
 
 func plan_outline() -> PackedVector2Array:
 	var points := super()
-	points.append(points[0])
+	if not points.is_empty():
+		points.append(points[0])
 	return points

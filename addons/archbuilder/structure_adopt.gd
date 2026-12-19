@@ -19,6 +19,8 @@ const TRANSIENT := &"_archbuilder_transient"
 ## meshes are owned by that root). No collision shapes or lights: their gizmos would clutter.
 ## No light effects either (NO_PICK).
 static func wants(node: Node) -> bool:
+	if not is_instance_valid(node):
+		return false
 	if node.owner != null or node.has_meta(NO_PICK) or node.has_meta(TRANSIENT):
 		return false
 	var p := node.get_parent()
@@ -46,7 +48,7 @@ static func adopt(node: Node, root: Node) -> bool:
 
 ## Adopt every generated mesh under root (scene opened before the plugin, rebuilds…).
 static func sweep(root: Node) -> int:
-	if root == null:
+	if not is_instance_valid(root):
 		return 0
 	var count := 0
 	for node in root.find_children("*", "Node3D", true, false):

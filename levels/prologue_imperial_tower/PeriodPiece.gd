@@ -76,7 +76,11 @@ func rebuild() -> void:
 	if is_instance_valid(_body):
 		_body.free()
 	var generator := Joinery.new()
-	show_mesh(generator.build(self))
+	var built: Mesh = generator.build(self)
+	show_mesh(built)
+	if built == null or not is_instance_valid(_preview) or _preview.mesh == null:
+		_bounds = AABB()
+		return
 	_bounds = _preview.mesh.get_aabb()
 	for child in get_children():
 		if child is Tea:
@@ -105,7 +109,7 @@ func handle_height(id: StringName) -> float:
 	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
-	if absf(to_scope().basis.determinant()) < 1e-6:
+	if not point.is_finite() or absf(to_scope().basis.determinant()) < 1e-6:
 		return
 	var local := from_plan(point)
 	if id == &"size":

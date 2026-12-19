@@ -135,7 +135,9 @@ vec2 mf_triplanar_uv(vec3 wp, vec3 wn) {
 void vertex() {
 	vec4 wp = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	v_world_pos = wp.xyz;
-	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 wn_raw = MODEL_NORMAL_MATRIX * NORMAL;
+	float wn_raw_len = length(wn_raw);
+	v_world_normal = wn_raw_len > 1e-4 ? wn_raw / wn_raw_len : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
@@ -181,15 +183,19 @@ void fragment() {
 	float pos_step = length(fwidth(v_world_pos));
 	float silhouette_boost = smoothstep(0.18, 0.55, pos_step) * 0.55;
 
-	float ndotv = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	float n_len = length(NORMAL);
+	float v_len = length(VIEW);
+	float ndotv = (n_len > 1e-4 && v_len > 1e-4) ? abs(dot(NORMAL / n_len, VIEW / v_len)) : 1.0;
 	float rim_ink = smoothstep(0.36, 0.12, ndotv) * 0.82;
 
 	// Restrained hand-drafted horizontal & vertical architectural pen rulings
 	float line_h = abs(fract(tri_uv.y * ink_line_density + pulp_broad * 0.06) - 0.5);
 	float line_v = abs(fract(tri_uv.x * (ink_line_density * 0.52) + pulp_broad * 0.05) - 0.5);
 	float stroke_mask = smoothstep(0.46, 0.80, mf_noise(tri_uv * 1.05 + vec2(3.1, 7.4)));
-	float ruling_h = (1.0 - smoothstep(0.012, 0.048, line_h)) * 0.48 * stroke_mask;
-	float ruling_v = (1.0 - smoothstep(0.010, 0.040, line_v)) * 0.30 * stroke_mask;
+	float aa_h = clamp(fwidth(tri_uv.y * ink_line_density) * 0.75, 0.0, 0.25);
+	float aa_v = clamp(fwidth(tri_uv.x * ink_line_density * 0.52) * 0.75, 0.0, 0.25);
+	float ruling_h = (1.0 - smoothstep(0.012, 0.048 + aa_h, line_h)) * 0.48 * stroke_mask * (1.0 - smoothstep(0.12, 0.25, aa_h));
+	float ruling_v = (1.0 - smoothstep(0.010, 0.040 + aa_v, line_v)) * 0.30 * stroke_mask * (1.0 - smoothstep(0.12, 0.25, aa_v));
 
 	// Darker architectural surfaces retain slightly crisper ink strokes
 	float luma_weight = mix(1.18, 0.68, clamp(luma, 0.0, 1.0));

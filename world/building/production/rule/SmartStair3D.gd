@@ -30,12 +30,12 @@ signal stair_rebuilt()
 
 @export_range(0.02, 0.1, 0.01) var tread_thickness: float = 0.04:
 	set(v):
-		tread_thickness = v
+		tread_thickness = maxf(0.005, v)
 		_queue_rebuild()
 
 @export_range(0.01, 0.05, 0.005) var tread_nosing: float = 0.03:
 	set(v):
-		tread_nosing = v
+		tread_nosing = maxf(0.0, v)
 		_queue_rebuild()
 
 @export_group("Railings")
@@ -76,7 +76,10 @@ func shape_key() -> Array:
 func plan_outline() -> PackedVector2Array:
 	var a := to_plan(start_point)
 	var b := to_plan(end_point)
-	var side := (b - a).orthogonal().normalized() * stair_width * 0.5
+	var dir := b - a
+	if dir.length() < 0.01:
+		dir = Vector2.RIGHT
+	var side := dir.orthogonal().normalized() * stair_width * 0.5
 	return PackedVector2Array([a + side, b + side, b - side, a - side])
 
 func plan_handles() -> Array:
@@ -100,7 +103,7 @@ func tread_contact(world_hit: Vector3) -> Vector3:
 	var foot := start_point if start_point.y <= end_point.y else end_point
 	var head := end_point if start_point.y <= end_point.y else start_point
 	var run := (head - foot).slide(Vector3.UP)
-	var count := maxi(1, roundi((head.y - foot.y) / standard_step_height))
+	var count := maxi(1, roundi((head.y - foot.y) / maxf(0.05, standard_step_height)))
 	var point := to_local(world_hit)
 	var along := (point - foot).dot(run.normalized()) + tread_nosing
 	var index := clampi(floori(along * count / maxf(run.length(), 0.2)), 0, count - 1)
@@ -122,7 +125,8 @@ func rebuild() -> void:
 		add_child(visual_root)
 
 	var collision_root := get_node_or_null("CollisionRoot") as StaticBody3D
-	if collision_root == null:
+	var can_collide := not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6
+	if collision_root == null and can_collide:
 		collision_root = StaticBody3D.new()
 		collision_root.name = "CollisionRoot"
 		collision_root.collision_layer = 1
@@ -132,9 +136,10 @@ func rebuild() -> void:
 	for c in visual_root.get_children():
 		visual_root.remove_child(c)
 		c.queue_free()
-	for c in collision_root.get_children():
-		collision_root.remove_child(c)
-		c.queue_free()
+	if collision_root != null:
+		for c in collision_root.get_children():
+			collision_root.remove_child(c)
+			c.queue_free()
 
 	if run_length < 0.2 or absf(total_rise) < 0.1:
 		return
@@ -221,12 +226,13 @@ func rebuild() -> void:
 		# Right side triangle
 		p_bot_r, p_top_r, p_base_top_r
 	])
-	var ramp_shape := ConcavePolygonShape3D.new()
-	ramp_shape.set_faces(ramp_faces)
-	var col_shape := CollisionShape3D.new()
-	col_shape.name = "RampCollision"
-	col_shape.shape = ramp_shape
-	collision_root.add_child(col_shape)
+	if collision_root != null:
+		var ramp_shape := ConcavePolygonShape3D.new()
+		ramp_shape.set_faces(ramp_faces)
+		var col_shape := CollisionShape3D.new()
+		col_shape.name = "RampCollision"
+		col_shape.shape = ramp_shape
+		collision_root.add_child(col_shape)
 
 	# 3. Synchronized Railings
 	_sync_railings(half_width, normal)

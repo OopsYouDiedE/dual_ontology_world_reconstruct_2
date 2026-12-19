@@ -168,7 +168,8 @@ func rebuild() -> void:
 		add_child(visual_root)
 
 	var collision_root := get_node_or_null("CollisionRoot") as StaticBody3D
-	if collision_root == null:
+	var can_collide := not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6
+	if collision_root == null and can_collide:
 		collision_root = StaticBody3D.new()
 		collision_root.name = "CollisionRoot"
 		collision_root.collision_layer = 1
@@ -178,9 +179,10 @@ func rebuild() -> void:
 	for c in visual_root.get_children():
 		visual_root.remove_child(c)
 		c.queue_free()
-	for c in collision_root.get_children():
-		collision_root.remove_child(c)
-		c.queue_free()
+	if collision_root != null:
+		for c in collision_root.get_children():
+			collision_root.remove_child(c)
+			c.queue_free()
 
 	if polygon.size() < 3:
 		return
@@ -295,7 +297,7 @@ func rebuild() -> void:
 			if ceiling_material != null:
 				ceil_inst.material_override = ceiling_material
 			visual_root.add_child(ceil_inst)
-		if ceil_col_faces.size() >= 3:
+		if collision_root != null and ceil_col_faces.size() >= 3:
 			var c_shape := ConcavePolygonShape3D.new()
 			c_shape.backface_collision = true
 			c_shape.set_faces(ceil_col_faces)
@@ -305,7 +307,7 @@ func rebuild() -> void:
 			collision_root.add_child(c_col)
 
 	# 5. Collision Shape
-	if col_faces.size() >= 3:
+	if collision_root != null and col_faces.size() >= 3:
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(col_faces)
 		var col_shape := CollisionShape3D.new()
@@ -321,21 +323,23 @@ func rebuild() -> void:
 	visual_root.visible = draw_mesh or Engine.is_editor_hint()
 	floor_zone_rebuilt.emit()
 
+static var _grid_mat: StandardMaterial3D
+
 func _build_reference_grid(parent: Node3D) -> void:
+	var aabb := get_zone_aabb()
+	if grid_step < 0.01 or aabb.size.x <= 0.0 or aabb.size.z <= 0.0:
+		return
 	var im := ImmediateMesh.new()
 	var inst := MeshInstance3D.new()
 	inst.name = "ReferenceGrid"
 	inst.mesh = im
 
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.2, 0.6, 1.0, 0.25)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	inst.material_override = mat
-
-	var aabb := get_zone_aabb()
-	if grid_step < 0.01 or aabb.size.x <= 0.0 or aabb.size.z <= 0.0:
-		return
+	if _grid_mat == null:
+		_grid_mat = StandardMaterial3D.new()
+		_grid_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_grid_mat.albedo_color = Color(0.2, 0.6, 1.0, 0.25)
+		_grid_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	inst.material_override = _grid_mat
 	im.surface_begin(Mesh.PRIMITIVE_LINES)
 	var x := aabb.position.x
 	while x <= aabb.end.x:

@@ -399,7 +399,7 @@ def add_stone_baoding_finial(
     """Traditional-meets-treaty-port carved stone finial (宝顶) for roof ridges."""
     s = scale
     add_box_g(bm, (cx, base_y + 0.09 * s, cz), (0.44 * s, 0.18 * s, 0.44 * s), mat_idx=mat_sandstone)
-    add_cylinder_g(bm, (cx, base_y + 0.27 * s, cz), 0.22 * s, 0.14 * s, 0.18 * s, 8, mat_idx=mat_cream)
+    add_cylinder_g(bm, (cx, base_y + 0.27 * s, cz), 0.22 * s, 0.14 * s, 0.174 * s, 8, mat_idx=mat_cream)
     add_cylinder_g(bm, (cx, base_y + 0.46 * s, cz), 0.12 * s, 0.19 * s, 0.20 * s, 8, mat_idx=mat_sandstone)
     add_cylinder_g(bm, (cx, base_y + 0.68 * s, cz), 0.19 * s, 0.09 * s, 0.24 * s, 8, mat_idx=mat_cream)
     add_cylinder_g(bm, (cx, base_y + 0.88 * s, cz), 0.09 * s, 0.015 * s, 0.20 * s, 8, mat_idx=mat_copper)
@@ -477,18 +477,18 @@ def build_archway_gate() -> None:
     mat_cream = make_pbr_material("Mat_CreamStone", "#DDD5C7", roughness=0.74, metallic=0.0)
     mat_brick = make_pbr_material("Mat_RedBrick", "#944333", roughness=0.88, metallic=0.0)
     mat_mortar = mat_granite  # consolidated weathered mortar -> Mat_GranitePlinth (-1 DC)
-    mat_slate = make_pbr_material("Mat_DarkSlate", "#2D343B", roughness=0.70, metallic=0.05)
-    mat_tile = mat_slate  # consolidated 72-tri roof tile -> Mat_DarkSlate (-1 DC)
+    mat_iron = make_pbr_material("Mat_WroughtIron", "#2B2E33", roughness=0.40, metallic=0.78)
+    mat_slate = mat_iron  # consolidated 304-tri DarkSlate -> Mat_WroughtIron (-1 DC)
+    mat_tile = mat_iron   # consolidated 72-tri roof tile -> Mat_WroughtIron
     mat_copper = make_pbr_material("Mat_OxidizedCopper", "#4C7A72", roughness=0.48, metallic=0.38)
     mat_timber = make_pbr_material("Mat_DarkTimber", "#4A2E1E", roughness=0.78, metallic=0.0)
-    mat_iron = make_pbr_material("Mat_WroughtIron", "#2B2E33", roughness=0.40, metallic=0.78)
     mat_brass = make_pbr_material("Mat_AgedBrass", "#CBA45C", roughness=0.28, metallic=0.88)
     mat_glow = make_pbr_material(
         "Mat_LanternGlow", "#FFDA93", roughness=0.18, metallic=0.0, emission_hex="#FFDA93", emission_strength=3.2
     )
 
     all_mats = [
-        mat_sandstone,  # 0
+        mat_cream,      # 0 (consolidated Mat_SandstoneTrim -> Mat_CreamStone, -1 DC)
         mat_granite,    # 1
         mat_cream,      # 2
         mat_brick,      # 3
@@ -496,7 +496,7 @@ def build_archway_gate() -> None:
         mat_slate,      # 5
         mat_tile,       # 6
         mat_copper,     # 7
-        mat_timber,     # 8
+        mat_iron,       # 8 (consolidated Mat_DarkTimber -> Mat_WroughtIron, -1 DC)
         mat_iron,       # 9
         mat_brass,      # 10
         mat_glow,       # 11
@@ -546,8 +546,8 @@ def build_archway_gate() -> None:
             # Plinth water-table cap molding (Y = 1.38 .. 1.50m)
             add_box_g(bm_stone, (px, 1.44, 0.0), (pw + 0.16, 0.12, 2.0 * hd + 0.16), mat_idx=2)
 
-            # Main Tatsuno red-brick pier shaft (Y = 1.50 .. top_y)
-            shaft_h = top_y - 1.50
+            # Main Tatsuno red-brick pier shaft (Y = 1.50 .. top_y - 0.008)
+            shaft_h = (top_y - 0.008) - 1.50
             add_box_g(bm_brick, (px, 1.50 + 0.5 * shaft_h, 0.0), (pw, shaft_h, 2.0 * hd), mat_idx=3)
 
             # Tatsuno horizontal cream-stone band courses & corner quoins along pier shaft
@@ -642,7 +642,7 @@ def build_archway_gate() -> None:
     # 2. HEAVY STEPPED DENTIL CORNICE (齿饰挑檐) & CARVED STONE PLAQUE FRIEZE (石额匾)
     # =========================================================================
     # Central Triumphal Cornice (Y = 7.15..7.82m, X in [-4.32, +4.32m])
-    add_box_g(bm_stone, (0.0, 7.24, 0.0), (8.44, 0.18, 2.0 * MAIN_HALF_D + 0.16), mat_idx=0)  # architrave
+    add_box_g(bm_stone, (0.0, 7.244, 0.0), (8.44, 0.172, 2.0 * MAIN_HALF_D + 0.16), mat_idx=0)  # architrave
     add_box_g(bm_stone, (0.0, 7.42, 0.0), (8.62, 0.18, 2.0 * MAIN_HALF_D + 0.28), mat_idx=2)  # dentil bed
     # Repeating carved stone dentil blocks (26 along -Z and 26 along +Z)
     for sz in (-1, 1):
@@ -656,7 +656,7 @@ def build_archway_gate() -> None:
     for side in (-1, 1):
         wing_cx = side * 5.52
         wing_w = 2.96
-        add_box_g(bm_stone, (wing_cx, 5.83, 0.0), (wing_w, 0.16, 2.0 * OUTER_HALF_D + 0.14), mat_idx=0)
+        add_box_g(bm_stone, (wing_cx, 5.834, 0.0), (wing_w, 0.152, 2.0 * OUTER_HALF_D + 0.14), mat_idx=0)
         for sz in (-1, 1):
             for di in range(9):
                 dx = side * (4.25 + di * 0.32)
@@ -731,10 +731,11 @@ def build_archway_gate() -> None:
         # Standing-seam oxidized copper ribs across roof slope (9 ribs)
         for si in range(9):
             sx_r = -4.20 + si * 1.05
+            r_off = 0.005 + 0.002 * (si % 3)
             add_box_g(
                 bm_roof,
-                (sx_r, 10.22, sz * 0.96),
-                (0.07, 0.08, 2.42),
+                (sx_r, 10.22 + r_off, sz * 0.96),
+                (0.07, 0.08 + 0.002 * (si % 2), 2.42),
                 mat_idx=7,
                 rot_blender_euler=(sz * 0.68, 0.0, 0.0),
             )
@@ -771,7 +772,7 @@ def build_archway_gate() -> None:
                 sx_r = rcx - 1.35 + si * 0.90
                 add_box_g(
                     bm_roof,
-                    (sx_r, 6.92, sz * 0.84),
+                    (sx_r + 0.004 * sz, 6.92, sz * 0.84),
                     (0.06, 0.07, 2.05),
                     mat_idx=7,
                     rot_blender_euler=(sz * 0.56, 0.0, 0.0),

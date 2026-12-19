@@ -28,6 +28,8 @@ func _ready() -> void:
 
 
 func _round_part(at: Vector3, r: float, height: float, mat: Material, solid := false, horizontal := true) -> void:
+	if r <= 0.001 or height <= 0.001:
+		return
 	var node := MeshInstance3D.new()
 	var tube := CylinderMesh.new()
 	tube.top_radius = r
@@ -41,7 +43,7 @@ func _round_part(at: Vector3, r: float, height: float, mat: Material, solid := f
 	if horizontal:
 		node.rotation.z = PI / 2
 	add_child(node)
-	if solid:
+	if solid and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var collision := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
 		shape.radius = r

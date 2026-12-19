@@ -90,6 +90,10 @@ func detach_from_editor() -> void:
 		base.remove_meta(META_KEY)
 
 
+func _exit_tree() -> void:
+	detach_from_editor()
+
+
 static func find_host() -> Control:
 	var base := EditorInterface.get_base_control()
 	if is_instance_valid(base) and base.has_meta(META_KEY):

@@ -147,7 +147,9 @@ func clear() -> void:
 
 func _drop() -> void:
 	if has_subject():
-		_subject.get_parent().remove_child(_subject)
+		var p := _subject.get_parent()
+		if p != null:
+			p.remove_child(_subject)
 		_subject.queue_free()
 	_subject = null
 	_box = AABB()
@@ -179,7 +181,7 @@ func outline() -> PackedVector2Array:
 func _bounds() -> AABB:
 	var box := AABB()
 	var first := true
-	if not has_subject():
+	if not has_subject() or absf(_subject.global_transform.basis.determinant()) < 1e-6:
 		return box
 	var inv := _subject.global_transform.affine_inverse()
 	for vi in _subject.find_children("*", "VisualInstance3D", true, false) + [_subject]:
@@ -228,7 +230,7 @@ func _frame() -> void:
 
 ## Where the subject's bounds land in the render, as fractions of the viewport (for the tour's fit check).
 func screen_extent() -> Rect2:
-	if not has_subject() or _box.size == Vector3.ZERO:
+	if not has_subject() or _box.size == Vector3.ZERO or _viewport.size.x <= 0 or _viewport.size.y <= 0:
 		return Rect2()
 	var size := Vector2(_viewport.size)
 	var box := Rect2()

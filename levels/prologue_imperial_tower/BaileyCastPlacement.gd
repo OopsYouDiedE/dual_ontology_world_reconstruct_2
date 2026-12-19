@@ -11,9 +11,14 @@ static func place(stage:Node3D,active:String)->bool:
 	if lead==null or extra==null:return false
 	var s:=19.15 if active=="detective" else 20.35
 	var x:=shift(s)-3.08
-	var w:=stage.get_world_3d().direct_space_state
+	var world := stage.get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return false
+	var w := world.direct_space_state
 	var h:=w.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x,2.65,-s),Vector3(x,2.25,-s)))
-	if h.is_empty() or not String(h.collider.get_parent().name).begins_with("west_"): return false
+	if h.is_empty() or not is_instance_valid(h.collider) or h.collider.get_parent() == null:
+		return false
+	if not String(h.collider.get_parent().name).begins_with("west_"): return false
 	if not extra.find_children("*","CollisionObject3D",true,false).is_empty(): return false
 	lead.hide()
 	extra.global_position=h.position+Vector3.UP*.006

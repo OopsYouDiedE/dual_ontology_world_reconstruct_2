@@ -258,8 +258,8 @@ def add_chain_link_g(
     bars = [
         ((0.0, 0.0, +half_a), (width_b + d, d, d)),
         ((0.0, 0.0, -half_a), (width_b + d, d, d)),
-        ((+half_b, 0.0, 0.0), (d, d, length_a)),
-        ((-half_b, 0.0, 0.0), (d, d, length_a)),
+        ((+half_b, 0.0, 0.0), (d * 0.90, d * 0.90, length_a - d * 0.20)),
+        ((-half_b, 0.0, 0.0), (d * 0.90, d * 0.90, length_a - d * 0.20)),
     ]
     for lpos, lsize in bars:
         xform = (
@@ -298,7 +298,8 @@ def add_scroll_arc_xy(
         dx, dy = x1 - x0, y1 - y0
         seg_len = math.hypot(dx, dy)
         ang_y = -math.atan2(dy, dx)
-        add_box_g(bm, (xm, ym, gz), (seg_len * 1.10, bar_w, bar_d), mat_idx, rot_blender_euler=(0.0, ang_y, 0.0))
+        gz_seg = gz + (0.004 if i % 2 == 0 else -0.004)
+        add_box_g(bm, (xm, ym, gz_seg), (seg_len * 1.10, bar_w, bar_d), mat_idx, rot_blender_euler=(0.0, ang_y, 0.0))
 
 
 def add_weep_pipe(
@@ -396,7 +397,8 @@ def add_shuttered_window_bay(
         add_box_g(bm, (sx_pos, cy, face_z - 0.045), (sh_w, sh_h, 0.042), mat_teal)
         for li in range(3):
             ly = cy - 0.26 * sh_h + li * (0.26 * sh_h)
-            add_box_g(bm, (sx_pos, ly, face_z - 0.068), (sh_w - 0.06, 0.052, 0.018), mat_teal_dark, (0.35, 0.0, 0.0))
+            dz_l = 0.004 * li + (0.002 if sx > 0 else 0.0)
+            add_box_g(bm, (sx_pos, ly, face_z - 0.068 + dz_l), (sh_w - 0.06, 0.052, 0.018), mat_teal_dark, (0.35 + 0.03 * (li - 1), 0.0, 0.0))
 
 
 def build_back_alley_baokan() -> None:
@@ -433,7 +435,7 @@ def build_back_alley_baokan() -> None:
     mat_roof_tile = mat_sandstone_c  # consolidated 84-tri slate tile (-1 DC)
     mat_enamel_blue = mat_teal  # consolidated 12-tri enamel blue sign (-1 DC)
 
-    mat_porcelain = make_pbr_material("Mat_WhitePorcelainEnamel", "#F3F0E9", roughness=0.18, metallic=0.05)
+    mat_porcelain = mat_plaster  # consolidated 336-tri porcelain plaque/insulators -> aged plaster (-1 DC)
     mat_enamel_white = mat_porcelain
 
     mat_lantern_glow = make_pbr_material(
@@ -804,15 +806,15 @@ def build_back_alley_baokan() -> None:
         for ry, rh in ((0.085, 0.050), (0.44, 0.044), (1.22, 0.055), (2.22, 0.044), (2.49, 0.055)):
             add_box_g(bm_gate, (leaf_cx, ry, GATE_Z), (leaf_w - 0.090, rh, 0.042), mat_idx=8)
         add_box_g(bm_gate, (leaf_cx, 0.265, GATE_Z), (leaf_w - 0.090, 0.31, 0.014), mat_idx=8)
-        add_box_g(bm_gate, (leaf_cx, 0.83, GATE_Z), (leaf_w - 0.10, 0.024, 0.022), mat_idx=8, rot_blender_euler=(0.0, side * 0.42, 0.0))
+        add_box_g(bm_gate, (leaf_cx, 0.83, GATE_Z + 0.004 * side), (leaf_w - 0.10, 0.024, 0.022), mat_idx=8, rot_blender_euler=(0.0, side * 0.42, 0.0))
 
         # 10 Square Vertical Bars (20x20mm) @ 120mm OC per leaf -> 20 bars & 20 spearhead finials
         for k in range(10):
             bx = side * (0.140 + k * 0.120)
-            add_box_g(bm_gate, (bx, 1.48, GATE_Z), (0.020, 2.08, 0.024), mat_idx=8)
+            add_box_g(bm_gate, (bx, 1.48, GATE_Z), (0.020, 2.08, 0.020), mat_idx=8)
             add_box_g(bm_gate, (bx, 2.545, GATE_Z), (0.036, 0.022, 0.036), mat_idx=8)
-            add_cylinder_g(bm_gate, (bx, 2.585, GATE_Z), 0.016, 0.030, 0.055, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
-            add_cylinder_g(bm_gate, (bx, 2.660, GATE_Z), 0.030, 0.003, 0.095, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
+            add_cylinder_g(bm_gate, (bx, 2.585, GATE_Z + 0.003 * (k % 2)), 0.016, 0.030, 0.055, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
+            add_cylinder_g(bm_gate, (bx, 2.660, GATE_Z + 0.003 * (k % 2)), 0.030, 0.003, 0.095, 4, mat_idx=8, rot_blender_euler=(0.0, 0.0, math.radians(45.0)))
             # Forged diamond rings between upper rails on alternating bays
             if k < 9 and k % 2 == 0:
                 rx = bx + side * 0.060
@@ -940,8 +942,8 @@ def build_back_alley_baokan() -> None:
     add_box_g(bm_arcade, (0.0, 6.615, 4.475), (15.52, 3.67, 6.65), mat_idx=12)
     for px_t in (-7.85, -4.60, -2.30, 0.00, +2.30, +4.60, +7.85):
         add_box_g(bm_arcade, (px_t, 6.615, FACADE_Z - 0.03), (0.22, 3.67, 0.10), mat_idx=10)
-    add_box_g(bm_arcade, (0.0, 5.42, FACADE_Z - 0.035), (16.0, 0.14, 0.10), mat_idx=10)
-    add_box_g(bm_arcade, (0.0, 7.82, FACADE_Z - 0.035), (16.0, 0.16, 0.10), mat_idx=10)
+    add_box_g(bm_arcade, (0.0, 5.42, FACADE_Z - 0.047), (16.0, 0.14, 0.10), mat_idx=10)
+    add_box_g(bm_arcade, (0.0, 7.82, FACADE_Z - 0.047), (16.0, 0.16, 0.10), mat_idx=10)
 
     win_xs = (-6.20, -3.45, 0.00, +3.45, +6.20)
     for wi, wx in enumerate(win_xs):
@@ -996,8 +998,8 @@ def build_back_alley_baokan() -> None:
         # Side & rear timber pilasters + horizontal timber fascia on Story 2 flanks
         for pz_s in (2.60, 5.40, 8.20, 11.00, 13.55):
             add_box_g(bm_arcade, (side * 7.82, 6.45, pz_s), (0.14, 3.90, 0.22), mat_idx=10)
-        add_box_g(bm_arcade, (side * 7.82, 5.42, 7.45), (0.14, 0.14, 12.40), mat_idx=10)
-        add_box_g(bm_arcade, (side * 7.82, 7.82, 7.45), (0.14, 0.16, 12.40), mat_idx=10)
+        add_box_g(bm_arcade, (side * 7.832, 5.42, 7.45), (0.14, 0.14, 12.40), mat_idx=10)
+        add_box_g(bm_arcade, (side * 7.832, 7.82, 7.45), (0.14, 0.16, 12.40), mat_idx=10)
         # Side intermediate slate-tile eave overhang + cedar rafter tails (Y = 8.46..8.66m)
         add_box_g(bm_arcade, (side * 7.86, 8.46, 7.45), (0.28, 0.16, 12.70), mat_idx=10)
         add_box_g(bm_arcade, (side * 7.90, 8.62, 7.45), (0.20, 0.10, 12.80), mat_idx=15)
@@ -1047,7 +1049,7 @@ def build_back_alley_baokan() -> None:
         gy_s = GUTTER_Y + gutter_r * math.sin(am)
         gz_s = GUTTER_Z + gutter_r * math.cos(am)
         seg_w = 2.0 * gutter_r * math.sin(math.radians(18.0)) * 1.12
-        add_box_g(bm_arcade, (0.0, gy_s, gz_s), (15.60, 0.012, seg_w), mat_idx=16, rot_blender_euler=(-am + math.radians(90.0), 0.0, 0.0))
+        add_box_g(bm_arcade, (0.0, gy_s + 0.003 * (gi % 2), gz_s), (15.60, 0.012, seg_w), mat_idx=16, rot_blender_euler=(-am + math.radians(90.0), 0.0, 0.0))
     for sx in (-7.80, +7.80):
         add_cylinder_g(bm_arcade, (sx, GUTTER_Y - 0.02, GUTTER_Z), 0.074, 0.074, 0.016, 8, mat_idx=16, rot_blender_euler=(0.0, math.radians(90.0), 0.0))
     for hi in range(10):

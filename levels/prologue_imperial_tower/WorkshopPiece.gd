@@ -55,6 +55,7 @@ const Workshop := preload("res://world/structure/WorkshopFinish.gd")
 		solid = value
 		mesh_changed()
 var _body: StaticBody3D
+var _gen_cache := {}
 
 func plan_kind() -> String:
 	return "workshop_piece"
@@ -63,22 +64,35 @@ func shape_key() -> Array:
 	return [pattern,width,height,depth,bays,rows,curve,profile]
 
 func generator() -> RefCounted:
+	var key: StringName
 	match pattern:
 		"RoundColumn", "StonePedestal", "CornerPost", "IronCapital", "StiltBent", "BundledPier", "FootCollar", "LintelGate":
-			return preload("res://world/structure/StreetColumnsKit.gd").new()
+			key = &"columns"
 		"Dougong", "RainbowBeam", "KingTruss", "PurlinRack", "Cantilever", "CeilingGrid", "FloorJoist", "CarvedBeam":
-			return preload("res://world/structure/StreetFramingKit.gd").new()
+			key = &"framing"
 		"HipRoof", "GableInfill", "EaveTile", "DoubleEave", "FlyingCorner", "TileField", "RidgeCrest":
-			return preload("res://world/structure/StreetRoofsKit.gd").new()
+			key = &"roofs"
 		"EarthWall", "TimberBay", "SkirtWall", "HangingWall", "FireWall", "StoneRevetment", "BrickArch", "Fanlight":
-			return preload("res://world/structure/StreetWallsKit.gd").new()
-	return Workshop.new()
+			key = &"walls"
+		_:
+			key = &"workshop"
+	if not _gen_cache.has(key):
+		match key:
+			&"columns": _gen_cache[key] = preload("res://world/structure/StreetColumnsKit.gd").new()
+			&"framing": _gen_cache[key] = preload("res://world/structure/StreetFramingKit.gd").new()
+			&"roofs": _gen_cache[key] = preload("res://world/structure/StreetRoofsKit.gd").new()
+			&"walls": _gen_cache[key] = preload("res://world/structure/StreetWallsKit.gd").new()
+			_: _gen_cache[key] = Workshop.new()
+	return _gen_cache[key]
 
 func rebuild() -> void:
 	if not is_inside_tree(): return
 	if is_instance_valid(_body): _body.free()
 	var mesh: ArrayMesh = generator().build(self)
 	show_mesh(mesh)
+	if mesh == null:
+		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
+		return
 	_bounds = mesh.get_aabb()
 	if solid and not Engine.is_editor_hint() and is_visible_in_tree():
 		_body = StaticBody3D.new()
@@ -86,8 +100,13 @@ func rebuild() -> void:
 		_body.set_meta(GENERATED_META, true)
 		_body.collision_layer = 4
 		_body.collision_mask = 0
+		var trimesh: Shape3D = mesh.create_trimesh_shape()
+		if trimesh == null:
+			_body.free()
+			_body = null
+			return
 		var collider := CollisionShape3D.new()
-		collider.shape = mesh.create_trimesh_shape()
+		collider.shape = trimesh
 		_body.add_child(collider)
 		add_child(_body)
 
@@ -105,7 +124,7 @@ func handle_height(id: StringName) -> float:
 	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
-	if absf(to_scope().basis.determinant()) < 1e-6:
+	if not point.is_finite() or absf(to_scope().basis.determinant()) < 1e-6:
 		return
 	var local := from_plan(point)
 	if id == &"size":

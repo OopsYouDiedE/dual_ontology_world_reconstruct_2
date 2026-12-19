@@ -216,8 +216,8 @@ static func of(kind: String) -> Dictionary:
 static func kind_of(node: Object) -> String:
 	if node is LevelAnchor3D:
 		return "anchor"
-	if node != null and node.has_method("plan_kind"):
-		var k: String = node.plan_kind()
+	if is_instance_valid(node) and node.has_method("plan_kind"):
+		var k: String = str(node.plan_kind())
 		if KINDS.has(k):
 			return k
 	return "generic"

@@ -106,6 +106,7 @@ var _state: FlightState = FlightState.IDLE_HOVER
 var _hero_airship: Node3D = null
 var _distant_airship: Node3D = null
 var _camera_override: Camera3D = null
+var _resolved_once: bool = false
 
 var _hero_propellers: Array[Node3D] = []
 var _distant_propellers: Array[Node3D] = []
@@ -163,11 +164,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	_ensure_hero_spline()
 
-	if _hero_airship == null or not is_instance_valid(_hero_airship):
+	if not _resolved_once and (_hero_airship == null or not is_instance_valid(_hero_airship)):
+		_resolved_once = true
 		_resolve_scene_nodes()
 
 	match _state:
@@ -189,6 +191,7 @@ func _physics_process(delta: float) -> void:
 ## Binds airship nodes explicitly (called by PrologueImperialTower wiring).
 func bind_airships(hero: Node3D, distant: Node3D = null) -> void:
 	_ensure_hero_spline()
+	_resolved_once = true
 	_hero_airship = hero
 	_distant_airship = distant
 	_cache_propellers_and_colliders()
@@ -430,7 +433,12 @@ func _evaluate_first_gaze(delta: float) -> void:
 
 	var ship_pos := _get_node_world_pos(_hero_airship, HERO_SPLINE_POINTS[0])
 	var cam_pos := cam.global_position
-	var cam_fwd := (-cam.global_transform.basis.z).normalized()
+	var cam_fwd_raw := -cam.global_transform.basis.z
+	if cam_fwd_raw.length_squared() < 1e-6:
+		_gaze_dwell_sec = 0.0
+		_reset_gaze_criteria()
+		return
+	var cam_fwd := cam_fwd_raw.normalized()
 	var to_ship := ship_pos - cam_pos
 	if to_ship.length_squared() < 1e-4:
 		_gaze_dwell_sec = 0.0
@@ -719,8 +727,12 @@ func _sample_spline_signed_curvature(dist: float) -> float:
 	var ds := 1.2
 	var t_prev := _sample_spline_tangent(clampf(dist - ds, 0.0, _spline_length))
 	var t_next := _sample_spline_tangent(clampf(dist + ds, 0.0, _spline_length))
-	var p_flat := Vector2(t_prev.x, t_prev.z).normalized()
-	var n_flat := Vector2(t_next.x, t_next.z).normalized()
+	var p_raw := Vector2(t_prev.x, t_prev.z)
+	var n_raw := Vector2(t_next.x, t_next.z)
+	if p_raw.length_squared() < 1e-8 or n_raw.length_squared() < 1e-8:
+		return 0.0
+	var p_flat := p_raw.normalized()
+	var n_flat := n_raw.normalized()
 	var cross_y := p_flat.x * n_flat.y - p_flat.y * n_flat.x
 	var dot_v := clampf(p_flat.dot(n_flat), -1.0, 1.0)
 	var d_yaw := atan2(cross_y, dot_v)
@@ -811,3 +823,17 @@ func _update_debug_hud() -> void:
 		"Y" if bool(g["raycast_ok"]) else "N",
 		float(g["dwell_sec"]), "Y" if bool(g["dwell_ok"]) else "N",
 	]
+
+func _exit_tree() -> void:
+	_resolved_once = false
+	_hero_airship = null
+	_distant_airship = null
+	_camera_override = null
+	_hero_propellers.clear()
+	_distant_propellers.clear()
+	_hero_collider_rids.clear()
+	_gaze_exclude.clear()
+	_gaze_query = null
+	_curve = null
+	_hud_layer = null
+	_hud_label = null

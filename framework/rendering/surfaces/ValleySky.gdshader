@@ -14,12 +14,14 @@ float noise2d(vec2 p) {
 }
 void sky() {
 	float h = EYEDIR.y;
-	vec2 stars_all = EYEDIR.xz * 168.0 / (max(h, 0.0) + 0.34);
-	float star_aa = max(0.26, length(fwidth(stars_all)) * 0.75);
+	vec2 stars_all = vec2(0.0);
+	float star_aa = 0.26;
 	vec3 blue = mix(vec3(0.17,0.65,1.18),vec3(0.025,0.16,0.55),smoothstep(0.12,0.87,h));
 	vec3 day = mix(horizon * 1.45,blue,smoothstep(-0.10,0.31,h));
 	if (night) {
-		day = mix(horizon*0.78,vec3(0.020,0.036,0.105),smoothstep(-0.09,0.52,h));
+		day = mix(horizon*0.78,vec3(0.034,0.058,0.145),smoothstep(-0.09,0.52,h));
+		stars_all = EYEDIR.xz * 168.0 / (max(h, 0.0) + 0.34);
+		star_aa = max(0.26, length(fwidth(stars_all)) * 0.75);
 	}
 	if (!AT_CUBEMAP_PASS && h > 0.0) {
 		vec2 p = EYEDIR.xz * 2.65 / (h + 0.21) + vec2(3.4,7.5);
@@ -45,7 +47,7 @@ void sky() {
 			day += vec3(0.24,0.41,0.71)*exp(-moon*8.0);
 			float maria = noise2d(EYEDIR.xy*52.0)*0.52+noise2d(EYEDIR.yz*88.0)*0.48;
 			day += mix(vec3(2.6,2.34,1.95),vec3(1.18,1.24,1.32),smoothstep(0.55,0.64,maria))*(1.0-smoothstep(0.060,0.063,moon));
-			cloud = mix(vec3(0.056,0.082,0.165),vec3(0.076,0.116,0.228),billow);
+			cloud = mix(vec3(0.066,0.096,0.188),vec3(0.086,0.128,0.246),billow);
 			cloud += vec3(0.055,0.098,0.165)*(1.0-smoothstep(0.568,0.612,shape));
 			edge *= 0.88*smoothstep(0.07,0.22,moon);
 		}
@@ -59,20 +61,21 @@ void sky() {
 		for (int i = 0; i < 3; i++) {
 			float layer = float(i);
 			vec2 q = az * (4.3 + layer * 1.7) + 9.4 * layer;
-			float ridge_base = 0.17 * noise2d(q) + 0.05 * noise2d(q*3.2) - layer * 0.070;
-			float ridge = ridge_base + 0.02 * noise2d(q*3.2) + 0.023 * noise2d(q*12.0) + 0.008 * noise2d(q * 44.0);
+			float n32 = noise2d(q * 3.2);
+			float ridge_base = 0.17 * noise2d(q) + 0.05 * n32 - layer * 0.070;
+			float ridge = ridge_base + 0.02 * n32 + 0.023 * noise2d(q*12.0) + 0.008 * noise2d(q * 44.0);
 			float crest = 1.0 - smoothstep(ridge-0.003,ridge+0.001,h);
 			float veil = smoothstep(0.0,0.22,ridge_base-h);
 			vec3 rock = mix(vec3(0.57,0.66,0.83),vec3(0.105,0.26,0.38),layer*0.5);
 			vec3 haze = mix(vec3(0.91,0.84,0.81),vec3(0.51,0.68,0.82),layer*0.5);
 			if (night) {
-				rock *= vec3(0.22,0.26,0.40);
-				haze *= vec3(0.22,0.26,0.42);
+				rock *= vec3(0.25,0.30,0.45);
+				haze *= vec3(0.25,0.30,0.47);
 			}
 			// A common valley haze below the ridgelines avoids vertical bands.
-			vec3 bank = night ? vec3(0.070,0.112,0.220) : vec3(0.46,0.64,0.80);
+			vec3 bank = night ? vec3(0.076,0.120,0.232) : vec3(0.46,0.64,0.80);
 			day = mix(day,mix(mix(rock,haze,veil),bank,1.0-smoothstep(-0.20,0.025,h)),crest);
 		}
 	}
-	COLOR = mix(night ? vec3(0.028,0.052,0.125) : vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
+	COLOR = mix(night ? vec3(0.034,0.062,0.142) : vec3(0.43,0.57,0.72),day,smoothstep(-0.46,-0.16,h));
 }

@@ -110,8 +110,8 @@ def make_mat(
 
 def create_palette():
     return {
-        "granite": make_mat("Mat_GranitePlinth", "#A8A094", roughness=0.86, metallic=0.0),
-        "cast_iron": make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78),
+        "granite": (cast_iron := make_mat("Mat_CastIronDark", "#24282E", roughness=0.40, metallic=0.78)),
+        "cast_iron": cast_iron,
         "walnut_dark": (walnut_dark := make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0)),
         "walnut_warm": walnut_dark,  # consolidated (-1 DC)
         "copper_trim": (copper_trim := make_mat("Mat_CopperTealTrim", "#3B645C", roughness=0.40, metallic=0.60)),
@@ -386,16 +386,16 @@ def build_kiosk_body(pal: dict):
     add_octagonal_prism(bm, BODY_HX - 0.035, BODY_HZ - 0.035, BODY_CHAMFER - 0.015, WAINSCOT_TOP_Y, EAVES_Y - 0.28, mat_idx=3)
 
     # Upper entablature frieze & cornice band (Y = 3.45 .. 3.75)
-    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, EAVES_Y - 0.30, EAVES_Y - 0.08, mat_idx=2)
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.026, EAVES_Y - 0.30, EAVES_Y - 0.08, mat_idx=2)
     add_octagonal_prism(bm, BODY_HX + 0.16, BODY_HZ + 0.16, BODY_CHAMFER + 0.06, EAVES_Y - 0.08, EAVES_Y + 0.02, mat_idx=2)
     # Brass frieze pinstripe molding
     add_octagonal_prism(bm, BODY_HX + 0.08, BODY_HZ + 0.08, BODY_CHAMFER + 0.03, EAVES_Y - 0.31, EAVES_Y - 0.27, mat_idx=4)
 
     # --- 8 Cast-Iron Corner Pilasters (Fluted Shafts + Foliate Capitals + Frieze Brackets) ---
     corners = octagon_ring(BODY_HX + 0.02, BODY_HZ + 0.02, BODY_CHAMFER + 0.01)
-    for cx, cz in corners:
-        # Moulded cast-iron plinth base (Y = 0.30 .. 0.62)
-        add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
+    for ci, (cx, cz) in enumerate(corners):
+        # Moulded cast-iron plinth base (Y = 0.295 .. 0.62)
+        add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y + 0.002, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
         add_gbox(bm, cx - 0.115, cx + 0.115, PLINTH_Y + 0.14, PLINTH_Y + 0.32, cz - 0.115, cz + 0.115, mat_idx=2)
         # Main octagonal shaft (Y = 0.62 .. 3.22)
         add_gcylinder(bm, cx, cz, PLINTH_Y + 0.32, EAVES_Y - 0.52, 0.095, 0.088, segs=8, mat_idx=2)
@@ -414,8 +414,9 @@ def build_kiosk_body(pal: dict):
         p_bot = Vector((cx + out_dir.x * 0.08, EAVES_Y - 0.58, cz + out_dir.z * 0.08))
         p_mid = Vector((cx + out_dir.x * 0.30, EAVES_Y - 0.22, cz + out_dir.z * 0.30))
         p_top = Vector((cx + out_dir.x * 0.46, EAVES_Y + 0.01, cz + out_dir.z * 0.46))
-        add_gbeam_between(bm, p_bot, p_mid, 0.036, 0.044, mat_idx=2)
-        add_gbeam_between(bm, p_mid, p_top, 0.036, 0.044, mat_idx=2)
+        bw = 0.036 + 0.003 * (ci % 4)
+        add_gbeam_between(bm, p_bot, p_mid, bw, 0.044, mat_idx=2)
+        add_gbeam_between(bm, p_mid, p_top, bw, 0.046, mat_idx=2)
         # Inner scroll curl brace anchored into eaves soffit
         add_gbeam_between(
             bm,
@@ -486,7 +487,7 @@ def build_kiosk_body(pal: dict):
         vz0, vz1 = -1.02, 1.02
         vy0, vy1 = 1.32, 2.84
         # Backing wall & dark green felt board
-        add_gbox(bm, vx - side_sign * 0.14, vx + side_sign * 0.01, vy0, vy1, vz0, vz1, mat_idx=0)
+        add_gbox(bm, vx - side_sign * 0.14, vx + side_sign * 0.01, vy0, vy1, vz0 + 0.003, vz1 - 0.003, mat_idx=0)
         add_gbox(bm, vx - side_sign * 0.04, vx + side_sign * 0.025, vy0 + 0.08, vy1 - 0.08, vz0 + 0.08, vz1 - 0.08, mat_idx=5)
         # Projecting vitrine frame moldings (top brow, bottom sill, left/right stiles, center divider)
         out_x0 = vx
@@ -573,7 +574,7 @@ def build_copper_pagoda_roof(pal: dict):
                     bm,
                     Vector((mx0, y0 + 0.02, mz0)),
                     Vector((mx1, y1 + 0.02, mz1)),
-                    0.036, 0.048, mat_idx=1,
+                    0.036 + (s % 2) * 0.002, 0.048, mat_idx=1,
                 )
 
     # --- Scalloped Copper-Teal Eaves Valance around Perimeter ---
@@ -589,7 +590,7 @@ def build_copper_pagoda_roof(pal: dict):
         add_oriented_gbox(
             bm,
             Vector((0.5 * (x0 + x1), EAVES_Y - 0.04, 0.5 * (z0 + z1))),
-            (elen + 0.04, 0.11, 0.045),
+            (elen + 0.04, 0.11 if s % 2 == 0 else 0.104, 0.045),
             yaw_y_rad=yaw,
             mat_idx=1,
         )
@@ -749,8 +750,9 @@ def build_front_counter_and_props(pal: dict):
             add_gbox(bm, cx - 0.11, cx + 0.11, ym + 0.09, ym + 0.125, fz0, fz1, mat_idx=1)
             add_gbox(bm, cx - 0.10, cx + 0.10, ym - 0.125, ym - 0.09, fz0, fz1, mat_idx=1)
             if idx in (1, 2):  # 国 / 日 boxed frames (non-overlapping vertical jambs)
-                add_gbox(bm, cx - 0.11, cx - 0.075, ym - 0.09, ym + 0.09, fz0, fz1, mat_idx=1)
-                add_gbox(bm, cx + 0.075, cx + 0.11, ym - 0.09, ym + 0.09, fz0, fz1, mat_idx=1)
+                fz_hi0, fz_hi1 = (fz0, fz1 + 0.002) if fz1 > sz1 else (fz0 - 0.002, fz1)
+                add_gbox(bm, cx - 0.11, cx - 0.075, ym - 0.09, ym + 0.09, fz_hi0, fz_hi1, mat_idx=1)
+                add_gbox(bm, cx + 0.075, cx + 0.11, ym - 0.09, ym + 0.09, fz_hi0, fz_hi1, mat_idx=1)
                 add_gbox(bm, cx - 0.07, cx + 0.07, ym - 0.018, ym + 0.018, fz0, fz1, mat_idx=1)
             else:  # 帝 / 报 central spine + offset horizontal bars (non-coplanar)
                 fz_hi0, fz_hi1 = (fz0, fz1 + 0.002) if fz1 > sz1 else (fz0 - 0.002, fz1)

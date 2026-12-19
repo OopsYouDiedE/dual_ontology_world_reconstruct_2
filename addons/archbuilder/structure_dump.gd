@@ -74,6 +74,8 @@ static func _has_authored_children(n: Node, root: Node, structure: Node) -> bool
 	return false
 
 static func _rel(structure: Node3D, n: Node3D) -> Transform3D:
+	if absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return Transform3D.IDENTITY
 	return structure.global_transform.affine_inverse() * n.global_transform
 
 static func _plan_of(structure: Node3D, n: Node3D) -> Vector2:
@@ -81,6 +83,8 @@ static func _plan_of(structure: Node3D, n: Node3D) -> Vector2:
 	return Vector2(o.x, o.z)
 
 static func _generic_outline(structure: Node3D, n: Node3D) -> PackedVector2Array:
+	if absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return PackedVector2Array()
 	var inv := structure.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true
@@ -345,13 +349,8 @@ static func _interactables(root: Node, structure: Node3D) -> Array:
 		if commands.is_empty():
 			commands.append({"id": gid, "part": "", "verb_en": n.verb_en, "verb_zh": n.verb_zh,
 				"action_id": n.action_id, "dialogue_id": n.dialogue_id, "unlock_flag": n.unlock_flag, "enabled": n.enabled})
-		if false:
-			for o in n.orders():
-				commands.append({"id": str(o.get("id", "")), "part": str(o.get("part", "")),
-					"verb_en": str(o.get("verb_en", "")), "verb_zh": str(o.get("verb_zh", "")),
-					"urgent": bool(o.get("urgent", false)), "needs_point": bool(o.get("needs_point", false))})
 		var world: Vector3 = n.anchor_world()
-		var rel := structure.global_transform.affine_inverse() * world
+		var rel := structure.global_transform.affine_inverse() * world if absf(structure.global_transform.basis.determinant()) >= 1e-6 else world - structure.global_transform.origin
 		out.append({
 			"path": str(root.get_path_to(n)),
 			"id": gid,
@@ -476,8 +475,21 @@ static func summary(data: Dictionary) -> String:
 static func to_svg(data: Dictionary) -> String:
 	if data.is_empty():
 		return ""
-	var lo := Vector2(data.structure.bounds.min[0], data.structure.bounds.min[1])
-	var size := Vector2(data.structure.bounds.size[0], data.structure.bounds.size[1])
+	var st = data.get("structure")
+	if not (st is Dictionary):
+		return ""
+	var bounds = st.get("bounds")
+	if not (bounds is Dictionary):
+		return ""
+	var bmin = bounds.get("min")
+	var bsize = bounds.get("size")
+	if not (bmin is Array) or bmin.size() < 2 or not (bsize is Array) or bsize.size() < 2:
+		return ""
+	var lo := Vector2(float(bmin[0]), float(bmin[1]))
+	var size := Vector2(float(bsize[0]), float(bsize[1]))
+	if not lo.is_finite() or not size.is_finite():
+		return ""
+	size = Vector2(maxf(size.x, 0.0), maxf(size.y, 0.0))
 	var pad := 2.0
 	var s := clampf(1600.0 / maxf(maxf(size.x, size.y), 1.0), 6.0, 40.0)
 	var w := (size.x + pad * 2.0) * s
@@ -506,7 +518,7 @@ static func to_svg(data: Dictionary) -> String:
 			o.append('<text x="2" y="%.1f" font-size="10" fill="#9aa3b0">%d</text>' % [py - 2.0, int(z)])
 		z += 1.0
 	var by_kind := {}
-	for p in data.pieces:
+	for p in data.get("pieces", []):
 		by_kind.get_or_add(p.kind, []).append(p)
 	for kind in SVG_DRAW_ORDER:
 		for p in by_kind.get(kind, []):
@@ -515,7 +527,7 @@ static func to_svg(data: Dictionary) -> String:
 		if kind not in SVG_DRAW_ORDER:
 			for p in by_kind[kind]:
 				o.append(_svg_piece(p, tf, s))
-	for r in data.routes:
+	for r in data.get("routes", []):
 		for b in r.beats:
 			var c: String = tf.call(b.plan)
 			var col := "#f08a4b" if b.is_rule_mistake else "#5ec8e8"
@@ -525,7 +537,7 @@ static func to_svg(data: Dictionary) -> String:
 	var bar := 5.0 if maxf(size.x, size.y) > 8.0 else 1.0
 	o.append('<g class="scale"><line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#fff" stroke-width="3"/><text x="%.1f" y="%.1f" font-size="11" fill="#fff">%d m</text></g>' % [
 		16.0, h - 18.0, 16.0 + bar * s, h - 18.0, 16.0, h - 24.0, int(bar)])
-	o.append('<text x="%.1f" y="%.1f" font-size="11" fill="#9aa3b0" text-anchor="end">%s · X right, Z down · grid 1 m</text>' % [w - 8.0, h - 8.0, _esc(str(data.scene))])
+	o.append('<text x="%.1f" y="%.1f" font-size="11" fill="#9aa3b0" text-anchor="end">%s · X right, Z down · grid 1 m</text>' % [w - 8.0, h - 8.0, _esc(str(data.get("scene", "")))])
 	o.append("</svg>")
 	return "\n".join(o)
 
@@ -533,8 +545,8 @@ static func _svg_piece(p: Dictionary, tf: Callable, s: float) -> String:
 	var col: Array = PlanView.COLORS.get(p.kind, PlanView.COLORS.piece) if p.kind != "anchor" else [Color(1.0, 0.85, 0.3), Color(1.0, 0.9, 0.55)]
 	var fill: Color = col[0]
 	var stroke: Color = col[1]
-	if p.has("color"):
-		stroke = Color.html(p.color)
+	if p.has("color") and Color.html_is_valid(str(p.color)):
+		stroke = Color.html(str(p.color))
 		fill = Color(stroke.r, stroke.g, stroke.b, 0.09)
 	var pts: PackedStringArray = []
 	for q in p.outline:

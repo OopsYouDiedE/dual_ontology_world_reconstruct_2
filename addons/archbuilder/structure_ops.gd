@@ -50,7 +50,7 @@ func scene_root() -> Node:
 	return EditorInterface.get_edited_scene_root()
 
 func undo() -> EditorUndoRedoManager:
-	return plugin.get_undo_redo()
+	return plugin.get_undo_redo() if is_instance_valid(plugin) else null
 
 # ── snapshots ─────────────────────────────────────────────────────────────────
 
@@ -85,6 +85,8 @@ static func top_level(nodes: Array) -> Array:
 ## Commit a handle drag. Walls whose start handle moved get their origin put back on the
 ## start point first (children shifted to stay put), all in the same undo step.
 func commit_drag(action: String, node: Node, before: Dictionary) -> void:
+	if not is_instance_valid(node):
+		return
 	var nodes: Array = [node]
 	var befores: Array = [before]
 	if node.has_method("recenter_origin") and not node.start_point.is_zero_approx():
@@ -98,7 +100,7 @@ func commit_drag(action: String, node: Node, before: Dictionary) -> void:
 
 func commit(action: String, nodes: Array, before: Array) -> void:
 	var changes: Array = []
-	for i in nodes.size():
+	for i in mini(nodes.size(), before.size()):
 		var node: Object = nodes[i]
 		if not is_instance_valid(node):
 			continue
@@ -112,6 +114,8 @@ func commit(action: String, nodes: Array, before: Array) -> void:
 	if changes.is_empty():
 		return
 	var ur := undo()
+	if ur == null:
+		return
 	ur.create_action(action, UndoRedo.MERGE_DISABLE, scene_root())
 	for entry in changes:
 		var node: Object = entry[0]
@@ -136,7 +140,10 @@ static func relative(structure: Node3D, node: Node3D) -> Transform3D:
 
 ## Transform from the node's parent space to structure space.
 static func parent_to_structure(structure: Node3D, node: Node3D) -> Transform3D:
-	return relative(structure, node) * node.transform.affine_inverse()
+	var p := node.get_parent()
+	if p is Node3D and p != structure:
+		return relative(structure, p as Node3D)
+	return Transform3D.IDENTITY
 
 static func move_plan(structure: Node3D, node: Node3D, delta: Vector2) -> void:
 	var p := parent_to_structure(structure, node)
@@ -173,6 +180,13 @@ func _group_in(structure: Node3D, title: String, ur: EditorUndoRedoManager) -> N
 ## `action` overrides the History name (default: "添加" + what the node is).
 func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY, children: Array = [], action := "") -> Node3D:
 	var ur := undo()
+	if ur == null:
+		if is_instance_valid(node):
+			node.free()
+		for c in children:
+			if c.size() > 0 and is_instance_valid(c[0]):
+				(c[0] as Node).free()
+		return null
 	node.name = title
 	var action_name := action
 	if action_name == "":
@@ -182,7 +196,8 @@ func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Tra
 		action_name = "添加" + shown
 	ur.create_action(action_name, UndoRedo.MERGE_DISABLE, scene_root())
 	var parent := _group_in(structure, GROUPS.get(kind, "Components"), ur)
-	node.transform = relative(structure, parent).affine_inverse() * at
+	var parent_xf := relative(structure, parent)
+	node.transform = parent_xf.affine_inverse() * at if absf(parent_xf.basis.determinant()) >= 1e-6 else at
 	ur.add_do_method(parent, "add_child", node, true)
 	ur.add_do_method(node, "set_owner", scene_root())
 	ur.add_do_reference(node)
@@ -203,6 +218,8 @@ func delete(nodes: Array) -> void:
 	if targets.is_empty():
 		return
 	var ur := undo()
+	if ur == null:
+		return
 	ur.create_action("删除%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
 	targets.sort_custom(func(a: Node, b: Node): return a.get_index() < b.get_index())
 	for node: Node in targets:
@@ -224,6 +241,8 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 		return []
 	var out: Array = []
 	var ur := undo()
+	if ur == null:
+		return []
 	ur.create_action("复制%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
 	for raw_node: Node in targets:
 		if not raw_node is Node3D:
@@ -233,6 +252,8 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 		if parent == null:
 			continue
 		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS | Node.DUPLICATE_USE_INSTANTIATION) as Node3D
+		if copy == null:
+			continue
 		var authored_copies: Array = [copy]
 		_prune_and_collect_authored(copy, node, authored_copies)
 		var p := parent_to_structure(structure, node)
@@ -285,12 +306,23 @@ static func make(kind: String, c: Vector2) -> Dictionary:
 		"station": return make_station(Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
 		"anchor": return make_anchor(c)
 		"note": return make_note(c)
-		"tea_piece": return _made("tea_piece", load("res://levels/prologue_imperial_tower/TeaPiece.gd").new(), "茶摊器物", c)
-		"hillside_piece": return _made("hillside_piece", load("res://levels/prologue_imperial_tower/HillsidePiece.gd").new(), "山城烘焙件", c)
-		"period_piece": return _made("period_piece", load("res://levels/prologue_imperial_tower/PeriodPiece.gd").new(), "时代细木构", c)
-		"envelope_piece": return _made("envelope_piece", load("res://levels/prologue_imperial_tower/EnvelopePiece.gd").new(), "体量研究块", c)
-		"workshop_piece": return _made("workshop_piece", load("res://levels/prologue_imperial_tower/WorkshopPiece.gd").new(), "工坊构件", c)
+		"tea_piece": return _made_script("tea_piece", "res://levels/prologue_imperial_tower/TeaPiece.gd", "茶摊器物", c)
+		"hillside_piece": return _made_script("hillside_piece", "res://levels/prologue_imperial_tower/HillsidePiece.gd", "山城烘焙件", c)
+		"period_piece": return _made_script("period_piece", "res://levels/prologue_imperial_tower/PeriodPiece.gd", "时代细木构", c)
+		"envelope_piece": return _made_script("envelope_piece", "res://levels/prologue_imperial_tower/EnvelopePiece.gd", "体量研究块", c)
+		"workshop_piece": return _made_script("workshop_piece", "res://levels/prologue_imperial_tower/WorkshopPiece.gd", "工坊构件", c)
 	return {}
+
+static func _made_script(kind: String, script_path: String, title: String, at: Vector2) -> Dictionary:
+	if not ResourceLoader.exists(script_path):
+		return {}
+	var scr := load(script_path) as Script
+	if scr == null:
+		return {}
+	var node := scr.new() as Node3D
+	if node == null:
+		return {}
+	return _made(kind, node, title, at)
 
 static func make_wall(a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Dictionary:
 	var w: Node3D = Wall.new()
@@ -406,16 +438,22 @@ func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
 	centre /= float(nodes.size())
 	centre.y = 0.0
 	var ur := undo()
+	if ur == null:
+		return null
 	ur.create_action("把%s组合为结构组" % describe(nodes), UndoRedo.MERGE_DISABLE, scene_root())
 	var parent := _group_in(structure, "Structure", ur)
 	var assembly: Node3D = Assembly.new()
 	assembly.name = "Assembly"
-	assembly.transform = relative(structure, parent).affine_inverse() * Transform3D(Basis(), centre)
+	var parent_xf := relative(structure, parent)
+	var target_xf := Transform3D(Basis(), centre)
+	assembly.transform = parent_xf.affine_inverse() * target_xf if absf(parent_xf.basis.determinant()) >= 1e-6 else target_xf
 	ur.add_do_method(parent, "add_child", assembly, true)
 	ur.add_do_method(assembly, "set_owner", scene_root())
 	ur.add_do_reference(assembly)
 	for n: Node3D in nodes:
 		var old_parent := n.get_parent()
+		if old_parent == null:
+			continue
 		var keep := relative(structure, n)
 		var inside := Transform3D(Basis(), centre).affine_inverse() * keep
 		var owned: Array = [n] + n.find_children("*", "", true, false).filter(func(c): return c.owner == scene_root())

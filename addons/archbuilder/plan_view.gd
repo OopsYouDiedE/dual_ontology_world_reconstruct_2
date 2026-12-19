@@ -322,6 +322,8 @@ func _fit_slice_range() -> void:
 	for it in items:
 		lo = minf(lo, it.y.x)
 		hi = maxf(hi, it.y.y)
+	if lo > hi or not is_finite(lo) or not is_finite(hi):
+		return
 	slice_slider.min_value = minf(floorf(lo), slice_h)
 	slice_slider.max_value = maxf(ceilf(hi), slice_h)
 
@@ -405,10 +407,17 @@ func refresh() -> void:
 	_collect()
 	_fit_slice_range()
 	selected = selected.filter(func(n): return is_instance_valid(n) and n.is_inside_tree() and n != structure)
+	if hover != null and (not is_instance_valid(hover) or not hover.is_inside_tree()):
+		hover = null
+	if not hover_handle.is_empty():
+		var hh_node = hover_handle.get("node")
+		if hh_node == null or not is_instance_valid(hh_node) or not hh_node.is_inside_tree():
+			hover_handle = {}
 	redraw()
 
 func grid() -> float:
-	return float(structure.editor_grid) if _has_structure() and float(structure.editor_grid) > 0.0 else 0.25
+	var g := float(structure.editor_grid) if _has_structure() else 0.0
+	return g if is_finite(g) and g > 0.0 else 0.25
 
 func _authored(n: Node) -> bool:
 	var root := EditorInterface.get_edited_scene_root()
@@ -510,6 +519,9 @@ func _height_of(n: Node3D) -> Vector2:
 	return r
 
 func _visual_height(n: Node3D, with_authored: bool) -> Vector2:
+	var det := structure.global_transform.basis.determinant() if _has_structure() else 0.0
+	if not _has_structure() or not is_finite(det) or absf(det) < 1e-6:
+		return Vector2(INF, -INF)
 	var inv := structure.global_transform.affine_inverse()
 	var lo := INF
 	var hi := -INF
@@ -541,6 +553,9 @@ func _plan_of(n: Node3D) -> Vector2:
 
 ## Plan footprint of a non-piece node: its visual bounds (generated meshes included).
 func _generic_outline(n: Node3D) -> PackedVector2Array:
+	var det := structure.global_transform.basis.determinant() if _has_structure() else 0.0
+	if not _has_structure() or not is_finite(det) or absf(det) < 1e-6:
+		return PackedVector2Array()
 	var inv := structure.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true
@@ -585,12 +600,17 @@ func _sync_view() -> void:
 	var vp := EditorInterface.get_editor_viewport_2d()
 	var canvas_xf := vp.global_canvas_transform if vp else Transform2D()
 	xform = canvas_xf * Transform2D(0.0, Vector2(PX, PX), 0.0, Vector2.ZERO)
-	zoom = xform.get_scale().x
+	zoom = maxf(0.01, absf(xform.get_scale().x))
 
 func to_screen(p: Vector2) -> Vector2:
 	return xform * p
 
 func to_plan(s: Vector2) -> Vector2:
+	if not s.is_finite():
+		return Vector2.ZERO
+	var det := xform.determinant()
+	if not is_finite(det) or absf(det) < 1e-6:
+		return Vector2.ZERO
 	return xform.affine_inverse() * s
 
 func snap_targets(exclude: Array) -> PackedVector2Array:
@@ -646,7 +666,7 @@ func frame_view(whole := false) -> bool:
 	var box := _selection_bounds() if not selected.is_empty() and not whole else Rect2()
 	if box == Rect2():
 		box = bounds()
-	if box == Rect2():
+	if box == Rect2() or not box.position.is_finite() or not box.size.is_finite():
 		return false
 	box = box.grow(maxf(1.0, maxf(box.size.x, box.size.y) * 0.08))
 	var vp := EditorInterface.get_editor_viewport_2d()
@@ -1142,6 +1162,10 @@ func draw(overlay: Control) -> void:
 	for kind in DRAW_ORDER:
 		for it in by_kind.get(kind, []):
 			_draw_item(it)
+	for kind in by_kind:
+		if kind not in DRAW_ORDER and kind != "anchor":
+			for it in by_kind[kind]:
+				_draw_item(it)
 	for it in by_kind.get("anchor", []):
 		_draw_anchor(it)
 	_draw_ghost()
@@ -1175,9 +1199,11 @@ func _draw_grid() -> void:
 	var g := grid()
 	var lo := to_plan(Vector2.ZERO)
 	var hi := to_plan(canvas.size)
+	if not lo.is_finite() or not hi.is_finite():
+		return
 	for spec in [[g, Color(1, 1, 1, 0.035)], [1.0, Color(1, 1, 1, 0.07)], [5.0, Color(1, 1, 1, 0.13)]]:
 		var step: float = spec[0]
-		if step * zoom < 6.0:
+		if not is_finite(step) or step <= 0.0 or step * zoom < 6.0:
 			continue
 		var x := floorf(lo.x / step) * step
 		while x <= hi.x:
@@ -1254,7 +1280,8 @@ func _draw_steps(stair: Node3D) -> void:
 	var b: Vector2 = stair.to_plan(stair.end_point)
 	if a.distance_squared_to(b) < 1e-8:
 		return
-	var steps := maxi(1, roundi(absf(float(stair.end_point.y - stair.start_point.y)) / float(stair.standard_step_height)))
+	var step_h := maxf(0.05, float(stair.standard_step_height))
+	var steps := maxi(1, roundi(absf(float(stair.end_point.y - stair.start_point.y)) / step_h))
 	var side := (b - a).orthogonal().normalized() * float(stair.stair_width) * 0.5
 	for i in range(1, steps):
 		var p := a.lerp(b, float(i) / float(steps))

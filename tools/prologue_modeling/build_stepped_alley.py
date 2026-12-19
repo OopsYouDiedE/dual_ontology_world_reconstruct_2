@@ -162,10 +162,10 @@ def create_palette():
         "bluestone":   make_material("Mat_BluestoneTread", "#8B9194", roughness=0.72),
         "ashlar":      make_material("Mat_AshlarStone", "#B4ABA0", roughness=0.90),
         "stone_dark":  make_material("Mat_DarkStoneCurb", "#777067", roughness=0.90),
-        "plaster":     make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86),
+        # consolidated plaster -> ashlar (-1 DC)
         "timber_dark": make_material("Mat_DarkCedar", "#4A2E1E", roughness=0.74),
         "timber_beam": make_material("Mat_LightTimber", "#6B442A", roughness=0.68),
-        "teal_wood":   make_material("Mat_TealShutter", "#4C7A72", roughness=0.52, metallic=0.16),
+        # consolidated teal_wood -> timber_dark (-1 DC)
         "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.45, metallic=0.75),
         "brass":       make_material("Mat_BrassTrim", "#CBA45C", roughness=0.32, metallic=0.85),
         "drain_void":  make_material("Mat_DrainVoid", "#181A1C", roughness=0.95),
@@ -174,6 +174,8 @@ def create_palette():
             emission_hex="#FFDA93", emission_strength=3.0,
         ),
     }
+    pal["plaster"] = pal["ashlar"]
+    pal["teal_wood"] = pal["timber_dark"]
     assert len(pal) <= MAX_MATERIALS
     return pal
 
@@ -424,7 +426,7 @@ def build_bluestone_steps_and_gutters(pal: dict):
         pal["bluestone"],   # 0: hand-chiseled bluestone treads & flagstones
         pal["ashlar"],      # 1: alternating sandstone/ashlar flagstones
         pal["stone_dark"],  # 2: foundation / gutter cheeks / stepped curbs
-        pal["drain_void"],  # 3: recessed gutter trough void
+        pal["iron"],        # 3: recessed gutter trough (merged with iron, -1 DC)
         pal["iron"],        # 4: slotted cast-iron drain grates
     ]
     bm = bmesh.new()
@@ -433,10 +435,10 @@ def build_bluestone_steps_and_gutters(pal: dict):
     for (z0, z1, y0, y1, is_ramp) in PROFILE_SEGS:
         # Solid structural base under walkway & gutters
         corners = [
-            (-CURB_OUTER_X, -0.55, z0),
-            ( CURB_OUTER_X, -0.55, z0),
-            ( CURB_OUTER_X, -0.55, z1),
-            (-CURB_OUTER_X, -0.55, z1),
+            (-CURB_OUTER_X, -0.58, z0),
+            ( CURB_OUTER_X, -0.58, z0),
+            ( CURB_OUTER_X, -0.58, z1),
+            (-CURB_OUTER_X, -0.58, z1),
             (-CURB_OUTER_X, y0 - 0.05, z0),
             ( CURB_OUTER_X, y0 - 0.05, z0),
             ( CURB_OUTER_X, y1 - 0.05, z1),
@@ -460,7 +462,7 @@ def build_bluestone_steps_and_gutters(pal: dict):
                     # Subtle organic hand-chiseled variation (±2.5mm)
                     wear = 0.0025 * math.sin(r * 2.1 + c * 1.7)
                     m_idx = 0 if ((r + c) % 3 != 0) else 1
-                    add_box_g(bm, xa, xb, y0 - 0.055, y0 + wear, rz0 - 0.004, rz1 + 0.004, mat_idx=m_idx, bevel=0.006)
+                    add_box_g(bm, xa, xb, y0 - 0.055, y0 + wear, rz0 + 0.002, rz1 - 0.002, mat_idx=m_idx, bevel=0.006)
 
     # 20 exact hand-chiseled beveled bluestone steps (150mm x 340mm, split 5 + 7 + 8)
     total_steps = 0
@@ -492,12 +494,12 @@ def build_bluestone_steps_and_gutters(pal: dict):
         cx_out = side * CURB_OUTER_X      # ±2.20
         for (z0, z1, y0, y1, _is_ramp) in PROFILE_SEGS:
             # Recessed dark gutter trough
-            add_sloped_slab_g(bm, min(gx_in, gx_out), max(gx_in, gx_out), z0, z1, y0 - 0.045, y1 - 0.045, 0.14, mat_idx=3)
+            add_sloped_slab_g(bm, min(gx_in, gx_out) + 0.004, max(gx_in, gx_out) - 0.004, z0, z1, y0 - 0.045, y1 - 0.045, 0.14, mat_idx=3)
             # Inner & outer stone gutter cheek lips
             lip_a = gx_in + side * 0.028
             lip_b = gx_out - side * 0.028
-            add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
-            add_sloped_slab_g(bm, min(lip_b, gx_out - side * 0.004), max(lip_b, gx_out - side * 0.004), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
+            add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.156, mat_idx=2)
+            add_sloped_slab_g(bm, min(lip_b, gx_out - side * 0.004), max(lip_b, gx_out - side * 0.004), z0, z1, y0 + 0.004, y1 + 0.004, 0.156, mat_idx=2)
 
             # Low stepped retaining curb (石坎) outside gutter (height +0.24m);
             # open cleanly on West side for Z < WEST_EXIT_Z_START (S1->S2 west exit)
@@ -617,7 +619,7 @@ def build_flanking_walls_and_thresholds(pal: dict):
                 add_box_g(bm, x_door, x_door + side * 0.06, by_base + 1.82, lintel_y0, z_open0 - 0.10, z_open1 + 0.10, mat_idx=7)
                 # Transom vertical muntins
                 for mz in (-0.42, 0.0, 0.42):
-                    add_box_g(bm, x_door - side * 0.02, x_door + side * 0.03, by_base + 1.82, lintel_y0, bz_mid + mz + 0.018, bz_mid + mz - 0.018, mat_idx=4)
+                    add_box_g(bm, x_door - side * 0.02, x_door + side * 0.03, by_base + 1.824, lintel_y0 - 0.004, bz_mid + mz + 0.018, bz_mid + mz - 0.018, mat_idx=4)
 
             elif (side, b) == queer_bay:
                 # Mid Window Landing — Que'er's Carved Bluestone Sill & Teal Shuttered Lattice Window
@@ -658,7 +660,7 @@ def build_flanking_walls_and_thresholds(pal: dict):
             add_box_g(bm, xa - 0.04, xb + 0.04, wall_top, wall_top + 0.12, bz0, bz1, mat_idx=1, bevel=0.008)
 
             # Vertical stone pilaster pier at bay boundary
-            add_box_g(bm, x_face - side * 0.06, x_face + side * 0.14, -0.55, wall_top + 0.16, bz0 + 0.14, bz0 - 0.14, mat_idx=1)
+            add_box_g(bm, x_face - side * 0.06, x_face + side * 0.14, -0.565, wall_top + 0.16, bz0 + 0.14, bz0 - 0.14, mat_idx=1)
 
             # Carved stone drainage spout (石水嘴) emptying into gutter every other bay
             if b % 2 == 1:
@@ -728,8 +730,9 @@ def build_mooring_rings(pal: dict):
     for k in range(8):
         a0 = k * (math.tau / 8.0)
         a1 = (k + 1) * (math.tau / 8.0)
-        p0 = (cx, cy + math.cos(a0) * r_ring, math.sin(a0) * r_ring)
-        p1 = (cx, cy + math.cos(a1) * r_ring, math.sin(a1) * r_ring)
+        cx_k = cx + (0.004 if k % 2 == 0 else -0.004)
+        p0 = (cx_k, cy + math.cos(a0) * r_ring, math.sin(a0) * r_ring)
+        p1 = (cx_k, cy + math.cos(a1) * r_ring, math.sin(a1) * r_ring)
         add_beam_between_g(bm, p0, p1, 0.014, 0.014, mat_idx=1)
 
     ring_mesh = build_mesh_data("StoneMooringRing_Shared", bm, mats, uv_scale=2.0)

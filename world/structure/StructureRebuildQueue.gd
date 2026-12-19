@@ -104,7 +104,8 @@ static func flush() -> void:
 				var p = shapes[id]
 				if not _live(p):
 					continue
-				var areas: Array = [p.plan_bounds()]
+				var new_bounds: Rect2 = p.plan_bounds()
+				var areas: Array = [new_bounds]
 				if _old_bounds.has(id):
 					areas.append(_old_bounds[id])
 				for area: Rect2 in areas:
@@ -112,7 +113,7 @@ static func flush() -> void:
 						var nid: int = n.get_instance_id()
 						if not meshes.has(nid):
 							meshes[nid] = {"node": n, "force": false}
-				_old_bounds[id] = p.plan_bounds()
+				_old_bounds[id] = new_bounds
 		for id in meshes:
 			var entry: Dictionary = meshes[id]
 			var p = entry.node
@@ -127,7 +128,8 @@ static func flush() -> void:
 				continue
 			if count >= MAX_REBUILDS:
 				_shape[id] = p
-				break
+				dropped.append(p)
+				continue
 			var before: String = p._shape_signature()
 			p.rebuild()
 			p._built_inputs = p.input_hash()

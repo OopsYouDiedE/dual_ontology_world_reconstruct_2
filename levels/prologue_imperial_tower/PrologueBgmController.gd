@@ -87,7 +87,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	var pos := _get_tracked_world_position()
 	if pos.distance_squared_to(_last_tracked_pos) > 0.0004:
@@ -112,17 +112,22 @@ func _exit_tree() -> void:
 	for player in _players:
 		if is_instance_valid(player):
 			player.stop()
+	_players.clear()
 	_player_node = null
+	_audio_active = false
 
 
 func set_player_node(node: Node3D, snap_gains: bool = true) -> void:
 	_player_node = node
 	if is_instance_valid(_player_node):
+		_last_tracked_pos = _player_node.global_position
 		_spine_progress = compute_spine_progress(_player_node.global_position)
 		_target_gains = compute_equal_power_gains(_spine_progress)
 		if snap_gains:
 			_current_gains = _target_gains
 			_apply_gains_to_players()
+	else:
+		_last_tracked_pos = Vector3(INF, INF, INF)
 
 
 ## Updates spine waypoints at runtime if a level supplies custom S1..S10 anchors.
@@ -139,7 +144,7 @@ func set_spine_waypoints(waypoints: PackedVector3Array) -> void:
 
 ## Projects world_pos onto the S1..S10 polyline and returns normalized progress in [0.0, 1.0].
 func compute_spine_progress(world_pos: Vector3) -> float:
-	if spine_waypoints.size() < 2 or _total_spine_length <= 0.001:
+	if not world_pos.is_finite() or spine_waypoints.size() < 2 or _total_spine_length <= 0.001:
 		return 0.0
 	var best_dist_sq := INF
 	var best_arc_len := 0.0
@@ -168,6 +173,8 @@ func compute_spine_progress(world_pos: Vector3) -> float:
 ## Maps normalized spine progress u in [0.0, 1.0] to equal-power gains (g1, g2, g3)
 ## satisfying g1^2 + g2^2 + g3^2 = 1.0 everywhere.
 static func compute_equal_power_gains(u: float) -> Vector3:
+	if not is_finite(u):
+		return Vector3(1.0, 0.0, 0.0)
 	var clamped_u := clampf(u, 0.0, 1.0)
 	if clamped_u <= XFADE_12_START:
 		return Vector3(1.0, 0.0, 0.0)

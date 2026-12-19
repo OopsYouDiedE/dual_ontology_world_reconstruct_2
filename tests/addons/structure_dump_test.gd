@@ -83,5 +83,28 @@ func run() -> void:
 		check(sub_svg.count('class="piece ') == sub_pieces.size(), "%s (wrapped): SVG has one shape per piece (%d)" % [fname, sub_svg.count('class="piece ')])
 		wrap.queue_free()
 		await process_frame
+	# ── R12 edge cases: empty/malformed data, empty structure, singular transform ──
+	check(Dump.to_svg({}) == "", "R12: to_svg({}) returns empty string")
+	check(Dump.to_svg({"structure": {}}) == "", "R12: to_svg missing bounds returns empty string")
+	var empty_s := Structure.new()
+	root.add_child(empty_s)
+	await Dump.settle(self)
+	var empty_d := Dump.dump(empty_s, "res://empty_r12.tscn")
+	check(empty_d.get("pieces", []).is_empty() and Dump.to_svg(empty_d).begins_with("<svg"), "R12: empty LevelStructure3D dumps cleanly to SVG")
+	var pv := preload("res://addons/archbuilder/plan_view.gd").new()
+	pv.xform = Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(1, 2))
+	var pt := pv.to_plan(Vector2(4, 5))
+	check(is_finite(pt.x) and is_finite(pt.y), "R12: PlanView.to_plan finite under singular transform")
+	pv.free()
+	empty_s.queue_free()
+	await process_frame
+	# ── R17: malformed-dict & NaN/partial-bounds guards in Dump.to_svg() ──
+	check(Dump.to_svg({"scene": "partial"}) == "", "R17: to_svg returns empty when structure missing")
+	check(Dump.to_svg({"structure": "not_a_dict"}) == "", "R17: to_svg returns empty when structure is non-dict")
+	check(Dump.to_svg({"structure": {"bounds": {"min": [0.0]}}}) == "", "R17: to_svg returns empty on short bounds.min")
+	check(Dump.to_svg({"structure": {"bounds": {"min": [NAN, 0.0], "size": [1.0, 1.0]}}}) == "", "R17: to_svg rejects NaN bounds")
+	var minimal_svg := Dump.to_svg({"structure": {"bounds": {"min": [0.0, 0.0], "size": [2.0, 2.0]}}})
+	check(minimal_svg.begins_with("<svg"), "R17: to_svg accepts partial dict without pieces/routes/scene")
+
 	print("STRUCTURE_DUMP_SUMMARY failed=%d" % failed)
 	quit(1 if failed > 0 else 0)

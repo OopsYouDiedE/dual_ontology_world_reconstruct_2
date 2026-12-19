@@ -54,7 +54,7 @@ end_offset = Vector3(1.69, 0.0, 0.0)
 
 [node name="Rail_10" parent="S3_S4" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.71, 7.2, -6.45)
-end_offset = Vector3(0.0, 0.0, -1.55)
+end_offset = Vector3(0.0, -0.1, -1.55)
 
 [node name="S4_S5" type="Node3D" parent="."]
 

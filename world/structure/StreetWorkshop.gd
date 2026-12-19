@@ -21,6 +21,20 @@ var curve: float
 var profile: PackedFloat32Array
 var luminous: bool
 static var _shared_mat: StandardMaterial3D
+static var _bevel_ring := PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vector2(-.86,1),Vector2(-1,.86),Vector2(-1,-.86),Vector2(-.86,-1),Vector2(.86,-1),Vector2(1,-.86)])
+static var _default_profile := PackedFloat32Array([.5,.6,.7,.6,.4])
+static var _book_colors: Array[Color] = [RED, JADE, IRON, CREAM]
+static var _unit_rings := {}
+static var _signs_i: Array[int] = [-1, 1]
+static var _sign_pos_i: Array[int] = [1]
+static var _turned_vase: Array[float] = [0,.23,.06,.27,.19,.22,.42,.46,.59,.49,.72,.39,.82,.18,.95,.16,1,.23]
+static var _turned_urn: Array[float] = [0,.29,.07,.32,.34,.46,.61,.49,.79,.44,.9,.31,.96,.34,1,.32]
+static var _turned_kettle: Array[float] = [0,.23,.08,.29,.28,.34,.47,.3,.55,.2,.59,.23,.65,.07,.7,.045]
+static var _turned_beacon: Array[float] = [0,.46,.08,.49,.16,.34,.64,.32,.7,.46,.79,.49,.94,.16,1,.06]
+static var _turned_pendant: Array[float] = [0,.14,.06,.23,.15,.25,.28,.42,.47,.48,.68,.42,.81,.25,.89,.24,1,.07]
+static var _turned_lamp: Array[float] = [0,.32,.04,.36,.12,.19,.18,.1,.68,.064,.7,.23,.73,.31,.91,.42,.92,.49,.98,.12,1,.05]
+static var _turned_bollard: Array[float] = [0,.47,.08,.49,.13,.32,.74,.31,.79,.43,.88,.44,.98,.25,1,.08]
+static var _turned_barrel: Array[float] = [0,.39,.11,.42,.35,.47,.53,.48,.76,.46,.93,.42,1,.39]
 
 static func _get_shared_mat() -> StandardMaterial3D:
 	if _shared_mat == null:
@@ -37,8 +51,10 @@ func build(p) -> ArrayMesh:
 	rows = maxi(1, p.rows)
 	tint = p.tint
 	curve = p.curve
-	profile = p.profile
+	profile = p.profile if p.profile.size() >= 5 else _default_profile
 	luminous = p.luminous
+	cuts.clear()
+	emitted = 0
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_construct(p.pattern)
 	_finish(p.pattern)
@@ -55,7 +71,7 @@ func build(p) -> ArrayMesh:
 	var counts := {}
 	for distance in lods: counts[distance] = lods[distance].size()
 	mesh.set_meta("lod_counts",counts)
-	mesh.set_meta("finish_indices",emitted-cuts[1] if cuts.size()==2 else 0)
+	mesh.set_meta("finish_indices",emitted-cuts[cuts.size()-1] if cuts.size()>=2 else 0)
 	mesh.surface_set_material(0, _get_shared_mat())
 	return mesh
 
@@ -103,7 +119,7 @@ func _tri(a: Vector3,b: Vector3,c: Vector3,color: Color) -> void:
 		return
 	st.set_normal(n.normalized())
 	st.set_color(Color(color.srgb_to_linear(),0.0 if luminous and color == LIGHT else 1.0))
-	st.set_uv2(Vector2(.78,.29) if color in [BRASS,IRON] else Vector2(.0,.32 if color == JADE else .71))
+	st.set_uv2(Vector2(.78,.29) if (color == BRASS or color == IRON) else Vector2(.0,.32 if color == JADE else .71))
 	st.add_vertex(a)
 	st.add_vertex(c)
 	st.add_vertex(b)
@@ -121,12 +137,17 @@ func _sweep(a: Vector3,b: Vector3,r: Vector2,s: Vector2,color: Color,count := 12
 	var u := Vector3.RIGHT if absf(axis.x)<.9 else Vector3.BACK
 	u = (u-axis*u.dot(axis)).normalized()
 	var v := axis.cross(u)
-	var ring := PackedVector2Array()
+	var ring: PackedVector2Array
 	if bevel:
-		ring = PackedVector2Array([Vector2(1,.86),Vector2(.86,1),Vector2(-.86,1),Vector2(-1,.86),Vector2(-1,-.86),Vector2(-.86,-1),Vector2(.86,-1),Vector2(1,-.86)])
+		ring = _bevel_ring
 	else:
-		for i in count:
-			ring.append(Vector2.from_angle(TAU*i/count))
+		if not _unit_rings.has(count):
+			var r_new := PackedVector2Array()
+			r_new.resize(count)
+			for i in count:
+				r_new[i] = Vector2.from_angle(TAU*i/count)
+			_unit_rings[count] = r_new
+		ring = _unit_rings[count]
 	for i in ring.size():
 		var j := (i+1)%ring.size()
 		var x := u*ring[i].x
@@ -158,20 +179,20 @@ func _turned(kind: String) -> void:
 	var points: Array
 	var glaze := tint
 	match kind:
-		"Vase": points = [0,.23,.06,.27,.19,.22,.42,.46,.59,.49,.72,.39,.82,.18,.95,.16,1,.23]
-		"Urn": points = [0,.29,.07,.32,.34,.46,.61,.49,.79,.44,.9,.31,.96,.34,1,.32]
-		"Kettle": points = [0,.23,.08,.29,.28,.34,.47,.3,.55,.2,.59,.23,.65,.07,.7,.045]
-		"Beacon": points = [0,.46,.08,.49,.16,.34,.64,.32,.7,.46,.79,.49,.94,.16,1,.06]
-		"Pendant": points = [0,.14,.06,.23,.15,.25,.28,.42,.47,.48,.68,.42,.81,.25,.89,.24,1,.07]
-		"StreetLamp": points = [0,.32,.04,.36,.12,.19,.18,.1,.68,.064,.7,.23,.73,.31,.91,.42,.92,.49,.98,.12,1,.05]
-		"Bollard": points = [0,.47,.08,.49,.13,.32,.74,.31,.79,.43,.88,.44,.98,.25,1,.08]
-		_: points = [0,.39,.11,.42,.35,.47,.53,.48,.76,.46,.93,.42,1,.39]
+		"Vase": points = _turned_vase
+		"Urn": points = _turned_urn
+		"Kettle": points = _turned_kettle
+		"Beacon": points = _turned_beacon
+		"Pendant": points = _turned_pendant
+		"StreetLamp": points = _turned_lamp
+		"Bollard": points = _turned_bollard
+		_: points = _turned_barrel
 	if kind in ["Bollard","StreetLamp","Beacon"]: glaze = IRON
 	if kind == "Barrel": glaze = WOOD
 	for i in range(0,points.size()-2,2):
 		var y: float = points[i]
 		var pigment := glaze
-		if (kind == "StreetLamp" and i == 12) or (kind == "Beacon" and i == 4) or (kind == "Pendant" and i in [4,6,8,10]):
+		if (kind == "StreetLamp" and i == 12) or (kind == "Beacon" and i == 4) or (kind == "Pendant" and i >= 4 and i <= 10 and i % 2 == 0):
 			pigment = LIGHT
 		var caps := (1 if i == 0 else 0) + (2 if i == points.size()-4 else 0)
 		_turn(y,points[i+2],points[i+1],points[i+3],pigment,caps)
@@ -201,7 +222,7 @@ func _frame(kind: String) -> void:
 	var pane := LIGHT if kind == "Lightbox" else tint
 	if kind != "Gate":
 		_box(0,.5,-.12,.91,.91,.37,pane)
-	for side in [-1,1]:
+	for side in _signs_i:
 		_box(side*.465,.5,0,.07,1,.91,WOOD)
 		_box(0,.5+side*.458,0,.86,.084,.93,WOOD)
 	if kind == "Gate":
@@ -225,8 +246,8 @@ func _frame(kind: String) -> void:
 		for i in bays:
 			for j in rows:
 				var center := Vector3(.86*((i+.5)/bays-.5),.084+.832*(j+.5)/rows,.39)
-				for a in [-1,1]:
-					for b in [-1,1]:
+				for a in _signs_i:
+					for b in _signs_i:
 						_rod(center+Vector3(a*.43/bays,0,0),center+Vector3(0,b*.416/rows,0),.008,BRASS)
 	if kind == "Gate":
 		for x in [-.085,.085]:
@@ -282,7 +303,7 @@ func _furniture(kind: String) -> void:
 				var x := .77*((j+.5)/(bays*2)-.5)
 				var h := (step-.05)*rng.randf_range(.52,.91)
 				var y := bottom+.062+step*i
-				_box(x,y+h*.5,.14,.35/bays,h,.44,[RED,JADE,IRON,CREAM][rng.randi()%4])
+				_box(x,y+h*.5,.14,.35/bays,h,.44,_book_colors[rng.randi()%4])
 				_box(x,y+h*.68,.37,.27/bays,h*.075,.025,BRASS)
 	else:
 		for x in [-.33,.33]:
@@ -328,7 +349,7 @@ func _roof_point(x: float,f: float,side: float,paired: bool) -> Vector3:
 	return Vector3(x,.91-.83*f+lift-.31*curve*sin(PI*f),side*f*.5 if paired else f-.5)
 
 func _roof(paired: bool) -> void:
-	var sides := [-1,1] if paired else [1]
+	var sides: Array[int] = _signs_i if paired else _sign_pos_i
 	for side in sides:
 		for i in bays:
 			for j in rows:
@@ -367,7 +388,7 @@ func _house(kind: String) -> void:
 	var floors := 1 if kind=="Warehouse" else rows
 	var base := .34 if arcade else .02
 	_box(0,(.75+base)*.5,-.032,.88,.75-base,.77,tint)
-	for side in [-1,1]:
+	for side in _signs_i:
 		var a := Vector3(-.5,.74,side*.5)
 		var b := Vector3(.5,.74,side*.5)
 		var c := Vector3(.5,.99,0)
@@ -393,22 +414,22 @@ func _house(kind: String) -> void:
 	_cut()
 	for i in bays*3+1:
 		var x := float(i)/(bays*3)-.5
-		for side in [-1,1]:
+		for side in _signs_i:
 			_rod(Vector3(x,.99,0),Vector3(x,.74,side*.5),.009,IRON)
 	for i in bays+1:
 		var x := .86*(float(i)/bays-.5)
 		for k in 3:
 			_box(x,.664+k*.03,.41,.055+.041*k,.026,.085+.039*k,BRASS if k==1 else RED)
 	_rod(Vector3(-.52,.99,0),Vector3(.52,.99,0),.025,IRON)
-	for side in [-1,1]:
+	for side in _signs_i:
 		for j in floors:
 			var step := (.74-base)/floors
 			var y := base+step*(j+.51)
-			_box(side*.448,base+step*j,-.032,.034,.021,.82,WOOD)
+			_box(side*.448,base+step*j,-.032,.030,.021,.82,WOOD)
 			for k in 3:
 				var z := (k-1)*.236-.032
 				_box(side*.446,y,z,.025,step*.64,.169,JADE)
-				for edge in [-1,1]:
+				for edge in _signs_i:
 					_box(side*.467,y,z+edge*.088,.023,step*.72,.017,WOOD)
 					_box(side*.463,y+edge*step*.34,z,.036,.016,.17,WOOD)
 				_box(side*.461,y,z,.017,.014,.17,BRASS)
@@ -427,11 +448,11 @@ func _house(kind: String) -> void:
 	else:
 		var x := .86*((floori(bays*.5)+.5)/bays-.5)
 		var step := (.74-base)/floors
-		_box(x,base+.43*step,.403,.75/bays,.86*step,.037,WOOD)
-		for side in [-1,1]:
+		_box(x,base+.43*step,.403,.75/bays,.852*step,.037,WOOD)
+		for side in _signs_i:
 			_box(x+side*.168/bays,base+.46*step,.427,.293/bays,.74*step,.021,RED)
 			_box(x+side*.053/bays,base+.42*step,.445,.012,.022,.014,BRASS)
-		_box(x,.022,.434,.85/bays,.040,.14,IRON)
+		_box(x,.023,.434,.85/bays,.038,.14,IRON)
 	if kind!="Warehouse":
 		_box(0,.75,.4,.99,.031,.2,WOOD)
 		_box(0,.733,.4,.98,.012,.195,BRASS)
@@ -450,7 +471,7 @@ func _works(kind: String) -> void:
 	else:
 		for i in bays+1:
 			var x := .92*(float(i)/bays-.5)
-			_box(x,.47,0,.071,.94,.84,tint)
+			_box(x,.471,0,.071,.938,.84,tint)
 			_box(x,.07,0,.111,.14,.98,IRON)
 		_box(0,.91,0,1,.095,.99,WOOD)
 	_cut()
@@ -462,7 +483,7 @@ func _works(kind: String) -> void:
 				var b := PI*(k+1)/12
 				var x := cx+.46*cos(a)/bays
 				var xx := cx+.46*cos(b)/bays
-				for side in [-1,1]:
+				for side in _signs_i:
 					var z: float = .43*side
 					_quad(Vector3(x,.27+.51*sin(a),z),Vector3(x,.87,z),Vector3(xx,.87,z),Vector3(xx,.27+.51*sin(b),z),tint.lightened(.07*(k%2)))
 	elif kind=="Fence":
@@ -474,7 +495,7 @@ func _works(kind: String) -> void:
 	_cut()
 	for i in bays+1:
 		var x := .92*(float(i)/bays-.5)
-		_rod(Vector3(x,.95,-.4),Vector3(x,1,-.4),.026,BRASS,.017)
+		_rod(Vector3(x,.95,-.4),Vector3(x,1.002,-.4),.026,BRASS,.017)
 
 func _land(kind: String) -> void:
 	var n := 5+bays
@@ -512,7 +533,9 @@ func _leaf(a: Vector3,b: Vector3,side: Vector3,color: Color) -> void:
 	var width := side.length()
 	if width < .05:
 		var mid := a.lerp(b,.51)
-		var ridge := mid+Vector3.UP*width*.4
+		var n := (b - a).cross(side)
+		var lift := n.normalized() if n.length_squared() > 1e-10 and absf(Vector3.UP.dot(n.normalized())) < 0.25 else Vector3.UP
+		var ridge := mid+lift*width*.4
 		_quad(a,mid+side,b,ridge,color)
 		_quad(a,ridge,b,mid-side,color.lightened(.14))
 		return
@@ -564,7 +587,7 @@ func _garden(kind: String) -> void:
 			_rod(p,tip,.023,JADE if kind=="Bamboo" else WOOD,.009)
 			_leaf(p,tip,side*(.19 if kind=="Pine" else .066),tint)
 			if kind=="Willow":
-				_rod(tip,tip-Vector3.UP*.29,.009,tint,.003)
+				_rod(tip,tip-Vector3.UP*(.29+float(i%2)*.004),.009,tint,.003)
 			if kind=="Pine":
 				for k in 8:
 					var angle := TAU*k/8
@@ -601,7 +624,8 @@ func _garden(kind: String) -> void:
 					var start := p.lerp(tip,.47+j*.087)
 					for k in 6:
 						var v := start-Vector3.UP*((.032+.015*sin(j*4.0)) * k)
-						_leaf(v,v-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032,tint.lightened(.028*k))
+						var lv := v + dir * (float(k) * 0.0018 + float(j) * 0.0008)
+						_leaf(lv,lv-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032,tint.lightened(.028*k))
 						_rod(v,v-Vector3.UP*(.032+.015*sin(j*4.0)),.005,JADE,.004,4)
 			else:
 				for j in 9:

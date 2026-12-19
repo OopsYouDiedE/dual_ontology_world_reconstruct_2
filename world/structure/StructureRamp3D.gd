@@ -55,6 +55,8 @@ func plan_handles() -> Array:
 
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start":
 			start_point = from_plan(plan_position, start_point.y)
@@ -86,6 +88,8 @@ func rebuild() -> void:
 	var z_axis := x_axis.cross(up_ref).normalized()
 	var y_axis := z_axis.cross(x_axis).normalized()
 	var basis := Basis(x_axis, y_axis, z_axis)
+	if absf(basis.determinant()) < 1e-6:
+		return
 
 	var mid := 0.5 * (start_point + end_point)
 	if top_aligned:
@@ -103,7 +107,7 @@ func rebuild() -> void:
 	mi.set_meta(GENERATED_META, true)
 	add_child(mi)
 
-	if collision:
+	if collision and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var body := StaticBody3D.new()
 		body.name = "Collision"
 		body.collision_layer = 1

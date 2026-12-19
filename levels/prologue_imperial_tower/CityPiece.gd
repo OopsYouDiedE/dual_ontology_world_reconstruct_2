@@ -10,6 +10,9 @@ func rebuild() -> void:
 		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
 		return
 	var first := true
+	if absf(global_transform.basis.determinant()) < 1e-6:
+		_bounds = AABB(Vector3(-0.3, 0, -0.3), Vector3(0.6, 0.6, 0.6))
+		return
 	for visual: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		if not visual.mesh:
 			continue
@@ -43,6 +46,8 @@ func handle_height(_id: StringName) -> float:
 	return _bounds.get_center().y
 
 func set_plan_handle(_id: StringName, point: Vector2) -> void:
+	if not point.is_finite():
+		return
 	var delta := point - to_plan(_bounds.get_center())
 	if absf(basis.determinant()) < 1e-6:
 		return

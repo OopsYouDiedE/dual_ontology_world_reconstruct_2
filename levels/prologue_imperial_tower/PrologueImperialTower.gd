@@ -174,7 +174,10 @@ func _ready() -> void:
 		var group_node := arch_container.get_node_or_null(group)
 		if group_node != null:
 			group_node.reparent(self, true)
-	for group in [$AuditCameras, $WarmLightPools]:
+	for group_name in ["AuditCameras", "WarmLightPools"]:
+		var group := get_node_or_null(group_name)
+		if group == null:
+			continue
 		for rig in group.get_children():
 			var device := rig.get_node_or_null("Device") as Node3D
 			if not device:
@@ -207,7 +210,9 @@ func _ready() -> void:
 	_tracked_player = _find_default_player_node()
 
 	if not has_meta("cloud_review"):
-		arch_container.get_node("BasinDistrict").generate(night_city)
+		var basin := arch_container.get_node_or_null("BasinDistrict")
+		if basin != null and basin.has_method("generate"):
+			basin.generate(night_city)
 
 	# 4. MemoryFade boundary silhouettes, 10-segment Que'er story beat triggers & avenue fade zones
 	_build_memory_fade_silhouettes()
@@ -235,14 +240,34 @@ func _ready() -> void:
 		_scattered_prop_count,
 		_generated_collision_count,
 		_memory_fade_bound_count,
-		get_node("WarmLightPools").get_child_count(),
+		get_node_or_null("WarmLightPools").get_child_count() if get_node_or_null("WarmLightPools") != null else 0,
 		_audit_cameras.size(),
 		_queer_story_beats.size(),
 	])
 
 
+func _exit_tree() -> void:
+	for bodies in _active_boundary_occupants.values():
+		for body in bodies:
+			if is_instance_valid(body) and body is ShoulderPlayer3D:
+				(body as ShoulderPlayer3D).set_level_planar_modifier(Callable())
+	_active_boundary_occupants.clear()
+	if is_instance_valid(_airship_flight_controller) and _airship_flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
+		_airship_flight_controller.airship_first_gaze_triggered.disconnect(_on_airship_first_gaze_triggered)
+	_airship_flight_controller = null
+	_airship_audio_controller = null
+	_bgm_controller = null
+	_tracked_player = null
+	_world_env = null
+	_key_sun = null
+	_city_palette = null
+	_audit_cameras.clear()
+	_triggered_beats.clear()
+	_runtime_gltf_scene_cache.clear()
+
+
 func _process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	if _world_env != null and _world_env.environment != null:
 		var player_y := _get_tracked_player_position().y
@@ -250,9 +275,10 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _active_boundary_occupants.is_empty():
+	if _active_boundary_occupants.is_empty() or not is_finite(delta) or delta <= 0.0:
 		return
-	for zone_id in _active_boundary_occupants.keys():
+	var empty_zones = null
+	for zone_id in _active_boundary_occupants:
 		var bodies: Array = _active_boundary_occupants[zone_id]
 		for i in range(bodies.size() - 1, -1, -1):
 			var body = bodies[i]
@@ -266,7 +292,7 @@ func _physics_process(delta: float) -> void:
 			if cb is ShoulderPlayer3D:
 				memory_boundary_approached.emit(String(zone_id), intensity)
 				continue
-			var damp := clampf(1.0 - intensity * 2.6 * delta, 0.35, 1.0)
+			var damp := maxf(0.35, exp(-intensity * 2.6 * delta))
 			cb.velocity.x *= damp
 			cb.velocity.z *= damp
 			if intensity > 0.72:
@@ -274,6 +300,11 @@ func _physics_process(delta: float) -> void:
 				cb.velocity.z += back_dir_z * (intensity - 0.72) * 8.5 * delta
 			memory_boundary_approached.emit(String(zone_id), intensity)
 		if bodies.is_empty():
+			if empty_zones == null:
+				empty_zones = []
+			empty_zones.append(zone_id)
+	if empty_zones != null:
+		for zone_id in empty_zones:
 			_active_boundary_occupants.erase(zone_id)
 
 
@@ -334,7 +365,8 @@ func switch_audit_camera(index: int) -> Camera3D:
 func get_audit_camera(index: int) -> Camera3D:
 	if index < 1 or index > _audit_cameras.size():
 		return null
-	return _audit_cameras[index - 1]
+	var cam := _audit_cameras[index - 1]
+	return cam if is_instance_valid(cam) else null
 
 
 func set_detective_at_window_ledge(at_ledge: bool) -> void:
@@ -379,7 +411,7 @@ func get_assembly_report() -> Dictionary:
 		"memory_fade_shader_ready": _memory_fade_shader != null,
 		"generated_collision_count": _generated_collision_count,
 		"memory_fade_bound_count": _memory_fade_bound_count,
-		"warm_light_pool_count": get_node("WarmLightPools").get_child_count(),
+		"warm_light_pool_count": get_node_or_null("WarmLightPools").get_child_count() if get_node_or_null("WarmLightPools") != null else 0,
 		"audit_camera_count": _audit_cameras.size(),
 		"airship_controller_ready": is_instance_valid(_airship_flight_controller),
 		"airship_audio_ready": is_instance_valid(_airship_audio_controller),
@@ -399,7 +431,9 @@ func _populate_botanical_and_street_props() -> int:
 	if kit_scene == null:
 		push_warning("[PrologueImperialTower] UrbanBotanicalPropsKit not found: %s" % URBAN_PROPS_KIT_PATH)
 		return 0
-	var props_root := get_node("UrbanBotanicalProps") as Node3D
+	var props_root := get_node_or_null("UrbanBotanicalProps") as Node3D
+	if props_root == null:
+		return 0
 	return PropScatterManifest.populate_multimeshes(props_root, kit_scene)
 
 
@@ -541,6 +575,8 @@ func _should_generate_collision_for_mesh(mi: MeshInstance3D) -> bool:
 # ---------------------------------------------------------------------------
 
 func _compute_avenue_fade_intensity(world_pos: Vector3) -> float:
+	if not world_pos.is_finite():
+		return 0.0
 	var lateral := absf(world_pos.z - AVENUE_SPINE_Z)
 	return clampf(
 		(lateral - MEMORY_FADE_Z_MIN_OFFSET) / maxf(0.01, MEMORY_FADE_Z_MAX_OFFSET - MEMORY_FADE_Z_MIN_OFFSET),
@@ -577,7 +613,7 @@ func _build_prologue_beat_triggers() -> void:
 
 func _on_beat_trigger_body_entered(body: Node3D, beat: Dictionary) -> void:
 	var beat_id := String(beat["id"])
-	if not body is CharacterBody3D or _triggered_beats.has(beat_id):
+	if not is_instance_valid(body) or not body is CharacterBody3D or _triggered_beats.has(beat_id):
 		return
 	_triggered_beats[beat_id] = true
 	prologue_beat_reached.emit(beat_id)
@@ -612,7 +648,7 @@ func _build_memory_fade_boundary_zones() -> void:
 
 
 func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
-	if not body is CharacterBody3D:
+	if not is_instance_valid(body) or not body is CharacterBody3D:
 		return
 	if not _active_boundary_occupants.has(zone_id):
 		_active_boundary_occupants[zone_id] = []
@@ -627,7 +663,10 @@ func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
 
 
 func _modify_fade_motion(body: ShoulderPlayer3D, target: Vector2) -> Vector2:
-	for occupants in _active_boundary_occupants.values():
+	if not is_instance_valid(body):
+		return target
+	for zone_id in _active_boundary_occupants:
+		var occupants: Array = _active_boundary_occupants[zone_id]
 		if body in occupants:
 			var outward := signf(body.global_position.z - AVENUE_SPINE_Z)
 			if outward * target.y > 0.0:
@@ -642,9 +681,10 @@ func _on_memory_boundary_body_exited(body: Node3D, zone_id: String) -> void:
 		return
 	var occupants: Array = _active_boundary_occupants[zone_id]
 	occupants.erase(body)
-	if body is ShoulderPlayer3D:
+	if is_instance_valid(body) and body is ShoulderPlayer3D:
 		var active_elsewhere := false
-		for occupants_in_zone in _active_boundary_occupants.values():
+		for other_zone_id in _active_boundary_occupants:
+			var occupants_in_zone: Array = _active_boundary_occupants[other_zone_id]
 			if body in occupants_in_zone:
 				active_elsewhere = true
 				break
@@ -793,7 +833,7 @@ func _lamp_bounce_points() -> PackedVector3Array:
 		for z: float in [-40.88,-31.12]:
 			points.append(Vector3(120+dx,18+dx/26.0,z))
 	var posts := get_node_or_null("UrbanBotanicalProps/MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
-	if posts:
+	if posts != null and posts.multimesh != null and posts.multimesh.has_meta(&"placements"):
 		for xf: Transform3D in posts.multimesh.get_meta(&"placements"):
 			points.append(posts.global_transform * xf.origin)
 	return points
@@ -863,7 +903,10 @@ func _build_memory_fade_silhouettes() -> void:
 
 func _setup_audit_cameras() -> void:
 	_audit_cameras.clear()
-	for node in get_node("AuditCameras").get_children():
+	var cam_root := get_node_or_null("AuditCameras")
+	if cam_root == null:
+		return
+	for node in cam_root.get_children():
 		var cam: Node = node if node is Camera3D else node.get_node_or_null("Device")
 		if cam is Camera3D:
 			_audit_cameras.append(cam)

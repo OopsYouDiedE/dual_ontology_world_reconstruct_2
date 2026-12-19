@@ -24,6 +24,8 @@ static func core(key: String) -> AABB:
 
 
 static func add_colliders(parent: Node3D, recipe: Dictionary) -> void:
+	if parent == null:
+		return
 	var body := StaticBody3D.new()
 	body.name = "StreetFurniture"
 	body.collision_layer = 4 # Props, never the layer-1 support surface
@@ -31,14 +33,22 @@ static func add_colliders(parent: Node3D, recipe: Dictionary) -> void:
 	for key in CORES:
 		if key == "StoneDrainGrate_Curb":
 			continue
+		var raw_items: Variant = recipe.get(key, [])
+		if not (raw_items is Array):
+			continue
+		var items: Array = raw_items
+		if items.is_empty():
+			continue
 		var box := core(key)
 		var shape := BoxShape3D.new()
 		shape.size = box.size
-		var items: Array = recipe.get(key, [])
 		for i in items.size():
 			var node := CollisionShape3D.new()
 			node.name = "%s_%d" % [key, i]
 			node.shape = shape
 			node.transform = items[i] * Transform3D(Basis.IDENTITY, box.get_center())
 			body.add_child(node)
+	if body.get_child_count() == 0:
+		body.free()
+		return
 	parent.add_child(body)

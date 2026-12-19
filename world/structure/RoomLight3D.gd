@@ -19,6 +19,6 @@ func _ready() -> void:
 	_tune()
 
 func _tune() -> void:
+	shadow_enabled = (kind != "fill")
 	if kind in ["lamp", "hearth", "window"]:
-		shadow_enabled = (kind != "fill")
 		light_energy = 1.6 if kind == "hearth" else (1.2 if kind == "lamp" else 1.0)

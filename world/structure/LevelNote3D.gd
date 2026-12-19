@@ -25,6 +25,20 @@ extends "res://world/structure/StructurePiece3D.gd"
 @export_range(0.0, 80.0, 1.0) var tilt_degrees := 35.0:
 	set(v): tilt_degrees = v; mesh_changed()
 
+static var _wood_mat: StandardMaterial3D
+static var _paper_mat: StandardMaterial3D
+
+static func _shared_materials() -> Array[StandardMaterial3D]:
+	if _wood_mat == null:
+		_wood_mat = StandardMaterial3D.new()
+		_wood_mat.albedo_color = Color(0.16, 0.13, 0.11)
+		_wood_mat.roughness = 0.7
+	if _paper_mat == null:
+		_paper_mat = StandardMaterial3D.new()
+		_paper_mat.albedo_color = Color(0.93, 0.9, 0.82)
+		_paper_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	return [_wood_mat, _paper_mat]
+
 func plan_kind() -> String:
 	return "note"
 
@@ -49,9 +63,8 @@ func rebuild() -> void:
 	# Lectern: a post and a board leaning back from the reader (who stands on local +Z).
 	var tilt := deg_to_rad(-tilt_degrees)
 	var board_y := stand_height + plaque_size.y * 0.5 * cos(tilt)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.16, 0.13, 0.11)
-	wood.roughness = 0.7
+	var shared := _shared_materials()
+	var wood := shared[0]
 	var post := MeshInstance3D.new()
 	post.name = "Post"
 	var pm := BoxMesh.new()
@@ -79,9 +92,7 @@ func rebuild() -> void:
 	var fm := QuadMesh.new()
 	fm.size = plaque_size
 	face.mesh = fm
-	var paper := StandardMaterial3D.new()
-	paper.albedo_color = Color(0.93, 0.9, 0.82)
-	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED  # readable from any side of the sun
+	var paper := shared[1]
 	face.material_override = paper
 	face.position = Vector3(0, 0, 0.021)
 	page.add_child(face)

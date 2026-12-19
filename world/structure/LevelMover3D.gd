@@ -102,6 +102,10 @@ func _notification(what: int) -> void:
 		_t = keep
 	elif what == NOTIFICATION_EDITOR_POST_SAVE and _t > 0.0:
 		_pose(_t)
+	elif what == NOTIFICATION_EXIT_TREE:
+		if _tween:
+			_tween.kill()
+			_tween = null
 
 func open() -> void:
 	_go(1.0)

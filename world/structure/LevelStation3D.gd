@@ -11,7 +11,7 @@ extends "res://world/structure/StructurePiece3D.gd"
 		shape_changed()
 @export var height: float = 1.0:
 	set(v):
-		height = v
+		height = maxf(0.05, v)
 		mesh_changed()
 @export var collision: bool = true:
 	set(v):
@@ -45,6 +45,8 @@ func plan_handles() -> Array:
 	return [{"id": &"corner", "position": to_plan(Vector3(h.x, 0, h.y))}]
 
 func set_plan_handle(_id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	var local := from_plan(plan_position)
 	var anchor := Vector2(-footprint.x * 0.5, -footprint.y * 0.5)
 	var size := (Vector2(local.x, local.z) - anchor).abs()
@@ -57,7 +59,7 @@ func rebuild() -> void:
 		if child.name in [&"StationBody", &"EditorBox"]:
 			remove_child(child)
 			child.queue_free()
-	if collision:
+	if collision and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var body := StaticBody3D.new()
 		body.name = "StationBody"
 		body.position = Vector3.UP * height * 0.5

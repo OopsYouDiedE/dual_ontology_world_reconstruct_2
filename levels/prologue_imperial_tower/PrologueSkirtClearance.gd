@@ -15,7 +15,7 @@ func configure(actor: ShoulderPlayer3D) -> void:
 
 
 func _process(delta: float) -> void:
-	if delta <= 0.0 or not is_instance_valid(_actor):
+	if not is_finite(delta) or delta <= 0.0 or not is_instance_valid(_actor):
 		return
 	if _actor.is_on_floor():
 		_grounded_grace = 0.08
@@ -27,7 +27,10 @@ func _process(delta: float) -> void:
 	blend = move_toward(blend, _target, delta * (11.0 if _target > blend else 5.0))
 	if blend <= 0.0 and previous <= 0.0:
 		return
-	var clearance := Vector2(_actor.global_position.y, blend)
+	var actor_y := _actor.global_position.y
+	if not is_finite(actor_y):
+		return
+	var clearance := Vector2(actor_y, blend)
 	if clearance.is_equal_approx(_last_clearance):
 		return
 	_last_clearance = clearance

@@ -32,16 +32,24 @@ func plan_kind() -> String:
 func shape_key() -> Array:
 	return [width, height, depth]
 
+var _mat: StandardMaterial3D
+var _box: BoxMesh
+
 func rebuild() -> void:
 	if not is_inside_tree():
 		return
 	var size := Vector3(width, height, depth)
 	_bounds = AABB(Vector3(-width*.5, 0, -depth*.5), size)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
+	if _mat == null:
+		_mat = StandardMaterial3D.new()
+	_mat.albedo_color = tint
+	_mat.vertex_color_use_as_albedo = false
+	_mat.cull_mode = BaseMaterial3D.CULL_BACK
+	_mat.emission_enabled = false
 	var xf := Transform3D.IDENTITY
 	if form == "Plant":
-		var mesh := load("res://assets/architecture/hillside/%s.res" % variant) as ArrayMesh
+		var mesh_path := "res://assets/architecture/hillside/%s.res" % variant
+		var mesh: ArrayMesh = load(mesh_path) as ArrayMesh if ResourceLoader.exists(mesh_path) else null
 		if mesh == null:
 			show_mesh(null)
 			return
@@ -49,19 +57,20 @@ func rebuild() -> void:
 		var safe_box := Vector3(maxf(box.size.x, 1e-4), maxf(box.size.y, 1e-4), maxf(box.size.z, 1e-4))
 		xf.basis = Basis.from_scale(size / safe_box)
 		xf.origin = _bounds.position - xf.basis * box.position
-		material.vertex_color_use_as_albedo = true
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_mat.vertex_color_use_as_albedo = true
+		_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		show_mesh(mesh)
 	else:
-		var block := BoxMesh.new()
-		block.size = size
+		if _box == null:
+			_box = BoxMesh.new()
+		_box.size = size
 		xf.origin = _bounds.get_center()
 		if form == "Glow":
-			material.emission_enabled = true
-			material.emission = tint
-		show_mesh(block)
+			_mat.emission_enabled = true
+			_mat.emission = tint
+		show_mesh(_box)
 	_preview.transform = xf
-	_preview.material_override = material
+	_preview.material_override = _mat
 
 func plan_handles() -> Array:
 	return [{"id": &"size", "position": to_plan(Vector3(width*.5,0,depth*.5))},
@@ -71,7 +80,7 @@ func handle_height(id: StringName) -> float:
 	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
-	if absf(to_scope().basis.determinant()) < 1e-6:
+	if not point.is_finite() or absf(to_scope().basis.determinant()) < 1e-6:
 		return
 	var local := from_plan(point)
 	if id == &"size":

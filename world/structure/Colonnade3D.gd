@@ -18,22 +18,22 @@ const Arch := preload("res://world/structure/StructureArch3D.gd")
 @export var column_style: Column.Style = Column.Style.ROUND:
 	set(v): column_style = v; mesh_changed()
 @export_range(0.05, 2.0, 0.01) var column_radius := 0.22:
-	set(v): column_radius = v; shape_changed()
+	set(v): column_radius = maxf(0.05, v); shape_changed()
 @export_range(0.5, 30.0, 0.01) var column_height := 2.6:
-	set(v): column_height = v; mesh_changed()
+	set(v): column_height = maxf(0.1, v); mesh_changed()
 @export_group("Arches")
 @export var arch_profile: Arch.Profile = Arch.Profile.POINTED:
 	set(v): arch_profile = v; mesh_changed()
 ## Rise as a fraction of the bay span (0.5 with ROUND = semicircle).
 @export_range(0.0, 2.0, 0.01) var rise_ratio := 0.55:
-	set(v): rise_ratio = v; mesh_changed()
+	set(v): rise_ratio = maxf(0.0, v); mesh_changed()
 @export_range(0.05, 2.0, 0.01) var band := 0.28:
-	set(v): band = v; mesh_changed()
+	set(v): band = maxf(0.02, v); mesh_changed()
 @export_range(0.05, 3.0, 0.01) var depth := 0.4:
-	set(v): depth = v; shape_changed()
+	set(v): depth = maxf(0.02, v); shape_changed()
 ## Spandrel fill height above the floor (0 = open arcade).
 @export_range(0.0, 40.0, 0.01) var fill_to := 0.0:
-	set(v): fill_to = v; mesh_changed()
+	set(v): fill_to = maxf(0.0, v); mesh_changed()
 @export_group("")
 @export var material_key := "rib":
 	set(v): material_key = v; mesh_changed()
@@ -50,7 +50,10 @@ func neighbor_margin() -> float:
 func plan_outline() -> PackedVector2Array:
 	var a := to_plan(start_point)
 	var b := to_plan(end_point)
-	var side := (b - a).orthogonal().normalized() * maxf(depth * 0.5, column_radius)
+	var dir := b - a
+	if dir.length() < 0.01:
+		dir = Vector2.RIGHT
+	var side := dir.orthogonal().normalized() * maxf(depth * 0.5, column_radius)
 	return PackedVector2Array([a + side, b + side, b - side, a - side])
 
 func plan_handles() -> Array:

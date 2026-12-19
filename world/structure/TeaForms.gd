@@ -30,10 +30,15 @@ static func prototype(key: String) -> ArrayMesh:
 static func append(target: SurfaceTool, mesh: Mesh, xf: Transform3D) -> void:
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
+	var det := xf.basis.determinant()
+	if absf(det) < 1e-6:
+		return
 	var a := mesh.surface_get_arrays(0)
+	if a[Mesh.ARRAY_INDEX] == null:
+		return
 	var normals := xf.basis.inverse().transposed()
 	var indices: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	if xf.basis.determinant() < 0:
+	if det < 0.0:
 		indices.reverse()
 	for i in indices:
 		target.set_color(a[Mesh.ARRAY_COLOR][i])

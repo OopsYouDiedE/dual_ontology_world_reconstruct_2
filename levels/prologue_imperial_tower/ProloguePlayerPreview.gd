@@ -15,14 +15,20 @@ var _guard: Node
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(_player) and is_instance_valid(_guard) and is_instance_valid(_hud):
+		var vp := get_viewport()
+		if vp == null:
+			return
 		_guard.sync_mouse_look(_player.controls and _player.state == Player.EXPLORE
-			and not _hud.is_menu_open() and not get_viewport().gui_is_dragging()
-			and not get_viewport().gui_get_focus_owner() is LineEdit)
+			and not _hud.is_menu_open() and not vp.gui_is_dragging()
+			and not (vp.gui_get_focus_owner() is LineEdit))
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(_guard):
 		_guard.set_mouse_look(false)
+	_player = null
+	_hud = null
+	_guard = null
 
 
 func _ready() -> void:
@@ -90,8 +96,9 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	player.camera.make_current()
 	_player = player
 	_hud = hud
-	_guard = get_node("/root/WindowFocusMouseGuard")
-	_guard.set_mouse_look(true)
+	_guard = get_node_or_null("/root/WindowFocusMouseGuard")
+	if is_instance_valid(_guard):
+		_guard.set_mouse_look(true)
 	if stage.has_meta("cloud_review"):
 		_place_cloud_cast.call_deferred(stage, hero)
 	return player

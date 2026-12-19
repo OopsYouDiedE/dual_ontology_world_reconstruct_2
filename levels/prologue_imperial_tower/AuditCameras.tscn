@@ -65,5 +65,5 @@ transform = Transform3D(-0.57711065, 0.2381684, -0.78116524, 0, 0.95652974, 0.29
 
 [node name="Device" type="Camera3D" parent="Cam7AerialChongqing"]
 fov = 70.0
-near = 0.1
-far = 1000.0
+near = 0.5
+far = 700.0

@@ -115,7 +115,7 @@ def make_material(
 def create_materials() -> dict[str, bpy.types.Material]:
     """Consolidated 12-material Ligne Claire retro-gouache PBR palette (<= 12 budget)."""
     steel = make_material("Mat_RivetedSteel", "#2B2E33", roughness=0.42, metallic=0.78)
-    cast_iron = make_material("Mat_CastIron", "#22252A", roughness=0.48, metallic=0.80)
+    cast_iron = steel  # consolidated cast iron -> Mat_RivetedSteel (-1 DC)
     stone = make_material("Mat_AshlarStone", "#BCB3A4", roughness=0.84, metallic=0.0)
     dark_stone = make_material("Mat_DarkAshlar", "#7A7268", roughness=0.90, metallic=0.0)
     white_stone = make_material("Mat_BearingGranite", "#DDD5C7", roughness=0.80, metallic=0.0)
@@ -132,7 +132,7 @@ def create_materials() -> dict[str, bpy.types.Material]:
         emission_hex="#FFDA93",
         emission_strength=3.2,
     )
-    ceramic = make_material("Mat_CeramicInsulator", "#E8E2D6", roughness=0.18, metallic=0.0)
+    ceramic = white_stone  # consolidated ceramic insulator -> Mat_BearingGranite (-1 DC)
 
     return {
         "steel": steel,
@@ -559,8 +559,8 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
     for i in range(1, 20):
         xs = -15.0 + i * 1.5
         zs = deck_z(xs)
-        mb.add_box(Vector((xs, 0.0, zs - 0.245)), Vector((0.024, 3.26, 0.22)), "steel")
-        mb.add_box(Vector((xs, 0.0, zs - 0.365)), Vector((0.16, 3.26, 0.022)), "steel")
+        mb.add_box(Vector((xs, 0.0, zs - 0.245)), Vector((0.024, 3.24, 0.22)), "steel")
+        mb.add_box(Vector((xs, 0.0, zs - 0.365)), Vector((0.16, 3.24, 0.022)), "steel")
 
     # Twin longitudinal under-deck steel stringers supporting the sandstone center strip
     for s_sign in (-1.0, 1.0):
@@ -593,7 +593,7 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
         # Corner soffit gusset plates at girder bottom flanges
         for xc, zc in ((x0 + 0.12, z0), (x1 - 0.12, z1)):
             for sy in (-1.0, 1.0):
-                mb.add_box(Vector((xc, sy * 1.46, zc - 0.015)), Vector((0.26, 0.24, 0.016)), "cast_iron", rot_matrix=slope_rot_y())
+                mb.add_box(Vector((xc, sy * 1.46, zc - 0.011)), Vector((0.26, 0.24, 0.016)), "cast_iron", rot_matrix=slope_rot_y())
 
 
 # ============================================================================
@@ -809,7 +809,7 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
     roof_x0 = x_start - 0.55
     roof_x1 = x_end + 0.55
     for sy in (-1.0, 1.0):
-        mb.add_deck_prism(roof_x0 + 0.35, roof_x1 - 0.35, sy * GIRDER_Y - 0.08, sy * GIRDER_Y + 0.08, 2.94, 3.12, "cedar_dark")
+        mb.add_deck_prism(roof_x0 + 0.35, roof_x1 - 0.35, sy * GIRDER_Y - 0.072, sy * GIRDER_Y + 0.072, 2.94, 3.112, "cedar_dark")
         mb.add_deck_prism(roof_x0, roof_x1, sy * 2.42 - 0.06, sy * 2.42 + 0.06, 2.86, 2.96, "cedar_warm")
         mb.add_deck_prism(roof_x0, roof_x1, sy * 1.28 - 0.06, sy * 1.28 + 0.06, 3.34, 3.45, "cedar_warm")
     mb.add_deck_prism(roof_x0, roof_x1, -0.07, +0.07, 3.98, 4.10, "cedar_dark")
@@ -854,7 +854,7 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
             pts = [
                 Vector((xr, sy * 0.08, zr + 4.13)),
                 Vector((xr, sy * 1.50, zr + 3.35)),
-                Vector((xr, sy * 2.70, zr + 3.05)),
+                Vector((xr, sy * 2.712, zr + 3.05)),
             ]
             mb.add_barrel_tile_rib(pts, 0.036, 0.048, "roof_tile")
 
@@ -877,15 +877,16 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
         mb.add_box(Vector((xg + dx_s * 0.14, 0.0, zg + 4.56)), Vector((0.14, 0.10, 0.16)), "brass")
 
     # Traditional Bridge Plaques (匾额) at both gable ends
-    for xg in (x_start, x_end):
+    for xg, dx_s in ((x_start, -1.0), (x_end, +1.0)):
         zg = deck_z(xg)
-        mb.add_box(Vector((xg, 0.0, zg + 2.90)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
+        xp_plaque = xg + dx_s * 0.12
+        mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
         for dz_f in (-0.21, +0.21):
-            mb.add_box(Vector((xg, 0.0, zg + 2.90 + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
+            mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10 + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
         for dy_f in (-0.75, +0.75):
-            mb.add_box(Vector((xg, dy_f, zg + 2.90)), Vector((0.11, 0.04, 0.46)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_f, zg + 3.10)), Vector((0.11, 0.04, 0.46)), "brass")
         for dy_c in (-0.42, -0.14, +0.14, +0.42):
-            mb.add_box(Vector((xg, dy_c, zg + 2.90)), Vector((0.10, 0.16, 0.22)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_c, zg + 3.10)), Vector((0.10, 0.16, 0.22)), "brass")
 
 
 # ============================================================================
@@ -1065,7 +1066,7 @@ def build_insulators_and_catenary(mb: MeshBuilder) -> None:
             zs = deck_z(xs)
             mb.add_beam_3d(
                 Vector((xs, sy * (GIRDER_Y + 0.015), zs + ins_dz - 0.03)),
-                Vector((xs, yi, zs + ins_dz - 0.03)),
+                Vector((xs, yi - sy * 0.006, zs + ins_dz - 0.03)),
                 0.036, 0.024, "cast_iron",
             )
             mb.add_beam_3d(

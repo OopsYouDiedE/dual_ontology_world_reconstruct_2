@@ -181,13 +181,13 @@ def create_palette():
     silk_tassel = make_material("Mat_CQ_SilkCrimson", "#8C2224", roughness=0.58)
     return {
         "sandstone_light": sandstone_light,
-        "sandstone_mid": sandstone_mid,
+        "sandstone_mid": sandstone_light,
         "sandstone_dark": sandstone_dark,
-        "sandstone_tread": sandstone_mid,
+        "sandstone_tread": sandstone_light,
         "sandstone_groove": sandstone_dark,
         "stone_plinth": sandstone_light,
         "moss_damp": sandstone_dark,
-        "drain_void": black_lacquer,
+        "drain_void": wrought_iron,
         "timber_dark": timber_dark,
         "timber_beam": timber_beam,
         "timber_rail": timber_dark,
@@ -436,9 +436,10 @@ def build_steps_and_landings(pal: dict, audit: dict):
     def add_grooved_step_south(step_idx: int, z_front: float, y_bot: float):
         y_top = y_bot + STEP_RISE
         z_back = z_front + STEP_TREAD
-        add_gbox(bm, CORNER_X0, CORNER_X1, y_bot - 0.16, y_top - 0.032, z_front, z_back + 0.02, mat_idx=2)
+        dx_s = 0.004 + 0.002 * (step_idx % 3)
+        add_gbox(bm, CORNER_X0 + dx_s, CORNER_X1 - dx_s, y_bot - 0.16, y_top - 0.032, z_front, z_back + 0.02, mat_idx=2)
         m_idx = 0 if step_idx % 2 == 0 else 1
-        add_gbox(bm, CORNER_X0, CORNER_X1, y_top - 0.042, y_top, z_front - 0.012, z_back, mat_idx=m_idx, bevel=0.006)
+        add_gbox(bm, CORNER_X0 + dx_s, CORNER_X1 - dx_s, y_top - 0.042, y_top, z_front - 0.012, z_back, mat_idx=m_idx, bevel=0.006)
         for g_off in (0.042, 0.078, 0.114):
             gz_c = z_front + g_off
             add_gbox(
@@ -527,16 +528,16 @@ def build_retaining_wall(pal: dict):
 
     # Solid core retaining masses down to BASE_Y = -3.00m
     # West Leg lower + upper core
-    add_gbox(bm, WEST_FLIGHT_X0, WEST_START_X, BASE_Y, -0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0, CORNER_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0, CORNER_Z1, mat_idx=0)
+    add_gbox(bm, WEST_FLIGHT_X0, WEST_START_X, BASE_Y, -0.22, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
+    add_gbox(bm, WEST_FLIGHT_X1, WEST_FLIGHT_X0 - 0.005, BASE_Y, 0.00, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, WEST_FLIGHT_X1 - 0.005, BASE_Y, CORNER_Y - 0.22, CORNER_Z0 + 0.008, CORNER_Z1 - 0.008, mat_idx=0)
     # Stepped base footing plinth at Y = -3.00 .. -2.55
     add_gbox(bm, CORNER_X0 - 0.14, WEST_START_X, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z0 - 0.14, CORNER_Z1 + 0.14, mat_idx=2)
 
     # South Leg stepped core
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, MID_Y - 0.22, MID_Z0 + 0.005, SOUTH_F2_Z1, mat_idx=0)
-    add_gbox(bm, CORNER_X0, CORNER_X1, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, CORNER_Y - 0.22, CORNER_Z1 + 0.005, SOUTH_F1_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, MID_Y - 0.22, MID_Z0 + 0.005, SOUTH_F2_Z1, mat_idx=0)
+    add_gbox(bm, CORNER_X0 + 0.008, CORNER_X1 - 0.008, BASE_Y, TOP_Y - 0.22, SOUTH_F2_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=0)
     # Sloped triangular under-stair masonry wedges for South Flight 1 & 2
     p0 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z0))
     p1 = Vector((CORNER_X0, CORNER_Y - 0.22, SOUTH_F1_Z1))
@@ -552,7 +553,7 @@ def build_retaining_wall(pal: dict):
     add_gbox(bm, CORNER_X0 - 0.14, CORNER_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, CORNER_Z1 + 0.005, TOP_Z0 - 0.005, mat_idx=2)
 
     # Top Junction Landing core (4.0m x 4.0m down to BASE_Y = -3.00m)
-    add_gbox(bm, TOP_X0, TOP_X1, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1, mat_idx=0)
+    add_gbox(bm, TOP_X0 + 0.008, TOP_X1 - 0.008, BASE_Y, TOP_Y - 0.22, TOP_Z0, TOP_Z1 - 0.008, mat_idx=0)
     add_gbox(bm, TOP_X0 - 0.14, TOP_X1 + 0.14, BASE_Y + 0.005, BASE_Y + 0.445, TOP_Z0 - 0.14, TOP_Z1 + 0.14, mat_idx=2)
 
     # Dry-laid coursed ashlar stone blocks + weep holes along exposed vertical faces
@@ -581,7 +582,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 0):
                                 m_idx = 3  # damp moss stone near base
-                            za = gz_face - outward_sign * 0.006
+                            za = gz_face - outward_sign * 0.012
                             zb = gz_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 x += block_l
@@ -628,7 +629,7 @@ def build_retaining_wall(pal: dict):
                             m_idx = 0 if tone_hash < 4 else (1 if tone_hash < 8 else 2)
                             if y_curr < BASE_Y + 0.95 and (col % 3 == 1):
                                 m_idx = 3
-                            xa = gx_face - outward_sign * 0.006
+                            xa = gx_face - outward_sign * 0.012
                             xb = gx_face + outward_sign * relief
                             add_gbox(bm, xa, xb, y_curr, yb, za, zb, mat_idx=m_idx)
                 z += block_l
@@ -677,7 +678,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         # Carved 2-tier sandstone plinth seated on cheek curb (y_floor + 0.11)
         y_base = y_floor + 0.10
         add_gbox(bm, gx - 0.135, gx + 0.135, y_base, y_base + 0.11, gz - 0.135, gz + 0.135, mat_idx=2, bevel=0.0)
-        add_gbox(bm, gx - 0.110, gx + 0.110, y_base + 0.11, y_base + 0.22, gz - 0.110, gz + 0.110, mat_idx=2, bevel=0.0)
+        add_gbox(bm, gx - 0.110, gx + 0.110, y_base + 0.108, y_base + 0.22, gz - 0.110, gz + 0.110, mat_idx=2, bevel=0.0)
         # 180x180mm chamfered timber post
         hp = POST_SIZE * 0.5
         add_gbox(bm, gx - hp, gx + hp, y_base + 0.21, y_top, gz - hp, gz + hp, mat_idx=0, bevel=0.018)
@@ -731,11 +732,12 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dx = (x1 - x0) / n_ribs
         for i in range(n_ribs + 1):
             rx = x0 + i * dx
-            dy_r = 0.004 * (i % 4)
-            r0 = Vector((rx - 0.032, y_low + 0.030 + dy_r, z_low - 0.02))
-            r1 = Vector((rx - 0.032, y_high + 0.030 + dy_r, z_high))
-            r2 = Vector((rx - 0.032, y_high + 0.085 + dy_r, z_high))
-            r3 = Vector((rx - 0.032, y_low + 0.085 + dy_r, z_low - 0.02))
+            dy_r = 0.003 * (i % 6)
+            dz_r = 0.003 * (i % 5)
+            r0 = Vector((rx - 0.032, y_low + 0.037 + dy_r, z_low - 0.018 - dz_r))
+            r1 = Vector((rx - 0.032, y_high + 0.037 + dy_r, z_high - 0.002 + dz_r))
+            r2 = Vector((rx - 0.032, y_high + 0.087 + dy_r, z_high - 0.002 + dz_r))
+            r3 = Vector((rx - 0.032, y_low + 0.087 + dy_r, z_low - 0.018 - dz_r))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.064, 0.0, 0.0)), mat_idx=3)
         # High crest ridge cap & lower eaves fascia/drip-edge
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_high + 0.02, y_high + 0.16, z_high - 0.12, z_high + 0.06, mat_idx=4)
@@ -744,11 +746,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((x1 - x0) / 1.20)))
         for i in range(n_raf + 1):
             rx = x0 + i * ((x1 - x0) / n_raf)
-            dy_f = 0.004 * (i % 3)
+            dy_f = 0.003 * (i % 5)
             add_gbeam_between(
                 bm,
-                Vector((rx, y_low - 0.11 + dy_f, z_low + 0.05)),
-                Vector((rx, y_high - 0.11 + dy_f, z_high - 0.05)),
+                Vector((rx, y_low - 0.116 + dy_f, z_low + 0.056)),
+                Vector((rx, y_high - 0.116 + dy_f, z_high - 0.056)),
                 0.075, 0.10, mat_idx=0,
             )
 
@@ -771,11 +773,12 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         dz = (z1 - z0) / n_ribs
         for i in range(n_ribs + 1):
             rz = z0 + i * dz
-            dy_r = 0.004 * (i % 4)
-            r0 = Vector((x_low - 0.02, y_low + 0.030 + dy_r, rz - 0.032))
-            r1 = Vector((x_high, y_high + 0.030 + dy_r, rz - 0.032))
-            r2 = Vector((x_high, y_high + 0.085 + dy_r, rz - 0.032))
-            r3 = Vector((x_low - 0.02, y_low + 0.085 + dy_r, rz - 0.032))
+            dy_r = 0.003 * (i % 6)
+            dx_r = 0.003 * (i % 5)
+            r0 = Vector((x_low - 0.018 - dx_r, y_low + 0.037 + dy_r, rz - 0.032))
+            r1 = Vector((x_high - 0.002 + dx_r, y_high + 0.037 + dy_r, rz - 0.032))
+            r2 = Vector((x_high - 0.002 + dx_r, y_high + 0.087 + dy_r, rz - 0.032))
+            r3 = Vector((x_low - 0.018 - dx_r, y_low + 0.087 + dy_r, rz - 0.032))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.0, 0.0, 0.064)), mat_idx=3)
         # High crest ridge & lower eaves fascia
         add_gbox(bm, x_high - 0.06, x_high + 0.12, y_high + 0.02, y_high + 0.16, z0 - 0.04, z1 + 0.04, mat_idx=4)
@@ -784,11 +787,11 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         n_raf = max(2, int(round((z1 - z0) / 1.20)))
         for i in range(n_raf + 1):
             rz = z0 + i * ((z1 - z0) / n_raf)
-            dy_f = 0.004 * (i % 3)
+            dy_f = 0.003 * (i % 5)
             add_gbeam_between(
                 bm,
-                Vector((x_low + 0.05, y_low - 0.11 + dy_f, rz)),
-                Vector((x_high - 0.05, y_high - 0.11 + dy_f, rz)),
+                Vector((x_low + 0.056, y_low - 0.116 + dy_f, rz)),
+                Vector((x_high - 0.056, y_high - 0.116 + dy_f, rz)),
                 0.075, 0.10, mat_idx=0,
             )
 
@@ -812,7 +815,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         if px > -15.0:
             add_post_and_plinth(px, z_s, yf, w_beam_s_y)
             # Transverse Chuan-Dou tie beam (穿枋) connecting North & South posts
-            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n, z_s, mat_idx=1)
+            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n + 0.004, z_s - 0.004, mat_idx=1)
             # Carved queti brackets under tie beam at both ends
             add_queti_bracket(px, z_n, w_tie_y - 0.14, "Z", +1.0)
             add_queti_bracket(px, z_s, w_tie_y - 0.14, "Z", -1.0)
@@ -821,7 +824,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         else:
             # Corner W post still gets transverse tie beam to South corner post at (-15.65, +1.65)
             add_post_and_plinth(px, z_s, CORNER_Y, w_beam_s_y)
-            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n, z_s, mat_idx=1)
+            add_gbox(bm, px - 0.07, px + 0.07, w_tie_y - 0.14, w_tie_y + 0.04, z_n + 0.004, z_s - 0.004, mat_idx=1)
             add_queti_bracket(px, z_n, w_tie_y - 0.14, "Z", +1.0)
             add_queti_bracket(px, z_s, w_tie_y - 0.14, "Z", -1.0)
 
@@ -1146,11 +1149,12 @@ def build_lanterns(pal: dict, audit: dict):
         for s in range(segs):
             a0 = 2.0 * math.pi * s / segs
             a1 = 2.0 * math.pi * ((s + 1) % segs) / segs
+            h_seg = 0.016 if s % 2 == 0 else 0.014
             add_gbeam_between(
                 bm,
                 Vector((0.184 * math.cos(a0), hy, 0.184 * math.sin(a0))),
                 Vector((0.184 * math.cos(a1), hy, 0.184 * math.sin(a1))),
-                0.014, 0.016, mat_idx=1,
+                0.014, h_seg, mat_idx=1,
             )
 
     # Bottom wooden collar & crimson silk tassel (ends at local Y = -0.70m)
@@ -1203,9 +1207,10 @@ def build_teahouse_signboard(pal: dict):
     # Raised gold outer border molding on both +X and -X faces
     bw = 0.028
     for face_x0, face_x1 in ((px1 - 0.002, px1 + 0.012), (px0 - 0.012, px0 + 0.002)):
+        fx_in0, fx_in1 = (face_x0, face_x1 + 0.002) if face_x1 > px1 else (face_x0 - 0.002, face_x1)
         # Top, bottom, left, right border bars
-        add_gbox(bm, face_x0, face_x1, py1 - bw, py1, pz0, pz1, mat_idx=1)
-        add_gbox(bm, face_x0, face_x1, py0, py0 + bw, pz0, pz1, mat_idx=1)
+        add_gbox(bm, fx_in0, fx_in1, py1 - bw, py1, pz0, pz1, mat_idx=1)
+        add_gbox(bm, fx_in0, fx_in1, py0, py0 + bw, pz0, pz1, mat_idx=1)
         add_gbox(bm, face_x0, face_x1, py0, py1, pz0, pz0 + bw, mat_idx=1)
         add_gbox(bm, face_x0, face_x1, py0, py1, pz1 - bw, pz1, mat_idx=1)
         # Inner hairline gold frame

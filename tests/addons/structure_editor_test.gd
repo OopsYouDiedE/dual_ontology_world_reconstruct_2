@@ -308,6 +308,62 @@ func run() -> void:
 	var mw: Dictionary = Ops.make("wall", c)
 	var aw: Dictionary = Ops.make_wall(c, c + Vector2(4, 0))
 	check(mw.node.end_point.is_equal_approx(aw.node.end_point) and is_equal_approx(mw.node.wall_height, aw.node.wall_height) and is_equal_approx(mw.node.wall_thickness, aw.node.wall_thickness) and mw.node.grid_snap == 0.0, "preview wall = the wall add_wall builds (length, height, thickness)")
+
+	# ── singular-transform & degenerate-geometry guards ────────────────────────
+	var rail_cls = load("res://world/building/production/line/SmartRailing3D.gd")
+	var rail: Node3D = rail_cls.new()
+	s.add_child(rail)
+	rail.post_spacing = 0.0
+	var short_curve := Curve3D.new()
+	short_curve.add_point(Vector3.ZERO)
+	short_curve.add_point(Vector3(0.01, 0.0, 0.0))
+	rail.curve = short_curve
+	rail.rebuild()
+	check(meshes(rail).is_empty(), "SmartRailing3D clears generated meshes when length < 0.05m")
+	rail.queue_free()
+	var singular_arch: Node3D = Arch.new()
+	singular_arch.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(singular_arch)
+	var arch_before: Vector3 = singular_arch.end_point
+	singular_arch.set_plan_handle(&"end", Vector2(9.0, 0.0))
+	check(singular_arch.end_point.is_equal_approx(arch_before), "StructureArch3D ignores set_plan_handle on singular basis")
+	var singular_parent := Node3D.new()
+	s.add_child(singular_parent)
+	singular_parent.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var child_wall: Node3D = Wall.new()
+	singular_parent.add_child(child_wall)
+	var before_xf: Transform3D = child_wall.transform
+	Ops.rotate_plan(s, child_wall, Vector2.ZERO, PI * 0.5)
+	check(child_wall.transform.is_equal_approx(before_xf), "Ops.rotate_plan is a safe no-op under singular parent basis")
+	singular_arch.queue_free()
+	singular_parent.queue_free()
+	var deg_station: Node3D = Station.new()
+	deg_station.height = 0.0
+	deg_station.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_station)
+	check(deg_station.get_node_or_null("StationBody") == null, "LevelStation3D skips StationBody under singular basis")
+	var st_size_before: Vector2 = deg_station.footprint
+	deg_station.set_plan_handle(&"east", Vector2(8.0, 0.0))
+	check(deg_station.footprint.is_equal_approx(st_size_before), "LevelStation3D ignores set_plan_handle on singular basis")
+	deg_station.queue_free()
+	var deg_trig: Node3D = Trigger.new()
+	deg_trig.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_trig)
+	var tr_size_before: Vector3 = deg_trig.size
+	deg_trig.set_plan_handle(&"east", Vector2(8.0, 0.0))
+	check(deg_trig.size.is_equal_approx(tr_size_before), "LevelTrigger3D ignores set_plan_handle on singular basis")
+	deg_trig.queue_free()
+	var deg_wall: Node3D = Wall.new()
+	deg_wall.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_wall)
+	var dw_before: Vector3 = deg_wall.end_point
+	deg_wall.set_plan_handle(&"end", Vector2(5.0, 0.0))
+	check(deg_wall.end_point.is_equal_approx(dw_before), "SmartWall3D ignores set_plan_handle on singular basis")
+	deg_wall.basis = Basis.IDENTITY
+	deg_wall.start_point = Vector3.ZERO
+	deg_wall.end_point = Vector3(0.01, 0.0, 0.0)
+	check(deg_wall.add_opening_at(Vector2.ZERO, 1.0, 0.0, 2.0) == -1, "SmartWall3D add_opening_at rejects <0.05m walls")
+	deg_wall.queue_free()
 	var mf: Dictionary = Ops.make("floor", c)
 	check(mf.node.polygon.size() == 4 and absf(mf.node.polygon[0].x + 2.0) < 0.001, "preview floor is the 4 x 4 m floor add_floor builds")
 	mw.node.free()
@@ -410,5 +466,135 @@ func run() -> void:
 	var plugin_src := FileAccess.get_file_as_string("res://addons/archbuilder/archbuilder_plugin.gd")
 	for expected_kind: String in kind_scripts:
 		check(plugin_src.contains('"%s"' % expected_kind), "ArchBuilder STRUCTURE_TILES includes %s" % expected_kind)
+	# ── Round-8 guards: StructureMass3D, StructureParapet3D, StructureRamp3D ──
+	const Mass := preload("res://world/structure/StructureMass3D.gd")
+	const Parapet := preload("res://world/structure/StructureParapet3D.gd")
+	const Ramp := preload("res://world/structure/StructureRamp3D.gd")
+	var r8_root := Structure.new()
+	var r8_zero := Node3D.new()
+	r8_zero.scale = Vector3.ZERO
+	root.add_child(r8_root)
+	r8_root.add_child(r8_zero)
+	var bad_mass: Node3D = Mass.new()
+	r8_zero.add_child(bad_mass)
+	var prev_mass_pos: Vector3 = bad_mass.position
+	bad_mass.set_plan_handle(&"radius", Vector2(4.0, 2.0))
+	check(bad_mass.position.is_equal_approx(prev_mass_pos) and bad_mass.position.is_finite(), "StructureMass3D ignores handle drag under singular parent basis")
+	var bad_parapet: Node3D = Parapet.new()
+	r8_zero.add_child(bad_parapet)
+	var prev_parapet_start: Vector3 = bad_parapet.start_point
+	bad_parapet.set_plan_handle(&"start", Vector2(3.0, 1.0))
+	check(bad_parapet.start_point.is_equal_approx(prev_parapet_start), "StructureParapet3D ignores handle drag under singular parent basis")
+	var bad_ramp: Node3D = Ramp.new()
+	r8_zero.add_child(bad_ramp)
+	var prev_ramp_start: Vector3 = bad_ramp.start_point
+	bad_ramp.set_plan_handle(&"start", Vector2(3.0, 1.0))
+	check(bad_ramp.start_point.is_equal_approx(prev_ramp_start), "StructureRamp3D ignores handle drag under singular parent basis")
+	r8_root.free()
+	var ok_parapet: Node3D = Parapet.new()
+	ok_parapet.start_point = Vector3.ZERO
+	ok_parapet.end_point = Vector3(4.0, 0.0, 0.0)
+	ok_parapet.merlon_height = 0.4
+	ok_parapet.merlon_spacing = 0.0
+	root.add_child(ok_parapet)
+	ok_parapet.rebuild()
+	check(ok_parapet.get_child_count() > 0, "StructureParapet3D clamps merlon_spacing=0 and builds cleanly")
+	ok_parapet.free()
+	# ── Round-11 guards: StructureRamp3D singular collision & Dump._generic_outline ──
+	var ramp_sing_root := Structure.new()
+	var ramp_zero := Node3D.new()
+	ramp_zero.scale = Vector3.ZERO
+	var ramp_sing: Node3D = Ramp.new()
+	ramp_sing.collision = true
+	root.add_child(ramp_sing_root)
+	ramp_sing_root.add_child(ramp_zero)
+	ramp_zero.add_child(ramp_sing)
+	ramp_sing.rebuild()
+	check(ramp_sing.get_node_or_null("Collision") == null, "StructureRamp3D skips StaticBody3D under singular global basis")
+	ramp_sing_root.free()
+
+	var dump_sing_struct := Structure.new()
+	dump_sing_struct.scale = Vector3.ZERO
+	var dump_sing_node := MeshInstance3D.new()
+	root.add_child(dump_sing_struct)
+	dump_sing_struct.add_child(dump_sing_node)
+	check(Dump._generic_outline(dump_sing_struct, dump_sing_node).is_empty(), "Dump._generic_outline returns empty under singular structure")
+	dump_sing_struct.free()
+
+	# ── Round-13: SmartWall3D CutawayCap single-node batch & _update_materials ──
+	var cw: Node3D = Wall.new()
+	cw.start_point = Vector3.ZERO
+	cw.end_point = Vector3(4.0, 0.0, 0.0)
+	cw.cutaway_enabled = true
+	cw.cutaway_elevation = 1.2
+	root.add_child(cw)
+	cw.rebuild()
+	var cvr := cw.get_node_or_null("VisualRoot")
+	var caps := cvr.get_children().filter(func(c): return str(c.name) == "CutawayCap") if cvr != null else []
+	check(caps.size() == 1, "SmartWall3D emits exactly one batched CutawayCap node (%d)" % caps.size())
+	cw._update_materials()
+	check(caps.size() == 1 and caps[0] is MeshInstance3D, "SmartWall3D._update_materials preserves CutawayCap without error")
+	cw.free()
+	# ── Round-17: SmartRailing3D, SmartStair3D, StructureArch3D degenerate guards ──
+	var r17_rail: Node3D = rail_cls.new()
+	r17_rail.railing_height = 0.0
+	r17_rail.post_spacing = 0.0
+	r17_rail.post_radius = 0.0
+	r17_rail.newel_post_radius = 0.0
+	r17_rail.handrail_radius = 0.0
+	check(r17_rail.railing_height >= 0.1 and r17_rail.post_spacing >= 0.05 and r17_rail.post_radius >= 0.005 and r17_rail.newel_post_radius >= 0.005 and r17_rail.handrail_radius >= 0.005, "SmartRailing3D clamps zero/non-positive dimensions")
+	r17_rail.free()
+
+	const Stair := preload("res://world/building/production/rule/SmartStair3D.gd")
+	var r17_stair: Node3D = Stair.new()
+	r17_stair.tread_thickness = 0.0
+	r17_stair.tread_nosing = -0.2
+	check(r17_stair.tread_thickness >= 0.005 and r17_stair.tread_nosing >= 0.0, "SmartStair3D clamps tread_thickness and tread_nosing")
+	r17_stair.start_point = Vector3.ZERO
+	r17_stair.end_point = Vector3(0.0, 2.0, 0.0)
+	var st_ol: PackedVector2Array = r17_stair.plan_outline()
+	check(st_ol.size() == 4 and st_ol[0].is_finite() and st_ol[1].is_finite() and st_ol[0].distance_to(st_ol[3]) > 0.1, "SmartStair3D plan_outline survives zero-run vertical stair")
+	root.add_child(r17_stair)
+	var tc: Vector3 = r17_stair.tread_contact(Vector3(0.0, 1.0, 0.0))
+	check(tc.is_finite(), "SmartStair3D tread_contact returns finite point on degenerate run")
+	root.remove_child(r17_stair)
+	r17_stair.free()
+
+	var r17_arch: Node3D = Arch.new()
+	r17_arch.start_point = Vector3.ZERO
+	r17_arch.end_point = Vector3(0.0, 3.0, 0.0)
+	var ar_ol: PackedVector2Array = r17_arch.plan_outline()
+	check(ar_ol.size() == 4 and ar_ol[0].is_finite() and ar_ol[1].is_finite() and ar_ol[0].distance_to(ar_ol[3]) > 0.05, "StructureArch3D plan_outline survives zero-plan-length arch")
+	r17_arch.free()
+
+	# R18 regression checks: Colonnade3D clamps + zero-length plan_outline, OverheadPipe3D degenerate segment, PlanView NaN det
+	var r18_col: Node3D = Colonnade.new()
+	r18_col.bays = 0
+	r18_col.column_radius = 0.0
+	r18_col.column_height = 0.0
+	r18_col.band = 0.0
+	r18_col.depth = 0.0
+	r18_col.start_point = Vector3.ZERO
+	r18_col.end_point = Vector3.ZERO
+	var col_ol: PackedVector2Array = r18_col.plan_outline()
+	check(r18_col.bays >= 1 and r18_col.column_radius >= 0.05 and r18_col.column_height >= 0.1 and r18_col.band >= 0.02 and r18_col.depth >= 0.02, "Colonnade3D setters clamp non-positive dimensions")
+	check(col_ol.size() == 4 and col_ol[0].is_finite() and col_ol[1].is_finite() and col_ol[0].distance_to(col_ol[3]) > 0.05, "Colonnade3D plan_outline survives zero-length span")
+	r18_col.free()
+
+	var PipeScript := preload("res://world/structure/OverheadPipe3D.gd")
+	var r18_pipe: Node3D = PipeScript.new()
+	root.add_child(r18_pipe)
+	var before_cnt: int = r18_pipe.get_child_count()
+	r18_pipe._round_part(Vector3.ZERO, 0.0, 0.0, null)
+	check(r18_pipe.get_child_count() == before_cnt, "OverheadPipe3D._round_part skips zero-radius/height part")
+	root.remove_child(r18_pipe)
+	r18_pipe.free()
+
+	var PlanViewScript := preload("res://addons/archbuilder/plan_view.gd")
+	var r18_pv = PlanViewScript.new()
+	var nan_pt: Vector2 = r18_pv.to_plan(Vector2(NAN, 0.0))
+	check(nan_pt.is_finite(), "PlanView.to_plan returns finite fallback on NaN input")
+	r18_pv.free()
+
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

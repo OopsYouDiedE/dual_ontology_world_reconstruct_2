@@ -40,7 +40,12 @@ func _row(start: float, end: float, z: float, h: float, depth: float, side := fa
 		var style := rng.randi_range(0,3)
 		cursor += w + rng.randf_range(0.5,2.4)
 		var parcel := Rect2(Vector2(p.x,p.z)-size*0.5,size).grow(0.21)
-		if lots.any(func(other: Rect2) -> bool: return parcel.intersects(other)):
+		var overlaps := false
+		for other in lots:
+			if parcel.intersects(other):
+				overlaps = true
+				break
+		if overlaps:
 			continue
 		lots.append(parcel)
 		_pier(p.x,p.z,size.x,size.y,y)
@@ -48,6 +53,10 @@ func _row(start: float, end: float, z: float, h: float, depth: float, side := fa
 
 
 func build(node: MeshInstance3D, night: bool, city_seed: int) -> void:
+	if node == null:
+		return
+	lots.clear()
+	batch = Builder.new()
 	rng.seed = city_seed
 	for item in MEMORY_FADE_SILHOUETTES:
 		var corner: Vector3 = item.pos - item.size * 0.5

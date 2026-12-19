@@ -134,6 +134,8 @@ func plan_handles() -> Array:
 	return out
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if id in [&"start", &"end"] and absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start": start_point = from_plan(plan_position, start_point.y)
 		&"end": end_point = from_plan(plan_position, end_point.y)
@@ -168,6 +170,8 @@ func add_opening_at(plan_position: Vector2, width: float, bottom: float, top: fl
 	var a := to_plan(start_point)
 	var b := to_plan(end_point)
 	var length := a.distance_to(b)
+	if length < 0.05:
+		return -1
 	var along := clampf((plan_position - a).dot((b - a).normalized()), width * 0.5, maxf(width * 0.5, length - width * 0.5))
 	var next := openings.duplicate()
 	next.append({"from": snappedf(along - width * 0.5, 0.01), "to": snappedf(along + width * 0.5, 0.01), "bottom": bottom, "top": top})
@@ -302,7 +306,8 @@ func rebuild() -> void:
 		add_child(visual_root)
 
 	var collision_root := get_node_or_null("CollisionRoot") as StaticBody3D
-	if collision_root == null:
+	var can_collide := not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6
+	if collision_root == null and can_collide:
 		collision_root = StaticBody3D.new()
 		collision_root.name = "CollisionRoot"
 		collision_root.collision_layer = 1
@@ -313,9 +318,10 @@ func rebuild() -> void:
 	for c in visual_root.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
-	for c in collision_root.get_children():
-		c.get_parent().remove_child(c)
-		c.queue_free()
+	if collision_root != null:
+		for c in collision_root.get_children():
+			c.get_parent().remove_child(c)
+			c.queue_free()
 
 	var wall_vec := end_point - start_point
 	var length := wall_vec.length()
@@ -370,6 +376,12 @@ func rebuild() -> void:
 				cuts.append(clampf(p.x,0,length))
 				if (p.y-effective_height)*(q.y-effective_height)<0:
 					cuts.append(clampf(lerpf(p.x,q.x,(effective_height-p.y)/(q.y-p.y)),0,length))
+	var cap_st: SurfaceTool = null
+	var cap_has_quads := false
+	if cutaway_enabled:
+		cap_st = SurfaceTool.new()
+		cap_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		cap_st.set_smooth_group(-1)
 	cuts.sort()
 	for i in range(1, cuts.size()):
 		var a := cuts[i-1]
@@ -386,7 +398,18 @@ func rebuild() -> void:
 			y = y.max(Vector2(left.y,right.y))
 		if minf(y.x,y.y) < effective_height:
 			_generate_box_segment(st,col_faces,a,b,y.x,effective_height,dir,normal,y.y,effective_height)
-			if cutaway_enabled: _build_cutaway_cap(visual_root, a, b, effective_height, dir, normal)
+			if cutaway_enabled:
+				_append_cutaway_cap(cap_st, a, b, effective_height, dir, normal)
+				cap_has_quads = true
+	if cap_has_quads and cap_st != null:
+		cap_st.generate_normals()
+		var cap_inst := MeshInstance3D.new()
+		cap_inst.name = "CutawayCap"
+		cap_inst.position.y = 0.001
+		cap_inst.mesh = cap_st.commit()
+		if cutaway_cap_material != null:
+			cap_inst.material_override = cutaway_cap_material
+		visual_root.add_child(cap_inst)
 
 	if not col_faces.is_empty(): st.generate_normals()
 	var wall_mesh := st.commit() if not col_faces.is_empty() else null
@@ -402,7 +425,7 @@ func rebuild() -> void:
 		_build_skirting(visual_root, valid_openings, length, dir, normal)
 
 	# StaticBody CollisionShape
-	if col_faces.size() >= 3:
+	if collision_root != null and col_faces.size() >= 3:
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(col_faces)
 		var col_shape := CollisionShape3D.new()
@@ -533,10 +556,7 @@ func _build_skirting_strip(st: SurfaceTool, col: PackedVector3Array, x0: float, 
 	_add_quad(st, col, d0, d1, d1 + Vector3.UP * sh, d0 + Vector3.UP * sh)
 	_add_quad(st, col, c1 + Vector3.UP * sh, c0 + Vector3.UP * sh, d0 + Vector3.UP * sh, d1 + Vector3.UP * sh)
 
-func _build_cutaway_cap(parent: Node3D, x0: float, x1: float, elevation: float, dir: Vector3, normal: Vector3) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
+func _append_cutaway_cap(st: SurfaceTool, x0: float, x1: float, elevation: float, dir: Vector3, normal: Vector3) -> void:
 	var dummy := PackedVector3Array()
 	var hw := wall_thickness * 0.5
 	var p0 := _origin + dir * x0 - normal * hw + Vector3.UP * elevation
@@ -544,15 +564,6 @@ func _build_cutaway_cap(parent: Node3D, x0: float, x1: float, elevation: float, 
 	var p2 := _origin + dir * x1 + normal * hw + Vector3.UP * elevation
 	var p3 := _origin + dir * x0 + normal * hw + Vector3.UP * elevation
 	_add_quad(st, dummy, p0, p1, p2, p3)
-	st.generate_normals()
-	var cap_mesh := st.commit()
-	var cap_inst := MeshInstance3D.new()
-	cap_inst.name = "CutawayCap"
-	cap_inst.position.y = 0.001
-	cap_inst.mesh = cap_mesh
-	if cutaway_cap_material != null:
-		cap_inst.material_override = cutaway_cap_material
-	parent.add_child(cap_inst)
 
 func _update_materials() -> void:
 	var visual := get_node_or_null("VisualRoot")

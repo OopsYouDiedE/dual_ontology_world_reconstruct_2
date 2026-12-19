@@ -72,7 +72,7 @@ func _box(p: Vector3, size: Vector3, tint: Color, frame := Basis.IDENTITY, ridge
 		if ridge_side * v.z < 0:
 			# Mitre both pitched panels at the same vertical ridge plane.
 			point.z = 0.0
-			if normal.z != 0:
+			if normal.z != 0 and absf(frame.determinant()) >= 1e-6:
 				normal = frame.inverse() * Vector3.BACK * normal.z
 		surface.set_normal(frame * normal)
 		surface.add_vertex(point)

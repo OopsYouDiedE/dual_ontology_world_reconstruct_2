@@ -77,12 +77,13 @@ def make_material(
 def create_materials() -> dict[str, bpy.types.Material]:
     """11 curated Ligne Claire gouache PBR materials (strictly <= 12)."""
     m_clay = make_material("Mat_ClayRidge", "#2B3844", roughness=0.54, metallic=0.06)
+    m_stone = make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0)
     return {
         "cedar": make_material("Mat_DarkCedar", "#3F2517", roughness=0.78, metallic=0.0),
         "timber_warm": make_material("Mat_WarmTimber", "#6B442A", roughness=0.70, metallic=0.0),
-        "plaster": make_material("Mat_LimePlaster", "#E2D8C6", roughness=0.90, metallic=0.0),
-        "stone": make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0),
-        "stone_dark": make_material("Mat_DarkStone", "#6B655D", roughness=0.90, metallic=0.0),
+        "plaster": m_stone,
+        "stone": m_stone,
+        "stone_dark": m_stone,
         "clay_tile": m_clay,
         "clay_ridge": m_clay,
         "lacquer": make_material("Mat_LacquerPlaque", "#1F130E", roughness=0.30, metallic=0.05),
@@ -406,7 +407,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             mb.add_box(xc - 0.18, xc + 0.18, Y_GROUND, Y_GROUND + 0.12, zc - 0.18, zc + 0.18, "stone")
             mb.add_cylinder((xc, Y_GROUND + 0.12, zc), (xc, Y_GROUND + 0.30, zc), radius=0.145, radius2=0.12, segments=8, mat_key="stone")
             # Continuous Ø200mm dark cedar column rising through all 3 stories to eave plate
-            mb.add_cylinder((xc, Y_GROUND + 0.28, zc), (xc, Y_EAVE, zc), radius=COL_R, segments=8, mat_key="cedar")
+            mb.add_cylinder((xc, Y_GROUND + 0.28, zc), (xc, Y_EAVE - 0.01, zc), radius=COL_R, segments=8, mat_key="cedar")
 
     # B. Recessed whitewashed lime-plaster infill walls (白灰夹壁墙) + horizontal timber lacing (穿枋)
     # Ground floor recessed shopfront core (X = -3.12 .. +2.05, Z = -3.72 .. +3.72)
@@ -470,7 +471,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
                 mz = zb0 + 0.15 + k * ((zb1 - zb0 - 0.30) / 3.0)
                 mb.add_box(X_SHOP_WALL - 0.054, X_SHOP_WALL + 0.006, Y_GROUND + 0.144, Y_F2 - 0.584, mz - 0.02, mz + 0.02, "cedar")
             for by in (0.95, 1.75):
-                mb.add_box(X_SHOP_WALL - 0.046, X_SHOP_WALL + 0.014, by - 0.02, by + 0.02, zb0, zb1, "cedar")
+                mb.add_box(X_SHOP_WALL - 0.046, X_SHOP_WALL + 0.014, by - 0.02, by + 0.02, zb0 + 0.004, zb1 - 0.004, "cedar")
             # Tea-house wooden counter bar in bay 1
             if bay_i == 1:
                 mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.52, Y_GROUND + 0.14, Y_GROUND + 1.02, zb0 + 0.08, zb1 - 0.08, "cedar")
@@ -507,8 +508,11 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Carved vertical balusters (6 per bay)
             for k in range(6):
                 bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
-                mb.add_bar((gal_x - 0.05, floor_y + 0.04, bz), (gal_x - 0.05, y_seat - 0.004, bz), width=0.032, thick=0.032, mat_key="timber_warm")
-                mb.add_bar((gal_x - 0.04, y_seat + 0.004, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
+                idx_b = bay_i * 6 + k
+                ox = 0.002 * (idx_b % 9)
+                dw = 0.002 * (idx_b % 5)
+                mb.add_bar((gal_x - 0.05 - ox, floor_y + 0.044, bz), (gal_x - 0.05 - ox, y_seat - 0.004, bz), width=0.032 + dw, thick=0.032 + dw, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.04 - ox - 0.004 * (k % 3), y_seat + 0.004, bz), (gal_x + 0.12 - ox + 0.004 * (k % 3), y_rail - 0.04, bz), width=0.028 + 0.003 * (k % 3) + dw, thick=0.028 + 0.003 * (k % 3) + dw, mat_key="timber_warm")
 
         # Return end railings on -Z and +Z gallery ends
         for z_end in (Z_COLS[0], Z_COLS[-1]):
@@ -587,23 +591,27 @@ def _build_curved_tile_slope(
     n_ribs = max(4, int((z1 - z0) / tile_pitch))
     for k in range(n_ribs + 1):
         v = k / n_ribs
+        k_dy = 0.002 * (k % 11)
+        k_th = 0.002 * (k % 5)
         # Follow slope in 4 crisp segments per rib
         for seg in range(4):
             p0 = surf_pt(seg / 4.0, v)
             p1 = surf_pt((seg + 1) / 4.0, v)
-            dy = 0.025 + (0.004 if seg % 2 == 1 else 0.0)
-            w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0)
+            dy = 0.025 + 0.007 * seg + k_dy
+            w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0) + k_th
             mb.add_bar(
                 (p0[0], p0[1] + dy, p0[2]),
                 (p1[0], p1[1] + dy, p1[2]),
-                width=w_seg, thick=0.048, mat_key="clay_ridge",
+                width=w_seg, thick=0.048 + k_th, mat_key="clay_ridge",
             )
         # 滴水 (drip tile tooth) & round eave end-cap (瓦当) at eave edge (u=1.0)
         pe = surf_pt(1.0, v)
         sign_x = 1.0 if x_eave > x_top else -1.0
+        d_x = 0.002 * (k % 7)
+        d_y = 0.002 * (k % 5)
         mb.add_box(
-            pe[0] - 0.03, pe[0] + sign_x * 0.06,
-            pe[1] - 0.09, pe[1] + 0.03,
+            pe[0] - 0.03 - sign_x * d_x, pe[0] + sign_x * (0.06 + d_x),
+            pe[1] - 0.09 - d_y, pe[1] + 0.03 + d_y,
             pe[2] - 0.045, pe[2] + 0.045,
             "clay_ridge",
         )
@@ -634,7 +642,9 @@ def build_double_eave_roofs(mb: GodotMeshBuilder) -> None:
         eb = max(0.0, abs(z_b) / 4.48 - 0.70) / 0.30
         ya = Y_RIDGE + 0.14 * (ea ** 2) + 0.08
         yb = Y_RIDGE + 0.14 * (eb ** 2) + 0.08
-        mb.add_bar((x_ridge, ya, z_a), (x_ridge, yb, z_b), width=0.22, thick=0.22, mat_key="clay_ridge")
+        rw = 0.22 + 0.004 * (s % 5)
+        rt = 0.22 + 0.004 * (s % 3)
+        mb.add_bar((x_ridge, ya, z_a), (x_ridge, yb, z_b), width=rw, thick=rt, mat_key="clay_ridge")
     # Upturned dragon/scroll ridge end finials (max Y = ~10.82m!)
     for z_end in (z_eave0 + 0.10, z_eave1 - 0.10):
         mb.add_box(x_ridge - 0.12, x_ridge + 0.12, Y_RIDGE + 0.05, Y_RIDGE + 0.34, z_end - 0.14, z_end + 0.14, "clay_ridge")
@@ -689,8 +699,9 @@ def build_instanced_details(
         ((+0.05, -0.30), (-0.12, -0.62)),
     ]
     for seg_i, ((z0, y0), (z1, y1)) in enumerate(ice_edges):
-        xc = 0.019 if (seg_i % 2 == 0) else 0.026
-        mb_ice.add_bar((xc, y0, z0), (xc, y1, z1), width=0.024, thick=0.024, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
+        xc = 0.018 + 0.004 * (seg_i % 4)
+        w_seg = 0.022 + 0.003 * (seg_i % 3)
+        mb_ice.add_bar((xc, y0, z0), (xc, y1, z1), width=w_seg, thick=0.022, mat_key="timber_warm", up_hint=(1.0, 0.0, 0.0))
     mesh_ice = mb_ice.to_mesh_data()
 
     # B. Instanced 万字纹 (Wanzi / Key-Fret) Lattice Window (local 1.32m wide Z x 1.38m tall Y)

@@ -88,7 +88,7 @@ func rebuild() -> void:
 		_part(_solid(radius * 1.32, ch, 0.78, true), Vector3(0, height - ch * 0.5, 0), m, "Capital")
 	if dressed and style == Style.CLUSTERED:
 		_dress_cluster(m, bh, ch, shaft_h)
-	if collision:
+	if collision and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var body := StaticBody3D.new()
 		body.name = "Collision"
 		var col := CollisionShape3D.new()
@@ -140,11 +140,11 @@ func _dress_cluster(m: Material, bh: float, ch: float, shaft_h: float) -> void:
 			_part(_solid(radius * 0.44, 0.046, 0.90), foot + Vector3.UP * (height - ch), m, "Neck%d" % i)
 	if bh > 0.0:
 		_part(_solid(radius * 1.31, minf(bh, 0.055), 0.92), Vector3.UP * (bh * 0.82), m, "TorusalPlinth")
-	if ch > 0.0:
+	if ch > 0.005:
 		_part(_solid(radius * 1.43, minf(ch, 0.06), 0.92), Vector3.UP * (height - 0.023), m, "Abacus")
 		var leaf := SphereMesh.new()
-		leaf.radius = radius * 0.23
-		leaf.height = ch * 0.68
+		leaf.radius = maxf(0.005, radius * 0.23)
+		leaf.height = maxf(0.005, ch * 0.68)
 		leaf.radial_segments = 8
 		leaf.rings = 4
 		for i in 8:

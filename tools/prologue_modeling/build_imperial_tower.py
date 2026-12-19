@@ -76,7 +76,7 @@ def create_palette():
         "granite":     make_material("Mat_GranitePlinth", "#857E74", roughness=0.88),
         "ashlar":      make_material("Mat_AshlarStone", "#B8AFA2", roughness=0.84),
         "sandstone":   make_material("Mat_SandstoneBand", "#DDD5C7", roughness=0.78),
-        "brick":       make_material("Mat_CrimsonBrick", "#9E4A38", roughness=0.82),
+        # consolidated 36-tri CrimsonBrick -> ashlar (-1 DC)
         "copper":      make_material("Mat_VerdigrisCopper", "#2E6E65", roughness=0.40, metallic=0.42),
         "brass":       make_material("Mat_ImperialBrass", "#CBA45C", roughness=0.24, metallic=0.90),
         "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.42, metallic=0.78),
@@ -94,6 +94,7 @@ def create_palette():
             emission_hex="#FFDA93", emission_strength=4.2,
         ),
     }
+    pal["brick"] = pal["ashlar"]
     assert len(pal) <= MAX_MATERIALS
     return pal
 
@@ -461,14 +462,17 @@ def build_tier2_masonry_shaft(pal: dict):
         add_box_g(bm, -hw, hw, y0, y1, -hw, hw, mat_idx=0)
         # Tatsuno pale sandstone horizontal stripe bands every 2.5m
         by = y0 + 1.2
+        band_i = 0
         while by < y1 - 0.6:
-            add_box_g(bm, -(hw + 0.14), hw + 0.14, by, by + 0.36, -(hw + 0.14), hw + 0.14, mat_idx=1)
+            b_pad = 0.14 + 0.004 * (band_i % 2)
+            add_box_g(bm, -(hw + b_pad), hw + b_pad, by, by + 0.36, -(hw + b_pad), hw + b_pad, mat_idx=1)
             by += 2.5
+            band_i += 1
         # Stepped/chamfered corner masonry buttresses (2-step quoined piers at all 4 corners)
         for sx in (-1, 1):
             for sz in (-1, 1):
                 add_box_g(bm, sx * (hw - 1.9), sx * (hw + 0.55), y0 + 0.01, y1 - 0.01, sz * (hw - 1.9), sz * (hw + 0.55), mat_idx=2)
-                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0 + 0.02, y1 - 0.02, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
+                add_box_g(bm, sx * (hw - 1.1), sx * (hw + 0.85), y0 + 0.026, y1 - 0.026, sz * (hw - 1.1), sz * (hw + 0.85), mat_idx=1)
         # Major stone stringcourse cornice at top of each zone
         add_box_g(bm, -(hw + 0.65), hw + 0.65, y1 - 0.55, y1 + 0.05, -(hw + 0.65), hw + 0.65, mat_idx=1)
 
@@ -532,8 +536,9 @@ def build_clock_face_mesh(pal: dict):
     for k in range(n_seg):
         a0 = k * (math.tau / n_seg)
         a1 = (k + 1) * (math.tau / n_seg)
-        p0 = (-0.18, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
-        p1 = (-0.18, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
+        rx_off = -0.18 - 0.002 * (k % 2)
+        p0 = (rx_off, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
+        p1 = (rx_off, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
         add_beam_between_g(bm, p0, p1, 0.34, r_outer - r_dial + 0.06, mat_idx=0)
 
     # 12 Roman numeral radial tick bars around dial perimeter
@@ -570,9 +575,9 @@ def build_corner_turret_mesh(pal: dict):
     ]
     bm = bmesh.new()
     # Local Y = 0..19.5m (placed at Y = 46.5m -> top at Y = 66.0m + 2.8m cupola spire)
-    add_cylinder_y(bm, 0.0, 0.0, 0.0, 12.0, 1.85, 1.75, segments=8, mat_idx=0, smooth=False)
+    add_cylinder_y(bm, 0.0, 0.0, 0.01, 12.0, 1.85, 1.75, segments=8, mat_idx=0, smooth=False)
     for by in (0.4, 5.8, 11.6):
-        add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.02, 2.02, segments=8, mat_idx=1, smooth=False)
+        add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.028, 2.028, segments=8, mat_idx=1, smooth=False)
     # Openwork upper turret lantern (Y = 12.0..16.2)
     add_cylinder_y(bm, 0.0, 0.0, 12.02, 15.98, 1.15, 1.15, segments=8, mat_idx=4, smooth=False)
     for k in range(8):
@@ -600,10 +605,13 @@ def build_tier3_belfry_and_clocks(pal: dict):
     # Projecting stone corbel gallery at Y = 46.0 .. 48.5m (corbeled out to ±10.6m)
     add_box_g(bm, -10.5, 10.5, 47.2, 48.4, -10.5, 10.5, mat_idx=1)
     # Corbel brackets beneath gallery deck on all 4 sides
-    for off in (-7.2, -4.8, -2.4, 0.0, 2.4, 4.8, 7.2):
+    for i, off in enumerate((-7.2, -4.8, -2.4, 0.0, 2.4, 4.8, 7.2)):
+        cw = 0.48 + 0.004 * (i % 7)
+        ct = 0.65 + 0.004 * (i % 5)
+        dy_c = 0.003 * (i % 4)
         for s in (-1, 1):
-            add_beam_between_g(bm, (s * 9.1, 45.8, off), (s * 10.4, 47.3, off), 0.48, 0.65, mat_idx=0)
-            add_beam_between_g(bm, (off, 45.8, s * 9.1), (off, 47.3, s * 10.4), 0.48, 0.65, mat_idx=0)
+            add_beam_between_g(bm, (s * 9.1, 45.8 + dy_c, off), (s * 10.4, 47.3 + dy_c, off), cw, ct, mat_idx=0)
+            add_beam_between_g(bm, (off, 45.8 + dy_c, s * 9.1), (off, 47.3 + dy_c, s * 10.4), cw, ct, mat_idx=0)
     # Openwork gallery railing (Y = 48.4 .. 49.8m)
     for s in (-1, 1):
         add_box_g(bm, s * 10.2, s * 10.5, 49.55, 49.85, -10.4, 10.4, mat_idx=1)
@@ -705,7 +713,7 @@ def build_tier4_rotunda_and_dome(pal: dict):
             y1, r1 = dome_profile[i + 1]
             p0 = (ca * (r0 + 0.06), y0, sa * (r0 + 0.06))
             p1 = (ca * (r1 + 0.06), y1, sa * (r1 + 0.06))
-            add_beam_between_g(bm, p0, p1, 0.14, 0.18, mat_idx=3)
+            add_beam_between_g(bm, p0, p1, 0.14 + 0.004 * (i % 2), 0.18, mat_idx=3)
 
     # 4 projecting dormer oculus windows (+X, -X, +Z, -Z) at Y = 76.6m
     for ang_deg in (0, 90, 180, 270):
@@ -757,7 +765,7 @@ def build_tier5_wireless_spire(pal: dict):
             add_beam_between_g(bm, p10, p11, 0.11, 0.11, mat_idx=1)
             # Riveted X-bracing diagonals
             add_beam_between_g(bm, p00, p11, 0.08, 0.08, mat_idx=0)
-            add_beam_between_g(bm, p01, p10, 0.08, 0.08, mat_idx=0)
+            add_beam_between_g(bm, p01, p10, 0.068, 0.068, mat_idx=0)
 
     # Central wireless mast core tube
     add_cylinder_y(bm, 0.0, 0.0, 84.0, 98.4, 0.42, 0.16, segments=8, mat_idx=0)

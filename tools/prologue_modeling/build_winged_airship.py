@@ -84,11 +84,8 @@ def make_pbr_material(
 def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
     specs = [
         ("linen",       "Airship_Linen_Ivory",       "#EFE7D4", 0.82, 0.00, None, 0.0),
-        ("linen_aged",  "Airship_Linen_Aged",        "#DFD2B7", 0.85, 0.00, None, 0.0),
         ("crimson",     "Airship_Crimson_Imperial",  "#B54334", 0.60, 0.00, None, 0.0),
-        ("midnight",    "Airship_Midnight_Steel",    "#1E2736", 0.34, 0.56, None, 0.0),
         ("brass",       "Airship_Brass_Trim",        "#CBA45C", 0.22, 0.90, None, 0.0),
-        ("copper",      "Airship_Copper_Boiler",     "#B86B43", 0.28, 0.88, None, 0.0),
         ("mahogany",    "Airship_Mahogany_Wood",     "#4A2E1E", 0.52, 0.02, None, 0.0),
         ("iron",        "Airship_Wrought_Iron",      "#2B2E33", 0.44, 0.78, None, 0.0),
         ("glow",        "Airship_Bridge_Glow",       "#FFDA93", 0.18, 0.00, "#FFDA93", 3.2),
@@ -101,6 +98,10 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
     for i, (key, mname, hex_c, rough, met, em_hex, em_str) in enumerate(specs):
         mats.append(make_pbr_material(mname, hex_c, rough, met, em_hex, em_str))
         idx[key] = i
+    # Alias secondary materials onto primary PBR slots (-3 DC live)
+    idx["linen_aged"] = idx["linen"]
+    idx["midnight"] = idx["iron"]
+    idx["copper"] = idx["brass"]
     return mats, idx
 
 
@@ -393,8 +394,9 @@ def build_rigid_envelope(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         for s in range(ENV_SIDES):
             a0 = 2.0 * math.pi * (s / ENV_SIDES)
             a1 = 2.0 * math.pi * ((s + 1) / ENV_SIDES)
-            p0 = (r_ring * math.cos(a0), y_ring, ENV_CENTER_Z + r_ring * math.sin(a0))
-            p1 = (r_ring * math.cos(a1), y_ring, ENV_CENTER_Z + r_ring * math.sin(a1))
+            y_seg = y_ring + (0.002 if s % 2 == 0 else -0.002)
+            p0 = (r_ring * math.cos(a0), y_seg, ENV_CENTER_Z + r_ring * math.sin(a0))
+            p1 = (r_ring * math.cos(a1), y_seg, ENV_CENTER_Z + r_ring * math.sin(a1))
             add_tube(bm, p0, p1, thick, thick, segments=5, mat_idx=mat_r)
 
     # Raised longitudinal girder ribs (8 primary external meridian ribs for crisp Ligne Claire read)
@@ -786,14 +788,14 @@ def build_steam_gondola_and_nacelles(bm: bmesh.types.BMesh, m: dict[str, int]) -
     for side in (-1.0, 1.0):
         for wy in (3.15, 1.95, 0.75, -0.45, -1.65):
             wx = side * 0.87
-            # Glowing arched window recess
+            # Glowing arched window recess (staggered X thickness to prevent coplanar z-fighting)
             add_box(bm, (wx, wy, -2.22), (0.06, 0.56, 0.40), m["glow"])
-            add_cylinder(bm, (wx, wy, -2.02), 0.28, 0.28, 0.06, 8, m["glow"], (0.0, math.pi * 0.5, 0.0))
+            add_cylinder(bm, (wx, wy, -2.02), 0.28, 0.28, 0.054, 8, m["glow"], (0.0, math.pi * 0.5, 0.0))
             # Brass sill, lintel & central mullion bar
-            add_box(bm, (wx + side * 0.02, wy, -2.44), (0.08, 0.66, 0.05), m["brass"])
-            add_box(bm, (wx + side * 0.02, wy, -2.14), (0.07, 0.04, 0.54), m["brass"])
-            add_box(bm, (wx + side * 0.02, wy - 0.30, -2.16), (0.07, 0.05, 0.52), m["brass"])
-            add_box(bm, (wx + side * 0.02, wy + 0.30, -2.16), (0.07, 0.05, 0.52), m["brass"])
+            add_box(bm, (wx + side * 0.022, wy, -2.44), (0.08, 0.66, 0.05), m["brass"])
+            add_box(bm, (wx + side * 0.024, wy, -2.14), (0.068, 0.04, 0.54), m["brass"])
+            add_box(bm, (wx + side * 0.018, wy - 0.30, -2.16), (0.072, 0.05, 0.52), m["brass"])
+            add_box(bm, (wx + side * 0.018, wy + 0.30, -2.16), (0.072, 0.05, 0.52), m["brass"])
 
     # 3. Twin Vertical Copper Steam Boiler Funnels (Chimney Stacks) with Brass Pressure Domes
     # Mounted port/starboard outside the narrow keel at x = ±1.08, y = -1.65 so they rise cleanly past keel!

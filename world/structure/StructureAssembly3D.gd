@@ -40,8 +40,8 @@ func members() -> Array:
 	return get_children().filter(func(n): return n is Node3D and not is_generated(n))
 
 func _plan_of(n: Node3D) -> Vector2:
-	var xf := to_scope() * transform.affine_inverse() * n.transform
-	return Vector2(xf.origin.x, xf.origin.z)
+	var p := to_scope() * n.position
+	return Vector2(p.x, p.z)
 
 ## This assembly as a reusable scene: its authored members (not generated meshes), with the
 ## current parameter values, at the origin.

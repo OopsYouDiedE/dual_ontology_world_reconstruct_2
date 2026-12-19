@@ -1154,10 +1154,12 @@ func _spawn_point(s: Node3D) -> Vector2:
 	return Vector2(lot, lot) * 0.5
 
 func _select(node: Node) -> void:
-	if node == null:
+	if not is_instance_valid(node):
 		return
-	EditorInterface.get_selection().clear()
-	EditorInterface.get_selection().add_node(node)
+	var sel := EditorInterface.get_selection()
+	if is_instance_valid(sel):
+		sel.clear()
+		sel.add_node(node)
 	EditorInterface.edit_node(node)
 	_schedule_info()
 
@@ -1175,6 +1177,9 @@ func _add_structure_root() -> void:
 		s.add_child(g)
 		groups.append(g)
 	var undo := get_undo_redo()
+	if undo == null:
+		s.free()
+		return
 	undo.create_action("新建%s" % Ops.describe([s]), UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(root, "add_child", s, true)
 	undo.add_do_method(s, "set_owner", root)
@@ -1188,7 +1193,10 @@ func _add_structure_root() -> void:
 # ── assemblies ────────────────────────────────────────────────────────────────
 
 func _selected_assembly() -> Node:
-	for n in EditorInterface.get_selection().get_selected_nodes():
+	var sel := EditorInterface.get_selection()
+	if not is_instance_valid(sel):
+		return null
+	for n in sel.get_selected_nodes():
 		if n is Assembly:
 			return n
 	return null
@@ -1198,7 +1206,8 @@ func _group_selection() -> void:
 	if s == null:
 		notify("没有结构根，无法组合：先打开含 LevelStructure3D 的关卡场景。", true)
 		return
-	var nodes: Array = EditorInterface.get_selection().get_selected_nodes().filter(func(n): return n is Node3D and n != s and s.is_ancestor_of(n))
+	var sel := EditorInterface.get_selection()
+	var nodes: Array = sel.get_selected_nodes().filter(func(n): return is_instance_valid(n) and n is Node3D and n != s and s.is_ancestor_of(n)) if is_instance_valid(sel) else []
 	if nodes.is_empty():
 		notify("没有可组合的构件：先在场景树或 2D 平面里选中结构内的构件（Shift 多选；结构根本身不能组合）。", true)
 		return
@@ -1223,13 +1232,19 @@ func _save_assembly() -> void:
 	if packed == null:
 		notify("已保存 %s，但重新加载失败，没有替换成实例：在文件系统面板里确认它能打开后再试。" % path, true)
 		return
-	var instance: Node3D = packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	var instance := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	if instance == null:
+		notify("已保存 %s，但实例不是 Node3D，没有替换。" % path, true)
+		return
+	var undo := get_undo_redo()
+	if undo == null:
+		instance.queue_free()
+		return
 	instance.name = a.name
 	instance.transform = a.transform
 	var parent := a.get_parent()
 	var index := a.get_index()
 	var owned: Array = [a] + a.find_children("*", "", true, false).filter(func(n): return n.owner == root)
-	var undo := get_undo_redo()
 	undo.create_action("把%s存为组件场景「%s」" % [Ops.describe([a]), path.get_file()], UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(parent, "remove_child", a)
 	undo.add_do_method(parent, "add_child", instance, true)
@@ -1277,7 +1292,7 @@ func _update_assembly_panel() -> void:
 func _fill_properties() -> void:
 	bind_property.clear()
 	var a := _selected_assembly()
-	if a == null or bind_member.item_count == 0:
+	if a == null or bind_member.item_count == 0 or bind_member.selected < 0:
 		return
 	var n := a.get_node_or_null(bind_member.get_item_text(bind_member.selected))
 	if n == null:
@@ -1290,7 +1305,7 @@ func _fill_properties() -> void:
 
 func _expose_param() -> void:
 	var a := _selected_assembly()
-	if a == null or bind_member.item_count == 0 or bind_property.item_count == 0:
+	if a == null or bind_member.item_count == 0 or bind_member.selected < 0 or bind_property.item_count == 0 or bind_property.selected < 0:
 		notify("无法暴露参数：先选中一个含成员的结构组，再选「成员」和「属性」。", true)
 		return
 	var member := bind_member.get_item_text(bind_member.selected)
@@ -1305,7 +1320,7 @@ func _expose_param() -> void:
 
 func _unexpose_param(index: int) -> void:
 	var a := _selected_assembly()
-	if a == null:
+	if a == null or index < 0 or index >= bind_list.item_count:
 		notify("无法删除参数：当前没有选中结构组。", true)
 		return
 	var before := [Ops.snapshot(a)]
@@ -1566,7 +1581,7 @@ func _pick_2d_test(piece_name: String) -> String:
 		if it.node.name == piece_name:
 			target = it
 	var vp2 := EditorInterface.get_editor_viewport_2d()
-	if target.is_empty() or vp2 == null:
+	if target.is_empty() or target.outline.is_empty() or vp2 == null:
 		return "pick2d=no-target"
 	plan._sync_view()
 	var centre := Vector2.ZERO

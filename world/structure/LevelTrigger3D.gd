@@ -64,6 +64,8 @@ func plan_handles() -> Array:
 	return [{"id": &"corner", "position": to_plan(Vector3(size.x * 0.5, 0, size.z * 0.5))}]
 
 func set_plan_handle(_id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	var local := from_plan(plan_position)
 	var anchor := Vector2(-size.x * 0.5, -size.z * 0.5)
 	var extent := (Vector2(local.x, local.z) - anchor).abs()
@@ -85,7 +87,7 @@ func rebuild() -> void:
 		if is_generated(child):
 			remove_child(child)
 			child.queue_free()
-	if how in [How.ZONE_ENTER, How.ZONE_EXIT]:
+	if how in [How.ZONE_ENTER, How.ZONE_EXIT] and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var area := Area3D.new()
 		area.name = "Zone"
 		area.monitorable = false

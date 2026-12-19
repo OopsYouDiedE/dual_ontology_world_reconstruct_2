@@ -31,8 +31,9 @@ func rebuild() -> void:
 		return
 	if meshes.is_empty():
 		var source := Source.instantiate()
-		Kit.collect(source, meshes)
-		source.free()
+		if source != null:
+			Kit.collect(source, meshes)
+			source.free()
 	show_mesh(meshes.get(part))
 	super()
 

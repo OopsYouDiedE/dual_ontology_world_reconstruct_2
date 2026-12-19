@@ -47,7 +47,6 @@ OUTPUT_PATH = os.path.join(
 PALETTE = {
     "RedBrick": ("#944232", 0.84, 0.0, None, 0.0),
     "WhiteGranite": ("#DBD2C2", 0.84, 0.0, None, 0.0),
-    "DarkGranite": ("#6E6961", 0.89, 0.0, None, 0.0),
     "Terrazzo": ("#CFC7B8", 0.44, 0.0, None, 0.0),
     "DarkTimber": ("#4A2E1E", 0.65, 0.0, None, 0.0),
     "TealCopper": ("#45736B", 0.38, 0.55, None, 0.0),
@@ -62,6 +61,7 @@ PALETTE_ALIASES = {
     "PostBoxCrimson": "RedBrick",
     "AgedPlaster": "WhiteGranite",
     "AshlarGranite": "WhiteGranite",
+    "DarkGranite": "WhiteGranite",  # consolidated (-1 DC)
     "RoofTileGrey": "WroughtIron",
     "RoofTileDark": "WroughtIron",
     "DarkGlass": "WroughtIron",
@@ -492,30 +492,30 @@ def build_leg1_floor(mb: GodotMeshBuilder) -> None:
     mb.add_box(16.0, 32.0, 11.45, 11.995, -47.30, -40.70, "DarkGranite")
 
     # Granite north & south border strips (0.60m wide inside clear width Z=-46.70..-41.30)
-    mb.add_top_quad(16.0, 32.0, 11.999, -46.70, -46.10, "AshlarGranite")
-    mb.add_top_quad(16.0, 32.0, 11.999, -41.90, -41.30, "AshlarGranite")
+    mb.add_top_quad(16.0, 32.0, 12.001, -46.70, -46.10, "AshlarGranite")
+    mb.add_top_quad(16.0, 32.0, 12.001, -41.90, -41.30, "AshlarGranite")
 
     # Central terrazzo field
     mb.add_top_quad(16.0, 32.0, 11.998, -46.10, -41.90, "WhiteGranite")
 
-    # Longitudinal brass divider strips
+    # Longitudinal brass divider strips (staggered >= 3mm)
     for z_strip in (-46.10, -45.35, -42.65, -41.90):
-        mb.add_top_quad(16.0, 32.0, 12.0005, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
+        mb.add_top_quad(16.0, 32.0, 12.008, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
 
     # Transverse brass divider strips every 2.0m
     for i in range(9):
         x_s = 16.0 + 2.0 * i
-        mb.add_top_quad(max(16.0, x_s - 0.015), min(32.0, x_s + 0.015), 12.000, -46.10, -41.90, "BrassTrim")
+        mb.add_top_quad(max(16.0, x_s - 0.015), min(32.0, x_s + 0.015), 12.004, -46.10, -41.90, "BrassTrim")
 
     # Bay center diamond brass medallions
     for bay in range(4):
         bx = 18.0 + 4.0 * bay
-        mb.add_top_quad_rot_y(bx, 11.9995, -44.0, 0.72, 0.72, math.pi * 0.25, "BrassTrim")
-        mb.add_top_quad_rot_y(bx, 12.0000, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
+        mb.add_top_quad_rot_y(bx, 12.006, -44.0, 0.72, 0.72, math.pi * 0.25, "BrassTrim")
+        mb.add_top_quad_rot_y(bx, 12.014, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
 
     # Threshold granite sills at west (X=16) and east (X=32) portals
-    mb.add_top_quad(16.00, 16.16, 12.000, -46.70, -41.30, "WhiteGranite")
-    mb.add_top_quad(31.84, 32.00, 12.000, -46.70, -41.30, "WhiteGranite")
+    mb.add_top_quad(16.00, 16.16, 12.010, -46.70, -41.30, "WhiteGranite")
+    mb.add_top_quad(31.84, 32.00, 12.010, -46.70, -41.30, "WhiteGranite")
 
 
 def build_fanlight(mb: GodotMeshBuilder, cx: float, y_spring: float, z_in: float, z_out: float, r: float = 1.25) -> None:
@@ -629,7 +629,7 @@ def build_leg1_walls_and_bays(mb: GodotMeshBuilder) -> None:
 
         # Top exterior frieze & teal-copper cornice strictly X in [15.80, 32.00]
         mb.add_box(15.85, 32.00, 17.35, 17.65, z_lo - 0.14, z_hi + 0.14, "WhiteGranite")
-        mb.add_box(15.80, 32.00, 17.65, 18.05, z_lo - 0.18, z_hi + 0.18, "TealCopper")
+        mb.add_box(15.80, 32.00, 17.654, 18.05, z_lo - 0.18, z_hi + 0.18, "TealCopper")
         mb.add_box(15.90, 32.00, 18.05, 18.28, z_lo - 0.08, z_hi + 0.08, "WhiteGranite")
 
     # End portal arch headers at West (X=16.0) and East (X=32.0, flush <= 32.00)
@@ -800,11 +800,11 @@ def build_lower_story_facade_face(
         if axis == "Z":
             z0 = coord - 0.008 if out_dir > 0 else coord - proj
             z1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(p0, p1, y_bot + 0.396, y_top, z0, z1, "WhiteGranite")
+            mb.add_box(p0, p1, y_bot + 0.396, y_top - 0.008, z0, z1, "WhiteGranite")
         else:
             x0 = coord - 0.008 if out_dir > 0 else coord - proj
             x1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(x0, x1, y_bot + 0.396, y_top, p0, p1, "WhiteGranite")
+            mb.add_box(x0, x1, y_bot + 0.396, y_top - 0.008, p0, p1, "WhiteGranite")
 
     win_stories = [(0.95, 2.40), (3.85, 5.35), (6.85, 8.35), (9.55, 10.85)]
     for story_idx, (wy0, wy1) in enumerate(win_stories):
@@ -846,7 +846,7 @@ def build_lower_story_facade_face(
 def build_leg1_lower_stories(mb: GodotMeshBuilder) -> None:
     """4 lower stories (Y = 0..12m) supporting Leg 1 Through-Building Hall."""
     mb.add_box(16.0, 32.55, 0.0, 3.0, -47.30, -40.70, "DarkGranite")
-    mb.add_box(16.0, 32.55, 3.0, 11.45, -47.30, -40.70, "RedBrick")
+    mb.add_box(16.0, 32.55, 3.0, 11.446, -47.30, -40.70, "RedBrick")
 
     build_lower_story_facade_face(mb, "Z", -47.30, -1, 16.0, 32.0, n_bays=4)
     build_lower_story_facade_face(mb, "Z", -40.70, +1, 16.0, 32.0, n_bays=4)
@@ -868,13 +868,13 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
     mb.add_box(31.96, 44.04, 11.86, 12.000, -22.04, -21.96, "WhiteGranite")
     mb.add_box(31.96, 32.04, 11.86, 12.000, -40.70, -21.96, "WhiteGranite")
 
-    # Dark mortar paving sub-layer (flush top at 11.998)
-    mb.add_top_quad(32.05, 43.95, 11.998, -47.25, -22.05, "DarkGranite")
+    # Dark mortar paving sub-layer (flush top at 11.994)
+    mb.add_top_quad(32.05, 43.95, 11.990, -47.25, -22.05, "DarkGranite")
 
-    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.000m
+    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.005m
     mcx, mcz = 36.0, -44.0
-    mb.add_ring_annulus_y(mcx, mcz, 11.999, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
-    mb.add_ring_annulus_y(mcx, mcz, 12.000, 0.01, 0.16, segs=12, mat_key="BrassTrim")
+    mb.add_ring_annulus_y(mcx, mcz, 12.005, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
+    mb.add_ring_annulus_y(mcx, mcz, 12.008, 0.01, 0.16, segs=12, mat_key="BrassTrim")
     rings = [
         (0.46, 0.50, "BrassTrim"),
         (0.51, 1.12, "DarkGranite"),
@@ -885,7 +885,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
         (2.53, 2.58, "BrassTrim"),
     ]
     for r0, r1, mk in rings:
-        mb.add_ring_annulus_y(mcx, mcz, 11.9992, r0, r1, segs=20, mat_key=mk)
+        mb.add_ring_annulus_y(mcx, mcz, 11.999, r0, r1, segs=20, mat_key=mk)
 
     # 8 radial brass compass-star ribs (top-only quads, 2 tris each)
     for i in range(8):
@@ -893,7 +893,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
         r_mid = 1.50
         rcx = mcx + r_mid * math.cos(ang)
         rcz = mcz + r_mid * math.sin(ang)
-        mb.add_top_quad_rot_y(rcx, 12.000, rcz, 2.08, 0.038, ang, "BrassTrim")
+        mb.add_top_quad_rot_y(rcx, 12.002, rcz, 2.08, 0.038, ang, "BrassTrim")
 
     # 2. 45-degree herringbone granite deck across Leg 2 (flush top-only quads, strictly Y = 11.9995m <= 12.000m)
     step = 1.28
@@ -906,7 +906,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
             if math.hypot(gx - mcx, gz - mcz) > 2.90:
                 ang = math.pi * 0.25 if ((col_i + row_j) % 2 == 0) else -math.pi * 0.25
                 mat_k = "AshlarGranite" if ((col_i + row_j) % 3 != 0) else "WhiteGranite"
-                mb.add_top_quad_rot_y(gx, 11.9995, gz, 1.18, 0.54, ang, mat_k)
+                mb.add_top_quad_rot_y(gx, 11.995, gz, 1.18, 0.54, ang, mat_k)
             gz += step
             row_j += 1
         gx += step
@@ -916,7 +916,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
 def build_leg2_corbels_and_lower_facade(mb: GodotMeshBuilder) -> None:
     """4-story masonry facade dropping Y=0..12m inset 550mm under cantilevered slab + 44 granite corbels."""
     mb.add_box(32.55, 43.45, 0.0, 3.0, -46.75, -22.55, "DarkGranite")
-    mb.add_box(32.55, 43.45, 3.0, 11.45, -46.75, -22.55, "RedBrick")
+    mb.add_box(32.55, 43.45, 3.0, 11.446, -46.75, -22.55, "RedBrick")
 
     build_lower_story_facade_face(mb, "X", 43.45, +1, -46.75, -22.55, n_bays=6)
     build_lower_story_facade_face(mb, "Z", -46.75, -1, 32.55, 43.45, n_bays=3)
@@ -1079,13 +1079,13 @@ def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
         for wy0, wy1 in ((3.10, 4.45), (5.55, 6.90)):
             wym = 0.5 * (wy0 + wy1)
             # West face (bx0, hero view): full casement mullions, stone sill, lintel, and flanking teal shutters
-            mb.add_box(bx0 - 0.04, bx0, wy0, wy1, wz - 0.54, wz + 0.54, "WarmWindowGlow")
-            mb.add_box(bx0 - 0.09, bx0, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
-            mb.add_box(bx0 - 0.09, bx0, wy1 - 0.04, wy1 + 0.06, wz - 0.60, wz + 0.60, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wy0, wy1, wz - 0.032, wz + 0.032, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wym - 0.032, wym + 0.032, wz - 0.54, wz + 0.54, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wy0 + 0.02, wy1 - 0.02, wz - 0.88, wz - 0.56, "TealCopper")
-            mb.add_box(bx0 - 0.09, bx0, wy0 + 0.02, wy1 - 0.02, wz + 0.56, wz + 0.88, "TealCopper")
+            mb.add_box(bx0 - 0.040, bx0 + 0.004, wy0, wy1, wz - 0.54, wz + 0.54, "WarmWindowGlow")
+            mb.add_box(bx0 - 0.098, bx0 + 0.008, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
+            mb.add_box(bx0 - 0.095, bx0 + 0.012, wy1 - 0.04, wy1 + 0.06, wz - 0.60, wz + 0.60, "DarkTimber")
+            mb.add_box(bx0 - 0.088, bx0 + 0.016, wy0, wy1, wz - 0.032, wz + 0.032, "DarkTimber")
+            mb.add_box(bx0 - 0.085, bx0 + 0.020, wym - 0.032, wym + 0.032, wz - 0.54, wz + 0.54, "DarkTimber")
+            mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz - 0.88, wz - 0.56, "TealCopper")
+            mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz + 0.56, wz + 0.88, "TealCopper")
             # East face (bx1, recessed gap): glazed casement + sill
             mb.add_box(bx1, bx1 + 0.04, wy0, wy1, wz - 0.54, wz + 0.54, "DarkGlass")
             mb.add_box(bx1, bx1 + 0.08, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
@@ -1174,8 +1174,9 @@ def build_octagonal_kiosk(mb: GodotMeshBuilder) -> None:
         p_bot = (kx + 1.04 * math.cos(a), 14.55, kz + 1.04 * math.sin(a))
         p_mid = (kx + 0.62 * math.cos(a), 14.96, kz + 0.62 * math.sin(a))
         p_top = (kx + 0.16 * math.cos(a), 15.32, kz + 0.16 * math.sin(a))
-        mb.add_bar(p_bot, p_mid, 0.03, "BrassTrim")
-        mb.add_bar(p_mid, p_top, 0.026, "BrassTrim")
+        dw_rib = 0.002 * (i % 3)
+        mb.add_bar(p_bot, p_mid, 0.030 + dw_rib, "BrassTrim")
+        mb.add_bar(p_mid, p_top, 0.026 + dw_rib, "BrassTrim")
 
     mb.add_cylinder_y(kx, kz, 15.32, 15.46, 0.13, 0.06, segs=8, mat_key="BrassTrim", smooth=True)
     mb.add_cylinder_y(kx, kz, 15.46, 15.65, 0.055, 0.008, segs=8, mat_key="BrassTrim", smooth=True)

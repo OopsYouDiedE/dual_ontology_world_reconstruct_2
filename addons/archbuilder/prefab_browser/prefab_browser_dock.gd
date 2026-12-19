@@ -19,7 +19,10 @@ class DraggableAssetGrid extends ItemList:
 		var idx := get_item_at_position(at_position, true)
 		if idx < 0 or not is_instance_valid(dock_ref):
 			return null
-		var item: Dictionary = get_item_metadata(idx)
+		var raw = get_item_metadata(idx)
+		if not (raw is Dictionary):
+			return null
+		var item: Dictionary = raw
 		if item.is_empty():
 			return null
 		var payload: Dictionary = dock_ref.make_drag_payload(item)
@@ -46,6 +49,7 @@ var _visible_items: Array[Dictionary] = []
 var _key_to_idx: Dictionary = {}
 var _placeholder_icon: ImageTexture
 var _active_group := "all"
+var _fuzzy: FuzzySearch
 
 var _search: LineEdit
 var _group_btns: Dictionary = {}
@@ -183,12 +187,13 @@ func _apply_filter() -> void:
 
 	var ordered: Array[Dictionary] = candidates
 	if q != "" and not candidates.is_empty():
-		var fuzzy := FuzzySearch.new()
-		fuzzy.case_sensitive = false
+		if _fuzzy == null:
+			_fuzzy = FuzzySearch.new()
+			_fuzzy.case_sensitive = false
 		var targets := PackedStringArray()
 		for item in candidates:
 			targets.append("%s %s %s" % [item.get("title", ""), item.get("id", ""), item.get("category", "")])
-		var matches := fuzzy.search_all(q, targets)
+		var matches := _fuzzy.search_all(q, targets)
 		ordered = []
 		for m in matches:
 			ordered.append(candidates[m.original_index])

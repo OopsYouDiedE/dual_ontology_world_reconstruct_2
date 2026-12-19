@@ -110,7 +110,6 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
         ("timber_dark",   "Mat_TimberDarkCedar",  "#523522", 0.70, 0.00, None, 0.0),
         # Porcelain (2 tiers: white & cobalt blue 盖碗)
         ("porcelain_wht", "Mat_PorcelainGaiwan",  "#EFECE4", 0.20, 0.00, None, 0.0),
-        ("porcelain_blu", "Mat_PorcelainCobalt",  "#2B5086", 0.22, 0.00, None, 0.0),
     ]
     assert len(base_specs) <= 12
     mats = []
@@ -121,6 +120,7 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
 
     # Alias semantic keys cleanly onto the 12 shared materials (zero geometry removed)
     aliases = {
+        "porcelain_blu": "porcelain_wht",
         "granite_main": "granite_warm",
         "granite_kerb": "granite_warm",
         "granite_rib":  "granite_cool",
@@ -383,8 +383,8 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
     add_sloped_slab_x(bm, 0.0, 24.0, 1.98, 2.20, ramp_y(0.0) - 0.028, ramp_y(24.0) - 0.028, 0.45, m["granite_cool"])
 
     # Longitudinal dressed-granite curb border strips + staggered running-bond ashlar flagstones
-    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0), ramp_y(24.0), 0.014, m["granite_kerb"])
-    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0), ramp_y(24.0), 0.014, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.020, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.024, m["granite_kerb"])
     lane_zs = [(-1.76, -0.60), (-0.58, 0.52), (0.54, 1.56)]
     for lane_idx, (zl, zh) in enumerate(lane_zs):
         offset_x = 0.70 if (lane_idx % 2 == 1) else 0.0
@@ -395,13 +395,15 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             xb = min(28.0, x_cur + 1.40) - 0.010
             if xb - xa > 0.12:
                 # Warm granite dominant with subtle staggered bluestone flagstones (no crosswalk stripes)
-                mat_stone = m["granite_cool"] if ((tile_idx + lane_idx * 2) % 4 == 0) else m["granite_warm"]
-                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa), ramp_y(xb), 0.014, mat_stone)
+                is_cool = ((tile_idx + lane_idx * 2) % 4 == 0)
+                mat_stone = m["granite_cool"] if is_cool else m["granite_warm"]
+                dy_t = -0.0015 if is_cool else 0.0005
+                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa) + dy_t, ramp_y(xb) + dy_t, 0.014 + 0.004 * (lane_idx + (tile_idx % 3)), mat_stone)
             x_cur += 1.40
             tile_idx += 1
     # Transition edge strips for gx=24..28
-    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0), ramp_y(28.0), 0.014, m["granite_warm"])
-    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0), ramp_y(28.0), 0.014, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.028, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.032, m["granite_warm"])
 
     # 2. Transverse anti-slip stone ribs (防滑石楞, 18mm high @ 1.2m pitch, visual only)
     x_rib = 0.60
@@ -446,8 +448,9 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         # 7 transverse iron grate bars
         for b_i in range(7):
             bx = gx_gully - 0.24 + b_i * 0.08
+            dz_b = 0.002 * (b_i % 2)
             add_sloped_slab_x(
-                bm, bx - 0.015, bx + 0.015, 1.99, 2.19,
+                bm, bx - 0.015, bx + 0.015, 1.99 + dz_b, 2.19 - dz_b,
                 ramp_y(bx) - 0.007, ramp_y(bx) - 0.007,
                 0.018, m["cast_iron"]
             )
@@ -511,11 +514,11 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             is_anchor = (k == 0 or k == n_spans or (seg_i == 0 and k % 3 == 0) or (seg_i in (2, 3) and k % 2 == 0))
             if is_anchor:
                 # Stout dressed-sandstone & dark-timber anchor pier
-                add_box_g(bm, (px, py + 0.14, pz), (0.24, 0.28, 0.24), m["granite_warm"])
+                add_box_g(bm, (px, py + 0.138, pz), (0.24, 0.284, 0.24), m["granite_warm"])
                 add_box_g(bm, (px, py + 0.66, pz), (0.16, 0.78, 0.16), m["timber_dark"])
                 add_box_g(bm, (px, py + 1.09, pz), (0.22, 0.09, 0.22), m["granite_kerb"])
             else:
-                add_box_g(bm, (px, py + 0.015, pz), (0.12, 0.03, 0.12), m["cast_iron"])
+                add_box_g(bm, (px, py + 0.013, pz), (0.12, 0.034, 0.12), m["cast_iron"])
                 add_cylinder_g(bm, (px, py + 0.53, pz), 0.024, 0.024, 1.06, 6, m["wrought_iron"])
                 add_cylinder_g(bm, (px, py + 1.08, pz), 0.032, 0.020, 0.045, 6, m["wrought_iron"])
 
@@ -543,8 +546,10 @@ def build_s7b_plaza_base(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             fx1 = fx0 + 1.94
             fz0 = -4.96 + iz * 1.98
             fz1 = fz0 + 1.94
-            mat_p = m["granite_warm"] if (ix + iz) % 2 == 0 else m["granite_cool"]
-            add_box_g(bm, ((fx0 + fx1) * 0.5, PLAZA_Y - 0.007, (fz0 + fz1) * 0.5),
+            is_warm = ((ix + iz) % 2 == 0)
+            mat_p = m["granite_warm"] if is_warm else m["granite_cool"]
+            dy_p = 0.0005 if is_warm else -0.0015
+            add_box_g(bm, ((fx0 + fx1) * 0.5, PLAZA_Y - 0.007 + dy_p, (fz0 + fz1) * 0.5),
                       (fx1 - fx0, 0.014, fz1 - fz0), mat_p)
 
     # Perimeter granite coping stones along north & east cliff edges (+0.08m proud)
@@ -597,7 +602,7 @@ def build_tiger_stove(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
 
     # 3. Arched firebox door on front (+Z) face
     fz = sz + sd * 0.5
-    add_box_g(bm, (sx, sy + 0.27, fz - 0.01), (0.34, 0.28, 0.06), m["ember_glow"])
+    add_box_g(bm, (sx, sy + 0.27, fz - 0.01), (0.34, 0.28, 0.06), m["copper"])
     add_box_g(bm, (sx - 0.21, sy + 0.23, fz + 0.02), (0.06, 0.26, 0.05), m["cast_iron"])
     add_box_g(bm, (sx + 0.21, sy + 0.23, fz + 0.02), (0.06, 0.26, 0.05), m["cast_iron"])
     add_box_g(bm, (sx, sy + 0.11, fz + 0.03), (0.48, 0.04, 0.08), m["cast_iron"])
@@ -695,7 +700,7 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
                            0.052, 0.044, h_post - 0.12, 8, m["bamboo_pole"])
             nh = 0.65
             while nh < h_post - 0.15:
-                add_cylinder_g(bm, (px, PLAZA_Y + nh, pz), 0.054, 0.054, 0.018, 8, m["bamboo_node"])
+                add_cylinder_g(bm, (px, PLAZA_Y + nh, pz), 0.060, 0.060, 0.018, 8, m["bamboo_node"])
                 nh += 0.65
             add_cylinder_g(bm, (px, PLAZA_Y + h_post - 0.03, pz), 0.068, 0.068, 0.11, 8, m["rope_hemp"])
 
@@ -771,12 +776,13 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
                     fb.material_index = mat_cloth
 
     # Exposed underside bamboo eaves rafters & ridge purlin tails extending 0.35m beyond frame
-    for rz_tail in (-4.15, -3.15, -2.15, -1.15, -0.15, 0.85, 1.85, 2.85, 3.85):
+    for r_i, rz_tail in enumerate((-4.15, -3.15, -2.15, -1.15, -0.15, 0.85, 1.85, 2.85, 3.85)):
+        dy_r = 0.003 * (r_i % 3)
         add_pipe_between_g(
             bm,
-            (29.25, roof_y(29.25) + 0.02, rz_tail),
-            (36.20, roof_y(36.20) + 0.02, rz_tail),
-            0.024, 5, m["timber_dark"],
+            (29.25, roof_y(29.25) + 0.02 + dy_r, rz_tail),
+            (36.20, roof_y(36.20) + 0.02 + dy_r, rz_tail),
+            0.024 + 0.002 * (r_i % 2), 5, m["timber_dark"],
         )
 
     # Eave fascia beams & scalloped valance tabs along West, North, and South overhangs
@@ -789,7 +795,8 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         vz1 = vz0 + 0.56
         tab_h = 0.28 if (iz % 2 == 0) else 0.18
         mat_v = m["oilcloth_a"] if (iz % 2 == 0) else m["bamboo_pole"]
-        add_box_g(bm, (29.34, roof_y(29.34) - tab_h * 0.5, (vz0 + vz1) * 0.5), (0.022, tab_h, vz1 - vz0), mat_v)
+        dx_v = 0.003 * (iz % 2)
+        add_box_g(bm, (29.34 - dx_v, roof_y(29.34) - tab_h * 0.5, (vz0 + vz1) * 0.5), (0.022 + 0.002 * (iz % 2), tab_h, vz1 - vz0), mat_v)
 
     # Scalloped valance tabs along North (z=-4.42) & South (z=+4.12) gable eaves
     for ix in range(9):
@@ -798,8 +805,9 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         vcx = 0.5 * (vx0 + vx1)
         tab_h = 0.26 if (ix % 2 == 0) else 0.17
         mat_v = m["oilcloth_a"] if (ix % 2 == 0) else m["bamboo_pole"]
-        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5, -4.42), (vx1 - vx0, tab_h, 0.022), mat_v)
-        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5,  4.12), (vx1 - vx0, tab_h, 0.022), mat_v)
+        dz_v = 0.003 * (ix % 2)
+        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5, -4.42 - dz_v), (vx1 - vx0, tab_h, 0.022), mat_v)
+        add_box_g(bm, (vcx, roof_y(vcx) - tab_h * 0.5,  4.12 + dz_v), (vx1 - vx0, tab_h, 0.022), mat_v)
 
 
 def add_baxian_table(
@@ -828,7 +836,7 @@ def add_baxian_table(
         px, pz = rot_pt(0.0, side * leg_off)
         add_box_g(bm, (px, by + 0.22, pz), (tw - 0.12, 0.032, 0.032), m["timber_dark"], (0.0, 0.0, yaw))
         px2, pz2 = rot_pt(side * leg_off, 0.0)
-        add_box_g(bm, (px2, by + 0.22, pz2), (0.032, 0.032, tw - 0.12), m["timber_dark"], (0.0, 0.0, yaw))
+        add_box_g(bm, (px2, by + 0.224, pz2), (0.032, 0.032, tw - 0.12), m["timber_dark"], (0.0, 0.0, yaw))
 
 
 def add_bamboo_chair(
@@ -1049,8 +1057,8 @@ def build_s7c_steps_and_apron(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         (-1.08, 0.14, 0.07, m["granite_warm"]),  # Mid ashlar band
         (-1.98, 0.42, 0.16, m["granite_kerb"]),  # Heavy stepped base plinth
     ):
-        add_box_g(bm, (23.80 - proj * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj, bh, APRON_Z1 - STEP_Z0), bmat)
-        add_box_g(bm, (32.20 + proj * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj, bh, APRON_Z1 - STEP_Z0), bmat)
+        add_box_g(bm, (23.806 - (proj + 0.006) * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj + 0.006, bh, APRON_Z1 - STEP_Z0), bmat)
+        add_box_g(bm, (32.194 + (proj + 0.006) * 0.5, cy_b, (STEP_Z0 + APRON_Z1) * 0.5), (proj + 0.006, bh, APRON_Z1 - STEP_Z0), bmat)
         add_box_g(bm, (CENTER_X, cy_b, APRON_Z1 + proj * 0.5), (8.40 + 2.0 * proj, bh, proj), bmat)
 
     # Battered sandstone buttress pilasters & recessed drainage weep holes along S7-C west & east retaining walls

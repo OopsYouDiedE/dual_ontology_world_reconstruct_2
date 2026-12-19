@@ -822,6 +822,7 @@ func _add_rule_node(kind: String) -> void:
 		parent = root
 	var ur := plugin.get_undo_redo()
 	if ur == null:
+		n.free()
 		return
 	ur.create_action("添加规则节点 " + n.name)
 	ur.add_do_method(parent, &"add_child", n, true)
@@ -830,6 +831,7 @@ func _add_rule_node(kind: String) -> void:
 	ur.add_undo_method(parent, &"remove_child", n)
 	ur.commit_action()
 	var sel := EditorInterface.get_selection()
-	sel.clear()
-	sel.add_node(n)
+	if sel != null:
+		sel.clear()
+		sel.add_node(n)
 	_schedule_refresh()

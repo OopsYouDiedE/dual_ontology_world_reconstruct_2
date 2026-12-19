@@ -84,6 +84,8 @@ static func get_primary_kits() -> Array[Dictionary]:
 
 
 static func fit_joints(architecture: Node3D) -> void:
+	if architecture == null:
+		return
 	# The S7 east return and two bollards would cross the tram tracks. S8
 	# owns the east half of the apron; recess only the shared paving 6 mm.
 	var apron := func(p: Vector3) -> Vector3:

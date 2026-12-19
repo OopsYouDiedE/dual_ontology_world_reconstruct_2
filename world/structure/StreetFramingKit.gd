@@ -1,6 +1,8 @@
 @tool
 extends "res://world/structure/StreetWorkshop.gd"
 
+static var _sg: Array[float] = [-1.0, 1.0]
+
 func _construct(kind: String) -> void:
 	match kind:
 		"Dougong": _make_dougong()
@@ -153,7 +155,7 @@ func _make_rainbow_beam() -> void:
 		_box(0.0, cy0, s * 0.305, 0.048, 0.115, 0.042, BRASS)
 		_box(0.0, cy0, s * 0.320, 0.034, 0.082, 0.032, JADE)
 		_box(0.0, cy0, s * 0.332, 0.012, 0.032, 0.024, LIGHT)
-	_drum(pb + 0.045, pb + 0.090, 0.017, 10, LIGHT)
+	_drum(pb + 0.045, pb + 0.088, 0.017, 10, LIGHT)
 	_rod(Vector3(0.0, pb + 0.045, 0.0), Vector3(0.0, pb, 0.0), 0.011, BRASS, 0.002, 8)
 	for d_i: int in bays * 2: _rod(Vector3(-0.42 + 0.84 * (float(d_i) + 0.5) / float(bays * 2), 0.88, -0.35), Vector3(-0.42 + 0.84 * (float(d_i) + 0.5) / float(bays * 2), 0.88, 0.35), 0.006, BRASS if d_i % 2 == 0 else tint, -1.0, 6)
 
@@ -203,11 +205,11 @@ func _make_king_truss() -> void:
 	for side:int in range(2):
 		s = -1.0 if side == 0 else 1.0
 		sz = s
-		_box(0.0, 0.165, sz * 0.227, 0.042, 0.26, 0.036, IRON)
-		_box(0.0, 0.805, sz * 0.227, 0.088, 0.14, 0.036, IRON)
-		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.028, RED)
-		_box(-0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
-		_box(0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
+		_box(0.0, 0.165, sz * 0.231, 0.042, 0.26, 0.030, IRON)
+		_box(0.0, 0.805, sz * 0.222, 0.088, 0.14, 0.030, IRON)
+		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.024, RED)
+		_box(-0.42, 0.135, sz * 0.229, 0.095, 0.14, 0.036, IRON)
+		_box(0.42, 0.135, sz * 0.229, 0.095, 0.14, 0.036, IRON)
 		for r:int in range(nr):
 			var rt:float = 0.16 + 0.72 * (float(r) + 0.5) / float(nr)
 			var ry:float = 0.86 - 0.695 * rt - cv * 0.26 * sin(PI * rt)
@@ -218,7 +220,7 @@ func _make_king_truss() -> void:
 			var t1:float = 0.12 + 0.72 * float(bi + 1) / float(nb)
 			var yt0:float = 0.86 - 0.695 * t0 - cv * 0.26 * sin(PI * t0)
 			var yt1:float = 0.86 - 0.695 * t1 - cv * 0.26 * sin(PI * t1)
-			_box(s * 0.488 * t1, 0.148, 0.0, 0.028, 0.026, 0.48, IRON)
+			_box(s * 0.488 * t1, 0.148, 0.0, 0.024, 0.022, 0.484, IRON)
 			for m:int in range(2):
 				var is_d:bool = m == 1
 				var px0:float = s * 0.488 * (t0 if is_d else t1)
@@ -234,7 +236,7 @@ func _make_king_truss() -> void:
 					py1 = tmp
 				var wl:float = maxf(0.001, sqrt((px1 - px0) * (px1 - px0) * 36.0 + (py1 - py0) * (py1 - py0) * 4.84))
 				var wh:float = 0.050 if is_d else 0.058
-				var wz:float = 0.10 if is_d else 0.13
+				var wz:float = (0.10 if is_d else 0.13) - float(bi % 5) * 0.002 - float(side) * 0.001
 				var wx:float = -(py1 - py0) * 2.2 / wl * wh / 6.0
 				var wy:float = (px1 - px0) * 6.0 / wl * wh / 2.2
 				var wdz:Vector3 = Vector3(0.0, 0.0, wz * 2.0)
@@ -420,7 +422,7 @@ func _make_ceiling_grid() -> void:
 	var rd: Color = RED.darkened(0.18)
 	var jd: Color = JADE.lerp(CREAM, 0.26)
 	var cr: Color = CREAM.lerp(tint, 0.14)
-	var sg: Array[float] = [-1.0, 1.0]
+	var sg: Array[float] = _sg
 	var dx: float = 0.92 / float(nx)
 	var dz: float = 0.92 / float(nz)
 	var bw: float = clampf(minf(dx, dz) * 0.16, 0.018, 0.052)
@@ -429,7 +431,7 @@ func _make_ceiling_grid() -> void:
 	var ko: float = zr * 0.414
 	for s: float in sg:
 		_box(0.0, 0.24, s * 0.48, 1.0, 0.48, 0.04, dk)
-		_box(s * 0.48, 0.24, 0.0, 0.04, 0.476, 0.92, dk)
+		_box(s * 0.48, 0.24, 0.0, 0.04, 0.476, 0.916, dk)
 		_box(0.0, 0.56, s * 0.468, 0.976, 0.20, 0.048, wd)
 		_box(s * 0.468, 0.56, 0.0, 0.048, 0.196, 0.888, wd)
 		_box(0.0, (0.42 + yd) * 0.5, s * zr, zr * 2.0 + 0.036, yd - 0.42, 0.036, dk)
@@ -450,14 +452,15 @@ func _make_ceiling_grid() -> void:
 			for m: int in range(4):
 				_quad(bt[m], bt[(m + 1) % 4], tp[(m + 1) % 4], tp[m], rd)
 			if absf(cx) >= zr * 0.72 or absf(cz) >= zr * 0.72:
-				_box(cx, cy + 0.024, cz, dx * 0.96, 0.048, dz * 0.96, cr if (i + j) % 2 == 0 else jd)
+				var t_off: float = float((i * 3 + j) % 4) * 0.0012
+				_box(cx, cy + 0.024, cz, dx * 0.96, 0.048 - t_off, dz * 0.96, cr if (i + j) % 2 == 0 else jd)
 	if nx == 1 and nz == 1:
 		for s: float in sg:
 			_quad(Vector3(s * 0.46, 0.52, s * 0.46), Vector3(-s * 0.46, 0.52, s * 0.46), Vector3(-s * zr, 0.54 + cv * 0.40, s * zr), Vector3(s * zr, 0.54 + cv * 0.40, s * zr), jd)
 			_quad(Vector3(s * 0.46, 0.52, -s * 0.46), Vector3(s * 0.46, 0.52, s * 0.46), Vector3(s * zr, 0.54 + cv * 0.40, s * zr), Vector3(s * zr, 0.54 + cv * 0.40, -s * zr), jd)
-	_drum(0.81, 0.865, zr * 0.78, 16, LIGHT)
-	_drum(0.865, 0.93, zr * 0.86, 16, BRASS)
-	_drum(0.93, 1.0, zr * 0.96, 16, TILE)
+	_drum(0.812, 0.863, zr * 0.78, 16, LIGHT)
+	_drum(0.867, 0.928, zr * 0.86, 16, BRASS)
+	_drum(0.932, 1.0, zr * 0.96, 16, TILE)
 	_cut()
 	for s: float in sg:
 		_box(0.0, 0.686, s * 0.468, 0.984, 0.05, 0.056, TILE)
@@ -481,7 +484,7 @@ func _make_ceiling_grid() -> void:
 		var a1: float = (float(m) + 0.5) * TAU / 8.0
 		var p0: Vector3 = Vector3(cos(a0) * zr * 0.84, 0.87, sin(a0) * zr * 0.84)
 		var p1: Vector3 = Vector3(cos(a1) * zr * 0.84, 0.87, sin(a1) * zr * 0.84)
-		_rod(oc[m], oc[(m + 1) % 8], 0.019, rd if m % 2 == 1 else wd, -1.0, 6)
+		_rod(oc[m], oc[(m + 1) % 8], 0.019 - float(m % 4) * 0.0012, rd if m % 2 == 1 else wd, -1.0, 6)
 		_quad(oc[m], oc[(m + 1) % 8], p1, p0, jd if m % 2 == 0 else cr)
 		_rod(oc[m], p0, 0.014, wd, -1.0, 6)
 	for sx: float in sg:
@@ -495,22 +498,23 @@ func _make_ceiling_grid() -> void:
 		for j: int in range(nz + 1):
 			var px: float = -0.48 if i == 0 else (0.48 if i == nx else -0.46 + float(i) * dx)
 			var pz: float = -0.48 if j == 0 else (0.48 if j == nz else -0.46 + float(j) * dz)
-			_rod(Vector3(px, 0.0, pz), Vector3(px, 0.055, pz), 0.020, BRASS, 0.011, 6)
+			var r_off: float = float((i + j) % 4) * 0.0012
+			_rod(Vector3(px, 0.005 + r_off, pz), Vector3(px, 0.054 + r_off, pz), 0.020, BRASS, 0.011, 6)
 			if i > 0 and i < nx and j > 0 and j < nz:
 				for m: int in range(4):
 					var aa: float = float(m) * TAU / 4.0
 					_leaf(Vector3(px, 0.008, pz), Vector3(px + cos(aa) * 0.032, 0.008, pz + sin(aa) * 0.032), Vector3(-sin(aa) * 0.010, 0.002, cos(aa) * 0.010), BRASS)
 	for sx: float in sg:
 		for sz: float in sg:
-			_rod(Vector3(sx * 0.488, 0.0, sz * 0.488), Vector3(sx * 0.488, 0.68, sz * 0.488), 0.012, IRON, -1.0, 6)
+			_rod(Vector3(sx * 0.488, 0.004, sz * 0.488), Vector3(sx * 0.488, 0.68, sz * 0.488), 0.012, IRON, -1.0, 6)
 			_leaf(Vector3(sx * 0.465, 0.012, sz * 0.465), Vector3(sx * 0.39, 0.012, sz * 0.39), Vector3(-sz * 0.014, 0.0, sx * 0.014), BRASS)
 	for m: int in range(8):
 		var a: float = float(m) * TAU / 8.0
 		_leaf(Vector3(cos(a) * zr * 0.34, 0.790, sin(a) * zr * 0.34), Vector3(cos(a) * zr * 0.74, 0.806, sin(a) * zr * 0.74), Vector3(-sin(a) * 0.030, 0.0, cos(a) * 0.030), BRASS)
 		_rod(Vector3(cos(a) * 0.032, 0.795, sin(a) * 0.032), Vector3(cos(a) * zr * 0.84, 0.805, sin(a) * zr * 0.84), 0.008, IRON, -1.0, 4)
-	_drum(0.73, 0.81, 0.046, 12, BRASS)
-	_drum(0.66, 0.73, 0.024, 12, rd)
-	_drum(0.62, 0.66, 0.014, 10, BRASS)
+	_drum(0.732, 0.808, 0.046, 12, BRASS)
+	_drum(0.662, 0.728, 0.024, 12, rd)
+	_drum(0.620, 0.658, 0.014, 10, BRASS)
 
 func _make_floor_joist() -> void:
 	var nb: int = maxi(bays, 1)
@@ -532,19 +536,22 @@ func _make_floor_joist() -> void:
 		var x0: float = -0.45 + float(i) * (0.90 / float(na))
 		var y0: float = arch * (1.0 - (x0 / 0.45) * (x0 / 0.45)) + 0.024
 		var y1: float = arch * (1.0 - ((x0 + 0.90 / float(na)) / 0.45) * ((x0 + 0.90 / float(na)) / 0.45)) + 0.024
-		var web_d: float = 0.085 - float(i % 2) * 0.004
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
+		var web_d: float = 0.085 - float(i % 6) * 0.0012
+		var wy_off: float = 0.002 + float(i % 6) * 0.0008
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25 - wy_off * 0.5, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5 - wy_off, web_d, WOOD)
 		_rod(Vector3(x0, y0, 0.29), Vector3(x0 + 0.90 / float(na), y1, 0.29), 0.022, RED, -1.0, 8)
 		_rod(Vector3(x0, y0, -0.35), Vector3(x0 + 0.90 / float(na), y1, -0.35), 0.022, RED, -1.0, 8)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		_box(xi, 0.72, 0.0, tw, 0.276, 0.94, WOOD)
-		_box(xi, 0.52, 0.39, tw * 0.88, 0.24, 0.16, WOOD)
+		var jy_off: float = float(i % 6) * 0.0012
+		_box(xi, 0.72, 0.0, tw, 0.276 - jy_off, 0.94 - float(i % 6) * 0.0012, WOOD)
+		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.156 - float(i % 6) * 0.0012, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
-		_box(0.0, 0.78, zj, 0.92, 0.22, pd, WOOD)
-		_box(0.0, 0.928, zj, 0.98, 0.116, pd * 0.85, tint)
+		var rj_off: float = float(j % 4) * 0.0012
+		_box(0.0, 0.78, zj, 0.92 - rj_off, 0.22 - rj_off, pd, WOOD)
+		_box(0.0, 0.928, zj, 0.98 - rj_off, 0.116 - rj_off, pd * 0.85, tint)
 	_cut()
 	_rod(Vector3(-0.486, 0.47, 0.365), Vector3(0.486, 0.47, 0.365), 0.010, IRON, -1.0, 8)
 	_rod(Vector3(-0.486, 0.47, -0.285), Vector3(0.486, 0.47, -0.285), 0.010, IRON, -1.0, 8)
@@ -557,29 +564,33 @@ func _make_floor_joist() -> void:
 		_rod(Vector3(s * 0.425, 0.14, -0.35), Vector3(s * 0.34, 0.45, -0.35), 0.011, IRON, -1.0, 6)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		_box(xi, 0.58, 0.342, tw + 0.042, 0.24, 0.018, IRON)
-		_box(xi, 0.58, -0.402, tw + 0.042, 0.24, 0.018, IRON)
+		var ip_off: float = float(i % 6) * 0.0014
+		_box(xi, 0.58, 0.342 + float(i % 6) * 0.0008, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
+		_box(xi, 0.58, -0.402 - float(i % 6) * 0.0008, tw + 0.042, 0.236 - ip_off, 0.018, IRON)
 	for i: int in range(nb):
 		var ax: float = -0.45 + float(i) * bw + tw * 0.45
 		var bx: float = ax + bw - tw * 0.90
 		for j: int in range(nr):
 			var zg: float = -0.28 + (float(j) + 0.06) * rd
 			_rod(Vector3(ax, 0.60, zg), Vector3(bx, 0.84, zg), 0.007, IRON, -1.0, 6)
-			_rod(Vector3(ax, 0.84, zg), Vector3(bx, 0.60, zg), 0.007, IRON, -1.0, 6)
+			_rod(Vector3(ax, 0.84, zg + 0.0025), Vector3(bx, 0.60, zg + 0.0025), 0.007, IRON, -1.0, 6)
 	_cut()
 	_box(0.0, 0.845, 0.456, 0.985, 0.032, 0.026, CREAM)
 	_box(0.0, 0.985, 0.488, 0.99, 0.020, 0.016, BRASS)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
 		_leaf(Vector3(xi, 0.44, 0.34), Vector3(xi, 0.62, 0.46), Vector3(0.016, 0.0, 0.0), JADE)
-		_rod(Vector3(xi, 0.77, 0.462), Vector3(xi, 0.77, 0.486), 0.015, BRASS, -1.0, 8)
-		_rod(Vector3(xi, 0.52, 0.462), Vector3(xi, 0.52, 0.484), 0.012, BRASS, -1.0, 6)
+		var sz_off: float = float(i % 6) * 0.0008
+		_rod(Vector3(xi, 0.77, 0.462 + sz_off), Vector3(xi, 0.77, 0.486 - sz_off), 0.015, BRASS, -1.0, 8)
+		_rod(Vector3(xi, 0.52, 0.462 + sz_off), Vector3(xi, 0.52, 0.484 - sz_off), 0.012, BRASS, -1.0, 6)
 	for i: int in range(nb):
 		var xm: float = -0.45 + (float(i) + 0.5) * bw
 		_rod(Vector3(xm - 0.026, 0.47, 0.365), Vector3(xm + 0.026, 0.47, 0.365), 0.017, BRASS, -1.0, 8)
-		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
-		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
-		_quad(Vector3(xm, 0.755, 0.448), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, 0.448), Vector3(xm, 0.665, 0.448), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, 0.448), BRASS)
+		var jz: float = 0.444 + float(i % 5) * 0.0008
+		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, jz), Vector3(xm, 0.77, jz), 0.006, JADE, -1.0, 6)
+		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, jz + 0.0012), Vector3(xm, 0.77, jz + 0.0012), 0.006, JADE, -1.0, 6)
+		var qz: float = 0.453 + float(i % 5) * 0.0008
+		_quad(Vector3(xm, 0.755, qz), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, qz), Vector3(xm, 0.665, qz), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, qz), BRASS)
 
 func _make_carved_beam() -> void:
 	var nb: int = maxi(1, bays)
@@ -589,13 +600,13 @@ func _make_carved_beam() -> void:
 	var pw: float = minf(0.020, bw * 0.16)
 	var sw: float = 0.82 / float(nb * 2)
 	_box(0.0, 0.965, 0.0, 1.0, 0.07, 0.94, TILE)
-	_box(0.0, 0.915, 0.0, 0.94, 0.04, 0.80, WOOD)
+	_box(0.0, 0.915, 0.0, 0.94, 0.036, 0.80, WOOD)
 	_box(0.0, 0.865, 0.0, 0.90, 0.06, 0.76, WOOD)
 	_box(0.0, 0.785, 0.0, 0.84, 0.14, 0.62, RED)
 	_box(0.0, 0.695, 0.0, 0.90, 0.06, 0.76, WOOD)
 	for s: int in range(2):
 		var sx: float = -1.0 if s == 0 else 1.0
-		_box(sx * 0.445, 0.79, 0.0, 0.088, 0.30, 0.84, WOOD)
+		_box(sx * 0.445, 0.79, 0.0, 0.088, 0.30 - float(s) * 0.002, 0.84, WOOD)
 		_box(sx * 0.484, 0.79, 0.0, 0.032, 0.21, 0.56, RED)
 		_box(sx * 0.445, 0.38, 0.0, 0.066, 0.58, 0.68, WOOD)
 		_box(sx * 0.445, 0.045, 0.0, 0.086, 0.09, 0.80, IRON)
@@ -611,7 +622,8 @@ func _make_carved_beam() -> void:
 	for i: int in range(nb + 1):
 		var px: float = -0.41 + float(i) * bw
 		var py: float = 0.25 + arch * (1.0 - (px / 0.41) * (px / 0.41))
-		_box(px, (py + 0.68) * 0.5, 0.0, pw, 0.68 - py, 0.36, WOOD)
+		var top_y: float = 0.68 - float(i % 6) * 0.0012
+		_box(px, (py + top_y) * 0.5, 0.0, pw, top_y - py, 0.354 - float(i % 6) * 0.0012, WOOD)
 	_cut()
 	var brk: float = minf(0.08, bw * 0.42)
 	for s: int in range(2):
@@ -625,7 +637,7 @@ func _make_carved_beam() -> void:
 	for i: int in range(1, nb):
 		var ix: float = -0.41 + float(i) * bw
 		var iy: float = 0.25 + arch * (1.0 - (ix / 0.41) * (ix / 0.41))
-		_box(ix, 0.785, 0.0, 0.013, 0.28, 0.80, IRON)
+		_box(ix, 0.785, 0.0, 0.013, 0.28 - float(i % 6) * 0.0014, 0.80 - float(i % 6) * 0.0014, IRON)
 		_box(ix, iy - 0.055, 0.0, pw * 0.85, 0.09, 0.30, RED)
 	for b: int in range(nb):
 		var bx0: float = -0.41 + float(b) * bw + pw * 0.42
@@ -637,18 +649,19 @@ func _make_carved_beam() -> void:
 		for r: int in range(nr):
 			var t1: float = float(r + 1) / float(nr + 1)
 			var t2: float = float(r + 2) / float(nr + 1)
-			_rod(Vector3(bx0, lerpf(yb0, 0.665, t1), 0.0), Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), 0.012, tint, -1.0, 5)
-			_rod(Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), Vector3(bx1, lerpf(yb1, 0.665, t1), 0.0), 0.012, tint, -1.0, 5)
+			var tz: float = float((b + r) % 5) * 0.0012
+			_rod(Vector3(bx0, lerpf(yb0, 0.665, t1), tz), Vector3(bm, lerpf(ybm, 0.665, t1), tz), 0.012, tint, -1.0, 5)
+			_rod(Vector3(bm, lerpf(ybm, 0.665, t1), tz), Vector3(bx1, lerpf(yb1, 0.665, t1), tz), 0.012, tint, -1.0, 5)
 			if r == 0 or r == nr - 1:
 				var lc: Color = JADE if r == nr - 1 else WOOD
 				_rod(Vector3(bx0, lerpf(yb0, 0.665, t2), 0.0), Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), 0.008, lc, -1.0, 5)
 				_rod(Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), Vector3(bx1, lerpf(yb1, 0.665, t2), 0.0), 0.008, lc, -1.0, 5)
 	_cut()
 	for d: int in range(nb * 2 + 1):
-		_box(-0.46 + float(d) * (0.92 / float(nb * 2)), 0.915, 0.0, 0.015, 0.032, 0.87, CREAM)
+		_box(-0.46 + float(d) * (0.92 / float(nb * 2)), 0.915, 0.0, 0.015, 0.032 - float(d % 11) * 0.0008, 0.87 - float(d % 11) * 0.0008, CREAM)
 	for b: int in range(nb):
 		var xm: float = -0.41 + (float(b) + 0.5) * bw
-		_box(xm, 0.785, 0.0, bw * 0.64, 0.09, 0.66, JADE)
+		_box(xm, 0.785, 0.0, bw * 0.64, 0.09 - float(b % 5) * 0.0014, 0.66 - float(b % 5) * 0.0014, JADE)
 		for f: int in range(2):
 			var fz: float = -0.34 if f == 0 else 0.34
 			_rod(Vector3(xm - bw * 0.34, 0.745, fz), Vector3(xm, 0.835, fz), 0.007, BRASS, -1.0, 5)
@@ -660,12 +673,12 @@ func _make_carved_beam() -> void:
 		var fz: float = -0.37 if f == 0 else 0.37
 		for p: int in range(2):
 			var sg: float = -1.0 if p == 0 else 1.0
-			_leaf(Vector3(0.0, 0.785, fz), Vector3(sg * 0.048, 0.785, fz), Vector3(0.0, 0.042, 0.0), BRASS)
-			_leaf(Vector3(0.0, 0.785, fz), Vector3(0.0, 0.785 + sg * 0.105, fz), Vector3(0.013, 0.0, 0.0), CREAM)
+			_leaf(Vector3(0.0, 0.785, fz + sg * 0.0006), Vector3(sg * 0.048, 0.785, fz + sg * 0.0006), Vector3(0.0, 0.042, 0.0), BRASS)
+			_leaf(Vector3(0.0, 0.785, fz * 1.004 + sg * 0.0006), Vector3(0.0, 0.785 + sg * 0.105, fz * 1.004 + sg * 0.0006), Vector3(0.013, 0.0, 0.0), CREAM)
 		for s: int in range(2):
 			var sx: float = -1.0 if s == 0 else 1.0
 			_rod(Vector3(sx * 0.445, 0.65, fz * 1.15), Vector3(sx * 0.482, 0.80, fz * 1.15), 0.009, BRASS, 0.006, 5)
-			_leaf(Vector3(sx * 0.445, 0.56, fz * 0.99), Vector3(sx * 0.418, 0.30, fz * 0.99), Vector3(sx * 0.016, 0.022, 0.0), CREAM)
+			_leaf(Vector3(sx * 0.445, 0.56, fz * 0.99 + sx * 0.0006), Vector3(sx * 0.418, 0.30, fz * 0.99 + sx * 0.0006), Vector3(sx * 0.016, 0.022, 0.0), CREAM)
 	for s: int in range(2):
 		var sx: float = -1.0 if s == 0 else 1.0
 		_box(sx * 0.402, 0.73, 0.0, 0.008, 0.032, 0.88, BRASS)

@@ -138,7 +138,7 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 ## Smoothly adapts ambient light energy, fog density, and sky horizon warmth as player climbs T0 (Y=0m) -> T4 (Y=21.2m).
 ## Pass delta <= 0.0 to snap immediately to the target altitude mood.
 static func update_altitude_mood(env: Environment, player_y: float, delta: float, night := false) -> void:
-	if env == null:
+	if env == null or not is_finite(player_y):
 		return
 
 	var t: float = clampf((player_y - ALTITUDE_MIN_Y) / (ALTITUDE_MAX_Y - ALTITUDE_MIN_Y), 0.0, 1.0)
@@ -157,20 +157,35 @@ static func update_altitude_mood(env: Environment, player_y: float, delta: float
 		target_fog_color = Color("3c5080").lerp(Color("4a6398"), t)
 		target_horizon = Color("6a6b99").lerp(Color("59679e"), t)
 
-	env.ambient_light_energy = lerpf(env.ambient_light_energy, target_ambient, weight)
-	env.fog_density = lerpf(env.fog_density, target_fog_density, weight)
-	env.fog_height_density = lerpf(env.fog_height_density, target_height_density, weight)
-	env.fog_light_color = env.fog_light_color.lerp(target_fog_color, weight)
+	const MOOD_EPS := 0.0002
+	const COLOR_EPS := 0.001
+	var next_ambient := lerpf(env.ambient_light_energy, target_ambient, weight)
+	if absf(next_ambient - env.ambient_light_energy) > MOOD_EPS:
+		env.ambient_light_energy = next_ambient
+	var next_fog := lerpf(env.fog_density, target_fog_density, weight)
+	if absf(next_fog - env.fog_density) > MOOD_EPS * 0.1:
+		env.fog_density = next_fog
+	var next_hfog := lerpf(env.fog_height_density, target_height_density, weight)
+	if absf(next_hfog - env.fog_height_density) > MOOD_EPS:
+		env.fog_height_density = next_hfog
+	var next_fog_col := env.fog_light_color.lerp(target_fog_color, weight)
+	if absf(next_fog_col.r - env.fog_light_color.r) + absf(next_fog_col.g - env.fog_light_color.g) + absf(next_fog_col.b - env.fog_light_color.b) > COLOR_EPS:
+		env.fog_light_color = next_fog_col
 
 	if env.sky != null and env.sky.sky_material != null:
 		if env.sky.sky_material is ProceduralSkyMaterial:
 			var proc_sky := env.sky.sky_material as ProceduralSkyMaterial
-			proc_sky.sky_horizon_color = proc_sky.sky_horizon_color.lerp(target_horizon, weight)
+			var next_hor := proc_sky.sky_horizon_color.lerp(target_horizon, weight)
+			if absf(next_hor.r - proc_sky.sky_horizon_color.r) + absf(next_hor.g - proc_sky.sky_horizon_color.g) + absf(next_hor.b - proc_sky.sky_horizon_color.b) > COLOR_EPS:
+				proc_sky.sky_horizon_color = next_hor
 		elif env.sky.sky_material is ShaderMaterial:
 			var sh_mat := env.sky.sky_material as ShaderMaterial
 			var cur_val: Variant = sh_mat.get_shader_parameter(&"horizon")
 			if cur_val is Color:
-				sh_mat.set_shader_parameter(&"horizon", (cur_val as Color).lerp(target_horizon, weight))
+				var cur_col := cur_val as Color
+				var next_hor := cur_col.lerp(target_horizon, weight)
+				if absf(next_hor.r - cur_col.r) + absf(next_hor.g - cur_col.g) + absf(next_hor.b - cur_col.b) > COLOR_EPS:
+					sh_mat.set_shader_parameter(&"horizon", next_hor)
 			else:
 				sh_mat.set_shader_parameter(&"horizon", target_horizon)
 

@@ -371,17 +371,17 @@ def build_boulevard_deck(col, mats):
         mb.add_box(0.0, AVENUE_LEN, ry - 0.022, ry + 0.022, -0.010, 0.010, "iron")
 
     # South herringbone brick sidewalk (Y = -7.20 .. -4.20m, Z = 0.18m)
-    mb.add_box(0.0, AVENUE_LEN, -SIDEWALK_OUTER_Y, -ROAD_HALF_W - 0.24, -0.04, CURB_H, "granite")
+    mb.add_box(0.0, AVENUE_LEN, -SIDEWALK_OUTER_Y, -ROAD_HALF_W - 0.24, -0.038, CURB_H, "granite")
     # South raised 180mm beveled granite curbstone (Y = -4.44 .. -4.20m)
     for cx in range(0, 38, 2):
-        mb.add_box(cx + 0.01, cx + 1.99, -ROAD_HALF_W - 0.26, -ROAD_HALF_W, -0.04, CURB_H + 0.008, "curb")
+        mb.add_box(cx + 0.01, cx + 1.99, -ROAD_HALF_W - 0.26, -ROAD_HALF_W, -0.036, CURB_H + 0.008, "curb")
 
     # Flush S7->S8 North entry street-crossing apron (X = 0.0..3.2, Y = +4.20..+12.50, flat Z = 0.00m = world Y = 18.0m)
     mb.add_box(0.0, S7_ENTRY_X1, ROAD_HALF_W, PAVILION_NORTH_Y, -0.06, 0.0, "granite")
     # North herringbone brick sidewalk starts east of S7->S8 entry throat (X = 3.2..38.0, Y = +4.20..+7.20m, Z = 0.18m)
-    mb.add_box(S7_ENTRY_X1, AVENUE_LEN, ROAD_HALF_W + 0.24, SIDEWALK_OUTER_Y, -0.04, CURB_H, "granite")
+    mb.add_box(S7_ENTRY_X1, AVENUE_LEN, ROAD_HALF_W + 0.24, SIDEWALK_OUTER_Y, -0.038, CURB_H, "granite")
     # Open North Apron for PressPavilion (X = 12.8..25.2, Y = +7.20..+12.50, Z = 0.18m)
-    mb.add_box(PAVILION_X0, PAVILION_X1, SIDEWALK_OUTER_Y, PAVILION_NORTH_Y, -0.04, CURB_H, "granite")
+    mb.add_box(PAVILION_X0, PAVILION_X1, SIDEWALK_OUTER_Y, PAVILION_NORTH_Y, -0.038, CURB_H, "granite")
     # Granite border coping around PressPavilion apron
     mb.add_box(PAVILION_X0 - 0.004, PAVILION_X0 + 0.35, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y + 0.004, -0.02, CURB_H + 0.006, "curb")
     mb.add_box(PAVILION_X1 - 0.35, PAVILION_X1 + 0.004, ROAD_HALF_W + 0.24, PAVILION_NORTH_Y + 0.004, -0.02, CURB_H + 0.006, "curb")
@@ -393,10 +393,10 @@ def build_boulevard_deck(col, mats):
             continue
         elif 15.0 <= cx + 1.0 <= 23.0:
             # Smooth sloped granite apron threshold ramp from road Z=0.00 to sidewalk Z=0.18m
-            mb.add_ramp_y(cx + 0.01, cx + 1.99, ROAD_HALF_W, ROAD_HALF_W + 0.72, -0.04, 0.0, CURB_H, "curb")
+            mb.add_ramp_y(cx + 0.01, cx + 1.99, ROAD_HALF_W, ROAD_HALF_W + 0.72, -0.036, 0.0, CURB_H, "curb")
         else:
             x_a = max(S7_ENTRY_X1, cx + 0.01)
-            mb.add_box(x_a, cx + 1.99, ROAD_HALF_W, ROAD_HALF_W + 0.26, -0.04, CURB_H + 0.008, "curb")
+            mb.add_box(x_a, cx + 1.99, ROAD_HALF_W, ROAD_HALF_W + 0.26, -0.036, CURB_H + 0.008, "curb")
 
     # Decorative herringbone stone runner bands along sidewalks
     for bx in range(1, 38, 4):
@@ -514,7 +514,8 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
                 mb.add_box(bx_mid - w_half - 0.14, bx_mid + w_half + 0.14, min(y_front, by), max(y_front, by), floor_z - 0.084, floor_z + 0.016, "curb")
                 mb.add_box(bx_mid - w_half - 0.10, bx_mid + w_half + 0.10, by - 0.02, by + 0.02, floor_z + 0.62, floor_z + 0.67, "iron")
                 for b_k in range(-3, 4):
-                    mb.add_box(bx_mid + b_k * 0.22 - 0.015, bx_mid + b_k * 0.22 + 0.015, by - 0.015, by + 0.015, floor_z, floor_z + 0.64, "iron")
+                    by_off = 0.003 * (b_k % 2)
+                    mb.add_box(bx_mid + b_k * 0.22 - 0.015, bx_mid + b_k * 0.22 + 0.015, by - 0.015 + by_off, by + 0.015 + by_off, floor_z, floor_z + 0.64, "iron")
 
     # Projecting stone roof cornice with crisp dentil molding underneath
     mb.add_box(x0 - 0.18, x1 + 0.18, y_all0 - 0.24, y_all1 + 0.24, z_cornice, z_cornice + 0.34, "curb", bevel=0.015)
@@ -534,18 +535,22 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
     mb.add_box(mx0, mx1, my0, my1, z_m0, z_m1, "teal_roof", bevel=0.10)
     # Upper mansard deck cap + stone/iron perimeter cresting rail
     mb.add_box(mx0 + 0.36, mx1 - 0.36, my0 + 0.42, my1 - 0.42, z_m1, z_m2, "teal_roof")
-    mb.add_box(mx0 + 0.32, mx1 - 0.32, my0 + 0.38, my1 - 0.38, z_m2, z_m2 + 0.08, "iron")
+    mb.add_box(mx0 + 0.32, mx1 - 0.32, my0 + 0.38, my1 - 0.38, z_m2 + 0.004, z_m2 + 0.084, "iron")
 
     # Crisp standing-seam ribs across front, rear, and end mansard slopes
     seam_x = mx0 + 0.50
+    seam_i = 0
     while seam_x < mx1 - 0.35:
-        mb.add_box(seam_x - 0.03, seam_x + 0.03, my0 - 0.03, my1 + 0.03, z_m0 + 0.02, z_m1 - 0.04, "iron")
+        s_off = 0.003 * (seam_i % 2)
+        mb.add_box(seam_x - 0.03, seam_x + 0.03, my0 - 0.03 - s_off, my1 + 0.03 + s_off, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
         seam_x += 1.50
+        seam_i += 1
     for end_x in (mx0 + 0.04, mx1 - 0.04):
-        for sy_off in (0.9, 2.5, 4.1):
+        for s_j, sy_off in enumerate((0.9, 2.5, 4.1)):
             sy_pos = my0 + sy_off
             if sy_pos < my1 - 0.35:
-                mb.add_box(end_x - 0.06, end_x + 0.06, sy_pos - 0.03, sy_pos + 0.03, z_m0 + 0.02, z_m1 - 0.04, "iron")
+                s_off = 0.003 * (s_j % 2)
+                mb.add_box(end_x - 0.06 - s_off, end_x + 0.06 + s_off, sy_pos - 0.03, sy_pos + 0.03, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
 
     # Framed attic dormer vents (老虎窗) aligned with each street-facing bay
     y_dorm_face = y_front + side * 0.12
@@ -757,22 +762,23 @@ def build_memory_fade_shells(col, mats):
             ex = fx0 if is_west else fx1
             ox0, ox1 = (ex - 0.08, ex + 0.02) if is_west else (ex - 0.02, ex + 0.08)
             wx0, wx1 = (ex - 0.10, ex - 0.01) if is_west else (ex + 0.01, ex + 0.10)
-            # Granite plinth base & stringcourses
-            trim.add_box(ox0, ox1, y_back, y0, -0.40, 1.15, "curb")
-            for bz, bh, bmat in ((3.25, 0.24, "curb"), (3.52, 0.18, "red_brick"), (6.10, 0.24, "curb"), (6.36, 0.18, "red_brick")):
-                trim.add_box(ox0, ox1, y_back, y0, bz, bz + bh, bmat)
+            # Granite plinth base & stringcourses (staggered 4mm from wall/south trim to prevent coplanar faces)
+            trim.add_box(ox0, ox1, y_back + 0.004, y0 - 0.004, -0.40, 1.146, "curb")
+            for bi, (bz, bh, bmat) in enumerate(((3.25, 0.24, "curb"), (3.52, 0.18, "red_brick"), (6.10, 0.24, "curb"), (6.36, 0.18, "red_brick"))):
+                bo = 0.003 * (bi + 1)
+                trim.add_box(ox0 - (bo if is_west else 0.0), ox1 + (0.0 if is_west else bo), y_back + 0.004, y0 - 0.004, bz, bz + bh, bmat)
             # Dark timber eave frieze along upper wall edge
-            trim.add_box(ox0, ox1, y_mid, y0, base_h - 0.28, base_h + 0.02, "timber")
-            trim.add_box(ox0, ox1, y_back, y_mid, base_h - 0.98, base_h - 0.68, "timber")
+            trim.add_box(ox0, ox1, y_mid + 0.004, y0 - 0.004, base_h - 0.28, base_h + 0.02, "timber")
+            trim.add_box(ox0, ox1, y_back + 0.004, y_mid - 0.004, base_h - 0.98, base_h - 0.68, "timber")
             # Framed shuttered window bays on outer flanks (2 stories x 2 bays)
             for wy in (y_mid + 2.1, y1 + 2.4):
                 for wz in (4.10, 6.80):
                     if wz + 1.45 > base_h - 0.35 and wy < y_mid:
                         continue
-                    trim.add_box(ox0, ox1, wy - 0.68, wy + 0.68, wz - 0.12, wz, "curb")
-                    trim.add_box(ox0, ox1, wy - 0.72, wy + 0.72, wz + 1.38, wz + 1.54, "curb")
+                    trim.add_box(ox0, ox1, wy - 0.68, wy + 0.68, wz - 0.12, wz - 0.004, "curb")
+                    trim.add_box(ox0, ox1, wy - 0.72, wy + 0.72, wz + 1.384, wz + 1.54, "curb")
                     trim.add_box(wx0, wx1, wy - 0.56, wy + 0.56, wz, wz + 1.38, "timber")
-                    trim.add_box(wx0, wx1, wy - 0.04, wy + 0.04, wz, wz + 1.38, "curb")
+                    trim.add_box(wx0 - (0.004 if is_west else 0.0), wx1 + (0.0 if is_west else 0.004), wy - 0.04, wy + 0.04, wz + 0.004, wz + 1.376, "curb")
 
         # Distant cross-alley backdrop wall (solid full-width height 8.55m wraps cleanly behind flanking rear bays with zero corner notch cutouts)
         mb.add_box(outer_x0 - 0.04, outer_x1 + 0.04, y_back, y1 + 0.18, -0.40, 8.55, "memory_fade")
@@ -781,44 +787,44 @@ def build_memory_fade_shells(col, mats):
         mb.add_box(ax_mid - 1.55, ax_mid + 1.55, y_back - 0.16, y1 + 0.30, 10.15, 10.33, "memory_fade")
 
         # --- Authentic 1900s Chongqing / Tatsuno facade articulation on outer South face (y = y_back) ---
-        # Plinth footing & horizontal cream-stone / terracotta belt courses
-        trim.add_box(outer_x0 - 0.10, outer_x1 + 0.10, y_back - 0.09, y_back + 0.02, -0.40, 1.15, "curb")
-        trim.add_box(outer_x0 - 0.12, outer_x1 + 0.12, y_back - 0.11, y_back + 0.02, 1.15, 1.36, "granite")
-        for bz, bh, bmat in (
+        # Plinth footing & horizontal cream-stone / terracotta belt courses (staggered 4mm off y_back/z seams)
+        trim.add_box(outer_x0 - 0.10, outer_x1 + 0.10, y_back - 0.09, y_back - 0.004, -0.40, 1.146, "curb")
+        trim.add_box(outer_x0 - 0.12, outer_x1 + 0.12, y_back - 0.11, y_back - 0.008, 1.154, 1.356, "granite")
+        for bi, (bz, bh, bmat) in enumerate((
             (3.25, 0.24, "curb"),
             (3.52, 0.20, "red_brick"),
             (6.10, 0.24, "curb"),
             (6.36, 0.20, "red_brick"),
-        ):
-            trim.add_box(outer_x0 - 0.09, outer_x1 + 0.09, y_back - 0.08, y_back + 0.02, bz, bz + bh, bmat)
+        )):
+            trim.add_box(outer_x0 - 0.09, outer_x1 + 0.09, y_back - 0.082 - bi * 0.003, y_back - 0.010, bz, bz + bh, bmat)
 
         # Dark timber eave trim & overhanging slate clay-tile roof caps (小青瓦) across every gable step
-        trim.add_box(outer_x0 - 0.12, outer_x1 + 0.12, y_back - 0.12, y1 + 0.24, 8.28, 8.54, "timber")
-        trim.add_box(outer_x0 - 0.16, outer_x1 + 0.16, y_back - 0.18, y1 + 0.28, 8.52, 8.68, "iron")
-        trim.add_box(ax_mid - 2.72, ax_mid + 2.72, y_back - 0.20, y1 + 0.30, 9.28, 9.44, "iron")
-        trim.add_box(ax_mid - 2.66, ax_mid + 2.66, y_back - 0.14, y1 + 0.24, 9.16, 9.28, "timber")
-        trim.add_box(ax_mid - 1.66, ax_mid + 1.66, y_back - 0.26, y1 + 0.36, 10.12, 10.38, "iron")
-        trim.add_box(ax_mid - 1.48, ax_mid + 1.48, y_back - 0.18, y1 + 0.28, 10.00, 10.12, "timber")
+        trim.add_box(outer_x0 - 0.12, outer_x1 + 0.12, y_back - 0.12, y1 + 0.24, 8.284, 8.516, "timber")
+        trim.add_box(outer_x0 - 0.16, outer_x1 + 0.16, y_back - 0.18, y1 + 0.28, 8.524, 8.68, "iron")
+        trim.add_box(ax_mid - 2.72, ax_mid + 2.72, y_back - 0.20, y1 + 0.30, 9.284, 9.44, "iron")
+        trim.add_box(ax_mid - 2.66, ax_mid + 2.66, y_back - 0.14, y1 + 0.24, 9.16, 9.276, "timber")
+        trim.add_box(ax_mid - 1.66, ax_mid + 1.66, y_back - 0.26, y1 + 0.36, 10.124, 10.38, "iron")
+        trim.add_box(ax_mid - 1.48, ax_mid + 1.48, y_back - 0.18, y1 + 0.28, 10.00, 10.116, "timber")
 
         # Corner red-brick pilasters framing the South monolith face
         for px in (outer_x0 + 0.28, outer_x1 - 0.28):
-            trim.add_box(px - 0.34, px + 0.34, y_back - 0.07, y_back + 0.02, 1.36, 8.28, "red_brick")
+            trim.add_box(px - 0.34, px + 0.34, y_back - 0.07, y_back - 0.006, 1.364, 8.276, "red_brick")
 
         # Framed recessed shuttered window bays across 2F & 3F (2 bays wide per alley shell)
         for wx_off in (-1.95, 1.95):
             wx = ax_mid + wx_off
             for wz in (4.10, 6.80):
                 # Cream-stone sill & pediment lintel
-                trim.add_box(wx - 0.72, wx + 0.72, y_back - 0.12, y_back + 0.02, wz - 0.14, wz, "curb")
-                trim.add_box(wx - 0.78, wx + 0.78, y_back - 0.14, y_back + 0.02, wz + 1.40, wz + 1.58, "curb")
+                trim.add_box(wx - 0.72, wx + 0.72, y_back - 0.12, y_back - 0.006, wz - 0.14, wz - 0.004, "curb")
+                trim.add_box(wx - 0.78, wx + 0.78, y_back - 0.14, y_back - 0.006, wz + 1.404, wz + 1.58, "curb")
                 # Recessed dark timber shuttered bay + flanking open shutter leaves
-                trim.add_box(wx - 0.58, wx + 0.58, y_back - 0.06, y_back + 0.02, wz, wz + 1.40, "timber")
-                trim.add_box(wx - 0.04, wx + 0.04, y_back - 0.08, y_back + 0.02, wz, wz + 1.40, "curb")
-                trim.add_box(wx - 0.58, wx + 0.58, y_back - 0.08, y_back + 0.02, wz + 0.72, wz + 0.80, "curb")
+                trim.add_box(wx - 0.58, wx + 0.58, y_back - 0.056, y_back - 0.006, wz, wz + 1.40, "timber")
+                trim.add_box(wx - 0.04, wx + 0.04, y_back - 0.084, y_back - 0.060, wz + 0.004, wz + 1.396, "curb")
+                trim.add_box(wx - 0.58, wx + 0.58, y_back - 0.078, y_back - 0.060, wz + 0.72, wz + 0.80, "curb")
         # Ground-floor framed arched/linteled shuttered doorway panel in center bay
-        trim.add_box(ax_mid - 1.15, ax_mid + 1.15, y_back - 0.10, y_back + 0.02, 2.75, 2.98, "curb")
-        trim.add_box(ax_mid - 0.96, ax_mid + 0.96, y_back - 0.06, y_back + 0.02, -0.05, 2.75, "timber")
-        trim.add_box(ax_mid - 0.04, ax_mid + 0.04, y_back - 0.08, y_back + 0.02, -0.05, 2.75, "curb")
+        trim.add_box(ax_mid - 1.15, ax_mid + 1.15, y_back - 0.10, y_back - 0.006, 2.754, 2.98, "curb")
+        trim.add_box(ax_mid - 0.96, ax_mid + 0.96, y_back - 0.056, y_back - 0.006, -0.05, 2.75, "timber")
+        trim.add_box(ax_mid - 0.04, ax_mid + 0.04, y_back - 0.082, y_back - 0.060, -0.046, 2.746, "curb")
 
         mb.finalize(col)
 

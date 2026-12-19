@@ -206,6 +206,8 @@ func world_to_grid(world_pos: Vector3) -> Vector2i:
 
 
 func raycast_grid_cell(ray_origin: Vector3, ray_dir: Vector3) -> Vector2i:
+	if absf(global_transform.basis.determinant()) < 1e-6:
+		return Vector2i(-1, -1)
 	var inv := global_transform.affine_inverse()
 	var lo := inv * ray_origin
 	var ld := (inv.basis * ray_dir).normalized()

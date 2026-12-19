@@ -107,7 +107,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0:
+	if not is_finite(delta) or delta <= 0.0:
 		return
 	if is_instance_valid(_flight_controller):
 		_current_state = _flight_controller.get_flight_state()
@@ -128,8 +128,10 @@ func bind_flight_controller(controller: FlightController) -> void:
 
 	_flight_controller = controller
 	if is_instance_valid(_flight_controller):
-		_flight_controller.airship_first_gaze_triggered.connect(_on_airship_first_gaze_triggered)
-		_flight_controller.airship_state_changed.connect(_on_airship_state_changed)
+		if not _flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
+			_flight_controller.airship_first_gaze_triggered.connect(_on_airship_first_gaze_triggered)
+		if not _flight_controller.airship_state_changed.is_connected(_on_airship_state_changed):
+			_flight_controller.airship_state_changed.connect(_on_airship_state_changed)
 		_current_state = _flight_controller.get_flight_state()
 		_current_speed_mps = _flight_controller.get_current_speed_mps()
 
@@ -207,6 +209,11 @@ func _exit_tree() -> void:
 	for player in [_sfx_whistle, _sfx_boiler_chug, _sfx_propeller, _sfx_rigging_wind]:
 		if is_instance_valid(player):
 			player.stop()
+	_sfx_whistle = null
+	_sfx_boiler_chug = null
+	_sfx_propeller = null
+	_sfx_rigging_wind = null
+	_audio_active = false
 
 
 func _ensure_wav_looping(stream: AudioStream) -> AudioStream:

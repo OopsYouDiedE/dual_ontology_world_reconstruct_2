@@ -55,7 +55,7 @@ func _make_round_column() -> void:
 		_rod(Vector3(cos(sa) * r_hi, 0.8212, sin(sa) * r_hi), Vector3(cos(sa) * 0.408, 0.922, sin(sa) * 0.408), 0.014, IRON.lerp(BRASS, 0.25), -1.0, 4)
 	for cx: int in range(-1, 2, 2):
 		for cz: int in range(-1, 2, 2):
-			_box(float(cx) * 0.422, 0.020, float(cz) * 0.422, 0.076, 0.040, 0.076, IRON)
+			_box(float(cx) * 0.422, 0.022, float(cz) * 0.422, 0.076, 0.040, 0.076, IRON)
 			_box(float(cx) * 0.398, 0.942, float(cz) * 0.398, 0.072, 0.048, 0.072, BRASS.darkened(0.26))
 	_cut()
 	var riv_n: int = maxi(6, mini(12, bays * 2))
@@ -337,7 +337,8 @@ func _make_iron_capital() -> void:
 		_rod(fv * 0.415 + Vector3.UP * 0.925, fv * 0.448 + Vector3.UP * 0.925, 0.036, BRASS, 0.030, 6)
 		_rod(fv * 0.444 + Vector3.UP * 0.925, fv * 0.460 + Vector3.UP * 0.925, 0.019, JADE, 0.013, 6)
 		for p: int in 4:
-			_leaf(fv * 0.422 + Vector3.UP * 0.925, fv * 0.432 + Vector3.UP * 0.925 + (Vector3(-fv.z, 0.0, fv.x) * cos(float(p) * PI * 0.5) + Vector3.UP * sin(float(p) * PI * 0.5)) * 0.042, (Vector3.UP * cos(float(p) * PI * 0.5) - Vector3(-fv.z, 0.0, fv.x) * sin(float(p) * PI * 0.5)) * 0.016, BRASS)
+			var pf: float = float(p % 2) * 0.002
+			_leaf(fv * (0.422 + pf) + Vector3.UP * 0.925, fv * (0.432 + pf) + Vector3.UP * 0.925 + (Vector3(-fv.z, 0.0, fv.x) * cos(float(p) * PI * 0.5) + Vector3.UP * sin(float(p) * PI * 0.5)) * 0.042, (Vector3.UP * cos(float(p) * PI * 0.5) - Vector3(-fv.z, 0.0, fv.x) * sin(float(p) * PI * 0.5)) * 0.016, BRASS)
 	for i: int in 12:
 		_rod(Vector3(cos(float(i) * TAU / 12.0) * 0.263, 0.094, sin(float(i) * TAU / 12.0) * 0.263), Vector3(cos(float(i) * TAU / 12.0) * 0.263, 0.116, sin(float(i) * TAU / 12.0) * 0.263), 0.013, BRASS, 0.013, 4)
 	for i: int in 8:
@@ -353,8 +354,8 @@ func _make_stilt_bent() -> void:
 	var fz: float = 0.30
 	var dark_w: Color = WOOD.darkened(0.24)
 	var warm_w: Color = WOOD.lerp(tint, 0.25)
-	_box(0.0, 0.95, fz, 1.0, 0.10, 0.16, WOOD)
-	_box(0.0, 0.95, -fz, 1.0, 0.10, 0.16, WOOD)
+	_box(0.0, 0.95, fz, 0.996, 0.10, 0.16, WOOD)
+	_box(0.0, 0.95, -fz, 0.996, 0.10, 0.16, WOOD)
 	_box(0.0, 0.945, 0.0, 0.94, 0.07, 0.13, dark_w)
 	for s in 8:
 		var x0: float = -0.48 + 0.12 * float(s)
@@ -377,12 +378,15 @@ func _make_stilt_bent() -> void:
 		var px: float = -span * 0.5 + float(i) * dx
 		var ay: float = 0.70 + cv * 0.34 * (1.0 - 4.0 * px * px)
 		_box(px, 0.032, 0.0, pw * 1.65, 0.064, 0.90, TILE)
-		_box(px, 0.096, 0.0, pw * 1.32, 0.064, 0.80, CREAM)
-		_box(px, 0.165, 0.0, pw * 0.94, 0.074, 0.76, dark_w)
+		var sy_i: float = float(i % 6) * 0.0012
+		_box(px, 0.096, 0.0, pw * 1.32, 0.062 - sy_i, 0.80 - sy_i, CREAM)
+		_box(px, 0.165, 0.0, pw * 0.94, 0.072 - sy_i, 0.76 - sy_i, dark_w)
 		for fi in 2:
 			var zc: float = (-1.0 if fi == 0 else 1.0) * fz
-			for si in 2: _box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19, 0.135 - float(si) * 0.004, WOOD)
-		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.92, 0.928 - ay, 0.80, dark_w)
+			for si in 2:
+				var ps_off: float = float((i * 2 + si) % 6) * 0.0012
+				_box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19 - ps_off * 2.0, 0.135 - float(si) * 0.004, WOOD)
+		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.94, 0.928 - ay, 0.80, dark_w)
 	_cut()
 	for fi in 2: _rod(Vector3(-span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), Vector3(span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), 0.007, IRON, 0.007, 6)
 	for i in nb + 1:
@@ -394,7 +398,7 @@ func _make_stilt_bent() -> void:
 			for fi in 2:
 				var f: float = -1.0 if fi == 0 else 1.0
 				_quad(Vector3(px - pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), Vector3(px - pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), IRON)
-		_box(px, ay + 0.012, 0.0, pw * 1.30, 0.056, 0.84, warm_w)
+		_box(px, ay + 0.012, 0.0, pw * 1.30, 0.056 - float(i % 6) * 0.0012, 0.84 - float(i % 6) * 0.0012, warm_w)
 	for b in nb:
 		var mx: float = -span * 0.5 + (float(b) + 0.5) * dx
 		var p0: float = mx - dx * 0.5
@@ -416,7 +420,8 @@ func _make_stilt_bent() -> void:
 			var px: float = -span * 0.5 + float(i) * dx
 			var ay: float = 0.70 + cv * 0.34 * (1.0 - 4.0 * px * px)
 			_rod(Vector3(px, ay + 0.012, f * 0.39), Vector3(px, ay + 0.012, f * 0.445), 0.012, BRASS, 0.010, 6)
-			_quad(Vector3(px - pw * 0.66 * f, 0.118, f * 0.403), Vector3(px + pw * 0.66 * f, 0.118, f * 0.403), Vector3(px + pw * 0.66 * f, 0.132, f * 0.403), Vector3(px - pw * 0.66 * f, 0.132, f * 0.403), JADE)
+			var jqz: float = f * (0.403 + float(i % 6) * 0.0008)
+			_quad(Vector3(px - pw * 0.66 * f, 0.118, jqz), Vector3(px + pw * 0.66 * f, 0.118, jqz), Vector3(px + pw * 0.66 * f, 0.132, jqz), Vector3(px - pw * 0.66 * f, 0.132, jqz), JADE)
 			for si in 2: _leaf(Vector3(px + (-1.0 if si == 0 else 1.0) * pw * 0.50, ay - 0.01, f * 0.365), Vector3(px + (-1.0 if si == 0 else 1.0) * pw * 0.98, ay - 0.075, f * 0.365), Vector3(0.0, 0.0, f * 0.025), RED)
 		for b in nb: _rod(Vector3(-span * 0.5 + (float(b) + 0.5) * dx - 0.018, 0.24, f * fz), Vector3(-span * 0.5 + (float(b) + 0.5) * dx + 0.018, 0.24, f * fz), 0.012, BRASS, 0.012, 4)
 
@@ -438,9 +443,10 @@ func _make_bundled_pier() -> void:
 			var a: float = TAU * float(i) / float(n)
 			var db: float = 0.205 if (i % 2 == 0 or n < 6) else 0.192
 			var sr: float = (0.076 if (i % 2 == 0 or n < 6) else 0.056) * sf
-			_rod(Vector3(cos(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0), 0.135 + 0.675 * t0, sin(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0)), Vector3(cos(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1), 0.141 + 0.675 * t1, sin(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1)), sr * (1.0 + sin(t0 * PI) * curve * 0.35 - 0.10 * t0), st, sr * (1.0 + sin(t1 * PI) * curve * 0.35 - 0.10 * t1), 6)
-			if j == 0: _rod(Vector3(cos(a) * db, 0.135, sin(a) * db), Vector3(cos(a) * db, 0.168, sin(a) * db), sr * 1.18, dk, sr * 1.02, 5)
-			if j == segs - 1: _rod(Vector3(cos(a) * (db - 0.024), 0.778, sin(a) * (db - 0.024)), Vector3(cos(a) * (db - 0.024), 0.812, sin(a) * (db - 0.024)), sr * 0.94, dk, sr * 1.16, 5)
+			var yoff: float = 0.001 + float(i % 8) * 0.0008
+			_rod(Vector3(cos(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0), 0.135 + 0.675 * t0 + yoff, sin(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0)), Vector3(cos(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1), 0.141 + 0.675 * t1 + yoff, sin(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1)), sr * (1.0 + sin(t0 * PI) * curve * 0.35 - 0.10 * t0), st, sr * (1.0 + sin(t1 * PI) * curve * 0.35 - 0.10 * t1), 6)
+			if j == 0: _rod(Vector3(cos(a) * db, 0.135 + yoff, sin(a) * db), Vector3(cos(a) * db, 0.168 + yoff, sin(a) * db), sr * 1.18, dk, sr * 1.02, 5)
+			if j == segs - 1: _rod(Vector3(cos(a) * (db - 0.024), 0.778 + yoff, sin(a) * (db - 0.024)), Vector3(cos(a) * (db - 0.024), 0.812 + yoff, sin(a) * (db - 0.024)), sr * 0.94, dk, sr * 1.16, 5)
 	_rod(Vector3(0.0, 0.788, 0.0), Vector3(0.0, 0.822, 0.0), 0.285, TILE.darkened(0.18), 0.315, 10)
 	_rod(Vector3(0.0, 0.818, 0.0), Vector3(0.0, 0.865, 0.0), 0.275, st, 0.345 + curve * 0.10, 12)
 	_rod(Vector3(0.0, 0.860, 0.0), Vector3(0.0, 0.908, 0.0), 0.340 + curve * 0.09, st, 0.410 + curve * 0.12, 12)
@@ -459,7 +465,7 @@ func _make_bundled_pier() -> void:
 		var ab: float = float(c) * PI * 0.5
 		_rod(Vector3(cos(ab + PI * 0.25) * 0.37, 0.082, sin(ab + PI * 0.25) * 0.37), Vector3(cos(ab + PI * 0.25) * 0.24, 0.238, sin(ab + PI * 0.25) * 0.24), 0.032, ir, 0.022, 6)
 		_rod(Vector3(cos(ab) * 0.235, 0.735, sin(ab) * 0.235), Vector3(cos(ab) * 0.385, 0.892, sin(ab) * 0.385), 0.022, ir, 0.026, 5)
-		_box(cos(ab) * 0.365, 0.895, sin(ab) * 0.365, 0.14 if c % 2 == 1 else 0.10, 0.028, 0.10 if c % 2 == 1 else 0.14, WOOD.darkened(0.16))
+		_box(cos(ab) * 0.365, 0.895 + float(c % 4) * 0.0012, sin(ab) * 0.365, 0.14 if c % 2 == 1 else 0.10, 0.028 - float(c % 4) * 0.0012, 0.10 if c % 2 == 1 else 0.14, WOOD.darkened(0.16))
 	_cut()
 	for k: int in range(segs):
 		var bt: float = (0.085 + 0.51 * float(k) / float(segs - 1)) / 0.675
@@ -469,7 +475,7 @@ func _make_bundled_pier() -> void:
 			_rod(Vector3(cos(a) * (hr - 0.004), 0.137 + 0.675 * bt, sin(a) * (hr - 0.004)), Vector3(cos(a) * (hr + 0.022), 0.137 + 0.675 * bt, sin(a) * (hr + 0.022)), 0.011, BRASS, -1.0, 6)
 	_box(0.0, 0.070, 0.0, 0.818, 0.030, 0.818, RED.darkened(0.08))
 	_box(0.0, 0.926, 0.0, 0.862, 0.020, 0.862, JADE)
-	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.412, 0.070, sin(float(c) * PI * 0.5) * 0.412, 0.34 if c % 2 == 1 else 0.018, 0.018, 0.018 if c % 2 == 1 else 0.34, JADE)
+	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.412, 0.070 + float(c % 4) * 0.0012, sin(float(c) * PI * 0.5) * 0.412, 0.34 if c % 2 == 1 else 0.018, 0.018 - float(c % 4) * 0.0012, 0.018 if c % 2 == 1 else 0.34, JADE)
 	_rod(Vector3(0.0, 0.144, 0.0), Vector3(0.0, 0.151, 0.0), 0.345, BRASS, 0.345, 10)
 	_rod(Vector3(0.0, 0.785, 0.0), Vector3(0.0, 0.793, 0.0), 0.330, BRASS, 0.330, 10)
 	for i: int in range(n):
@@ -522,7 +528,7 @@ func _make_foot_collar() -> void:
 		var tg: Vector3 = Vector3(-d.z, 0.0, d.x)
 		_rod(d * (0.308 + cv * 0.135) + Vector3(0.0, 0.125, 0.0), d * (rm + 0.011) + Vector3(0.0, 0.522, 0.0), 0.018, b_dk, 0.016, 6)
 		_rod(d * (rm + 0.011) + Vector3(0.0, 0.522, 0.0), d * 0.281 + Vector3(0.0, 0.955, 0.0), 0.016, b_dk, 0.014, 6)
-		_rod(d * 0.396 + Vector3(0.0, 0.072, 0.0), d * 0.396 + Vector3(0.0, 0.122, 0.0), 0.038, IRON, 0.030, 6)
+		_rod(d * 0.396 + Vector3(0.0, 0.074 + float(i % 5) * 0.001, 0.0), d * 0.396 + Vector3(0.0, 0.122, 0.0), 0.038, IRON, 0.030, 6)
 		_rod(d * 0.396 + Vector3(0.0, 0.105, 0.0), d * (0.382 + cv * 0.05) + Vector3(0.0, 0.185, 0.0), 0.026, IRON, 0.023, 6)
 		_rod(d * (0.382 + cv * 0.05) + Vector3(0.0, 0.185, 0.0), d * (0.352 + cv * 0.07) + Vector3(0.0, 0.265, 0.0), 0.023, IRON, 0.020, 6)
 		_rod(d * (0.352 + cv * 0.07) + Vector3(0.0, 0.265, 0.0), d * (r_c0 - 0.014) + Vector3(0.0, y_c0 + bh * 0.25, 0.0), 0.020, IRON, 0.018, 6)
@@ -562,10 +568,10 @@ func _make_lintel_gate() -> void:
 		var s: float = -1.0 if k == 0 else 1.0
 		_box(s * 0.34, 0.0225, 0.0, 0.115, 0.045, 0.58, CREAM)
 		_box(s * 0.34, 0.07, 0.0, 0.092, 0.056, 0.46, CREAM)
-		_box(s * 0.424, 0.02, 0.0, 0.068, 0.04, 0.42, CREAM)
+		_box(s * 0.424, 0.022, 0.0, 0.068, 0.04, 0.42, CREAM)
 		_box(s * 0.424, 0.075, 0.0, 0.052, 0.078, 0.36, CREAM)
 		_box(s * 0.34, 0.445, 0.0, 0.068, 0.71, 0.32, WOOD)
-		_box(s * 0.34, 0.79, 0.0, 0.09, 0.038, 0.42, RED)
+		_box(s * 0.34, 0.79, 0.0, 0.09, 0.038, 0.428, RED)
 		_rod(Vector3(s * 0.424, 0.105, 0.0), Vector3(s * 0.348, 0.46, 0.0), 0.011, WOOD, 0.01, 6)
 		_rod(Vector3(s * 0.322, 0.515, 0.0), Vector3(s * 0.205, 0.618, 0.0), 0.011, RED, 0.01, 6)
 		_rod(Vector3(s * 0.356, 0.585, 0.0), Vector3(s * 0.442, 0.728, 0.0), 0.011, RED, 0.01, 6)

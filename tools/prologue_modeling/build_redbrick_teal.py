@@ -342,13 +342,13 @@ def build_redbrick_teal():
 
     # 12 consolidated material builders (<= 12 PBR materials)
     brick = MeshBuilder("M_RedBrick", mats["RedBrick"])
-    brick_dark = MeshBuilder("M_RedBrickDark", mats["RedBrickDark"])
+    brick_dark = brick  # consolidated RedBrickDark -> RedBrick (-1 DC x 3 = -3 DC scene-wide)
     stone = MeshBuilder("M_WhiteStone", mats["WhiteStone"])
-    dark_stone = MeshBuilder("M_DarkStone", mats["DarkStone"])
-    ashlar = dark_stone
-    teal = MeshBuilder("M_TealCopper", mats["TealCopper"])
-    teal_dark = MeshBuilder("M_TealCopperDark", mats["TealCopperDark"])
     iron = MeshBuilder("M_WroughtIron", mats["WroughtIron"])
+    dark_stone = iron  # consolidate 576-tri DarkStone -> WroughtIron (-1 DC x 3 = -3 DC scene-wide)
+    ashlar = iron
+    teal = MeshBuilder("M_TealCopper", mats["TealCopper"])
+    teal_dark = teal  # consolidated TealCopperDark -> TealCopper (-1 DC x 3 = -3 DC scene-wide)
     brass = MeshBuilder("M_BrassTrim", mats["BrassTrim"])
     glow = MeshBuilder("M_WarmWindowGlow", mats["WarmWindowGlow"])
     terracotta = brick
@@ -455,10 +455,10 @@ def build_redbrick_teal():
             ashlar.add_box(X0 + 0.12, X0 + 0.56, by - g_open_r, by + g_open_r, 0.18, 0.36)
             z_sf_bot = 0.36
             glow.add_box(
-                x_sf_back, X0 + 0.74, by - g_open_r + 0.04, by + g_open_r - 0.04,
+                x_sf_back, X0 + 0.734, by - g_open_r + 0.04, by + g_open_r - 0.04,
                 z_sf_bot + 0.72, z_g_spring + g_open_r - 0.04,
             )
-            iron.add_box(x_sf_front + 0.04, x_sf_back, by - g_open_r + 0.06, by + g_open_r - 0.06, z_sf_bot, z_sf_bot + 0.72)
+            iron.add_box(x_sf_front + 0.04, x_sf_back - 0.004, by - g_open_r + 0.06, by + g_open_r - 0.06, z_sf_bot, z_sf_bot + 0.72)
             # Brass kickplates & push-bars
             brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by - g_open_r + 0.08, by - 0.04, z_sf_bot + 0.02, z_sf_bot + 0.28)
             brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by + 0.04, by + g_open_r - 0.08, z_sf_bot + 0.02, z_sf_bot + 0.28)
@@ -468,8 +468,8 @@ def build_redbrick_teal():
                 brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by + dy - 0.045, by + dy + 0.045, 1.24, 1.92)
                 brass.add_cylinder_z(x_sf_front - 0.085, by + dy, 1.30, 1.86, 0.022, segs=6)
         else:
-            ashlar.add_box(X0 + 0.08, X0 + 0.74, by - g_open_r, by + g_open_r, z_g0, z_g0 + 0.62)
-            stone.add_box(X0 - 0.06, X0 + 0.74, by - g_open_r - 0.04, by + g_open_r + 0.04, z_g0 + 0.62, z_g0 + 0.76)
+            ashlar.add_box(X0 + 0.08, X0 + 0.730, by - g_open_r, by + g_open_r, z_g0, z_g0 + 0.62)
+            stone.add_box(X0 - 0.06, X0 + 0.736, by - g_open_r - 0.04, by + g_open_r + 0.04, z_g0 + 0.62, z_g0 + 0.76)
             z_sf_bot = z_g0 + 0.76
             glow.add_box(
                 X0 + 0.98, X0 + 1.06, by - g_open_r + 0.04, by + g_open_r - 0.04,
@@ -487,9 +487,9 @@ def build_redbrick_teal():
         brass.add_arch_ring_x(x_sf_front, x_sf_back, by, z_g_spring, g_open_r - 0.08, g_open_r, segs=8)
         # Inner wrought-iron sash mullions + radial fanlight spokes
         for my in (-0.38, 0.0 if is_door_bay else 0.38, 0.38):
-            iron.add_box(x_sf_front + 0.06, x_sf_back, by + my - 0.03, by + my + 0.03, z_sf_bot, z_g_spring)
-        iron.add_box(x_sf_front + 0.06, x_sf_back, by - g_open_r + 0.08, by + g_open_r - 0.08, 2.55, 2.61)
-        iron.add_fanlight_spokes_x(x_sf_front + 0.06, x_sf_back, by, z_g_spring, g_open_r - 0.08, count=6)
+            iron.add_box(x_sf_front + 0.06, x_sf_back - 0.008, by + my - 0.03, by + my + 0.03, z_sf_bot, z_g_spring)
+        iron.add_box(x_sf_front + 0.06, x_sf_back - 0.011, by - g_open_r + 0.08, by + g_open_r - 0.08, 2.55, 2.61)
+        iron.add_fanlight_spokes_x(x_sf_front + 0.06, x_sf_back - 0.014, by, z_g_spring, g_open_r - 0.08, count=6)
 
     # Wall-Mounted Brass & Iron Sconce Lamps on Front Piers (4 lamps, X >= -4.38m)
     z_lamp = 2.86
@@ -533,8 +533,8 @@ def build_redbrick_teal():
                 z_g_spring + sg_open_r - 0.04, z_g_spring + sg_open_r + 0.30,
             )
             stone.add_box(bx - sg_open_r, bx + sg_open_r, ya, yb, z_g0, z_g0 + 0.74)
-            yg0 = y_in - 0.06 if side_sign < 0 else y_in
-            yg1 = y_in if side_sign < 0 else y_in + 0.06
+            yg0 = y_in - 0.066 if side_sign < 0 else y_in + 0.006
+            yg1 = y_in - 0.006 if side_sign < 0 else y_in + 0.066
             glow.add_box(bx - sg_open_r + 0.02, bx + sg_open_r - 0.02, yg0, yg1, z_g0 + 0.74, z_g_spring + sg_open_r - 0.02)
             ym0 = y_in - 0.14 if side_sign < 0 else y_in + 0.06
             ym1 = y_in - 0.06 if side_sign < 0 else y_in + 0.14
@@ -577,13 +577,13 @@ def build_redbrick_teal():
             cy = 0.5 * (py0 + py1)
             brick.add_box(X0 - 0.09, X0 + 0.02, cy - 0.36, cy + 0.36, z_f2_0, z_f2_1)
         for sz in (6.42, 7.26, 8.10):
-            stone.add_box(X0 - 0.12, X0 + 0.76, py0 - 0.02, py1 + 0.02, sz, sz + 0.22)
+            stone.add_box(X0 - 0.12, X0 + 0.76, py0 - 0.02, py1 + 0.02, sz, sz + 0.214)
         stone.add_box(X0 - 0.14, X0 + 0.76, py0 - 0.04, py1 + 0.04, z_f2_spring - 0.14, z_f2_spring + 0.06)
 
     for by in front_bays_y:
         brick.add_box(X0, X0 + 0.74, by - f2_open_r, by + f2_open_r, z_f2_0, z_f2_sill)
         stone.add_box(
-            X0 - 0.18, X0 + 0.74, by - f2_open_r - 0.14, by + f2_open_r + 0.14,
+            X0 - 0.18, X0 + 0.734, by - f2_open_r - 0.14, by + f2_open_r + 0.14,
             z_f2_sill - 0.10, z_f2_sill + 0.08,
         )
         for br_y in (by - f2_open_r + 0.14, by + f2_open_r - 0.14):
@@ -607,16 +607,16 @@ def build_redbrick_teal():
         )
         # Deep 0.66m window reveal with warm interior glow (#FFDA93) & crisp sash mullions
         glow.add_box(
-            X0 + 0.66, X0 + 0.74, by - f2_open_r + 0.03, by + f2_open_r - 0.03,
+            X0 + 0.66, X0 + 0.732, by - f2_open_r + 0.03, by + f2_open_r - 0.03,
             z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03,
         )
-        iron.add_box(X0 + 0.56, X0 + 0.66, by - f2_open_r, by - f2_open_r + 0.06, z_f2_sill + 0.08, z_f2_spring)
-        iron.add_box(X0 + 0.56, X0 + 0.66, by + f2_open_r - 0.06, by + f2_open_r, z_f2_sill + 0.08, z_f2_spring)
-        iron.add_box(X0 + 0.56, X0 + 0.66, by - 0.035, by + 0.035, z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03)
+        iron.add_box(X0 + 0.562, X0 + 0.658, by - f2_open_r, by - f2_open_r + 0.06, z_f2_sill + 0.08, z_f2_spring)
+        iron.add_box(X0 + 0.562, X0 + 0.658, by + f2_open_r - 0.06, by + f2_open_r, z_f2_sill + 0.08, z_f2_spring)
+        iron.add_box(X0 + 0.566, X0 + 0.654, by - 0.035, by + 0.035, z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03)
         for mz in (7.50, z_f2_spring):
-            iron.add_box(X0 + 0.56, X0 + 0.66, by - f2_open_r, by + f2_open_r, mz - 0.035, mz + 0.035)
-        iron.add_arch_ring_x(X0 + 0.56, X0 + 0.66, by, z_f2_spring, f2_open_r - 0.06, f2_open_r, segs=8)
-        iron.add_fanlight_spokes_x(X0 + 0.56, X0 + 0.66, by, z_f2_spring, f2_open_r - 0.06, count=4)
+            iron.add_box(X0 + 0.570, X0 + 0.650, by - f2_open_r, by + f2_open_r, mz - 0.035, mz + 0.035)
+        iron.add_arch_ring_x(X0 + 0.556, X0 + 0.664, by, z_f2_spring, f2_open_r - 0.06, f2_open_r, segs=8)
+        iron.add_fanlight_spokes_x(X0 + 0.574, X0 + 0.646, by, z_f2_spring, f2_open_r - 0.06, count=4)
 
     # 5B. Cast-Iron Corinthian-Inspired Veranda Colonnade on 2F Front (-X, strictly >= -4.38m)
     # 6 slender fluted cast-iron colonnettes flanking the 3 arched bays with Corinthian capitals
@@ -686,8 +686,8 @@ def build_redbrick_teal():
                 y_pro0 - 0.06, y_pro1 + 0.06, bx, 0.18, 0.30,
                 z_f2_spring + sf2_open_r - 0.04, z_f2_spring + sf2_open_r + 0.28,
             )
-            yg0 = y_in - 0.06 if side_sign < 0 else y_in
-            yg1 = y_in if side_sign < 0 else y_in + 0.06
+            yg0 = y_in - 0.066 if side_sign < 0 else y_in + 0.006
+            yg1 = y_in - 0.006 if side_sign < 0 else y_in + 0.066
             glow.add_box(bx - sf2_open_r + 0.02, bx + sf2_open_r - 0.02, yg0, yg1, z_f2_sill + 0.06, z_f2_spring + sf2_open_r - 0.02)
             ym0 = y_in - 0.14 if side_sign < 0 else y_in + 0.06
             ym1 = y_in - 0.06 if side_sign < 0 else y_in + 0.14
@@ -697,21 +697,21 @@ def build_redbrick_teal():
     # =========================================================================
     # 6. HEAVY WHITE-GRANITE DENTIL CORNICE (齿饰檐口, Z = 10.10 -> 11.12m)
     # =========================================================================
-    dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.10)
-    ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.10, 10.28)
-    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.50)
+    dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.096)
+    ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.104, 10.28)
+    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.490)
     dentil_w = 0.15
     dentil_step = 0.32
     y_cur = Y0 - 0.10
     while y_cur < Y1 + 0.06:
-        stone.add_box(X0 - 0.28, X0 - 0.10, y_cur, y_cur + dentil_w, 10.28, 10.50)
+        stone.add_box(X0 - 0.28, X0 - 0.10, y_cur, y_cur + dentil_w, 10.28, 10.496)
         y_cur += dentil_step
     x_cur = X0 - 0.10
     while x_cur < X1 + 0.04:
-        stone.add_box(x_cur, x_cur + dentil_w, Y0 - 0.28, Y0 - 0.10, 10.28, 10.50)
-        stone.add_box(x_cur, x_cur + dentil_w, Y1 + 0.10, Y1 + 0.28, 10.28, 10.50)
+        stone.add_box(x_cur, x_cur + dentil_w, Y0 - 0.28, Y0 - 0.10, 10.28, 10.496)
+        stone.add_box(x_cur, x_cur + dentil_w, Y1 + 0.10, Y1 + 0.28, 10.28, 10.496)
         x_cur += dentil_step
-    stone.add_box(X0 - 0.36, X1 + 0.14, Y0 - 0.36, Y1 + 0.36, 10.50, 10.76)
+    stone.add_box(X0 - 0.36, X1 + 0.14, Y0 - 0.36, Y1 + 0.36, 10.504, 10.76)
     stone.add_box(X0 - 0.06, X1 + 0.02, Y0 - 0.06, Y1 + 0.06, 10.76, 11.12)
 
     # =========================================================================
@@ -725,9 +725,9 @@ def build_redbrick_teal():
     z_a_frieze_top = 13.16
 
     teal_dark.add_box(X0 - 0.22, X1 + 0.12, Y0 - 0.22, Y1 + 0.22, z_a0, z_a0 + 0.15)
-    teal.add_box(X0 - 0.16, X1 + 0.10, Y0 - 0.16, Y1 + 0.16, z_a0 + 0.15, z_a_sill)
-    teal_dark.add_box(X0 + 0.36, X1 - 0.02, Y0 + 0.34, Y1 - 0.34, z_a_sill, z_a_frieze_top)
-    teal.add_box(X1 - 0.12, X1 + 0.08, Y0 - 0.12, Y1 + 0.12, z_a_sill, z_a_frieze_top)
+    teal.add_box(X0 - 0.16, X1 + 0.10, Y0 - 0.16, Y1 + 0.16, z_a0 + 0.15, z_a_sill - 0.004)
+    teal_dark.add_box(X0 + 0.36, X1 - 0.02, Y0 + 0.34, Y1 - 0.34, z_a_sill + 0.004, z_a_frieze_top - 0.006)
+    teal.add_box(X1 - 0.12, X1 + 0.08, Y0 - 0.12, Y1 + 0.12, z_a_sill + 0.006, z_a_frieze_top - 0.008)
 
     attic_r = 0.44
     pair_dx = 0.62
@@ -801,15 +801,15 @@ def build_redbrick_teal():
     # 8. TOP OXIDIZED TEAL DENTIL & MODILLION CORNICE (Z = 13.16 -> 13.74m)
     #    Strictly bounded at min_x = -4.42m >= -4.45m!
     # =========================================================================
-    iron.add_box(X0 - 0.22, X1 + 0.14, Y0 - 0.22, Y1 + 0.22, 13.10, 13.16)
-    teal_dark.add_box(X0 - 0.30, X1 + 0.18, Y0 - 0.30, Y1 + 0.30, 13.16, 13.28)
+    iron.add_box(X0 - 0.22, X1 + 0.14, Y0 - 0.22, Y1 + 0.22, 13.10, 13.156)
+    teal_dark.add_box(X0 - 0.30, X1 + 0.18, Y0 - 0.30, Y1 + 0.30, 13.164, 13.28)
     y_cur = Y0 - 0.26
     d_idx = 0
     while y_cur < Y1 + 0.20:
         if d_idx % 3 == 0:
             teal_dark.add_box(X0 - 0.42, X0 - 0.24, y_cur, y_cur + 0.14, 13.24, 13.46)
         else:
-            teal.add_box(X0 - 0.38, X0 - 0.24, y_cur, y_cur + 0.12, 13.28, 13.46)
+            teal.add_box(X0 - 0.38, X0 - 0.24, y_cur, y_cur + 0.12, 13.284, 13.46)
         y_cur += 0.28
         d_idx += 1
 
@@ -837,8 +837,10 @@ def build_redbrick_teal():
     for i in range(11):
         t = i / 10.0
         ry = (Y0 + 0.25) + t * ((Y1 - 0.25) - (Y0 + 0.25))
-        teal_dark.add_seg_bar((X0 - 0.17, ry, 13.75), (X0 + 1.14, ry, 14.85), 0.028, 0.032)
-        teal_dark.add_seg_bar((X1 + 0.07, ry, 13.75), (X1 - 1.14, ry, 14.85), 0.028, 0.032)
+        off = 0.003 * (i % 2)
+        w_rib = 0.028 + 0.002 * (i % 2)
+        teal_dark.add_seg_bar((X0 - 0.17 - off, ry, 13.75), (X0 + 1.14 - off, ry, 14.85), w_rib, 0.032 + off)
+        teal_dark.add_seg_bar((X1 + 0.07 + off, ry, 13.75), (X1 - 1.14 + off, ry, 14.85), w_rib, 0.032 + off)
 
     # Diagonal hip battens on all 4 mansard corners
     hip_corners = [
@@ -869,8 +871,8 @@ def build_redbrick_teal():
             if k < n_pickets:
                 py_next = y_cr0 + (y_cr1 - y_cr0) * ((k + 1) / n_pickets)
                 # Decorative X-scroll lattice between pickets
-                iron.add_seg_bar((rx, py, z_cr0 + 0.04), (rx, py_next, z_cr_mid), 0.010, 0.010)
-                iron.add_seg_bar((rx + 0.006, py, z_cr_mid), (rx + 0.006, py_next, z_cr0 + 0.04), 0.008, 0.008)
+                iron.add_seg_bar((rx - 0.003, py, z_cr0 + 0.04), (rx - 0.003, py_next, z_cr_mid), 0.009, 0.009)
+                iron.add_seg_bar((rx + 0.003, py, z_cr_mid), (rx + 0.003, py_next, z_cr0 + 0.04), 0.008, 0.008)
 
     # End cresting rails along +/-Y ridge caps
     for ry in (y_cr0, y_cr1):
@@ -906,7 +908,7 @@ def build_redbrick_teal():
     # 10A. Second-Floor Curved Cast-Iron Balcony Railings (-X front 3 bays, strictly >= -4.37m)
     for by in front_bays_y:
         bw = 1.12
-        z_deck_top = z_f2_sill + 0.08
+        z_deck_top = z_f2_sill + 0.086
         z_deck_bot = z_f2_sill - 0.10
         z_rail_bot = z_deck_top + 0.06
         z_rail_mid = z_deck_top + 0.44
@@ -1054,7 +1056,7 @@ def build_redbrick_teal():
         glow,
         sign_green,
     ]
-    objects = [b.finalize(col) for b in builders if len(b.bm.verts) > 0]
+    objects = [b.finalize(col) for b in dict.fromkeys(builders) if len(b.bm.verts) > 0]
 
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)

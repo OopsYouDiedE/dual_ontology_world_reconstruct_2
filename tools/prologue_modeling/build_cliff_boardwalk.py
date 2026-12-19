@@ -188,8 +188,8 @@ def create_palette():
     m_darkstone = make_material("Mat_MortarDarkStone", "#7A7268", roughness=0.92)
     m_bluestone = make_material("Mat_BluestoneTread", "#8E9396", roughness=0.72)
     m_sand_a    = make_material("Mat_SandstoneStrataA", "#A98E72", roughness=0.92)
-    m_sand_b    = make_material("Mat_SandstoneStrataB", "#8D755E", roughness=0.94)
-    m_plaster   = m_ashlar  # consolidated 48-tri aged plaster -> Mat_AshlarStone (-1 DC)
+    m_sand_b    = m_sand_a  # consolidated sandstone strata -> Mat_SandstoneStrataA (-1 DC)
+    m_plaster   = m_sand_a  # consolidated 48-tri aged plaster -> Mat_SandstoneStrataA (-1 DC)
     m_cedar_dk  = make_material("Mat_DarkCedar", "#4A2E1E", roughness=0.74)
     m_cedar_lt  = make_material("Mat_LightCedarBeam", "#6B442A", roughness=0.70)
     m_tile      = make_material("Mat_GreyRoofTile", "#33414D", roughness=0.58, metallic=0.05)
@@ -200,7 +200,7 @@ def create_palette():
         emission_hex="#FFDA93", emission_strength=3.0,
     )
     return {
-        "stone_ashlar":    m_ashlar,
+        "stone_ashlar":    m_sand_a,  # consolidated ashlar -> Mat_SandstoneStrataA (-1 DC)
         "stone_dark":      m_darkstone,
         "stone_bluestone": m_bluestone,
         "stone_stele":     m_bluestone,   # consolidated with bluestone
@@ -801,8 +801,8 @@ def build_lattice_window_meshes(pal: dict):
         (( 0.20, -0.34), ( 0.38, -0.57)),
     ]
     for seg_i, ((za, ya), (zb, yb)) in enumerate(ice_segs):
-        xc = -0.018 if (seg_i % 2 == 0) else -0.012
-        add_beam_between_g(bm_ice, (xc, ya, za), (xc, yb, zb), 0.022, 0.026, mat_idx=0)
+        xc = -0.021 + (seg_i % 4) * 0.004
+        add_beam_between_g(bm_ice, (xc, ya, za), (xc, yb, zb), 0.020, 0.024, mat_idx=0)
     mesh_ice = build_mesh_data("Window_Bingliewen_Shared", bm_ice, mats, uv_scale=1.2)
 
     # 2. 步步锦 (Step-by-Step Brocade) lattice: nested stepped rectangular fretwork
@@ -822,12 +822,8 @@ def build_lattice_window_meshes(pal: dict):
             (-0.22, -0.14, -0.02, 0.02),
             ( 0.14,  0.22, -0.02, 0.02),
         ]):
-            if bar_i < 4:
-                x0, x1 = -0.028, 0.022
-            elif bar_i < 6:
-                x0, x1 = -0.022, 0.016
-            else:
-                x0, x1 = -0.025, 0.019
+            x_off = (bar_i % 5) * 0.0022
+            x0, x1 = -0.028 + x_off, 0.016 + x_off
             add_box_g(bm_bubu, x0, x1, dy_lo, dy_hi, zc + dz_lo, zc + dz_hi, mat_idx=0)
     mesh_bubu = build_mesh_data("Window_Bubujin_Shared", bm_bubu, mats, uv_scale=1.2)
 
@@ -917,9 +913,9 @@ def build_diaojiaolou_facades(pal: dict):
                 # Balcony handrail & vertical timber lattice slats
                 add_box_g(bm, bx_outer - 0.008, bx_outer + 0.08, sy0 + 0.86, sy0 + 0.94, tz0 - 0.158, tz1 + 0.158, mat_idx=2)
                 add_box_g(bm, bx_outer - 0.004, bx_outer + 0.07, sy0 + 0.10, sy0 + 0.17, tz0 - 0.154, tz1 + 0.154, mat_idx=2)
-                # Balcony end rails
-                add_box_g(bm, bx_outer, x_front, sy0 + 0.86, sy0 + 0.94, tz0 - 0.12, tz0 - 0.20, mat_idx=2)
-                add_box_g(bm, bx_outer, x_front, sy0 + 0.86, sy0 + 0.94, tz1 + 0.20, tz1 + 0.12, mat_idx=2)
+                # Balcony end rails (inset 4mm from main handrail to prevent coplanar caps)
+                add_box_g(bm, bx_outer + 0.084, x_front - 0.004, sy0 + 0.864, sy0 + 0.936, tz0 - 0.12, tz0 - 0.20, mat_idx=2)
+                add_box_g(bm, bx_outer + 0.084, x_front - 0.004, sy0 + 0.864, sy0 + 0.936, tz1 + 0.20, tz1 + 0.12, mat_idx=2)
                 # Balcony posts & vertical timber pickets
                 n_bal_posts = n_bays * 4
                 for bp in range(n_bal_posts + 1):
@@ -948,7 +944,8 @@ def build_diaojiaolou_facades(pal: dict):
                     # Exposed rafters under mid eave
                     for r in range(n_bays * 2 + 1):
                         rz = (tz0 - 0.06) + (r / float(n_bays * 2)) * ((tz1 + 0.06) - (tz0 - 0.06))
-                        add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11, rz), (ex_tip + 0.06, eave_y_tip - 0.11, rz), 0.055, 0.075, mat_idx=1)
+                        dy_r = 0.003 * (r % 3)
+                        add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11 - dy_r, rz), (ex_tip + 0.06, eave_y_tip - 0.11 - dy_r, rz), 0.055, 0.075, mat_idx=1)
 
         # Main Upper Crown Roof with deeper 1.45m overhanging chuan-dou flying eave (飞檐披水)
         eave_proj = 1.48 if t_idx in (1, 2) else 1.35
@@ -973,10 +970,11 @@ def build_diaojiaolou_facades(pal: dict):
         n_ribs = n_bays * 2
         for r in range(n_ribs + 1):
             rz = (tz0 + 0.28) + (r / float(n_ribs)) * ((tz1 - 0.28) - (tz0 + 0.28))
+            dy_r = 0.003 * (r % 3)
             # Ceramic tile rib along roof slope
-            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.032, rz), (x_back - 0.15, roof_y_ridge + 0.032, rz), 0.055, 0.055, mat_idx=3)
+            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.038 + dy_r, rz), (x_back - 0.15, roof_y_ridge + 0.038 + dy_r, rz), 0.055, 0.055, mat_idx=3)
             # Exposed chuan-dou timber rafter tail & knee strut under deep overhanging eave
-            add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06, rz), (ex_tip + 0.08, roof_y_tip - 0.14, rz), 0.06, 0.08, mat_idx=1)
+            add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06 - dy_r, rz), (ex_tip + 0.08, roof_y_tip - 0.14 - dy_r, rz), 0.06, 0.08, mat_idx=1)
 
     facade_obj = finalize_mesh("Boardwalk_DiaojiaolouFacades", bm, mats, uv_scale=0.45)
 

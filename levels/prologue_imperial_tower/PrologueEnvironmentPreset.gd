@@ -1,49 +1,49 @@
 class_name PrologueEnvironmentPreset
 extends RefCounted
 
-## 1900s Chongqing Golden-Hour (16:30) Ligne Claire + Retro Gouache Environment Preset.
-## Configures WorldEnvironment, ProceduralSkyMaterial, depth-cueing river-valley mist,
-## AgX tonemapping, subtle lantern glow, and altitude-responsive T0->T4 mood shifts.
+## 1900s Chongqing Early-Industrial Overcast River-Haze & Gaslight Environment Preset.
+## Configures WorldEnvironment, ProceduralSkyMaterial, depth-cueing coal-haze & river-valley mist,
+## AgX tonemapping, restrained gas-lantern glow, and altitude-responsive T0->T4 mood shifts.
 
 # Altitude band bounds (Godot world Y): T0 misty alley -> T4 Imperial Tower forecourt
 const ALTITUDE_MIN_Y: float = 0.0
 const ALTITUDE_MAX_Y: float = 21.2
 const MOOD_LERP_SPEED: float = 2.4
 
-# 16:30 Golden-Hour Sun (matches Imperial Tower clock faces)
-const SUN_COLOR: Color = Color(1.0, 0.845, 0.615)          # #FFD79D warm late-afternoon gold
-const SUN_ENERGY: float = 2.65
-const SUN_ROTATION_DEG: Vector3 = Vector3(-28.0, -34.0, 0.0)
+# 16:30 Raking Amber Sun through Sichuan River-Haze (matches Imperial Tower clock faces)
+const SUN_COLOR: Color = Color(0.902, 0.761, 0.561)          # #E6C28F muted amber through coal-haze
+const SUN_ENERGY: float = 2.15
+const SUN_ROTATION_DEG: Vector3 = Vector3(-24.0, -42.0, 0.0)
 const SUN_SHADOW_MAX_DIST: float = 280.0
 
-# Sky palette: peacock-blue zenith -> warm parchment-gold horizon
-const SKY_TOP_COLOR: Color = Color(0.095, 0.375, 0.490)    # #18607D peacock blue
-const SKY_HORIZON_T0: Color = Color(0.925, 0.835, 0.675)   # #ECD5AC soft parchment horizon (T0 alley)
-const SKY_HORIZON_T4: Color = Color(0.975, 0.820, 0.560)   # #F9D18F golden-hour forecourt horizon (T4)
-const SKY_GROUND_HORIZON: Color = Color(0.845, 0.795, 0.715)
-const SKY_GROUND_BOTTOM: Color = Color(0.615, 0.585, 0.535)
+# Sky palette: muted slate-teal zenith -> warm coal-parchment horizon
+const SKY_TOP_COLOR: Color = Color(0.180, 0.320, 0.420)      # #2E526B overcast Sichuan slate-teal
+const SKY_HORIZON_T0: Color = Color(0.840, 0.760, 0.620)     # #D6C29E warm coal-parchment mist (T0 alley)
+const SKY_HORIZON_T4: Color = Color(0.910, 0.785, 0.575)     # #E8C893 sunlit river-haze horizon (T4)
+const SKY_GROUND_HORIZON: Color = Color(0.760, 0.715, 0.640)
+const SKY_GROUND_BOTTOM: Color = Color(0.510, 0.485, 0.450)
 
-# Ambient shadow fill (cool slate-teal gouache shadows; prevents S1 alley from plunging into black)
-const AMBIENT_COLOR: Color = Color(0.460, 0.680, 0.800)
-const AMBIENT_SKY_CONTRIBUTION: float = 0.58
-const AMBIENT_ENERGY_T0: float = 0.56
-const AMBIENT_ENERGY_T4: float = 0.78
+# Ambient shadow fill (slate-celadon lithograph shadow fill; never oversaturated cobalt)
+const AMBIENT_COLOR: Color = Color(0.482, 0.557, 0.604)      # #7B8E9A muted slate-celadon
+const AMBIENT_SKY_CONTRIBUTION: float = 0.62
+const AMBIENT_ENERGY_T0: float = 0.58
+const AMBIENT_ENERGY_T4: float = 0.72
 
-# Depth-cueing Chongqing river-valley cream/parchment mist
-const FOG_COLOR_T0: Color = Color(0.955, 0.895, 0.780)     # #F4E4C7 warm cream/parchment mist
-const FOG_COLOR_T4: Color = Color(0.985, 0.890, 0.720)     # #FBE3B8 sunlit golden haze
-const FOG_LIGHT_ENERGY: float = 1.08
-const FOG_DENSITY_T0: float = 0.0015
-const FOG_DENSITY_T4: float = 0.00075
-const FOG_AERIAL_PERSPECTIVE: float = 0.30
-const FOG_SUN_SCATTER: float = 0.45
-const FOG_HEIGHT: float = -1.5
-const FOG_HEIGHT_DENSITY_T0: float = 0.052
-const FOG_HEIGHT_DENSITY_T4: float = 0.036
-const FOG_SKY_AFFECT: float = 0.24
+# Depth-cueing Chongqing river-valley parchment & coal-soot mist
+const FOG_COLOR_T0: Color = Color(0.812, 0.757, 0.667)       # #CFC1AA warm coal-soot parchment
+const FOG_COLOR_T4: Color = Color(0.875, 0.805, 0.685)       # #DFCDAF sunlit ridge haze
+const FOG_LIGHT_ENERGY: float = 1.02
+const FOG_DENSITY_T0: float = 0.0026
+const FOG_DENSITY_T4: float = 0.0014
+const FOG_AERIAL_PERSPECTIVE: float = 0.50
+const FOG_SUN_SCATTER: float = 0.38
+const FOG_HEIGHT: float = -1.0
+const FOG_HEIGHT_DENSITY_T0: float = 0.064
+const FOG_HEIGHT_DENSITY_T4: float = 0.040
+const FOG_SKY_AFFECT: float = 0.30
 
 
-## Applies the 16:30 Chongqing Golden-Hour Ligne Claire + Retro Gouache preset to WorldEnvironment and DirectionalLight3D.
+## Applies the 16:30 Chongqing 1900 Overcast River-Haze Lithograph/Gouache preset.
 static func apply_chongqing_environment(world_env: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	if world_env != null:
 		var env: Environment = world_env.environment
@@ -53,10 +53,10 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 
 		env.background_mode = Environment.BG_SKY
 
-		# AgX tonemapping preserves warm highlights without crushing gouache shadows
+		# AgX tonemapping preserves warm highlights without crushing lithograph shadows
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		env.tonemap_exposure = 1.06
-		env.tonemap_white = 4.8
+		env.tonemap_exposure = 1.04
+		env.tonemap_white = 5.2
 
 		# Configure ProceduralSkyMaterial (or update existing sky cleanly)
 		var sky := env.sky
@@ -70,21 +70,20 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 				sky.sky_material = proc_sky
 			proc_sky.sky_top_color = SKY_TOP_COLOR
 			proc_sky.sky_horizon_color = SKY_HORIZON_T0
-			proc_sky.sky_curve = 0.14
+			proc_sky.sky_curve = 0.16
 			proc_sky.ground_horizon_color = SKY_GROUND_HORIZON
 			proc_sky.ground_bottom_color = SKY_GROUND_BOTTOM
 			proc_sky.ground_curve = 0.08
 			proc_sky.sun_angle_max = 18.0
 			proc_sky.sun_curve = 0.18
 
-		# Lifted cool-sky ambient fill so S1 alley stays luminous gouache, never pure black
+		# Muted slate-celadon sky ambient fill
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		env.ambient_light_sky_contribution = AMBIENT_SKY_CONTRIBUTION
 		env.ambient_light_color = AMBIENT_COLOR
 		env.ambient_light_energy = AMBIENT_ENERGY_T0
 
-		# Depth-cueing warm cream/parchment mist: dissolves deep chasm below Y=0 / S9 piers
-		# while keeping the 100m Imperial Tower & orbiting airship razor-clear from S1..S10
+		# Depth-cueing warm coal-soot parchment mist: stacks aerial bands across stepped ridges
 		env.fog_enabled = true
 		env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 		env.fog_light_color = FOG_COLOR_T0
@@ -102,26 +101,26 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 			and RenderingServer.get_current_rendering_method() == "forward_plus"
 		)
 		env.volumetric_fog_enabled = can_use_volumetrics
-		env.volumetric_fog_density = 0.0015
-		env.volumetric_fog_albedo = Color(0.972, 0.908, 0.785)
-		env.volumetric_fog_emission = Color(0.960, 0.835, 0.605)
-		env.volumetric_fog_emission_energy = 0.06
-		env.volumetric_fog_anisotropy = 0.56
+		env.volumetric_fog_density = 0.0016
+		env.volumetric_fog_albedo = Color(0.865, 0.815, 0.725)
+		env.volumetric_fog_emission = Color(0.760, 0.675, 0.545)
+		env.volumetric_fog_emission_energy = 0.05
+		env.volumetric_fog_anisotropy = 0.54
 		env.volumetric_fog_length = 220.0
 
 		# Restrained softlight glow catching #FFDA93 gas lanterns without washing out Ligne Claire outlines
 		env.glow_enabled = true
-		env.glow_hdr_threshold = 1.18
-		env.glow_intensity = 0.36
-		env.glow_strength = 0.62
-		env.glow_bloom = 0.12
+		env.glow_hdr_threshold = 1.14
+		env.glow_intensity = 0.34
+		env.glow_strength = 0.58
+		env.glow_bloom = 0.08
 		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
-		# Subtle retro-gouache color calibration
+		# 1900 lithograph / retro-gouache color calibration (replaces oversaturated postcard look)
 		env.adjustment_enabled = true
-		env.adjustment_saturation = 0.97
-		env.adjustment_contrast = 1.05
-		env.adjustment_brightness = 1.01
+		env.adjustment_saturation = 0.88
+		env.adjustment_contrast = 1.08
+		env.adjustment_brightness = 1.00
 
 	if sun != null:
 		sun.light_color = SUN_COLOR
@@ -151,11 +150,11 @@ static func update_altitude_mood(env: Environment, player_y: float, delta: float
 	var target_horizon: Color = SKY_HORIZON_T0.lerp(SKY_HORIZON_T4, t)
 
 	if night:
-		target_ambient = lerpf(0.46, 0.56, t)
-		target_fog_density = lerpf(0.0032, 0.0020, t)
-		target_height_density = lerpf(0.036, 0.016, t)
-		target_fog_color = Color("3c5080").lerp(Color("4a6398"), t)
-		target_horizon = Color("6a6b99").lerp(Color("59679e"), t)
+		target_ambient = lerpf(0.38, 0.48, t)
+		target_fog_density = lerpf(0.0042, 0.0026, t)
+		target_height_density = lerpf(0.044, 0.020, t)
+		target_fog_color = Color("2a3346").lerp(Color("35435d"), t)
+		target_horizon = Color("4b506b").lerp(Color("3f4a68"), t)
 
 	const MOOD_EPS := 0.0002
 	const COLOR_EPS := 0.001

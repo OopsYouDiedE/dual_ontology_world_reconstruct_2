@@ -1,12 +1,13 @@
 extends RefCounted
 ## Per-level conversion; never edit shared imported materials or the project sky.
+## 1900 Early-Industrial Chongqing Lithograph / Ligne Claire Gouache Pipeline.
 const PAINT := preload("res://framework/rendering/surfaces/CityGouache.gdshader")
 const SKY := preload("res://framework/rendering/surfaces/ValleySky.gdshader")
 const MIST := preload("res://framework/rendering/surfaces/ValleyMist.gdshader")
 const INK := {
-	"edge_radius": 1.22, "crease_weight": 0.65, "lit_ink_opacity": 0.48,
-	"lit_ink_color": Color("261d39"), "dark_edge_color": Color("384d7a"),
-	"dark_edge_opacity": 0.45, "fade_start": 19.0, "fade_end": 46.0,
+	"edge_radius": 1.18, "crease_weight": 0.68, "lit_ink_opacity": 0.56,
+	"lit_ink_color": Color("231b16"), "dark_edge_color": Color("3a4659"),
+	"dark_edge_opacity": 0.16, "fade_start": 40.0, "fade_end": 132.0,
 }
 var cache := {}
 var night := false
@@ -30,23 +31,25 @@ func material(source: Material) -> Material:
 	out.resource_name = m.resource_name
 	var key := m.resource_name.to_lower()
 	var finish := 0
-	if key == "streetalloys":
-		finish = 6
+	if key == "streetalloys" or "iron" in key or "rivet" in key or "steel" in key or "brass" in key:
+		finish = 6 if key == "streetalloys" else 8
+	elif "tile" in key or "roof" in key or "kawara" in key or "slate" in key or "shingle" in key or "tealcopper" in key or "oxidizedcopper" in key:
+		finish = 7
 	elif "brick" in key or "terracotta" in key:
 		finish = 1
-	elif "cedar" in key or "timber" in key or "walnut" in key:
+	elif "cedar" in key or "timber" in key or "walnut" in key or "bamboo" in key or "wood" in key:
 		finish = 2
-	elif "foliage" in key:
+	elif "foliage" in key or "leaf" in key or "ficus" in key:
 		finish = 3
-	elif "window" in key or "glass" in key or "lampglowwarm" in key:
+	elif "window" in key or "glass" in key or "lampglowwarm" in key or "lanternglow" in key:
 		finish = 4
-	elif "stone" in key or "ashlar" in key or "granite" in key:
+	elif "stone" in key or "ashlar" in key or "granite" in key or "plinth" in key or "baokan" in key:
 		finish = 5
 	out.set_shader_parameter(&"finish", finish)
 	out.set_shader_parameter(&"night", night)
 	if night:
-		out.set_shader_parameter(&"lamp_feet",lamp_feet)
-		out.set_shader_parameter(&"lamp_count",lamp_count)
+		out.set_shader_parameter(&"lamp_feet", lamp_feet)
+		out.set_shader_parameter(&"lamp_count", lamp_count)
 	out.set_shader_parameter(&"pigment", m.albedo_color)
 	out.set_shader_parameter(&"base_map", m.albedo_texture)
 	out.set_shader_parameter(&"vertex_tint", m.vertex_color_use_as_albedo)
@@ -64,18 +67,22 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 	night = at_night
 	var sky_paint := ShaderMaterial.new()
 	sky_paint.shader = SKY
-	sky_paint.set_shader_parameter(&"horizon", Color("6a6b99") if night else Color("ecd5ac"))
-	sky_paint.set_shader_parameter(&"night",night)
+	sky_paint.set_shader_parameter(&"horizon", Color("4b506b") if night else Color("d6c29e"))
+	sky_paint.set_shader_parameter(&"night", night)
 	environment.sky = Sky.new()
 	environment.sky.sky_material = sky_paint
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("819fda")
-	environment.ambient_light_sky_contribution = 0.15
-	environment.adjustment_saturation = 1.30
-	environment.adjustment_contrast = 1.12
-	environment.tonemap_exposure = 1.12
-	environment.fog_sky_affect = 0.04
-	environment.volumetric_fog_density = 0.00085
+	# Preserve AgX tonemapper and sky ambient contribution in day mode (no cobalt clobber)
+	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.tonemap_white = 5.2
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_color = Color("7b8e9a")
+	environment.ambient_light_sky_contribution = 0.62
+	environment.adjustment_enabled = true
+	environment.adjustment_saturation = 0.88
+	environment.adjustment_contrast = 1.08
+	environment.tonemap_exposure = 1.04
+	environment.fog_sky_affect = 0.30
+	environment.volumetric_fog_density = 0.0014
 	if night:
 		if not points.is_empty():
 			if points.size() > MAX_LAMPS:
@@ -84,28 +91,31 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 			lamp_feet = points.duplicate()
 			lamp_feet.resize(MAX_LAMPS)
 		var moon := level.get_node("KeySun") as DirectionalLight3D
-		moon.light_color = Color("82aef8")
-		moon.light_energy = 0.68
-		moon.rotation_degrees = Vector3(-32,62,0)
+		moon.light_color = Color("6e85a8")
+		moon.light_energy = 0.56
+		moon.rotation_degrees = Vector3(-30, 62, 0)
 		sky_paint.set_shader_parameter(&"moon_dir", moon.global_basis.z.normalized())
-		environment.ambient_light_color = Color("526da9")
-		environment.ambient_light_energy = 0.46
-		environment.fog_light_color = Color("435888")
-		environment.fog_density = 0.0032
-		environment.fog_sun_scatter = 0.05
-		environment.volumetric_fog_albedo = Color("7091c2")
-		environment.volumetric_fog_emission = Color("435aa0")
-		environment.volumetric_fog_density = 0.0013
-		environment.adjustment_saturation = 1.17
-		environment.tonemap_exposure = 1.17
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.ambient_light_color = Color("35455f")
+		environment.ambient_light_energy = 0.42
+		environment.fog_light_color = Color("2a3346")
+		environment.fog_density = 0.0042
+		environment.fog_sun_scatter = 0.04
+		environment.volumetric_fog_albedo = Color("4f5d78")
+		environment.volumetric_fog_emission = Color("3a352c")
+		environment.volumetric_fog_density = 0.0018
+		environment.adjustment_saturation = 0.94
+		environment.adjustment_contrast = 1.12
+		environment.tonemap_exposure = 1.10
 		environment.glow_enabled = true
-		environment.glow_intensity = 0.86
-		environment.glow_bloom = 0.08
+		environment.glow_hdr_threshold = 1.10
+		environment.glow_intensity = 0.54
+		environment.glow_bloom = 0.05
 		for pool: OmniLight3D in level.get_node("WarmLightPools").get_children():
 			if not pool.has_meta(&"_base_energy"):
 				pool.set_meta(&"_base_energy", pool.light_energy)
 			pool.light_energy = float(pool.get_meta(&"_base_energy")) * 1.55
-			pool.light_color = Color("ffb161")
+			pool.light_color = Color("ff9e42")
 	var mist_cache := {}
 	for layer: MeshInstance3D in level.get_node("MistLayers").get_children():
 		var original := layer.material_override as StandardMaterial3D

@@ -15,7 +15,8 @@ varying vec3 direction;
 
 void vertex() {
     rest = (to_actor * vec4(VERTEX,1.0)).xyz;
-    direction = normalize(mat3(to_actor)*NORMAL);
+    vec3 dir_raw = mat3(to_actor) * NORMAL;
+    direction = length(dir_raw) > 1e-4 ? normalize(dir_raw) : vec3(0.0, 0.0, 1.0);
     if (gallery_skin) {
         rest = vec3(UV2,COLOR.r+COLOR.g/255.0-0.5);
         direction.z = COLOR.b*2.0-1.0;

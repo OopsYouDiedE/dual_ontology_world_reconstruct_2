@@ -8,30 +8,42 @@ var _voices: Array[AudioStreamPlayer3D] = []
 
 
 func setup(parent: Node) -> void:
+	if parent == null or not _voices.is_empty():
+		return
+	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
+		return
 	if _samples.is_empty():
 		for cue in LENGTH.size():
 			_samples.append(_make(cue))
+	var bus_name: StringName = &"Sfx" if AudioServer.get_bus_index(&"Sfx") != -1 else &"Master"
 	for clip in _samples:
 		var speaker := AudioStreamPlayer3D.new()
+		speaker.bus = bus_name
 		speaker.stream = clip
 		speaker.unit_size = 4.0
 		speaker.max_distance = 26.0
+		speaker.max_db = 0.0
 		speaker.volume_db = -8.0
 		parent.add_child(speaker)
 		_voices.append(speaker)
 
 
 func play(cue: Cue, point: Vector3) -> void:
-	if _voices.is_empty():
+	if _voices.is_empty() or cue < 0 or cue >= _voices.size():
 		return
-	_voices[cue].global_position = point
-	_voices[cue].play()
+	var voice := _voices[cue]
+	if not is_instance_valid(voice):
+		return
+	voice.global_position = point
+	voice.play()
 
 
 func reel(point: Vector3, active: bool) -> void:
 	if _voices.is_empty():
 		return
 	var drum := _voices[Cue.REEL]
+	if not is_instance_valid(drum):
+		return
 	drum.global_position = point
 	if drum.playing != active:
 		drum.playing = active
@@ -39,7 +51,8 @@ func reel(point: Vector3, active: bool) -> void:
 
 func stop() -> void:
 	for speaker in _voices:
-		speaker.stop()
+		if is_instance_valid(speaker):
+			speaker.stop()
 
 
 static func _make(cue: int) -> AudioStreamWAV:

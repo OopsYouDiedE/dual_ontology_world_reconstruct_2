@@ -697,9 +697,9 @@ def build_leg1_stairs(
         # End cap return into wall
         x_last = rail_nodes_x[-1]
         y_last = leg1_surface_y(x_last) + rail_h
-        mb.add_cylinder((x_last, y_last, rz), (x_last, y_last, wall_z), radius=rail_r, segments=6, mat_key="cast_iron")
+        mb.add_cylinder((x_last, y_last, rz), (x_last, y_last, wall_z + inset_sign * 0.012), radius=rail_r, segments=6, mat_key="cast_iron")
         mb.add_cylinder((rail_nodes_x[0], leg1_surface_y(rail_nodes_x[0]) + rail_h, rz),
-                        (rail_nodes_x[0], leg1_surface_y(rail_nodes_x[0]) + rail_h, wall_z),
+                        (rail_nodes_x[0], leg1_surface_y(rail_nodes_x[0]) + rail_h, wall_z + inset_sign * 0.012),
                         radius=rail_r, segments=6, mat_key="cast_iron")
         # Cast-iron wall rose-plate + curved bracket arms every ~1.3m
         bx = 38.60 if inset_sign > 0 else (X_ENTRY_START + 0.45)
@@ -915,7 +915,7 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
     # 1. Transverse steel I-beams supporting deck (bottom at y = -0.54 -> world Y = 16.26m)
     for bz in (-1.90, 0.0):
         mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0, y_cb0 + 0.03, bz - 0.09, bz + 0.09, "steel_dark")
-        mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0 + 0.03, -0.11, bz - 0.025, bz + 0.025, "steel_dark")
+        mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0 + 0.03, -0.112, bz - 0.025, bz + 0.025, "steel_dark")
 
     # 2. Timber + cast-iron diamond-plate deck (top flush at local Y = 0.0 -> world Y = 16.80m)
     # Structural sub-deck
@@ -965,13 +965,15 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
         for s in range(roof_segs):
             x_a, y_a = roof_pt(s / roof_segs)
             x_b, y_b = roof_pt((s + 1) / roof_segs)
-            mb.add_bar((x_a, y_a + 0.02, sz), (x_b, y_b + 0.02, sz), width=0.028, thick=0.038, mat_key="zinc_seam")
+            seam_t = 0.038 if (s % 2 == 0) else 0.034
+            mb.add_bar((x_a, y_a + 0.02, sz), (x_b, y_b + 0.02, sz), width=0.028, thick=seam_t, mat_key="zinc_seam")
     # Internal structural steel arch purlin ribs at bay ends & mid-bay
     for rz in (-1.92, 0.0):
         for s in range(roof_segs):
             x_a, y_a = roof_pt(s / roof_segs)
             x_b, y_b = roof_pt((s + 1) / roof_segs)
-            mb.add_bar((x_a, y_a - 0.085, rz), (x_b, y_b - 0.085, rz), width=0.065, thick=0.08, mat_key="steel_dark")
+            purlin_t = 0.080 if (s % 2 == 0) else 0.076
+            mb.add_bar((x_a, y_a - 0.085, rz), (x_b, y_b - 0.085, rz), width=0.065, thick=purlin_t, mat_key="steel_dark")
     # Eave zinc gutters
     for gx in (-roof_half_w - 0.04, roof_half_w + 0.04):
         mb.add_box(gx - 0.06, gx + 0.06, y_eave - 0.12, y_eave - 0.02, z0, z1, "zinc_seam")
@@ -985,8 +987,8 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
     mb.add_cylinder((-0.22, y_tie, -1.92), (-0.18, y_tie, -1.92), radius=0.026, segments=6, mat_key="brass")
     mb.add_cylinder((0.18, y_tie, -1.92), (0.22, y_tie, -1.92), radius=0.026, segments=6, mat_key="brass")
     # Overhead diagonal wind-bracing tie-rods
-    mb.add_cylinder((-1.80, y_tie + 0.02, -1.90), (1.80, y_tie + 0.02, 1.90), radius=0.011, segments=4, mat_key="steel_dark")
-    mb.add_cylinder((1.80, y_tie + 0.02, -1.90), (-1.80, y_tie + 0.02, 1.90), radius=0.011, segments=4, mat_key="steel_dark")
+    mb.add_cylinder((-1.80, y_tie + 0.010, -1.90), (1.80, y_tie + 0.010, 1.90), radius=0.011, segments=4, mat_key="steel_dark")
+    mb.add_cylinder((1.80, y_tie + 0.032, -1.90), (-1.80, y_tie + 0.032, 1.90), radius=0.011, segments=4, mat_key="steel_dark")
 
     # 5. Underside clamped dia-160mm steam & dia-110mm water pipes (Y_min >= 16.02m!)
     # Local Y = -0.665 -> world Y = 16.80 - 0.665 = 16.135m

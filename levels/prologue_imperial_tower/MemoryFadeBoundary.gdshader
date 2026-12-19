@@ -137,7 +137,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 n_w = normalize(v_world_normal);
+	float wn_len = length(v_world_normal);
+	vec3 n_w = wn_len > 1e-4 ? v_world_normal / wn_len : vec3(0.0, 1.0, 0.0);
 	vec2 tri_uv = mf_triplanar_uv(v_world_pos, n_w);
 
 	// Signed distance outside the Chongqing 10-segment anisotropic 3D-SDF union
@@ -196,7 +197,7 @@ void fragment() {
 	final_albedo = mix(final_albedo, mist_color.rgb, mist_t);
 
 	if (dwelling) {
-		final_albedo = mix(gouache,final_albedo,0.48*fade_t);
+		final_albedo = mix(gouache, final_albedo, mix(0.48, 1.0, mist_t) * fade_t);
 	}
 	ALBEDO = final_albedo;
 	ROUGHNESS = mix(base_roughness, 0.96, fade_t);

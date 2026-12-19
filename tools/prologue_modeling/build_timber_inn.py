@@ -355,10 +355,10 @@ COL_R = 0.100         # Ø200mm exposed dark cedar columns
 def build_stilt_foundation(mb: GodotMeshBuilder) -> None:
     # Stepped granite ground-level foundation beam / base plinth slab (Y = -0.35..0.00m)
     mb.add_box(X_BACK - 0.12, X_FRONT + 0.12, -0.345, -0.005, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone")
-    mb.add_box(X_BACK - 0.16, X_FRONT + 0.16, -0.445, -0.355, Z_COLS[0] - 0.16, Z_COLS[-1] + 0.16, "stone_dark")
+    mb.add_box(X_BACK - 0.16, X_FRONT + 0.16, -0.445, -0.355, Z_COLS[0] - 0.16, Z_COLS[-1] + 0.16, "stone")
 
     # Rear retaining rubble-stone apron under back half so hillside embed feels solid
-    mb.add_box(X_BACK - 0.08, X_MID_W, Y_STILT_BOT, -0.455, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "stone_dark")
+    mb.add_box(X_BACK - 0.08, X_MID_W, Y_STILT_BOT, -0.455, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "stone")
 
     # Exposed circular cedar stilt columns (Ø220mm) across the column grid down to Y = -3.60m
     for xi, xc in enumerate(X_COLS):
@@ -762,7 +762,7 @@ def build_instanced_details(
 
     # D. Hanging Carved Wooden Plaques (茶栈横匾 & 竖匾)
     # Horizontal main shopfront plaque centered above ground arcade (X=+3.32, Y=2.82, Z=0.0)
-    mb_static.add_box(X_FRONT + 0.08, X_FRONT + 0.18, Y_F2 - 0.68, Y_F2 - 0.14, -1.15, +1.15, "lacquer")
+    mb_static.add_box(X_FRONT + 0.08, X_FRONT + 0.18, Y_F2 - 0.68, Y_F2 - 0.14, -1.15, +1.15, "cedar")
     # Carved brass/gold outer frame molding
     mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.70, Y_F2 - 0.64, -1.18, +1.18, "brass")
     mb_static.add_box(X_FRONT + 0.16, X_FRONT + 0.21, Y_F2 - 0.18, Y_F2 - 0.12, -1.18, +1.18, "brass")
@@ -773,7 +773,7 @@ def build_instanced_details(
         mb_static.add_box(X_FRONT + 0.18, X_FRONT + 0.205, Y_F2 - 0.54, Y_F2 - 0.28, cz - 0.11, cz + 0.11, "brass")
     # Vertical hanging signboard suspended from 2nd floor corner bracket (Z = +3.92)
     mb_static.add_box(X_GAL2 - 0.06, X_GAL2 + 0.34, Y_F3 - 0.28, Y_F3 - 0.20, Z_COLS[-1] + 0.02, Z_COLS[-1] + 0.10, "cedar")
-    mb_static.add_box(X_GAL2 + 0.10, X_GAL2 + 0.22, Y_F2 + 0.75, Y_F3 - 0.28, Z_COLS[-1] + 0.02, Z_COLS[-1] + 0.10, "lacquer")
+    mb_static.add_box(X_GAL2 + 0.10, X_GAL2 + 0.22, Y_F2 + 0.75, Y_F3 - 0.28, Z_COLS[-1] + 0.02, Z_COLS[-1] + 0.10, "cedar")
     mb_static.add_box(X_GAL2 + 0.09, X_GAL2 + 0.23, Y_F2 + 0.72, Y_F2 + 0.78, Z_COLS[-1] + 0.01, Z_COLS[-1] + 0.11, "brass")
     mb_static.add_box(X_GAL2 + 0.09, X_GAL2 + 0.23, Y_F3 - 0.31, Y_F3 - 0.25, Z_COLS[-1] + 0.01, Z_COLS[-1] + 0.11, "brass")
 

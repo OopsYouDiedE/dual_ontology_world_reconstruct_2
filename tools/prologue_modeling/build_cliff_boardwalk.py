@@ -561,29 +561,29 @@ def build_stilt_substructure(pal: dict):
 
         # 45-degree diagonal timber struts (斜撑):
         # Strut 1: from cliff wall / inner column at (17.65, y_col_top - 2.2) up at 45 deg to (15.45, y_col_top)
-        add_beam_between_g(bm, (CLIFF_WALL_X + 0.05, y_col_top - 2.35, fz), (CLIFF_WALL_X - 2.30, y_col_top, fz), 0.16, 0.16, mat_idx=1)
+        add_beam_between_g(bm, (CLIFF_WALL_X + 0.05, y_col_top - 2.35, fz), (CLIFF_WALL_X - 2.30, y_col_top, fz), 0.14, 0.16, mat_idx=1)
         # Strut 2: from valley stilt column at (col_x, y_col_top - 1.55) up-east at 45 deg to beam midspan
-        add_beam_between_g(bm, (col_x, y_col_top - 1.55, fz), (col_x + 1.55, y_col_top, fz), 0.15, 0.15, mat_idx=1)
+        add_beam_between_g(bm, (col_x, y_col_top - 1.55, fz), (col_x + 1.55, y_col_top, fz), 0.16, 0.15, mat_idx=1)
 
         # Extra outer stilt & 45-deg cantilever knee strut at Platforms 1 & 2
         if on_plat:
             plat_col_x = PLATFORM_X_WEST + 0.22
             # 45-deg diagonal cantilever strut from primary stilt column out to platform edge!
             dx_c = col_x - plat_col_x  # 1.36m
-            add_beam_between_g(bm, (col_x, y_col_top - dx_c, fz), (plat_col_x, y_col_top, fz), 0.16, 0.16, mat_idx=1)
+            add_beam_between_g(bm, (col_x, y_col_top - dx_c, fz), (plat_col_x, y_col_top, fz), 0.14, 0.16, mat_idx=1)
             # Outer suspended stilt column extending down 8.4-10.5m into mist
             add_cylinder_between_g(bm, (plat_col_x, y_col_bot + 0.6, fz), (plat_col_x, y_col_top, fz), col_r * 0.92, col_r * 0.92, segments=6, mat_idx=0, smooth=True)
             # Cross tie beams connecting outer platform stilt to primary stilt
             for tier_drop in (2.6, 5.4, 8.0):
                 ty = y_col_top - tier_drop
                 if ty > y_col_bot + 0.8:
-                    add_beam_between_g(bm, (plat_col_x, ty, fz), (col_x, ty, fz), 0.13, 0.15, mat_idx=1)
+                    add_beam_between_g(bm, (plat_col_x, ty, fz), (col_x, ty, fz), 0.12, 0.15, mat_idx=1)
 
         # Transverse horizontal tie beams (穿枋) tying valley stilt back into cliff wall
         for tier_drop in (2.6, 5.4, 8.2):
             ty = y_col_top - tier_drop
             if ty > y_col_bot + 0.5:
-                add_beam_between_g(bm, (col_x, ty, fz), (CLIFF_WALL_X + 0.30, ty, fz), 0.14, 0.16, mat_idx=1)
+                add_beam_between_g(bm, (col_x, ty, fz), (CLIFF_WALL_X + 0.30, ty, fz), 0.12, 0.16, mat_idx=1)
 
         stilt_tops.append((col_x, y_col_top, fz))
         stilt_bottoms.append((col_x, y_col_bot, fz))
@@ -604,11 +604,11 @@ def build_stilt_substructure(pal: dict):
             if cy0 < yb0 + 0.3 or cy1 < yb1 + 0.3:
                 continue
             # Horizontal longitudinal tie beam
-            add_beam_between_g(bm, (x0, cy0, z0), (x1, cy1, z1), 0.13, 0.15, mat_idx=1)
+            add_beam_between_g(bm, (x0 - 0.02, cy0, z0), (x1 - 0.02, cy1, z1), 0.13, 0.15, mat_idx=1)
             # Diagonal X-bracing (剪刀撑) in first two tiers for classic Hongyadong truss
             if idx_t < 2:
-                add_beam_between_g(bm, (x0, prev_y0, z0), (x1, cy1, z1), 0.10, 0.10, mat_idx=1)
-                add_beam_between_g(bm, (x0, cy0, z0), (x1, prev_y1, z1), 0.10, 0.10, mat_idx=1)
+                add_beam_between_g(bm, (x0 + 0.055, prev_y0, z0), (x1 + 0.055, cy1, z1), 0.09, 0.10, mat_idx=1)
+                add_beam_between_g(bm, (x0 - 0.055, cy0, z0), (x1 - 0.055, prev_y1, z1), 0.09, 0.10, mat_idx=1)
             prev_y0, prev_y1 = cy0, cy1
 
     return finalize_mesh("Boardwalk_StiltSubstructure", bm, mats, uv_scale=0.45)
@@ -936,7 +936,7 @@ def build_diaojiaolou_facades(pal: dict):
                     ], mat_idx=3)
                     # Exposed rafters under mid eave
                     for r in range(n_bays * 2 + 1):
-                        rz = tz0 - r * (BENT_SPACING * 0.5)
+                        rz = (tz0 - 0.06) + (r / float(n_bays * 2)) * ((tz1 + 0.06) - (tz0 - 0.06))
                         add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11, rz), (ex_tip + 0.06, eave_y_tip - 0.11, rz), 0.055, 0.075, mat_idx=1)
 
         # Main Upper Crown Roof with deeper 1.45m overhanging chuan-dou flying eave (飞檐披水)
@@ -963,7 +963,7 @@ def build_diaojiaolou_facades(pal: dict):
         for r in range(n_ribs + 1):
             rz = (tz0 + 0.28) + (r / float(n_ribs)) * ((tz1 - 0.28) - (tz0 + 0.28))
             # Ceramic tile rib along roof slope
-            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.02, rz), (x_back - 0.15, roof_y_ridge + 0.02, rz), 0.055, 0.055, mat_idx=3)
+            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.032, rz), (x_back - 0.15, roof_y_ridge + 0.032, rz), 0.055, 0.055, mat_idx=3)
             # Exposed chuan-dou timber rafter tail & knee strut under deep overhanging eave
             add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06, rz), (ex_tip + 0.08, roof_y_tip - 0.14, rz), 0.06, 0.08, mat_idx=1)
 

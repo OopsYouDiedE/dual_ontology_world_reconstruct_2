@@ -25,15 +25,22 @@ float soft_toon_response(float lambert) {
 void light() {
 	float lambert = max(dot(NORMAL, LIGHT), 0.0);
 	float response = soft_toon_response(lambert);
-	float att_band = 0.35 * smoothstep(0.05, 0.14, ATTENUATION)
-		+ 0.35 * smoothstep(0.28, 0.38, ATTENUATION)
-		+ 0.30 * smoothstep(0.62, 0.72, ATTENUATION);
-	float att = LIGHT_IS_DIRECTIONAL ? att_band : ATTENUATION;
+	float att = ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL) {
+		att = 0.35 * smoothstep(0.05, 0.14, ATTENUATION)
+			+ 0.35 * smoothstep(0.28, 0.38, ATTENUATION)
+			+ 0.30 * smoothstep(0.62, 0.72, ATTENUATION);
+	}
 	DIFFUSE_LIGHT += response * att * LIGHT_COLOR / PI;
 	if (stone_sheen > 0.0) {
-		vec3 half_vec = normalize(LIGHT + VIEW);
-		float lobe = pow(max(dot(NORMAL, half_vec), 0.0), 13.0);
-		SPECULAR_LIGHT += stone_sheen * lobe * ATTENUATION * LIGHT_COLOR * lambert / PI;
+		vec3 hv = LIGHT + VIEW;
+		float hv_len = length(hv);
+		vec3 half_vec = hv_len > 1e-4 ? hv / hv_len : NORMAL;
+		float nh = dot(NORMAL, half_vec);
+		if (nh > 0.0) {
+			float lobe = pow(nh, 13.0);
+			SPECULAR_LIGHT += stone_sheen * lobe * ATTENUATION * LIGHT_COLOR * lambert / PI;
+		}
 	}
 }
 

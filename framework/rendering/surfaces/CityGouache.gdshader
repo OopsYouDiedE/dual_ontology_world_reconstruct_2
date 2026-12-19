@@ -37,7 +37,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 fn = normalize(facing) * (FRONT_FACING ? 1.0 : -1.0);
+	float flen = length(facing);
+	vec3 fn = (flen > 1e-4 ? facing / flen : vec3(0.0, 1.0, 0.0)) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 n = abs(fn);
 	vec2 p = n.y > max(n.z,n.x) ? pos.xz : (n.z > n.x ? pos.xy : pos.zy);
 	float pixel = max(length(dFdx(pos)), length(dFdy(pos)));
@@ -88,11 +89,12 @@ void fragment() {
 	SPECULAR = reflectance;
 	// Cool reflected skylight and warm contact bounce, even under covered stairs.
 	EMISSION = glow * shine * (night ? vec3(1.18,0.80,0.46) : vec3(1.0))
-		+ (night ? vec3(0.014,0.024,0.052) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
+		+ (night ? vec3(0.017,0.028,0.058) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
 		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-fn.y,0.0);
 	if (night && pos.y < 26.0 && pos.y > -4.0 && pos.x < 210.0) {
 		float bounce = 0.0;
-		for (int i = 0; i < lamp_count; i++) {
+		for (int i = 0; i < 40; i++) {
+			if (i >= lamp_count) { break; }
 			vec3 v = (pos - lamp_feet[i])*vec3(1.0,1.14,1.0);
 			float w = max(0.0, 1.0-dot(v,v)/36.0);
 			bounce += w*w;
@@ -124,7 +126,9 @@ void light() {
 	float k = (r + 1.0) * (r + 1.0) * 0.125;
 	float g = 0.25 / (mix(nv,1.0,k) * mix(max(nl,0.0),1.0,k));
 	vec3 f0 = mix(vec3(0.08 * reflectance), ALBEDO, METALLIC);
-	vec3 f = mix(f0, vec3(1.0), pow(1.0 - vh, 5.0));
+	float omv = max(1.0 - vh, 0.0);
+	float omv2 = omv * omv;
+	vec3 f = mix(f0, vec3(1.0), omv2 * omv2 * omv);
 	float glint = smoothstep(0.90, 0.96, nh) * (1.0 - ROUGHNESS);
 	SPECULAR_LIGHT += LIGHT_COLOR * value * ATTENUATION * f * (min(d * g, 6.0) + glint * 0.65);
 }

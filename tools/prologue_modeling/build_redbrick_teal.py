@@ -1007,7 +1007,7 @@ def build_redbrick_teal():
         x_sb_back = X0 - 0.06
         x_sb_face = X0 - 0.18
         x_sb_trim = X0 - 0.23
-        sign_green.add_box(x_sb_face, x_sb_back, by - sb_hw, by + sb_hw, z_sb0, z_sb1)
+        teal_dark.add_box(x_sb_face, x_sb_back, by - sb_hw, by + sb_hw, z_sb0, z_sb1)
         brass.add_box(x_sb_trim, x_sb_back, by - sb_hw - 0.05, by + sb_hw + 0.05, z_sb1 - 0.04, z_sb1 + 0.04)
         brass.add_box(x_sb_trim, x_sb_back, by - sb_hw - 0.05, by + sb_hw + 0.05, z_sb0 - 0.04, z_sb0 + 0.04)
         brass.add_box(x_sb_trim, x_sb_back, by - sb_hw - 0.05, by - sb_hw + 0.04, z_sb0, z_sb1)

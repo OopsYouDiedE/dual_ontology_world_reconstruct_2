@@ -166,8 +166,17 @@ func fit_wrist(wrist: Vector3, elbow: Vector3) -> void:
 		side = model.global_basis.y.slide(axis).normalized()
 	cuff.global_transform = Transform3D(Basis(side, axis, side.cross(axis)), wrist + axis * 0.047)
 
+var _ray_query := PhysicsRayQueryParameters3D.new()
+var _ray_exclude: Array[RID] = []
+
 func ray(a: Vector3, b: Vector3, mask := 5) -> Dictionary:
-	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, mask, [actor.get_rid()]))
+	_ray_query.from = a
+	_ray_query.to = b
+	_ray_query.collision_mask = mask
+	_ray_exclude.clear()
+	_ray_exclude.append(actor.get_rid())
+	_ray_query.exclude = _ray_exclude
+	return get_world_3d().direct_space_state.intersect_ray(_ray_query)
 
 func handle_event(event: InputEvent) -> bool:
 	if actor.is_mounted_on_prop() or actor.is_riding_ball():

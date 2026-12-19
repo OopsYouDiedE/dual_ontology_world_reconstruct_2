@@ -56,6 +56,7 @@ var _current_gains: Vector3 = Vector3(1.0, 0.0, 0.0)
 var _target_gains: Vector3 = Vector3(1.0, 0.0, 0.0)
 var _audio_active: bool = false
 var _loaded_stem_count: int = 0
+var _last_tracked_pos: Vector3 = Vector3(INF, INF, INF)
 
 
 static func _resolve_bus(preferred: StringName) -> StringName:
@@ -88,8 +89,12 @@ func _process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	var pos := _get_tracked_world_position()
-	_spine_progress = compute_spine_progress(pos)
-	_target_gains = compute_equal_power_gains(_spine_progress)
+	if pos.distance_squared_to(_last_tracked_pos) > 0.0004:
+		_last_tracked_pos = pos
+		_spine_progress = compute_spine_progress(pos)
+		_target_gains = compute_equal_power_gains(_spine_progress)
+	if _current_gains.distance_squared_to(_target_gains) < 1e-8:
+		return
 
 	# Smooth gains with tau = 0.85s and re-normalize onto unit sphere so g1^2 + g2^2 + g3^2 == 1.
 	var alpha := 1.0 - exp(-delta / CROSSFADE_TAU_SEC)
@@ -114,6 +119,10 @@ func set_spine_waypoints(waypoints: PackedVector3Array) -> void:
 		return
 	spine_waypoints = waypoints
 	_rebuild_spine_metrics()
+	_last_tracked_pos = Vector3(INF, INF, INF)
+	if is_instance_valid(_player_node):
+		_spine_progress = compute_spine_progress(_player_node.global_position)
+		_target_gains = compute_equal_power_gains(_spine_progress)
 
 
 ## Projects world_pos onto the S1..S10 polyline and returns normalized progress in [0.0, 1.0].
@@ -189,6 +198,10 @@ func qa_get_audio_state() -> Dictionary:
 
 
 func _setup_stems() -> void:
+	for old_player in _players:
+		if is_instance_valid(old_player):
+			remove_child(old_player)
+			old_player.queue_free()
 	_players.clear()
 	_loaded_stem_count = 0
 	_audio_active = not _is_audio_disabled()
@@ -211,7 +224,7 @@ func _setup_stems() -> void:
 		if ResourceLoader.exists(path):
 			var stream := load(path) as AudioStream
 			if stream != null:
-				_ensure_wav_looping(stream)
+				stream = _ensure_wav_looping(stream)
 				player.stream = stream
 				_loaded_stem_count += 1
 		else:
@@ -225,14 +238,17 @@ func _setup_stems() -> void:
 			player.play(0.0)
 
 
-func _ensure_wav_looping(stream: AudioStream) -> void:
+func _ensure_wav_looping(stream: AudioStream) -> AudioStream:
 	if stream is AudioStreamWAV:
 		var wav := stream as AudioStreamWAV
 		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+			wav = wav.duplicate() as AudioStreamWAV
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
 			if wav.loop_end <= 0 and wav.mix_rate > 0:
 				wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
+			return wav
+	return stream
 
 
 func _apply_gains_to_players() -> void:

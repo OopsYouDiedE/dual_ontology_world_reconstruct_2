@@ -11,6 +11,7 @@ static func voice(cue: Cue) -> AudioStreamPlayer3D:
 		for i in LENGTH.size():
 			_bank.append(_bake(i))
 	var speaker := AudioStreamPlayer3D.new()
+	speaker.bus = &"Sfx" if AudioServer.get_bus_index(&"Sfx") != -1 else &"Master"
 	speaker.stream = _bank[cue]
 	speaker.unit_size = 3.0
 	speaker.max_distance = 18.0

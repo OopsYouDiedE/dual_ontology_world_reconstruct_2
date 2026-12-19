@@ -56,11 +56,14 @@ func _process(delta: float) -> void:
 	previous = position
 	facing = forward
 	var stride := Vector2.ZERO
+	var hip_z := rig.get_bone_global_pose(hip).origin.z
 	for index in knees:
-		var dz := rig.get_bone_global_pose(index).origin.z - rig.get_bone_global_pose(hip).origin.z
+		var dz := rig.get_bone_global_pose(index).origin.z - hip_z
 		stride.x = maxf(stride.x, dz - 0.06)
 		stride.y = maxf(stride.y, -dz - 0.06)
 	for part in parts:
+		if not is_instance_valid(part):
+			continue
 		if part.visible and part.name != &"DetectiveCommon":
 			part.set_instance_shader_parameter(&"drape_stride", stride)
 			for i in CHANNELS.size():

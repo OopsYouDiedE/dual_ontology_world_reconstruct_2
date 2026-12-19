@@ -18,8 +18,10 @@ func list_offers() -> Dictionary:
 	return _listings.duplicate(true)
 
 func sell(sku: StringName) -> Dictionary:
-	if _selling or not is_instance_valid(_inventory):
+	if _selling:
 		return {"ok": false, "reason": &"busy"}
+	if not is_instance_valid(_inventory):
+		return {"ok": false, "reason": &"no_inventory"}
 	var row: Dictionary = _listings.get(sku, {})
 	var item: Dictionary = row.get("item", {})
 	if row.is_empty() or item.is_empty() or int(row.get("price_fen", 0)) <= 0:

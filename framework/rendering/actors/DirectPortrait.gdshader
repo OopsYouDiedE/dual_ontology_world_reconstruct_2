@@ -25,7 +25,8 @@ void vertex() {
     bool f = top < 3400.0;
     vec3 local = vec3(v.x, v.y-(f ? 3048.0 : 3250.0), v.z)*0.5;
     head_mm = local;
-    sight = normalize((to_actor * inverse(MODEL_MATRIX) * INV_VIEW_MATRIX[2]).xyz);
+    vec3 sight_raw = (to_actor * inverse(MODEL_MATRIX) * INV_VIEW_MATRIX[2]).xyz;
+    sight = length(sight_raw) > 1e-4 ? normalize(sight_raw) : vec3(0.0, 0.0, 1.0);
     // Recover the original jaw coordinates for the ink and lip registration.
     // Invert the smooth lift in orbit_relief.py, leaving the actual mesh in place.
     float h = local.y;
@@ -39,7 +40,8 @@ void vertex() {
     pose = vec3(300.0+v.x/(1.0-(f ? 0.12 : 0.075)*jaw),top-v.y+2.0*jaw*lift,v.z);
     vec2 delta = pose.xy-centre;
     source = origin + axis_x*delta.x + axis_y*delta.y;
-    for(int i=0; i<count; i++) {
+    int safe_count = clamp(count, 0, 64);
+    for(int i=0; i<safe_count; i++) {
         vec2 d = pose.xy-controls[i].xy;
         source += controls[i].zw*exp(-dot(d,d)/2178.0);
     }
@@ -56,7 +58,8 @@ void fragment() {
     // Fade the foreshortening correction out at front and profile.
     float high = smoothstep(0.04,0.29,sight.y)*smoothstep(0.1,0.45,sight.x)
         * smoothstep(0.4,0.69,sight.z)*(1.0-smoothstep(0.36,0.65,sight.y));
-    vec2 uv = (source + axis_y*lip*(quer ? -0.9 : 0.9))/vec2(textureSize(drawing,0));
+    vec2 size = vec2(textureSize(drawing, 0));
+    vec2 uv = (source + axis_y*lip*(quer ? -0.9 : 0.9)) / size;
     // Preserve painted lid and lip edges through the final 2x downsample.
     vec3 pigment = texture(drawing,uv,-0.45).rgb;
     vec3 broad = textureLod(drawing,uv,1.35).rgb;
@@ -67,7 +70,6 @@ void fragment() {
     float weight = smoothstep(55.0,95.0,pose.z)
         * (1.0-smoothstep(envelope-20.0,envelope,x)) * smoothstep(92.0,149.0,y) * (1.0-smoothstep(416.0,439.0,y));
     bool f = top < 3400.0;
-    vec2 size = vec2(textureSize(drawing,0));
     // Sample only the interior of each drawing, away from the paper silhouette.
     vec2 side = vec2((f ? 915.0 : 956.0)-pose.z*0.70, (f ? 244.0 : 241.0)+(y-290.0)*0.77);
     side.x = clamp(side.x, f ? 836.0 : 853.0, f ? 863.0 : 916.0);
@@ -98,7 +100,8 @@ void fragment() {
     }
     // Use a smooth head proxy for the light terminator. The drawing already
     // contains key light around the eyes, nose and lips.
-    vec3 proxy = normalize(vec3((pose.x-300.0)*1.25, (274.0-y)*0.79,pose.z+12.0));
+    vec3 proxy_raw = vec3((pose.x-300.0)*1.25, (274.0-y)*0.79, pose.z+12.0);
+    vec3 proxy = length(proxy_raw) > 1e-4 ? normalize(proxy_raw) : vec3(0.0, 0.0, 1.0);
     float diffuse = dot(proxy,normalize(vec3(-0.38,0.60,0.70)));
     float shade = 1.0-smoothstep(-0.18,0.32,diffuse);
     float border = smoothstep(65.0,119.0,x) * smoothstep(155.0,245.0,y);

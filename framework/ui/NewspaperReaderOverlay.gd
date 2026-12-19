@@ -47,9 +47,12 @@ func _ready() -> void:
 
 
 func _fit_sheet() -> void:
+	if not is_instance_valid(_sheet) or not is_inside_tree():
+		return
 	var target := Vector2(920, 620)
-	if _issue != null and _issue.front_page.has("selection"):
-		target = target.min(get_viewport().get_visible_rect().size - Vector2(24, 24))
+	var vp := get_viewport()
+	if vp != null:
+		target = target.min((vp.get_visible_rect().size - Vector2(24, 24)).max(Vector2(320, 240)))
 	_sheet.custom_minimum_size = target
 
 
@@ -148,7 +151,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
 		if key_ev.pressed and not key_ev.echo:
-			match key_ev.keycode:
+			var code := key_ev.physical_keycode if key_ev.physical_keycode != KEY_NONE else key_ev.keycode
+			match code:
 				KEY_LEFT, KEY_A, KEY_PAGEUP:
 					prev_page()
 					get_viewport().set_input_as_handled()
@@ -161,7 +165,7 @@ func _input(event: InputEvent) -> void:
 					close_reader()
 					get_viewport().set_input_as_handled()
 					return
-			if key_ev.keycode in BLOCKED_KEYS:
+			if code in BLOCKED_KEYS:
 				get_viewport().set_input_as_handled()
 
 

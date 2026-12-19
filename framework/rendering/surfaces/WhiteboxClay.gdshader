@@ -25,8 +25,8 @@ uniform float baseboard_ao_strength : hint_range(0.0, 0.5) = 0.16;
 varying vec3 world_pos;
 varying vec3 world_normal;
 
-float grid_line_2d(vec2 coord, float line_width) {
-	vec2 deriv = max(fwidth(coord), vec2(0.0001));
+float grid_line_2d(vec2 coord, vec2 raw_deriv, float line_width) {
+	vec2 deriv = max(raw_deriv, vec2(0.0001));
 	vec2 grid = abs(fract(coord - 0.5) - 0.5) / deriv;
 	float line = min(grid.x, grid.y);
 	return 1.0 - clamp((line - line_width) * 1.0, 0.0, 1.0);
@@ -39,23 +39,30 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 n_w = normalize(world_normal);
+	float nlen = length(world_normal);
+	vec3 n_w = nlen > 1e-4 ? world_normal / nlen : vec3(0.0, 1.0, 0.0);
 	vec3 base = albedo_color.rgb;
+	vec3 wp_fw = fwidth(world_pos) / max(grid_scale, 0.0001);
+	float ndotv_raw = dot(normalize(NORMAL), normalize(VIEW));
 
 	// Anti-aliased world-space triplanar 1m ruler grid (+ optional 0.5m sub-grid)
 	if (grid_strength > 0.001 || subgrid_strength > 0.001) {
 		vec3 abs_n = abs(n_w);
 		vec2 uv_m;
+		vec2 uv_fw;
 		if (abs_n.y >= abs_n.x && abs_n.y >= abs_n.z) {
 			uv_m = world_pos.xz / grid_scale;
+			uv_fw = wp_fw.xz;
 		} else if (abs_n.x >= abs_n.z) {
 			uv_m = world_pos.zy / grid_scale;
+			uv_fw = wp_fw.zy;
 		} else {
 			uv_m = world_pos.xy / grid_scale;
+			uv_fw = wp_fw.xy;
 		}
-		float view_fade = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))) * 1.5, 0.22, 1.0);
-		float major = grid_line_2d(uv_m, 0.65) * grid_strength;
-		float minor = (subgrid_strength > 0.001) ? (grid_line_2d(uv_m * 2.0, 0.15) * subgrid_strength) : 0.0;
+		float view_fade = clamp(abs(ndotv_raw) * 1.5, 0.22, 1.0);
+		float major = grid_line_2d(uv_m, uv_fw, 0.65) * grid_strength;
+		float minor = (subgrid_strength > 0.001) ? (grid_line_2d(uv_m * 2.0, uv_fw * 2.0, 0.15) * subgrid_strength) : 0.0;
 		float grid_mix = clamp(max(major, minor) * view_fade, 0.0, 0.85);
 		base = mix(base, grid_color, grid_mix);
 	}
@@ -74,8 +81,9 @@ void fragment() {
 	}
 
 	// Gentle grazing fresnel lift for whitebox silhouette legibility
-	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - ndotv, 3.0) * fresnel_strength;
+	float ndotv = clamp(ndotv_raw, 0.0, 1.0);
+	float f1 = 1.0 - ndotv;
+	float fresnel = f1 * f1 * f1 * fresnel_strength;
 
 	ALBEDO = base;
 	ROUGHNESS = clay_roughness;

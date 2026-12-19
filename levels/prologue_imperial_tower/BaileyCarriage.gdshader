@@ -1,7 +1,9 @@
 shader_type spatial;
 varying vec3 world_p;
 float h(vec2 n){
-	return fract(sin(dot(n,vec2(127.1,311.7)))*43758.5453123);
+	vec3 a=fract(n.xyx*vec3(0.1031,0.1099,0.13787));
+	a+=dot(a,a.yzx+21.3);
+	return fract((a.x+a.y)*a.z);
 }
 void vertex(){
 	world_p=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -22,7 +24,7 @@ void fragment(){
 	float dx=min(uv.x,1.-uv.x)*pitch;
 	float dy=min(uv.y,1.-uv.y)*.28;
 	float edge=min(dx,dy);
-	float coverage=max(max(fwidth(p.x)*pitch,fwidth(p.y)*.28),.0008);
+	float coverage=max(max(fwidth(across),fwidth(up)),.0008);
 	float joint=(1.-smoothstep(.0035,.006+coverage,edge))*(1.-smoothstep(.010,.04,coverage));
 	float hand_joint=(1.-smoothstep(.004,.007+coverage,abs(across+.205)))*split_patch;
 	joint=max(joint,hand_joint*.64);

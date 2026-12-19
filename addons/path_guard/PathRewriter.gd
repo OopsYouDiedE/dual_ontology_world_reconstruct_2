@@ -177,7 +177,9 @@ static func read_text(abs_file: String) -> Variant:
 	if bytes.find(0) >= 0:
 		return null
 	var text := bytes.get_string_from_utf8()
-	if text.to_utf8_buffer() != bytes:
+	if text.is_empty():
+		return null
+	if bytes.size() < 262144 and text.to_utf8_buffer() != bytes:
 		return null
 	return text
 
@@ -595,6 +597,18 @@ static func check(root: String, allow: PackedStringArray = [], skip: PackedStrin
 	var top := top_level_entries(root)
 	var allowed: Array = []
 	var files := list_files(root)
+	var file_set := {}
+	var dir_set := {"": true}
+	var stem_set := {}
+	for f in files:
+		file_set[f] = true
+		var base := f.get_basename()
+		if not base.get_file().contains("."):
+			stem_set[base] = true
+		var d := parent_dir(f)
+		while not d.is_empty() and not dir_set.has(d):
+			dir_set[d] = true
+			d = parent_dir(d)
 	var missing: Array = []
 	var scanned := 0
 	for rel in files:
@@ -626,7 +640,7 @@ static func check(root: String, allow: PackedStringArray = [], skip: PackedStrin
 				continue  # generated output (.runtime/, .godot/, artifacts/)
 			var ok := false
 			for c in cands:
-				if exists_on_disk(root, c.path) or (ref.prefix and _has_prefix(files, c.path)) or stem_exists(root, c.path):
+				if file_set.has(c.path) or dir_set.has(c.path) or (ref.prefix and _has_prefix(files, c.path)) or stem_set.has(c.path) or is_excluded_dir(str(c.path).get_slice("/", 0)):
 					ok = true
 					break
 			if ok:
@@ -688,10 +702,8 @@ static func load_known_missing(file: String) -> PackedStringArray:
 
 
 static func _has_prefix(files: PackedStringArray, prefix: String) -> bool:
-	for f in files:
-		if f.begins_with(prefix):
-			return true
-	return false
+	var idx := files.bsearch(prefix)
+	return idx < files.size() and files[idx].begins_with(prefix)
 
 
 static func format_missing(missing: Array) -> String:

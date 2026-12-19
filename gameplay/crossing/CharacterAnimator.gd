@@ -281,6 +281,8 @@ func stride_phase() -> float:
 
 
 func cycle_rate(speed: float) -> float:
+	if _stride_curve.is_empty():
+		return 1.0
 	# Below the first point the blend with idle already shortens the step.
 	var prev := _stride_curve[0]
 	if speed < prev.x:
@@ -472,9 +474,9 @@ func _exit_tree() -> void:
 func _on_skeleton_updated() -> void:
 	# Guard additive look-at behind an active AnimationTree so bone rotations never accumulate
 	# frame-over-frame when the tree is inactive and no longer resets poses each tick.
-	if _active and _tree != null and _tree.active and _look_weight >= 0.01 and _skeleton != null and _body != null and _body.is_inside_tree():
+	if _active and _tree != null and _tree.active and _look_weight >= 0.01 and is_instance_valid(_skeleton) and is_instance_valid(_body) and _body.is_inside_tree():
 		_apply_look_at()
-	if _face != null and _head_idx >= 0 and _skeleton != null and _skeleton.is_inside_tree():
+	if _face != null and _head_idx >= 0 and is_instance_valid(_skeleton) and _skeleton.is_inside_tree():
 		var head_b := _skeleton.global_transform.basis.orthonormalized() * _skeleton.get_bone_global_pose(_head_idx).basis.orthonormalized()
 		var fwd := (head_b * _head_fwd_local).normalized()
 		_face.head_pitch_deg = rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))) - _head_rest_pitch

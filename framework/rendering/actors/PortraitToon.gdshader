@@ -26,14 +26,15 @@ void vertex() {
 // Camera-space illustration light. No scene exposure, ambient or specular lobes.
 void fragment() {
     vec3 ink = base_color.rgb * texture(base_texture, UV).rgb;
-    vec3 n = NORMAL;
+    vec3 n = length(NORMAL) > 1e-4 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
     vec3 key = normalize(vec3(-0.42, 0.63, 0.66));
     float relief = 0.0;
     if (relief_strength > 0.0) {
         vec2 slope = texture(relief_texture, UV).rg * 2.0 - 1.0;
         vec3 delta = (TANGENT * slope.x + BINORMAL * slope.y) * relief_strength;
         relief = dot(delta, key);
-        n = normalize(n + delta);
+        vec3 n_rel = n + delta;
+        n = length(n_rel) > 1e-4 ? normalize(n_rel) : n;
     }
     float facing = dot(n, key);
     float shade = 1.0 - smoothstep(0.12, 0.18, facing);

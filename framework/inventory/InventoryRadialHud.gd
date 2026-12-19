@@ -25,6 +25,7 @@ var _flash_slot_id: StringName = &""
 var _flash_alpha: float = 0.0
 var _flash_tween: Tween = null
 var _hover_slot_id: StringName = &""
+var _cached_layout: Dictionary = {}
 
 
 func _init() -> void:
@@ -132,7 +133,8 @@ func _compute_quick_angles(count: int) -> Array[float]:
 
 
 func _update_bounds() -> void:
-	var layout := get_slot_rects()
+	_cached_layout = get_slot_rects()
+	var layout := _cached_layout
 	var rects: Dictionary = layout["rects"]
 	var max_x := 0.0
 	var max_y := 0.0
@@ -180,7 +182,7 @@ func _notification(what: int) -> void:
 
 
 func _hit_test(pos: Vector2) -> StringName:
-	var layout := get_slot_rects()
+	var layout := _cached_layout if not _cached_layout.is_empty() else get_slot_rects()
 	var rects: Dictionary = layout["rects"]
 	for sid in rects.keys():
 		var rc: Rect2 = rects[sid]
@@ -203,7 +205,7 @@ func _get_item_for_slot(slot_id: StringName) -> Dictionary:
 
 
 func _draw() -> void:
-	var layout := get_slot_rects()
+	var layout := _cached_layout if not _cached_layout.is_empty() else get_slot_rects()
 	var slots: Dictionary = layout.rects
 	draw_arc(layout.center, layout.radius, PI, PI * 1.5, 28, Palette.background, 4, true)
 	for id in slots:

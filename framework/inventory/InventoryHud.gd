@@ -930,7 +930,7 @@ func _flash_slot(slot_id: StringName) -> void:
 		_left_hand_view.flash()
 	elif String(slot_id).begins_with("strap_"):
 		var idx := int(String(slot_id).get_slice("_", 1))
-		if idx >= 0 and idx < _strap_views.size():
+		if idx >= 0 and idx < _strap_views.size() and is_instance_valid(_strap_views[idx]):
 			_strap_views[idx].flash()
 
 
@@ -1002,12 +1002,15 @@ func dock_to_surface(docked: bool) -> void:
 
 
 func _fit_workspace() -> void:
-	if not is_instance_valid(_menu_center) or not is_instance_valid(_menu_vbox):
+	if not is_inside_tree() or not is_instance_valid(_menu_center) or not is_instance_valid(_menu_vbox):
+		return
+	var vp := get_viewport()
+	if vp == null:
 		return
 	var docked := anchor_right_side
 	_menu_center.anchor_left = 1.0 if docked else 0.0
 	_menu_center.anchor_top = 0.0
-	var viewport_size := get_viewport().get_visible_rect().size
+	var viewport_size := vp.get_visible_rect().size
 	var content_size := _menu_vbox.get_combined_minimum_size().max(Vector2(300, 100))
 	var available := Vector2(viewport_size.x * (0.44 if docked else 1.0) - 28.0, viewport_size.y - 66)
 	var zoom := minf(1.0, minf(available.x / content_size.x, available.y / content_size.y))
@@ -1022,8 +1025,9 @@ func _fit_workspace() -> void:
 	_menu_center.offset_top = y
 	_menu_center.offset_right = x + content_size.x + 4
 	_menu_center.offset_bottom = y + content_size.y + 4
-	_menu_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE if docked else Control.MOUSE_FILTER_STOP
-	_menu_scrim.color = Color.TRANSPARENT if docked else Color("06131c91")
+	if is_instance_valid(_menu_scrim):
+		_menu_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE if docked else Control.MOUSE_FILTER_STOP
+		_menu_scrim.color = Color.TRANSPARENT if docked else Color("06131c91")
 
 
 func _get_inventory_targets() -> Array[Dictionary]:

@@ -72,6 +72,8 @@ static func _resolve_bus(preferred: StringName) -> StringName:
 
 
 func setup(parent: Node, volume_db := -8.0, voice_count := 6) -> void:
+	if parent == null or not _voices.is_empty():
+		return
 	_base_volume_db = volume_db
 	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless":
 		return
@@ -83,6 +85,7 @@ func setup(parent: Node, volume_db := -8.0, voice_count := 6) -> void:
 		speaker.unit_size = 4.0
 		speaker.volume_db = volume_db
 		speaker.max_distance = 22.0
+		speaker.max_db = 0.0
 		parent.add_child(speaker)
 		_voices.append(speaker)
 

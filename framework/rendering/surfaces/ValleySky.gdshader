@@ -45,8 +45,8 @@ void sky() {
 			day += vec3(0.24,0.41,0.71)*exp(-moon*8.0);
 			float maria = noise2d(EYEDIR.xy*52.0)*0.52+noise2d(EYEDIR.yz*88.0)*0.48;
 			day += mix(vec3(2.6,2.34,1.95),vec3(1.18,1.24,1.32),smoothstep(0.55,0.64,maria))*(1.0-smoothstep(0.060,0.063,moon));
-			cloud = mix(vec3(0.042,0.066,0.145),vec3(0.072,0.112,0.225),billow);
-			cloud += vec3(0.072,0.125,0.205)*(1.0-smoothstep(0.57,0.593,shape));
+			cloud = mix(vec3(0.056,0.082,0.165),vec3(0.076,0.116,0.228),billow);
+			cloud += vec3(0.055,0.098,0.165)*(1.0-smoothstep(0.568,0.612,shape));
 			edge *= 0.88*smoothstep(0.07,0.22,moon);
 		}
 		day = mix(day,cloud,edge * smoothstep(0.01,0.16,h));
@@ -65,7 +65,7 @@ void sky() {
 			vec3 rock = mix(vec3(0.57,0.66,0.83),vec3(0.105,0.26,0.38),layer*0.5);
 			vec3 haze = mix(vec3(0.91,0.84,0.81),vec3(0.51,0.68,0.82),layer*0.5);
 			if (night) {
-				rock *= vec3(0.12,0.16,0.28);
+				rock *= vec3(0.15,0.19,0.32);
 				haze *= vec3(0.15,0.19,0.34);
 			}
 			// A common valley haze below the ridgelines avoids vertical bands.

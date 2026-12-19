@@ -6,7 +6,8 @@ vec3 jaw_ink(vec3 color, vec3 p, bool female) {
     // Registered frontal arc, flatter across the pad and steeper at the jaw angle.
     float r = abs(head_mm.x);
     float rise = (female ? 0.80 : 0.97)*(sqrt(r*r+169.0)-13.0);
-    rise += 0.006*pow(max(0.0,r-27.0),2.0);
+    float outer_r = max(0.0, r - 27.0);
+    rise += 0.006 * outer_r * outer_r;
     float d = head_mm.y+(female ? 80.5 : 86.6)-rise-0.055*(65.0-head_mm.z);
     // In profile, the jaw runs from the chin pad to the angle below
     // the ear. Width alone folds back on itself across the cheek.
@@ -30,7 +31,8 @@ vec3 jaw_ink(vec3 color, vec3 p, bool female) {
 // Both sides of the head/body material boundary use the same light and pigment.
 vec3 neck_wash(vec3 p, vec3 n, bool female) {
     vec3 ink = female ? vec3(0.905,0.503,0.275) : vec3(0.88,0.508,0.275);
-    float facing = dot(n,normalize(vec3(-0.42,0.63,0.66)));
+    vec3 n_safe = length(n) > 1e-4 ? normalize(n) : vec3(0.0, 0.0, 1.0);
+    float facing = dot(n_safe, normalize(vec3(-0.42, 0.63, 0.66)));
     float beneath = p.y + 23.0 - 0.014*p.x*p.x;
     float contact = smoothstep(-14.0,15.0,beneath)*smoothstep(-14.0,32.0,p.z);
     float side = 1.0-smoothstep(-0.42,0.65,facing);

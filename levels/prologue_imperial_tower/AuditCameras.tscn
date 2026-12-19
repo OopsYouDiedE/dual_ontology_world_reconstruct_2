@@ -12,7 +12,7 @@ transform = Transform3D(0.99793065, 0.02923752, 0.05726791, 0, 0.89064103, -0.45
 [node name="Device" type="Camera3D" parent="Cam1AlleyAirship"]
 fov = 68.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam2OverpassFold" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -21,7 +21,7 @@ transform = Transform3D(0, 0.0037036925, -0.99999315, 0, 0.99999315, 0.003703692
 [node name="Device" type="Camera3D" parent="Cam2OverpassFold"]
 fov = 64.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam3CliffBoardwalk" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -30,7 +30,7 @@ transform = Transform3D(1, 0, 0, 0, 0.9965458, -0.083045445, 0, 0.083045445, 0.9
 [node name="Device" type="Camera3D" parent="Cam3CliffBoardwalk"]
 fov = 64.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam4KuixingSkybridge" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -39,7 +39,7 @@ transform = Transform3D(0.31622776, -0.19569843, -0.9282791, 0, 0.9784921, -0.20
 [node name="Device" type="Camera3D" parent="Cam4KuixingSkybridge"]
 fov = 64.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam5ArchwayAvenue" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -48,7 +48,7 @@ transform = Transform3D(-0.15711506, -0.022160666, -0.9873316, 0, 0.9997483, -0.
 [node name="Device" type="Camera3D" parent="Cam5ArchwayAvenue"]
 fov = 60.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam6BridgeTower" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -57,7 +57,7 @@ transform = Transform3D(0, -0.35112345, -0.9363292, 0, 0.9363292, -0.35112345, 1
 [node name="Device" type="Camera3D" parent="Cam6BridgeTower"]
 fov = 70.0
 near = 0.1
-far = 1800.0
+far = 1000.0
 
 [node name="Cam7AerialChongqing" type="Node3D" parent="."]
 script = ExtResource("piece")
@@ -66,4 +66,4 @@ transform = Transform3D(-0.57711065, 0.2381684, -0.78116524, 0, 0.95652974, 0.29
 [node name="Device" type="Camera3D" parent="Cam7AerialChongqing"]
 fov = 70.0
 near = 0.1
-far = 1800.0
+far = 1000.0

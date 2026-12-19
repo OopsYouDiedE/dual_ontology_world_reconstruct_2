@@ -404,7 +404,7 @@ func _house(kind: String) -> void:
 		for j in floors:
 			var step := (.74-base)/floors
 			var y := base+step*(j+.51)
-			_box(side*.448,base+step*j,-.032,.034,.021,.82,WOOD)
+			_box(side*.448,base+step*j,-.032,.030,.021,.82,WOOD)
 			for k in 3:
 				var z := (k-1)*.236-.032
 				_box(side*.446,y,z,.025,step*.64,.169,JADE)
@@ -427,11 +427,11 @@ func _house(kind: String) -> void:
 	else:
 		var x := .86*((floori(bays*.5)+.5)/bays-.5)
 		var step := (.74-base)/floors
-		_box(x,base+.43*step,.403,.75/bays,.86*step,.037,WOOD)
+		_box(x,base+.43*step,.403,.75/bays,.852*step,.037,WOOD)
 		for side in [-1,1]:
 			_box(x+side*.168/bays,base+.46*step,.427,.293/bays,.74*step,.021,RED)
 			_box(x+side*.053/bays,base+.42*step,.445,.012,.022,.014,BRASS)
-		_box(x,.022,.434,.85/bays,.040,.14,IRON)
+		_box(x,.023,.434,.85/bays,.038,.14,IRON)
 	if kind!="Warehouse":
 		_box(0,.75,.4,.99,.031,.2,WOOD)
 		_box(0,.733,.4,.98,.012,.195,BRASS)

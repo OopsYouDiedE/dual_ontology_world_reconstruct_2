@@ -241,6 +241,17 @@ func _ready() -> void:
 	])
 
 
+func _exit_tree() -> void:
+	for bodies in _active_boundary_occupants.values():
+		for body in bodies:
+			if is_instance_valid(body) and body is ShoulderPlayer3D:
+				(body as ShoulderPlayer3D).set_level_planar_modifier(Callable())
+	_active_boundary_occupants.clear()
+	if is_instance_valid(_airship_flight_controller) and _airship_flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
+		_airship_flight_controller.airship_first_gaze_triggered.disconnect(_on_airship_first_gaze_triggered)
+	_runtime_gltf_scene_cache.clear()
+
+
 func _process(delta: float) -> void:
 	if delta <= 0.0:
 		return

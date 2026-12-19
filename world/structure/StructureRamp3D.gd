@@ -55,6 +55,8 @@ func plan_handles() -> Array:
 
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start":
 			start_point = from_plan(plan_position, start_point.y)

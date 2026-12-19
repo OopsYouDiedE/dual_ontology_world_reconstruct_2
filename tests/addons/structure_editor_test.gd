@@ -308,6 +308,35 @@ func run() -> void:
 	var mw: Dictionary = Ops.make("wall", c)
 	var aw: Dictionary = Ops.make_wall(c, c + Vector2(4, 0))
 	check(mw.node.end_point.is_equal_approx(aw.node.end_point) and is_equal_approx(mw.node.wall_height, aw.node.wall_height) and is_equal_approx(mw.node.wall_thickness, aw.node.wall_thickness) and mw.node.grid_snap == 0.0, "preview wall = the wall add_wall builds (length, height, thickness)")
+
+	# ── singular-transform & degenerate-geometry guards ────────────────────────
+	var rail_cls = load("res://world/building/production/line/SmartRailing3D.gd")
+	var rail: Node3D = rail_cls.new()
+	s.add_child(rail)
+	rail.post_spacing = 0.0
+	var short_curve := Curve3D.new()
+	short_curve.add_point(Vector3.ZERO)
+	short_curve.add_point(Vector3(0.01, 0.0, 0.0))
+	rail.curve = short_curve
+	rail.rebuild()
+	check(meshes(rail).is_empty(), "SmartRailing3D clears generated meshes when length < 0.05m")
+	rail.queue_free()
+	var singular_arch: Node3D = Arch.new()
+	s.add_child(singular_arch)
+	singular_arch.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var arch_before: Vector3 = singular_arch.end_point
+	singular_arch.set_plan_handle(&"end", Vector2(9.0, 0.0))
+	check(singular_arch.end_point.is_equal_approx(arch_before), "StructureArch3D ignores set_plan_handle on singular basis")
+	var singular_parent := Node3D.new()
+	s.add_child(singular_parent)
+	singular_parent.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	var child_wall: Node3D = Wall.new()
+	singular_parent.add_child(child_wall)
+	var before_xf: Transform3D = child_wall.transform
+	Ops.rotate_plan(s, child_wall, Vector2.ZERO, PI * 0.5)
+	check(child_wall.transform.is_equal_approx(before_xf), "Ops.rotate_plan is a safe no-op under singular parent basis")
+	singular_arch.queue_free()
+	singular_parent.queue_free()
 	var mf: Dictionary = Ops.make("floor", c)
 	check(mf.node.polygon.size() == 4 and absf(mf.node.polygon[0].x + 2.0) < 0.001, "preview floor is the 4 x 4 m floor add_floor builds")
 	mw.node.free()

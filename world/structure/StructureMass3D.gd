@@ -171,6 +171,8 @@ func plan_handles() -> Array:
 
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	var local := from_plan(plan_position)
 	match id:
 		&"radius":

@@ -399,7 +399,7 @@ def add_stone_baoding_finial(
     """Traditional-meets-treaty-port carved stone finial (宝顶) for roof ridges."""
     s = scale
     add_box_g(bm, (cx, base_y + 0.09 * s, cz), (0.44 * s, 0.18 * s, 0.44 * s), mat_idx=mat_sandstone)
-    add_cylinder_g(bm, (cx, base_y + 0.27 * s, cz), 0.22 * s, 0.14 * s, 0.18 * s, 8, mat_idx=mat_cream)
+    add_cylinder_g(bm, (cx, base_y + 0.27 * s, cz), 0.22 * s, 0.14 * s, 0.174 * s, 8, mat_idx=mat_cream)
     add_cylinder_g(bm, (cx, base_y + 0.46 * s, cz), 0.12 * s, 0.19 * s, 0.20 * s, 8, mat_idx=mat_sandstone)
     add_cylinder_g(bm, (cx, base_y + 0.68 * s, cz), 0.19 * s, 0.09 * s, 0.24 * s, 8, mat_idx=mat_cream)
     add_cylinder_g(bm, (cx, base_y + 0.88 * s, cz), 0.09 * s, 0.015 * s, 0.20 * s, 8, mat_idx=mat_copper)
@@ -546,8 +546,8 @@ def build_archway_gate() -> None:
             # Plinth water-table cap molding (Y = 1.38 .. 1.50m)
             add_box_g(bm_stone, (px, 1.44, 0.0), (pw + 0.16, 0.12, 2.0 * hd + 0.16), mat_idx=2)
 
-            # Main Tatsuno red-brick pier shaft (Y = 1.50 .. top_y)
-            shaft_h = top_y - 1.50
+            # Main Tatsuno red-brick pier shaft (Y = 1.50 .. top_y - 0.008)
+            shaft_h = (top_y - 0.008) - 1.50
             add_box_g(bm_brick, (px, 1.50 + 0.5 * shaft_h, 0.0), (pw, shaft_h, 2.0 * hd), mat_idx=3)
 
             # Tatsuno horizontal cream-stone band courses & corner quoins along pier shaft
@@ -771,7 +771,7 @@ def build_archway_gate() -> None:
                 sx_r = rcx - 1.35 + si * 0.90
                 add_box_g(
                     bm_roof,
-                    (sx_r, 6.92, sz * 0.84),
+                    (sx_r + 0.004 * sz, 6.92, sz * 0.84),
                     (0.06, 0.07, 2.05),
                     mat_idx=7,
                     rot_blender_euler=(sz * 0.56, 0.0, 0.0),

@@ -58,6 +58,8 @@ func plan_handles() -> Array:
 
 
 func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	if absf(to_scope().basis.determinant()) < 1e-6:
+		return
 	match id:
 		&"start":
 			start_point = from_plan(plan_position, start_point.y)
@@ -103,7 +105,7 @@ func rebuild() -> void:
 	_add_box_part("ParapetBase", Vector3(length, wall_height, thickness), Transform3D(basis, base_mid), mat, body)
 
 	if length >= 2.0 and merlon_height > 0.05:
-		var count := maxi(1, int(floor(length / merlon_spacing)))
+		var count := maxi(1, int(floor(length / maxf(1.0, merlon_spacing))))
 		var step := length / float(count)
 		for i in count:
 			var dist := (float(i) + 0.5) * step

@@ -439,8 +439,9 @@ func _make_bundled_pier() -> void:
 			var db: float = 0.205 if (i % 2 == 0 or n < 6) else 0.192
 			var sr: float = (0.076 if (i % 2 == 0 or n < 6) else 0.056) * sf
 			_rod(Vector3(cos(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0), 0.135 + 0.675 * t0, sin(a) * (db + sin(t0 * PI) * curve * 0.13 - 0.024 * t0)), Vector3(cos(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1), 0.141 + 0.675 * t1, sin(a) * (db + sin(t1 * PI) * curve * 0.13 - 0.024 * t1)), sr * (1.0 + sin(t0 * PI) * curve * 0.35 - 0.10 * t0), st, sr * (1.0 + sin(t1 * PI) * curve * 0.35 - 0.10 * t1), 6)
-			if j == 0: _rod(Vector3(cos(a) * db, 0.135, sin(a) * db), Vector3(cos(a) * db, 0.168, sin(a) * db), sr * 1.18, dk, sr * 1.02, 5)
-			if j == segs - 1: _rod(Vector3(cos(a) * (db - 0.024), 0.778, sin(a) * (db - 0.024)), Vector3(cos(a) * (db - 0.024), 0.812, sin(a) * (db - 0.024)), sr * 0.94, dk, sr * 1.16, 5)
+			var yoff: float = float(i % 2) * 0.002
+			if j == 0: _rod(Vector3(cos(a) * db, 0.135 + yoff, sin(a) * db), Vector3(cos(a) * db, 0.168 + yoff, sin(a) * db), sr * 1.18, dk, sr * 1.02, 5)
+			if j == segs - 1: _rod(Vector3(cos(a) * (db - 0.024), 0.778 + yoff, sin(a) * (db - 0.024)), Vector3(cos(a) * (db - 0.024), 0.812 + yoff, sin(a) * (db - 0.024)), sr * 0.94, dk, sr * 1.16, 5)
 	_rod(Vector3(0.0, 0.788, 0.0), Vector3(0.0, 0.822, 0.0), 0.285, TILE.darkened(0.18), 0.315, 10)
 	_rod(Vector3(0.0, 0.818, 0.0), Vector3(0.0, 0.865, 0.0), 0.275, st, 0.345 + curve * 0.10, 12)
 	_rod(Vector3(0.0, 0.860, 0.0), Vector3(0.0, 0.908, 0.0), 0.340 + curve * 0.09, st, 0.410 + curve * 0.12, 12)
@@ -459,7 +460,7 @@ func _make_bundled_pier() -> void:
 		var ab: float = float(c) * PI * 0.5
 		_rod(Vector3(cos(ab + PI * 0.25) * 0.37, 0.082, sin(ab + PI * 0.25) * 0.37), Vector3(cos(ab + PI * 0.25) * 0.24, 0.238, sin(ab + PI * 0.25) * 0.24), 0.032, ir, 0.022, 6)
 		_rod(Vector3(cos(ab) * 0.235, 0.735, sin(ab) * 0.235), Vector3(cos(ab) * 0.385, 0.892, sin(ab) * 0.385), 0.022, ir, 0.026, 5)
-		_box(cos(ab) * 0.365, 0.895, sin(ab) * 0.365, 0.14 if c % 2 == 1 else 0.10, 0.028, 0.10 if c % 2 == 1 else 0.14, WOOD.darkened(0.16))
+		_box(cos(ab) * 0.365, 0.895 + float(c % 2) * 0.002, sin(ab) * 0.365, 0.14 if c % 2 == 1 else 0.10, 0.028 - float(c % 2) * 0.002, 0.10 if c % 2 == 1 else 0.14, WOOD.darkened(0.16))
 	_cut()
 	for k: int in range(segs):
 		var bt: float = (0.085 + 0.51 * float(k) / float(segs - 1)) / 0.675
@@ -469,7 +470,7 @@ func _make_bundled_pier() -> void:
 			_rod(Vector3(cos(a) * (hr - 0.004), 0.137 + 0.675 * bt, sin(a) * (hr - 0.004)), Vector3(cos(a) * (hr + 0.022), 0.137 + 0.675 * bt, sin(a) * (hr + 0.022)), 0.011, BRASS, -1.0, 6)
 	_box(0.0, 0.070, 0.0, 0.818, 0.030, 0.818, RED.darkened(0.08))
 	_box(0.0, 0.926, 0.0, 0.862, 0.020, 0.862, JADE)
-	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.412, 0.070, sin(float(c) * PI * 0.5) * 0.412, 0.34 if c % 2 == 1 else 0.018, 0.018, 0.018 if c % 2 == 1 else 0.34, JADE)
+	for c: int in range(4): _box(cos(float(c) * PI * 0.5) * 0.412, 0.070 + float(c % 2) * 0.002, sin(float(c) * PI * 0.5) * 0.412, 0.34 if c % 2 == 1 else 0.018, 0.018 - float(c % 2) * 0.002, 0.018 if c % 2 == 1 else 0.34, JADE)
 	_rod(Vector3(0.0, 0.144, 0.0), Vector3(0.0, 0.151, 0.0), 0.345, BRASS, 0.345, 10)
 	_rod(Vector3(0.0, 0.785, 0.0), Vector3(0.0, 0.793, 0.0), 0.330, BRASS, 0.330, 10)
 	for i: int in range(n):

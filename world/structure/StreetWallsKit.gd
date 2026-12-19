@@ -705,7 +705,7 @@ func _make_fanlight() -> void:
 		var segs: int = 28 if pi == 0 else (16 if pi == 1 else n_r)
 		var rb: float = 0.75 if pi == 0 else (0.252 if pi == 1 else 0.255 + span * float(pi - 1) / float(nr))
 		hw = 0.015 if pi == 0 else (0.013 if pi == 1 else 0.011)
-		dz = 0.21 if pi == 0 else 0.18 - float(pi % 2) * 0.004
+		dz = 0.214 if pi == 0 else 0.184 - float(pi - 1) * 0.003
 		var ar: float = amp if pi >= 2 else 0.0
 		var col: Color = RED if pi == 0 else IRON
 		bz = Vector3(0.0, 0.0, -dz * 2.0)
@@ -737,17 +737,18 @@ func _make_fanlight() -> void:
 	for i: int in range(nh):
 		a0 = PI * float(i + 1) / float(nh + 1)
 		bars.append_array(PackedFloat32Array([cos(a0) * 0.05 * 0.5, cy + sin(a0) * 0.05, cos(a0) * 0.155 * 0.5, cy + sin(a0) * 0.155]))
-	bz = Vector3(0.0, 0.0, -0.32)
 	for i: int in range(0, bars.size(), 4):
+		var bar_z: float = 0.162 - float((i / 4) % 4) * 0.002
+		bz = Vector3(0.0, 0.0, -bar_z * 2.0)
 		var dx: float = (bars[i + 2] - bars[i]) * 2.0
 		var dy: float = bars[i + 3] - bars[i + 1]
 		var ln: float = maxf(sqrt(dx * dx + dy * dy), 0.0001)
 		var ox: float = -dy / ln * 0.0045
 		var oy: float = dx / ln * 0.009
-		p0 = Vector3(bars[i] + ox, bars[i + 1] + oy, 0.16)
-		p1 = Vector3(bars[i] - ox, bars[i + 1] - oy, 0.16)
-		p2 = Vector3(bars[i + 2] - ox, bars[i + 3] - oy, 0.16)
-		p3 = Vector3(bars[i + 2] + ox, bars[i + 3] + oy, 0.16)
+		p0 = Vector3(bars[i] + ox, bars[i + 1] + oy, bar_z)
+		p1 = Vector3(bars[i] - ox, bars[i + 1] - oy, bar_z)
+		p2 = Vector3(bars[i + 2] - ox, bars[i + 3] - oy, bar_z)
+		p3 = Vector3(bars[i + 2] + ox, bars[i + 3] + oy, bar_z)
 		_quad(p0, p1, p2, p3, IRON)
 		_quad(p3 + bz, p2 + bz, p1 + bz, p0 + bz, IRON)
 		_quad(p1, p1 + bz, p2 + bz, p2, IRON)

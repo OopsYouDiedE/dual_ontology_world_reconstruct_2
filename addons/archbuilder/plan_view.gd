@@ -322,6 +322,8 @@ func _fit_slice_range() -> void:
 	for it in items:
 		lo = minf(lo, it.y.x)
 		hi = maxf(hi, it.y.y)
+	if lo > hi:
+		return
 	slice_slider.min_value = minf(floorf(lo), slice_h)
 	slice_slider.max_value = maxf(ceilf(hi), slice_h)
 
@@ -405,6 +407,12 @@ func refresh() -> void:
 	_collect()
 	_fit_slice_range()
 	selected = selected.filter(func(n): return is_instance_valid(n) and n.is_inside_tree() and n != structure)
+	if hover != null and (not is_instance_valid(hover) or not hover.is_inside_tree()):
+		hover = null
+	if not hover_handle.is_empty():
+		var hh_node = hover_handle.get("node")
+		if hh_node == null or not is_instance_valid(hh_node) or not hh_node.is_inside_tree():
+			hover_handle = {}
 	redraw()
 
 func grid() -> float:
@@ -510,6 +518,8 @@ func _height_of(n: Node3D) -> Vector2:
 	return r
 
 func _visual_height(n: Node3D, with_authored: bool) -> Vector2:
+	if not _has_structure() or absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return Vector2(INF, -INF)
 	var inv := structure.global_transform.affine_inverse()
 	var lo := INF
 	var hi := -INF
@@ -541,6 +551,8 @@ func _plan_of(n: Node3D) -> Vector2:
 
 ## Plan footprint of a non-piece node: its visual bounds (generated meshes included).
 func _generic_outline(n: Node3D) -> PackedVector2Array:
+	if not _has_structure() or absf(structure.global_transform.basis.determinant()) < 1e-6:
+		return PackedVector2Array()
 	var inv := structure.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true
@@ -585,7 +597,7 @@ func _sync_view() -> void:
 	var vp := EditorInterface.get_editor_viewport_2d()
 	var canvas_xf := vp.global_canvas_transform if vp else Transform2D()
 	xform = canvas_xf * Transform2D(0.0, Vector2(PX, PX), 0.0, Vector2.ZERO)
-	zoom = xform.get_scale().x
+	zoom = maxf(0.01, absf(xform.get_scale().x))
 
 func to_screen(p: Vector2) -> Vector2:
 	return xform * p

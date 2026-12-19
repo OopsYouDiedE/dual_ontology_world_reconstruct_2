@@ -306,7 +306,8 @@ func rebuild() -> void:
 		add_child(visual_root)
 
 	var collision_root := get_node_or_null("CollisionRoot") as StaticBody3D
-	if collision_root == null:
+	var can_collide := not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6
+	if collision_root == null and can_collide:
 		collision_root = StaticBody3D.new()
 		collision_root.name = "CollisionRoot"
 		collision_root.collision_layer = 1
@@ -317,9 +318,10 @@ func rebuild() -> void:
 	for c in visual_root.get_children():
 		c.get_parent().remove_child(c)
 		c.queue_free()
-	for c in collision_root.get_children():
-		c.get_parent().remove_child(c)
-		c.queue_free()
+	if collision_root != null:
+		for c in collision_root.get_children():
+			c.get_parent().remove_child(c)
+			c.queue_free()
 
 	var wall_vec := end_point - start_point
 	var length := wall_vec.length()
@@ -423,7 +425,7 @@ func rebuild() -> void:
 		_build_skirting(visual_root, valid_openings, length, dir, normal)
 
 	# StaticBody CollisionShape
-	if col_faces.size() >= 3:
+	if collision_root != null and col_faces.size() >= 3:
 		var shape := ConcavePolygonShape3D.new()
 		shape.set_faces(col_faces)
 		var col_shape := CollisionShape3D.new()

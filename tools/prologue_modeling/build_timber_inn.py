@@ -77,12 +77,13 @@ def make_material(
 def create_materials() -> dict[str, bpy.types.Material]:
     """11 curated Ligne Claire gouache PBR materials (strictly <= 12)."""
     m_clay = make_material("Mat_ClayRidge", "#2B3844", roughness=0.54, metallic=0.06)
+    m_stone = make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0)
     return {
         "cedar": make_material("Mat_DarkCedar", "#3F2517", roughness=0.78, metallic=0.0),
         "timber_warm": make_material("Mat_WarmTimber", "#6B442A", roughness=0.70, metallic=0.0),
-        "plaster": make_material("Mat_LimePlaster", "#E2D8C6", roughness=0.90, metallic=0.0),
-        "stone": make_material("Mat_CarvedStone", "#9E9689", roughness=0.86, metallic=0.0),
-        "stone_dark": make_material("Mat_DarkStone", "#6B655D", roughness=0.90, metallic=0.0),
+        "plaster": m_stone,
+        "stone": m_stone,
+        "stone_dark": m_stone,
         "clay_tile": m_clay,
         "clay_ridge": m_clay,
         "lacquer": make_material("Mat_LacquerPlaque", "#1F130E", roughness=0.30, metallic=0.05),
@@ -587,16 +588,18 @@ def _build_curved_tile_slope(
     n_ribs = max(4, int((z1 - z0) / tile_pitch))
     for k in range(n_ribs + 1):
         v = k / n_ribs
+        k_dy = 0.003 * (k % 3)
+        k_th = 0.002 * (k % 2)
         # Follow slope in 4 crisp segments per rib
         for seg in range(4):
             p0 = surf_pt(seg / 4.0, v)
             p1 = surf_pt((seg + 1) / 4.0, v)
-            dy = 0.025 + 0.005 * seg
-            w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0)
+            dy = 0.025 + 0.005 * seg + k_dy
+            w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0) + k_th
             mb.add_bar(
                 (p0[0], p0[1] + dy, p0[2]),
                 (p1[0], p1[1] + dy, p1[2]),
-                width=w_seg, thick=0.048, mat_key="clay_ridge",
+                width=w_seg, thick=0.048 + k_th, mat_key="clay_ridge",
             )
         # 滴水 (drip tile tooth) & round eave end-cap (瓦当) at eave edge (u=1.0)
         pe = surf_pt(1.0, v)

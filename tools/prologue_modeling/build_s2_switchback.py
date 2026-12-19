@@ -436,9 +436,10 @@ def build_steps_and_landings(pal: dict, audit: dict):
     def add_grooved_step_south(step_idx: int, z_front: float, y_bot: float):
         y_top = y_bot + STEP_RISE
         z_back = z_front + STEP_TREAD
-        add_gbox(bm, CORNER_X0, CORNER_X1, y_bot - 0.16, y_top - 0.032, z_front, z_back + 0.02, mat_idx=2)
+        dx_s = 0.004 + 0.002 * (step_idx % 3)
+        add_gbox(bm, CORNER_X0 + dx_s, CORNER_X1 - dx_s, y_bot - 0.16, y_top - 0.032, z_front, z_back + 0.02, mat_idx=2)
         m_idx = 0 if step_idx % 2 == 0 else 1
-        add_gbox(bm, CORNER_X0, CORNER_X1, y_top - 0.042, y_top, z_front - 0.012, z_back, mat_idx=m_idx, bevel=0.006)
+        add_gbox(bm, CORNER_X0 + dx_s, CORNER_X1 - dx_s, y_top - 0.042, y_top, z_front - 0.012, z_back, mat_idx=m_idx, bevel=0.006)
         for g_off in (0.042, 0.078, 0.114):
             gz_c = z_front + g_off
             add_gbox(

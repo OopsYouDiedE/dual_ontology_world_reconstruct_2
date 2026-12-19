@@ -149,7 +149,7 @@ func _make_gable_infill() -> void:
 	var trim: Color = WOOD.lerp(RED, 0.18)
 	var yj: float = 0.06 + 0.88 * 0.79 * (1.0 - c * 0.21)
 	var nt: int = maxi(bays, 3)
-	_box(0.0, 0.035, 0.0, 1.0, 0.07, 0.64, WOOD)
+	_box(0.0, 0.035, 0.0, 0.996, 0.07, 0.64, WOOD)
 	_box(0.0, 0.135, 0.0, 0.036, 0.14, 0.42, WOOD)
 	_box(0.0, 0.695, 0.0, 0.038, 0.50, 0.42, WOOD)
 	for i: int in range(10):
@@ -192,7 +192,7 @@ func _make_gable_infill() -> void:
 	for r: int in range(1, rows + 1):
 		var hy: float = 0.07 + 0.80 * float(r) / float(rows + 1)
 		var u: float = clampf((hy - 0.06) / 0.88, 0.0, 1.0)
-		var th: float = (1.0 - u) if c < 0.001 else ((1.0 + c) - sqrt((1.0 + c) * (1.0 + c) - 4.0 * c * (1.0 - u))) / (2.0 * c)
+		var th: float = (1.0 - u) if c < 0.001 else ((1.0 + c) - sqrt(maxf(0.0, (1.0 + c) * (1.0 + c) - 4.0 * c * (1.0 - u)))) / (2.0 * c)
 		var hw: float = clampf(0.5 * th - 0.015, 0.02, 0.48)
 		if hy > 0.185 and hy < 0.455 and hw > 0.12:
 			_box(-0.5 * (hw + 0.10), hy, 0.0, hw - 0.10, 0.042, 0.34, WOOD)
@@ -269,9 +269,9 @@ func _make_eave_tile() -> void:
 		var dw:float = bw - rx * 1.1
 		var dx0:float = x0 + rx * 0.55
 		var stagger: float = float(i % 2) * 0.002
-		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.163 - stagger, 0.088 - stagger, c_wood)
+		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.159 - stagger, 0.088 - stagger, c_wood)
 		for r:int in range(rows):
-			var zf:float = 0.455 - float(r) * rz - float(i % 2) * 0.0012
+			var zf:float = 0.455 - float(r) * rz - float(i % 5) * 0.0012
 			var zb2:float = maxf(-0.488 + float(i % 2) * 0.002, zf - rz - 0.025)
 			var tf:float = maxf(0.0, (0.45 - zf) / 0.94)
 			var tb2:float = maxf(0.0, (0.45 - zb2) / 0.94)
@@ -374,7 +374,7 @@ func _make_eave_tile() -> void:
 		_quad(Vector3(cx + rw * 0.5, yr_b - 0.045, -0.44), Vector3(cx + rw * 0.5, yr_b + 0.045, -0.44), Vector3(cx + rw * 0.5, yr_f + 0.045, 0.38), Vector3(cx + rw * 0.5, yr_f - 0.045, 0.38), c_wood)
 		_box(cx, yr_f, 0.385, rw * 1.08, 0.12, 0.075, c_wood)
 		for r:int in range(rows):
-			var zf:float = 0.452 - float(r) * rz - float(c % 2) * 0.0012
+			var zf:float = 0.452 - float(r) * rz - float(c % 6) * 0.0012
 			var tf:float = maxf(0.0, (0.45 - zf) / 0.94)
 			var yr:float = 0.285 + 0.24 * tf + curve * (0.18 * sc * sc + 0.14 * tf * tf) + (0.026 if r > 0 else 0.0)
 			for s:int in range(6):

@@ -477,11 +477,11 @@ def build_archway_gate() -> None:
     mat_cream = make_pbr_material("Mat_CreamStone", "#DDD5C7", roughness=0.74, metallic=0.0)
     mat_brick = make_pbr_material("Mat_RedBrick", "#944333", roughness=0.88, metallic=0.0)
     mat_mortar = mat_granite  # consolidated weathered mortar -> Mat_GranitePlinth (-1 DC)
-    mat_slate = make_pbr_material("Mat_DarkSlate", "#2D343B", roughness=0.70, metallic=0.05)
-    mat_tile = mat_slate  # consolidated 72-tri roof tile -> Mat_DarkSlate (-1 DC)
+    mat_iron = make_pbr_material("Mat_WroughtIron", "#2B2E33", roughness=0.40, metallic=0.78)
+    mat_slate = mat_iron  # consolidated 304-tri DarkSlate -> Mat_WroughtIron (-1 DC)
+    mat_tile = mat_iron   # consolidated 72-tri roof tile -> Mat_WroughtIron
     mat_copper = make_pbr_material("Mat_OxidizedCopper", "#4C7A72", roughness=0.48, metallic=0.38)
     mat_timber = make_pbr_material("Mat_DarkTimber", "#4A2E1E", roughness=0.78, metallic=0.0)
-    mat_iron = make_pbr_material("Mat_WroughtIron", "#2B2E33", roughness=0.40, metallic=0.78)
     mat_brass = make_pbr_material("Mat_AgedBrass", "#CBA45C", roughness=0.28, metallic=0.88)
     mat_glow = make_pbr_material(
         "Mat_LanternGlow", "#FFDA93", roughness=0.18, metallic=0.0, emission_hex="#FFDA93", emission_strength=3.2
@@ -731,10 +731,11 @@ def build_archway_gate() -> None:
         # Standing-seam oxidized copper ribs across roof slope (9 ribs)
         for si in range(9):
             sx_r = -4.20 + si * 1.05
+            r_off = 0.005 + 0.002 * (si % 3)
             add_box_g(
                 bm_roof,
-                (sx_r, 10.22, sz * 0.96),
-                (0.07, 0.08, 2.42),
+                (sx_r, 10.22 + r_off, sz * 0.96),
+                (0.07, 0.08 + 0.002 * (si % 2), 2.42),
                 mat_idx=7,
                 rot_blender_euler=(sz * 0.68, 0.0, 0.0),
             )

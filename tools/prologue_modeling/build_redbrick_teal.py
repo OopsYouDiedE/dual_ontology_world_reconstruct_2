@@ -837,8 +837,10 @@ def build_redbrick_teal():
     for i in range(11):
         t = i / 10.0
         ry = (Y0 + 0.25) + t * ((Y1 - 0.25) - (Y0 + 0.25))
-        teal_dark.add_seg_bar((X0 - 0.17, ry, 13.75), (X0 + 1.14, ry, 14.85), 0.028, 0.032)
-        teal_dark.add_seg_bar((X1 + 0.07, ry, 13.75), (X1 - 1.14, ry, 14.85), 0.028, 0.032)
+        off = 0.003 * (i % 2)
+        w_rib = 0.028 + 0.002 * (i % 2)
+        teal_dark.add_seg_bar((X0 - 0.17 - off, ry, 13.75), (X0 + 1.14 - off, ry, 14.85), w_rib, 0.032 + off)
+        teal_dark.add_seg_bar((X1 + 0.07 + off, ry, 13.75), (X1 - 1.14 + off, ry, 14.85), w_rib, 0.032 + off)
 
     # Diagonal hip battens on all 4 mansard corners
     hip_corners = [

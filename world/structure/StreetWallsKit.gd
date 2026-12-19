@@ -33,12 +33,12 @@ func _make_earth_wall() -> void:
 	_box(0.0, 0.03, 0.0, 0.98, 0.06, 0.88, st)
 	_box(0.0, 0.085, 0.0, 0.96, 0.05, 0.78, st.lerp(CREAM, 0.18))
 	_box(0.0, 0.13, 0.0, 0.96, 0.04, 0.68, tm)
-	_box(0.0, 0.835, 0.0, 0.98, 0.05, 0.70, tm)
+	_box(0.0, 0.835, 0.0, 0.974, 0.05, 0.70, tm)
 	for i in range(nb + 1): _box(-0.46 + float(i) * bw, 0.475, 0.0, 0.034, 0.724, 0.69, tm)
 	for p in range(4):
 		var px: float = (-0.46 + vl) * 0.5 if p == 0 else ((vr + 0.18) * 0.5 if p == 3 else vx)
 		var py: float = 0.325 if p == 1 else (0.745 if p == 2 else 0.48)
-		var pw: float = vl + 0.46 if p == 0 else (0.18 - vr if p == 3 else vw)
+		var pw: float = (vl + 0.46 if p == 0 else (0.18 - vr if p == 3 else vw)) - float(p) * 0.002
 		var ph: float = 0.35 if p == 1 else (0.13 if p == 2 else 0.66)
 		var pd_off: float = float(p % 2) * 0.004
 		_box(px, py, -0.22, pw, ph, 0.16 - pd_off, pl.lerp(st, 0.14))
@@ -221,8 +221,8 @@ func _make_skirt_wall() -> void:
 	for i: int in range(bays + 1):
 		var pw: float = sw_e if (i == 0 or i == bays) else sw
 		var px: float = -0.5 + bw * float(i) + (sw_e * 0.5 if i == 0 else (-sw_e * 0.5 if i == bays else 0.0))
-		_box(px, 0.17, 0.06, pw if (i == 0 or i == bays) else pw * 1.12, 0.085, 0.66, c_dark)
-		_box(px, 0.815, 0.08, pw if (i == 0 or i == bays) else pw * 1.12, 0.055, 0.64, c_dark)
+		_box(px, 0.17, 0.06, pw * 0.94 if (i == 0 or i == bays) else pw * 1.12, 0.085, 0.66, c_dark)
+		_box(px, 0.815, 0.08, pw * 0.94 if (i == 0 or i == bays) else pw * 1.12, 0.055, 0.64, c_dark)
 		_box(px, 0.49, -0.25, pw * 0.85, 0.68, 0.10, c_wood)
 		_rod(Vector3(px, 0.21, 0.345), Vector3(px, 0.79, 0.345), minf(0.008, pw * 0.26), CREAM.lerp(c_wood, 0.5), -1.0, 4)
 		if i < bays:
@@ -319,10 +319,11 @@ func _make_hanging_wall() -> void:
 			_rod(Vector3(x0, y0 + 0.008, float(zs) * 0.242), Vector3(x0 + bw * 0.5, yc + 0.008, float(zs) * 0.242), 0.018, tint, -1, 6)
 			_rod(Vector3(x0 + bw * 0.5, yc + 0.008, float(zs) * 0.242), Vector3(x0 + bw, y1 + 0.008, float(zs) * 0.242), 0.018, tint, -1, 6)
 		_box(x0 + bw * 0.5, (yc + 0.715) * 0.5, 0.0, minf(0.013, bw * 0.12), 0.655 - yc, 0.20, WOOD)
-		_rod(Vector3(x0, y0 + 0.04, 0.0), Vector3(x0 + bw * 0.24, lerpf(yh + 0.045, 0.68, 1.0 / float(m + 1)), 0.0), rr, tint, -1, 6)
-		_rod(Vector3(x0 + bw, y1 + 0.04, 0.0), Vector3(x0 + bw * 0.76, lerpf(yh + 0.045, 0.68, 1.0 / float(m + 1)), 0.0), rr, tint, -1, 6)
+		_rod(Vector3(x0, y0 + 0.04, 0.003), Vector3(x0 + bw * 0.24, lerpf(yh + 0.045, 0.68, 1.0 / float(m + 1)), 0.003), rr, tint, -1, 6)
+		_rod(Vector3(x0 + bw, y1 + 0.04, 0.003), Vector3(x0 + bw * 0.76, lerpf(yh + 0.045, 0.68, 1.0 / float(m + 1)), 0.003), rr, tint, -1, 6)
 		for j: int in range(m):
-			_rod(Vector3(x0, lerpf(yh + 0.045, 0.68, float(j + 1) / float(m + 1)), 0.0), Vector3(x0 + bw, lerpf(yh + 0.045, 0.68, float(j + 1) / float(m + 1)), 0.0), rr, WOOD, -1, 6)
+			var hz_off: float = float((i + j) % 3) * 0.0015
+			_rod(Vector3(x0, lerpf(yh + 0.045, 0.68, float(j + 1) / float(m + 1)), hz_off), Vector3(x0 + bw, lerpf(yh + 0.045, 0.68, float(j + 1) / float(m + 1)), hz_off), rr, WOOD, -1, 6)
 	_cut()
 	_drum(0.105 + a, 0.152 + a, 0.036, 12, BRASS)
 	_drum(0.055 + a, 0.105 + a, 0.044, 12, JADE)
@@ -487,7 +488,7 @@ func _make_stone_revetment() -> void:
 			if u1 - u0 < 0.02: continue
 			var sw: float = u1 - u0 - 0.004
 			var xc: float = -0.5 + (u0 + u1) * 0.5
-			var sd: float = (zf + 0.005 + 0.006 * float((r * 3 + c * 5) % 3)) - (zt - 0.06)
+			var sd: float = (zf + 0.005 + 0.003 * float((r * 3 + c * 5) % 7)) - (zt - 0.06)
 			var sz: float = (zt - 0.06) + sd * 0.5
 			var sc: Color = (sa if (r + c) % 2 == 0 else sb).darkened(0.05 * float((r * 7 + c * 3) % 3))
 			if r == 0: sc = sc.lerp(dm, 0.55)
@@ -499,13 +500,13 @@ func _make_stone_revetment() -> void:
 				weeps.append(Vector2(xc, zf))
 			else: _box(xc, cy, sz, sw, ch - 0.004, sd, sc)
 	_box(0.0, 0.864, (-0.494 + zt + 0.024) * 0.5, 0.994, 0.038, zt + 0.518, TILE.lerp(IRON, 0.34))
-	for b: int in range(nb): _box(-0.5 + (float(b) + 0.5) / float(nb), 0.914, (-0.5 + zt + 0.068) * 0.5, 1.0 / float(nb) - 0.006, 0.064, zt + 0.568, cp.darkened(0.03 * float(b % 2)))
+	for b: int in range(nb): _box(-0.5 + (float(b) + 0.5) / float(nb), 0.914, (-0.497 + zt + 0.068) * 0.5, 1.0 / float(nb) - 0.006, 0.064, zt + 0.565, cp.darkened(0.03 * float(b % 2)))
 	_cut()
 	var pw: float = minf(0.052, 0.26 / float(nb + 1))
 	for i: int in range(nb + 1):
 		var px: float = clampf(-0.5 + float(i) / float(nb), -0.468, 0.468)
-		var zb: float = z0 - cv * 0.62 * 0.20 * (0.45 + 0.55 * 0.20) + 0.046
-		var zu: float = z0 - cv * 0.62 * 0.72 * (0.45 + 0.55 * 0.72) + 0.042
+		var zb: float = z0 - cv * 0.62 * 0.20 * (0.45 + 0.55 * 0.20) + 0.046 + float(i % 6) * 0.0012
+		var zu: float = z0 - cv * 0.62 * 0.72 * (0.45 + 0.55 * 0.72) + 0.042 + float(i % 6) * 0.0012
 		_box(px, 0.23, (cf + zb) * 0.5, pw + 0.010, 0.30, zb - cf, dm.lerp(sa, 0.45))
 		_box(px, 0.61, (cf + zu) * 0.5, pw, 0.50, zu - cf, sa.lightened(0.05))
 		_rod(Vector3(px, 0.03, z0 + 0.066), Vector3(px, 0.895, zt + 0.066), 0.010, wd, 0.0085, 8)
@@ -690,13 +691,13 @@ func _make_fanlight() -> void:
 			_quad(p3, p3 + bz, p0 + bz, p0, col)
 	for i: int in range(1, nb):
 		a0 = PI * float(i) / float(nb)
-		bz = Vector3(0.0, 0.0, -0.56)
+		bz = Vector3(0.0, 0.0, -0.548)
 		var ox: float = -sin(a0) * 0.009
 		var oy: float = cos(a0) * 0.018
-		p0 = Vector3(cos(a0) * 0.23 * 0.5 + ox, cy + sin(a0) * 0.23 + oy, 0.28)
-		p1 = Vector3(cos(a0) * 0.23 * 0.5 - ox, cy + sin(a0) * 0.23 - oy, 0.28)
-		p2 = Vector3(cos(a0) * 0.775 * 0.5 - ox, cy + sin(a0) * 0.775 - oy, 0.28)
-		p3 = Vector3(cos(a0) * 0.775 * 0.5 + ox, cy + sin(a0) * 0.775 + oy, 0.28)
+		p0 = Vector3(cos(a0) * 0.23 * 0.5 + ox, cy + sin(a0) * 0.23 + oy, 0.274)
+		p1 = Vector3(cos(a0) * 0.23 * 0.5 - ox, cy + sin(a0) * 0.23 - oy, 0.274)
+		p2 = Vector3(cos(a0) * 0.775 * 0.5 - ox, cy + sin(a0) * 0.775 - oy, 0.274)
+		p3 = Vector3(cos(a0) * 0.775 * 0.5 + ox, cy + sin(a0) * 0.775 + oy, 0.274)
 		_quad(p0, p1, p2, p3, WOOD)
 		_quad(p3 + bz, p2 + bz, p1 + bz, p0 + bz, WOOD)
 		_quad(p1, p1 + bz, p2 + bz, p2, WOOD)
@@ -709,7 +710,7 @@ func _make_fanlight() -> void:
 		var segs: int = 28 if pi == 0 else (16 if pi == 1 else n_r)
 		var rb: float = 0.75 if pi == 0 else (0.252 if pi == 1 else 0.255 + span * float(pi - 1) / float(nr))
 		hw = 0.015 if pi == 0 else (0.013 if pi == 1 else 0.011)
-		dz = 0.214 if pi == 0 else 0.184 - float(pi - 1) * 0.003
+		dz = 0.214 if pi == 0 else 0.184 - float(pi) * 0.004
 		var ar: float = amp if pi >= 2 else 0.0
 		var col: Color = RED if pi == 0 else IRON
 		bz = Vector3(0.0, 0.0, -dz * 2.0)

@@ -863,14 +863,14 @@ def _add_truss_wall_side(
         mb.add_box(x_wall - 0.04, x_wall + 0.04, 0.06, 0.11, gz0, gz1, "cast_iron")
         mb.add_box(x_wall - 0.05, x_wall + 0.05, y_rail - 0.045, y_rail, gz0, gz1, "cast_iron")
         # Heavy structural X-braced steel flats across the panel
-        mb.add_bar((x_wall + outward_sign * 0.020, 0.08, gz0), (x_wall + outward_sign * 0.020, y_rail - 0.04, gz1),
-                   width=0.055, thick=0.016, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
-        mb.add_bar((x_wall + outward_sign * 0.038, y_rail - 0.04, gz0), (x_wall + outward_sign * 0.038, 0.08, gz1),
-                   width=0.055, thick=0.016, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
+        mb.add_bar((x_wall + outward_sign * 0.014, 0.08, gz0), (x_wall + outward_sign * 0.014, y_rail - 0.04, gz1),
+                   width=0.055, thick=0.014, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
+        mb.add_bar((x_wall + outward_sign * 0.044, y_rail - 0.04, gz0), (x_wall + outward_sign * 0.044, 0.08, gz1),
+                   width=0.055, thick=0.014, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
         # Central riveted X-brace gusset diamond
         z_mid = (gz0 + gz1) * 0.5
         y_mid = (0.08 + y_rail - 0.04) * 0.5
-        mb.add_box(x_wall + outward_sign * 0.028 - 0.01, x_wall + outward_sign * 0.028 + 0.01,
+        mb.add_box(x_wall + outward_sign * 0.036 - 0.01, x_wall + outward_sign * 0.036 + 0.01,
                    y_mid - 0.09, y_mid + 0.09, z_mid - 0.09, z_mid + 0.09, "steel_rivet")
 
         # Fine 1.15m diamond-lattice iron safety grille (inward plane)
@@ -970,8 +970,8 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
         for s in range(roof_segs):
             x_a, y_a = roof_pt(s / roof_segs)
             x_b, y_b = roof_pt((s + 1) / roof_segs)
-            seam_t = 0.038 if (s % 2 == 0) else 0.034
-            mb.add_bar((x_a, y_a + 0.02, sz), (x_b, y_b + 0.02, sz), width=0.028, thick=seam_t, mat_key="zinc_seam")
+            seam_t = 0.034 + 0.004 * (s % 2) + 0.002 * k
+            mb.add_bar((x_a, y_a + 0.026 + 0.002 * k, sz), (x_b, y_b + 0.026 + 0.002 * k, sz), width=0.028, thick=seam_t, mat_key="zinc_seam")
     # Internal structural steel arch purlin ribs at bay ends & mid-bay
     for rz in (-1.92, 0.0):
         for s in range(roof_segs):
@@ -981,7 +981,7 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
             mb.add_bar((x_a, y_a - 0.085, rz), (x_b, y_b - 0.085, rz), width=0.065, thick=purlin_t, mat_key="steel_dark")
     # Eave zinc gutters
     for gx in (-roof_half_w - 0.04, roof_half_w + 0.04):
-        mb.add_box(gx - 0.06, gx + 0.06, y_eave - 0.12, y_eave - 0.02, z0 + 0.002, z1 - 0.002, "zinc_seam")
+        mb.add_box(gx - 0.06, gx + 0.06, y_eave - 0.12, y_eave - 0.02, z0 + 0.006, z1 - 0.006, "zinc_seam")
 
     # 4. Overhead turnbuckle tie-rods (at bay end z=-1.92 and diagonal wind ties)
     y_tie = y_eave - 0.12  # world Y = 19.48m

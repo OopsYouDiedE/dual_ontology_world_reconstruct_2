@@ -138,7 +138,7 @@ static func apply_chongqing_environment(world_env: WorldEnvironment, sun: Direct
 ## Smoothly adapts ambient light energy, fog density, and sky horizon warmth as player climbs T0 (Y=0m) -> T4 (Y=21.2m).
 ## Pass delta <= 0.0 to snap immediately to the target altitude mood.
 static func update_altitude_mood(env: Environment, player_y: float, delta: float, night := false) -> void:
-	if env == null:
+	if env == null or not is_finite(player_y):
 		return
 
 	var t: float = clampf((player_y - ALTITUDE_MIN_Y) / (ALTITUDE_MAX_Y - ALTITUDE_MIN_Y), 0.0, 1.0)

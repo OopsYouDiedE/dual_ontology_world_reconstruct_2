@@ -92,7 +92,7 @@ func rebuild() -> void:
 	var mat := material if material != null else MassPiece.whitebox_material(material_key)
 
 	var body: StaticBody3D = null
-	if collision:
+	if collision and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		body = StaticBody3D.new()
 		body.name = "Collision"
 		body.collision_layer = 1

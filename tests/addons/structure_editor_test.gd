@@ -520,5 +520,19 @@ func run() -> void:
 	check(Dump._generic_outline(dump_sing_struct, dump_sing_node).is_empty(), "Dump._generic_outline returns empty under singular structure")
 	dump_sing_struct.free()
 
+	# ── Round-13: SmartWall3D CutawayCap single-node batch & _update_materials ──
+	var cw: Node3D = Wall.new()
+	cw.start_point = Vector3.ZERO
+	cw.end_point = Vector3(4.0, 0.0, 0.0)
+	cw.cutaway_enabled = true
+	cw.cutaway_elevation = 1.2
+	root.add_child(cw)
+	cw.rebuild()
+	var cvr := cw.get_node_or_null("VisualRoot")
+	var caps := cvr.get_children().filter(func(c): return str(c.name) == "CutawayCap") if cvr != null else []
+	check(caps.size() == 1, "SmartWall3D emits exactly one batched CutawayCap node (%d)" % caps.size())
+	cw._update_materials()
+	check(caps.size() == 1 and caps[0] is MeshInstance3D, "SmartWall3D._update_materials preserves CutawayCap without error")
+	cw.free()
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

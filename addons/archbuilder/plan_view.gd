@@ -1156,6 +1156,10 @@ func draw(overlay: Control) -> void:
 	for kind in DRAW_ORDER:
 		for it in by_kind.get(kind, []):
 			_draw_item(it)
+	for kind in by_kind:
+		if kind not in DRAW_ORDER and kind != "anchor":
+			for it in by_kind[kind]:
+				_draw_item(it)
 	for it in by_kind.get("anchor", []):
 		_draw_anchor(it)
 	_draw_ghost()

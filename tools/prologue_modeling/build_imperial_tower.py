@@ -76,7 +76,7 @@ def create_palette():
         "granite":     make_material("Mat_GranitePlinth", "#857E74", roughness=0.88),
         "ashlar":      make_material("Mat_AshlarStone", "#B8AFA2", roughness=0.84),
         "sandstone":   make_material("Mat_SandstoneBand", "#DDD5C7", roughness=0.78),
-        "brick":       make_material("Mat_CrimsonBrick", "#9E4A38", roughness=0.82),
+        # consolidated 36-tri CrimsonBrick -> ashlar (-1 DC)
         "copper":      make_material("Mat_VerdigrisCopper", "#2E6E65", roughness=0.40, metallic=0.42),
         "brass":       make_material("Mat_ImperialBrass", "#CBA45C", roughness=0.24, metallic=0.90),
         "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.42, metallic=0.78),
@@ -94,6 +94,7 @@ def create_palette():
             emission_hex="#FFDA93", emission_strength=4.2,
         ),
     }
+    pal["brick"] = pal["ashlar"]
     assert len(pal) <= MAX_MATERIALS
     return pal
 

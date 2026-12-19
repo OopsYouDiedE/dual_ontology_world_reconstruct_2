@@ -386,7 +386,7 @@ def build_kiosk_body(pal: dict):
     add_octagonal_prism(bm, BODY_HX - 0.035, BODY_HZ - 0.035, BODY_CHAMFER - 0.015, WAINSCOT_TOP_Y, EAVES_Y - 0.28, mat_idx=3)
 
     # Upper entablature frieze & cornice band (Y = 3.45 .. 3.75)
-    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.02, EAVES_Y - 0.30, EAVES_Y - 0.08, mat_idx=2)
+    add_octagonal_prism(bm, BODY_HX + 0.06, BODY_HZ + 0.06, BODY_CHAMFER + 0.026, EAVES_Y - 0.30, EAVES_Y - 0.08, mat_idx=2)
     add_octagonal_prism(bm, BODY_HX + 0.16, BODY_HZ + 0.16, BODY_CHAMFER + 0.06, EAVES_Y - 0.08, EAVES_Y + 0.02, mat_idx=2)
     # Brass frieze pinstripe molding
     add_octagonal_prism(bm, BODY_HX + 0.08, BODY_HZ + 0.08, BODY_CHAMFER + 0.03, EAVES_Y - 0.31, EAVES_Y - 0.27, mat_idx=4)
@@ -395,7 +395,7 @@ def build_kiosk_body(pal: dict):
     corners = octagon_ring(BODY_HX + 0.02, BODY_HZ + 0.02, BODY_CHAMFER + 0.01)
     for cx, cz in corners:
         # Moulded cast-iron plinth base (Y = 0.295 .. 0.62)
-        add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y - 0.005, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
+        add_gbox(bm, cx - 0.14, cx + 0.14, PLINTH_Y + 0.002, PLINTH_Y + 0.14, cz - 0.14, cz + 0.14, mat_idx=2)
         add_gbox(bm, cx - 0.115, cx + 0.115, PLINTH_Y + 0.14, PLINTH_Y + 0.32, cz - 0.115, cz + 0.115, mat_idx=2)
         # Main octagonal shaft (Y = 0.62 .. 3.22)
         add_gcylinder(bm, cx, cz, PLINTH_Y + 0.32, EAVES_Y - 0.52, 0.095, 0.088, segs=8, mat_idx=2)

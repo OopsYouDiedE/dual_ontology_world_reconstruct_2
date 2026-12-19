@@ -188,7 +188,7 @@ func _resolved_material() -> Material:
 
 
 func _is_solid() -> bool:
-	if not collision:
+	if not collision or (is_inside_tree() and absf(global_transform.basis.determinant()) < 1e-6):
 		return false
 	if profile == Profile.GRACE_BEACON or material_key == "fog" or name.begins_with("WB_fog") or name.begins_with("Grace_"):
 		return false

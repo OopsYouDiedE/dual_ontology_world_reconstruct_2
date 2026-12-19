@@ -234,7 +234,7 @@ func _make_king_truss() -> void:
 					py1 = tmp
 				var wl:float = maxf(0.001, sqrt((px1 - px0) * (px1 - px0) * 36.0 + (py1 - py0) * (py1 - py0) * 4.84))
 				var wh:float = 0.050 if is_d else 0.058
-				var wz:float = 0.10 if is_d else 0.13
+				var wz:float = (0.10 if is_d else 0.13) - float(bi % 5) * 0.002 - float(side) * 0.001
 				var wx:float = -(py1 - py0) * 2.2 / wl * wh / 6.0
 				var wy:float = (px1 - px0) * 6.0 / wl * wh / 2.2
 				var wdz:Vector3 = Vector3(0.0, 0.0, wz * 2.0)
@@ -496,8 +496,8 @@ func _make_ceiling_grid() -> void:
 		for j: int in range(nz + 1):
 			var px: float = -0.48 if i == 0 else (0.48 if i == nx else -0.46 + float(i) * dx)
 			var pz: float = -0.48 if j == 0 else (0.48 if j == nz else -0.46 + float(j) * dz)
-			var r_off: float = float((i + j) % 2) * 0.0015
-			_rod(Vector3(px, 0.002 + r_off, pz), Vector3(px, 0.054 + r_off, pz), 0.020, BRASS, 0.011, 6)
+			var r_off: float = float((i + j) % 4) * 0.0012
+			_rod(Vector3(px, 0.005 + r_off, pz), Vector3(px, 0.054 + r_off, pz), 0.020, BRASS, 0.011, 6)
 			if i > 0 and i < nx and j > 0 and j < nz:
 				for m: int in range(4):
 					var aa: float = float(m) * TAU / 4.0
@@ -584,8 +584,9 @@ func _make_floor_joist() -> void:
 	for i: int in range(nb):
 		var xm: float = -0.45 + (float(i) + 0.5) * bw
 		_rod(Vector3(xm - 0.026, 0.47, 0.365), Vector3(xm + 0.026, 0.47, 0.365), 0.017, BRASS, -1.0, 8)
-		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
-		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
+		var jz: float = 0.444 + float(i % 5) * 0.0008
+		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, jz), Vector3(xm, 0.77, jz), 0.006, JADE, -1.0, 6)
+		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, jz + 0.0006), Vector3(xm, 0.77, jz + 0.0006), 0.006, JADE, -1.0, 6)
 		var qz: float = 0.448 + float(i % 5) * 0.0008
 		_quad(Vector3(xm, 0.755, qz), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, qz), Vector3(xm, 0.665, qz), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, qz), BRASS)
 

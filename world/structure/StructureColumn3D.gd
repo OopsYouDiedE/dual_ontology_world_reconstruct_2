@@ -88,7 +88,7 @@ func rebuild() -> void:
 		_part(_solid(radius * 1.32, ch, 0.78, true), Vector3(0, height - ch * 0.5, 0), m, "Capital")
 	if dressed and style == Style.CLUSTERED:
 		_dress_cluster(m, bh, ch, shaft_h)
-	if collision:
+	if collision and (not is_inside_tree() or absf(global_transform.basis.determinant()) >= 1e-6):
 		var body := StaticBody3D.new()
 		body.name = "Collision"
 		var col := CollisionShape3D.new()

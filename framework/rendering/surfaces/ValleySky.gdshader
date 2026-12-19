@@ -59,8 +59,9 @@ void sky() {
 		for (int i = 0; i < 3; i++) {
 			float layer = float(i);
 			vec2 q = az * (4.3 + layer * 1.7) + 9.4 * layer;
-			float ridge_base = 0.17 * noise2d(q) + 0.05 * noise2d(q*3.2) - layer * 0.070;
-			float ridge = ridge_base + 0.02 * noise2d(q*3.2) + 0.023 * noise2d(q*12.0) + 0.008 * noise2d(q * 44.0);
+			float n32 = noise2d(q * 3.2);
+			float ridge_base = 0.17 * noise2d(q) + 0.05 * n32 - layer * 0.070;
+			float ridge = ridge_base + 0.02 * n32 + 0.023 * noise2d(q*12.0) + 0.008 * noise2d(q * 44.0);
 			float crest = 1.0 - smoothstep(ridge-0.003,ridge+0.001,h);
 			float veil = smoothstep(0.0,0.22,ridge_base-h);
 			vec3 rock = mix(vec3(0.57,0.66,0.83),vec3(0.105,0.26,0.38),layer*0.5);

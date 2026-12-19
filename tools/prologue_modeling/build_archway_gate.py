@@ -488,7 +488,7 @@ def build_archway_gate() -> None:
     )
 
     all_mats = [
-        mat_sandstone,  # 0
+        mat_cream,      # 0 (consolidated Mat_SandstoneTrim -> Mat_CreamStone, -1 DC)
         mat_granite,    # 1
         mat_cream,      # 2
         mat_brick,      # 3
@@ -496,7 +496,7 @@ def build_archway_gate() -> None:
         mat_slate,      # 5
         mat_tile,       # 6
         mat_copper,     # 7
-        mat_timber,     # 8
+        mat_iron,       # 8 (consolidated Mat_DarkTimber -> Mat_WroughtIron, -1 DC)
         mat_iron,       # 9
         mat_brass,      # 10
         mat_glow,       # 11
@@ -642,7 +642,7 @@ def build_archway_gate() -> None:
     # 2. HEAVY STEPPED DENTIL CORNICE (齿饰挑檐) & CARVED STONE PLAQUE FRIEZE (石额匾)
     # =========================================================================
     # Central Triumphal Cornice (Y = 7.15..7.82m, X in [-4.32, +4.32m])
-    add_box_g(bm_stone, (0.0, 7.24, 0.0), (8.44, 0.18, 2.0 * MAIN_HALF_D + 0.16), mat_idx=0)  # architrave
+    add_box_g(bm_stone, (0.0, 7.244, 0.0), (8.44, 0.172, 2.0 * MAIN_HALF_D + 0.16), mat_idx=0)  # architrave
     add_box_g(bm_stone, (0.0, 7.42, 0.0), (8.62, 0.18, 2.0 * MAIN_HALF_D + 0.28), mat_idx=2)  # dentil bed
     # Repeating carved stone dentil blocks (26 along -Z and 26 along +Z)
     for sz in (-1, 1):
@@ -656,7 +656,7 @@ def build_archway_gate() -> None:
     for side in (-1, 1):
         wing_cx = side * 5.52
         wing_w = 2.96
-        add_box_g(bm_stone, (wing_cx, 5.83, 0.0), (wing_w, 0.16, 2.0 * OUTER_HALF_D + 0.14), mat_idx=0)
+        add_box_g(bm_stone, (wing_cx, 5.834, 0.0), (wing_w, 0.152, 2.0 * OUTER_HALF_D + 0.14), mat_idx=0)
         for sz in (-1, 1):
             for di in range(9):
                 dx = side * (4.25 + di * 0.32)

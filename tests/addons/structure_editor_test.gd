@@ -499,5 +499,26 @@ func run() -> void:
 	ok_parapet.rebuild()
 	check(ok_parapet.get_child_count() > 0, "StructureParapet3D clamps merlon_spacing=0 and builds cleanly")
 	ok_parapet.free()
+	# ── Round-11 guards: StructureRamp3D singular collision & Dump._generic_outline ──
+	var ramp_sing_root := Structure.new()
+	var ramp_zero := Node3D.new()
+	ramp_zero.scale = Vector3.ZERO
+	var ramp_sing: Node3D = Ramp.new()
+	ramp_sing.collision = true
+	root.add_child(ramp_sing_root)
+	ramp_sing_root.add_child(ramp_zero)
+	ramp_zero.add_child(ramp_sing)
+	ramp_sing.rebuild()
+	check(ramp_sing.get_node_or_null("Collision") == null, "StructureRamp3D skips StaticBody3D under singular global basis")
+	ramp_sing_root.free()
+
+	var dump_sing_struct := Structure.new()
+	dump_sing_struct.scale = Vector3.ZERO
+	var dump_sing_node := MeshInstance3D.new()
+	root.add_child(dump_sing_struct)
+	dump_sing_struct.add_child(dump_sing_node)
+	check(Dump._generic_outline(dump_sing_struct, dump_sing_node).is_empty(), "Dump._generic_outline returns empty under singular structure")
+	dump_sing_struct.free()
+
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

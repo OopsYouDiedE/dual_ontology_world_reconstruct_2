@@ -355,7 +355,7 @@ static func _interactables(root: Node, structure: Node3D) -> Array:
 					"verb_en": str(o.get("verb_en", "")), "verb_zh": str(o.get("verb_zh", "")),
 					"urgent": bool(o.get("urgent", false)), "needs_point": bool(o.get("needs_point", false))})
 		var world: Vector3 = n.anchor_world()
-		var rel := structure.global_transform.affine_inverse() * world
+		var rel := structure.global_transform.affine_inverse() * world if absf(structure.global_transform.basis.determinant()) >= 1e-6 else world - structure.global_transform.origin
 		out.append({
 			"path": str(root.get_path_to(n)),
 			"id": gid,

@@ -377,11 +377,14 @@ func _make_stilt_bent() -> void:
 		var px: float = -span * 0.5 + float(i) * dx
 		var ay: float = 0.70 + cv * 0.34 * (1.0 - 4.0 * px * px)
 		_box(px, 0.032, 0.0, pw * 1.65, 0.064, 0.90, TILE)
-		_box(px, 0.096, 0.0, pw * 1.32, 0.064, 0.80, CREAM)
-		_box(px, 0.165, 0.0, pw * 0.94, 0.074, 0.76, dark_w)
+		var sy_i: float = float(i % 6) * 0.0012
+		_box(px, 0.096, 0.0, pw * 1.32, 0.062 - sy_i, 0.80 - sy_i, CREAM)
+		_box(px, 0.165, 0.0, pw * 0.94, 0.072 - sy_i, 0.76 - sy_i, dark_w)
 		for fi in 2:
 			var zc: float = (-1.0 if fi == 0 else 1.0) * fz
-			for si in 2: _box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19, 0.135 - float(si) * 0.004, WOOD)
+			for si in 2:
+				var ps_off: float = float((i * 2 + si) % 6) * 0.0012
+				_box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19 - ps_off * 2.0, 0.135 - float(si) * 0.004, WOOD)
 		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.92, 0.928 - ay, 0.80, dark_w)
 	_cut()
 	for fi in 2: _rod(Vector3(-span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), Vector3(span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), 0.007, IRON, 0.007, 6)
@@ -394,7 +397,7 @@ func _make_stilt_bent() -> void:
 			for fi in 2:
 				var f: float = -1.0 if fi == 0 else 1.0
 				_quad(Vector3(px - pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy - 0.014, f * (fz + 0.078)), Vector3(px + pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), Vector3(px - pw * 0.52 * f, hy + 0.014, f * (fz + 0.078)), IRON)
-		_box(px, ay + 0.012, 0.0, pw * 1.30, 0.056, 0.84, warm_w)
+		_box(px, ay + 0.012, 0.0, pw * 1.30, 0.056 - float(i % 6) * 0.0012, 0.84 - float(i % 6) * 0.0012, warm_w)
 	for b in nb:
 		var mx: float = -span * 0.5 + (float(b) + 0.5) * dx
 		var p0: float = mx - dx * 0.5
@@ -416,7 +419,8 @@ func _make_stilt_bent() -> void:
 			var px: float = -span * 0.5 + float(i) * dx
 			var ay: float = 0.70 + cv * 0.34 * (1.0 - 4.0 * px * px)
 			_rod(Vector3(px, ay + 0.012, f * 0.39), Vector3(px, ay + 0.012, f * 0.445), 0.012, BRASS, 0.010, 6)
-			_quad(Vector3(px - pw * 0.66 * f, 0.118, f * 0.403), Vector3(px + pw * 0.66 * f, 0.118, f * 0.403), Vector3(px + pw * 0.66 * f, 0.132, f * 0.403), Vector3(px - pw * 0.66 * f, 0.132, f * 0.403), JADE)
+			var jqz: float = f * (0.403 + float(i % 6) * 0.0008)
+			_quad(Vector3(px - pw * 0.66 * f, 0.118, jqz), Vector3(px + pw * 0.66 * f, 0.118, jqz), Vector3(px + pw * 0.66 * f, 0.132, jqz), Vector3(px - pw * 0.66 * f, 0.132, jqz), JADE)
 			for si in 2: _leaf(Vector3(px + (-1.0 if si == 0 else 1.0) * pw * 0.50, ay - 0.01, f * 0.365), Vector3(px + (-1.0 if si == 0 else 1.0) * pw * 0.98, ay - 0.075, f * 0.365), Vector3(0.0, 0.0, f * 0.025), RED)
 		for b in nb: _rod(Vector3(-span * 0.5 + (float(b) + 0.5) * dx - 0.018, 0.24, f * fz), Vector3(-span * 0.5 + (float(b) + 0.5) * dx + 0.018, 0.24, f * fz), 0.012, BRASS, 0.012, 4)
 

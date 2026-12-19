@@ -547,8 +547,9 @@ func _make_floor_joist() -> void:
 		_box(xi, 0.52, 0.39, tw * 0.88, 0.24 - jy_off, 0.16 - float(i % 6) * 0.0012, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
-		_box(0.0, 0.78, zj, 0.92, 0.22, pd, WOOD)
-		_box(0.0, 0.928, zj, 0.98, 0.116, pd * 0.85, tint)
+		var rj_off: float = float(j % 4) * 0.0012
+		_box(0.0, 0.78, zj, 0.92 - rj_off, 0.22 - rj_off, pd, WOOD)
+		_box(0.0, 0.928, zj, 0.98 - rj_off, 0.116 - rj_off, pd * 0.85, tint)
 	_cut()
 	_rod(Vector3(-0.486, 0.47, 0.365), Vector3(0.486, 0.47, 0.365), 0.010, IRON, -1.0, 8)
 	_rod(Vector3(-0.486, 0.47, -0.285), Vector3(0.486, 0.47, -0.285), 0.010, IRON, -1.0, 8)
@@ -585,7 +586,8 @@ func _make_floor_joist() -> void:
 		_rod(Vector3(xm - 0.026, 0.47, 0.365), Vector3(xm + 0.026, 0.47, 0.365), 0.017, BRASS, -1.0, 8)
 		_rod(Vector3(xm - bw * 0.5 + tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
 		_rod(Vector3(xm + bw * 0.5 - tw * 0.45, 0.64, 0.444), Vector3(xm, 0.77, 0.444), 0.006, JADE, -1.0, 6)
-		_quad(Vector3(xm, 0.755, 0.448), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, 0.448), Vector3(xm, 0.665, 0.448), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, 0.448), BRASS)
+		var qz: float = 0.448 + float(i % 5) * 0.0008
+		_quad(Vector3(xm, 0.755, qz), Vector3(xm - minf(bw * 0.14, 0.028), 0.71, qz), Vector3(xm, 0.665, qz), Vector3(xm + minf(bw * 0.14, 0.028), 0.71, qz), BRASS)
 
 func _make_carved_beam() -> void:
 	var nb: int = maxi(1, bays)
@@ -595,13 +597,13 @@ func _make_carved_beam() -> void:
 	var pw: float = minf(0.020, bw * 0.16)
 	var sw: float = 0.82 / float(nb * 2)
 	_box(0.0, 0.965, 0.0, 1.0, 0.07, 0.94, TILE)
-	_box(0.0, 0.915, 0.0, 0.94, 0.04, 0.80, WOOD)
+	_box(0.0, 0.915, 0.0, 0.94, 0.036, 0.80, WOOD)
 	_box(0.0, 0.865, 0.0, 0.90, 0.06, 0.76, WOOD)
 	_box(0.0, 0.785, 0.0, 0.84, 0.14, 0.62, RED)
 	_box(0.0, 0.695, 0.0, 0.90, 0.06, 0.76, WOOD)
 	for s: int in range(2):
 		var sx: float = -1.0 if s == 0 else 1.0
-		_box(sx * 0.445, 0.79, 0.0, 0.088, 0.30, 0.84, WOOD)
+		_box(sx * 0.445, 0.79, 0.0, 0.088, 0.30 - float(s) * 0.002, 0.84, WOOD)
 		_box(sx * 0.484, 0.79, 0.0, 0.032, 0.21, 0.56, RED)
 		_box(sx * 0.445, 0.38, 0.0, 0.066, 0.58, 0.68, WOOD)
 		_box(sx * 0.445, 0.045, 0.0, 0.086, 0.09, 0.80, IRON)
@@ -644,8 +646,9 @@ func _make_carved_beam() -> void:
 		for r: int in range(nr):
 			var t1: float = float(r + 1) / float(nr + 1)
 			var t2: float = float(r + 2) / float(nr + 1)
-			_rod(Vector3(bx0, lerpf(yb0, 0.665, t1), 0.0), Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), 0.012, tint, -1.0, 5)
-			_rod(Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), Vector3(bx1, lerpf(yb1, 0.665, t1), 0.0), 0.012, tint, -1.0, 5)
+			var tz: float = float((b + r) % 5) * 0.0012
+			_rod(Vector3(bx0, lerpf(yb0, 0.665, t1), tz), Vector3(bm, lerpf(ybm, 0.665, t1), tz), 0.012, tint, -1.0, 5)
+			_rod(Vector3(bm, lerpf(ybm, 0.665, t1), tz), Vector3(bx1, lerpf(yb1, 0.665, t1), tz), 0.012, tint, -1.0, 5)
 			if r == 0 or r == nr - 1:
 				var lc: Color = JADE if r == nr - 1 else WOOD
 				_rod(Vector3(bx0, lerpf(yb0, 0.665, t2), 0.0), Vector3(bm, lerpf(ybm, 0.665, t1), 0.0), 0.008, lc, -1.0, 5)

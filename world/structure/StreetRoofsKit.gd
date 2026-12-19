@@ -53,8 +53,8 @@ func _make_hip_roof() -> void:
 	_box(0.0, yt + 0.02, 0.0, rx * 2.0 + 0.04, 0.06, 0.056, TILE)
 	_box(0.0, 0.07, 0.32, 0.78, 0.14, 0.05, RED)
 	_box(0.0, 0.07, -0.32, 0.78, 0.14, 0.05, RED)
-	_box(0.37, 0.07, 0.0, 0.05, 0.14, 0.66, RED)
-	_box(-0.37, 0.07, 0.0, 0.05, 0.14, 0.66, RED)
+	_box(0.37, 0.07, 0.0, 0.05, 0.136, 0.66, RED)
+	_box(-0.37, 0.07, 0.0, 0.05, 0.136, 0.66, RED)
 	for ci in 4:
 		var sx: float = 1.0 if ci < 2 else -1.0
 		var sz: float = 1.0 if (ci == 0 or ci == 3) else -1.0
@@ -177,7 +177,7 @@ func _make_gable_infill() -> void:
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0
 		var ye: float = 0.06 + 0.88 * 0.14 * (1.0 - c * 0.86)
-		_box(s * 0.465, 0.042, 0.0, 0.07, 0.076, 0.72, WOOD)
+		_box(s * 0.465, 0.042, 0.0, 0.066, 0.076, 0.72, WOOD)
 		_box(s * 0.105, 0.03 + yj * 0.5, 0.0, 0.032, yj - 0.06, 0.42, WOOD)
 		_box(s * 0.43, 0.03 + ye * 0.5, 0.0, 0.030, ye - 0.06, 0.40, WOOD)
 		_rod(Vector3(s * 0.105, yj - 0.035, -0.45), Vector3(s * 0.105, yj - 0.035, 0.45), 0.015, WOOD, -1.0, 8)
@@ -211,7 +211,7 @@ func _make_gable_infill() -> void:
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0
 		_box(s * 0.492, 0.067, 0.0, 0.016, 0.048, 0.92, TILE)
-		_box(s * 0.465, 0.065, 0.0, 0.044, 0.044, 0.68, IRON)
+		_box(s * 0.465, 0.066, 0.0, 0.044, 0.042, 0.68, IRON)
 		_box(s * 0.05, 0.32, 0.0, 0.008, 0.24, 0.08, trim)
 		_rod(Vector3(s * 0.085, 0.32, 0.0), Vector3(0.0, 0.425, 0.0), 0.0055, trim, -1.0, 6)
 		_rod(Vector3(s * 0.085, 0.32, 0.0), Vector3(0.0, 0.215, 0.0), 0.0055, trim, -1.0, 6)
@@ -269,7 +269,7 @@ func _make_eave_tile() -> void:
 		var dw:float = bw - rx * 1.1
 		var dx0:float = x0 + rx * 0.55
 		var stagger: float = float(i % 2) * 0.002
-		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.165 - stagger, 0.088 - stagger, c_wood)
+		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.163 - stagger, 0.088 - stagger, c_wood)
 		for r:int in range(rows):
 			var zf:float = 0.455 - float(r) * rz - float(i % 2) * 0.0012
 			var zb2:float = maxf(-0.488 + float(i % 2) * 0.002, zf - rz - 0.025)
@@ -306,8 +306,8 @@ func _make_eave_tile() -> void:
 			_quad(Vector3(lx0, yb0, 0.476), Vector3(lx0, yt0, 0.476), Vector3(lx1, yt1, 0.476), Vector3(lx1, yb1, 0.476), c_jade)
 			_quad(Vector3(lx1, yb1, 0.448), Vector3(lx1, yt1, 0.448), Vector3(lx0, yt0, 0.448), Vector3(lx0, yb0, 0.448), c_dark)
 			_quad(Vector3(lx0, yb0, 0.476), Vector3(lx1, yb1, 0.476), Vector3(lx1, yb1, 0.448), Vector3(lx0, yb0, 0.448), c_tile)
-	_box(-0.494, 0.175 + curve * 0.18, 0.10, 0.012, 0.13, 0.46, c_wood.darkened(0.1))
-	_box(0.494, 0.175 + curve * 0.18, 0.10, 0.012, 0.13, 0.46, c_wood.darkened(0.1))
+	_box(-0.494, 0.175 + curve * 0.18, 0.10, 0.012, 0.13, 0.456, c_wood.darkened(0.1))
+	_box(0.494, 0.175 + curve * 0.18, 0.10, 0.012, 0.13, 0.456, c_wood.darkened(0.1))
 	for c:int in range(nc):
 		var cx:float = -0.5 + rx + float(c) * bw
 		var sc:float = 2.0 * cx
@@ -840,10 +840,10 @@ func _make_ridge_crest() -> void:
 		_quad(Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), dark_c)
 		_quad(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), trim_c)
 		_rod(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), 0.017, trim_c, 0.017, 5)
-	_box(-0.28, 0.025, -0.24, 0.13, 0.05, 0.42, body_c)
-	_box(0.28, 0.025, -0.24, 0.13, 0.05, 0.42, body_c)
+	_box(-0.28, 0.026, -0.24, 0.13, 0.048, 0.42, body_c)
+	_box(0.28, 0.026, -0.24, 0.13, 0.048, 0.42, body_c)
 	_box(0.0, 0.85, 0.07 + lk * 0.5, 0.13, 0.04, 0.16 + lk, trim_c)
-	_drum(0.76, 0.87, 0.072, 12, body_c)
+	_drum(0.76, 0.866, 0.072, 12, body_c)
 	_cut()
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0

@@ -181,9 +181,9 @@ def create_palette():
     silk_tassel = make_material("Mat_CQ_SilkCrimson", "#8C2224", roughness=0.58)
     return {
         "sandstone_light": sandstone_light,
-        "sandstone_mid": sandstone_mid,
+        "sandstone_mid": sandstone_light,
         "sandstone_dark": sandstone_dark,
-        "sandstone_tread": sandstone_mid,
+        "sandstone_tread": sandstone_light,
         "sandstone_groove": sandstone_dark,
         "stone_plinth": sandstone_light,
         "moss_damp": sandstone_dark,
@@ -677,7 +677,7 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         # Carved 2-tier sandstone plinth seated on cheek curb (y_floor + 0.11)
         y_base = y_floor + 0.10
         add_gbox(bm, gx - 0.135, gx + 0.135, y_base, y_base + 0.11, gz - 0.135, gz + 0.135, mat_idx=2, bevel=0.0)
-        add_gbox(bm, gx - 0.110, gx + 0.110, y_base + 0.11, y_base + 0.22, gz - 0.110, gz + 0.110, mat_idx=2, bevel=0.0)
+        add_gbox(bm, gx - 0.110, gx + 0.110, y_base + 0.108, y_base + 0.22, gz - 0.110, gz + 0.110, mat_idx=2, bevel=0.0)
         # 180x180mm chamfered timber post
         hp = POST_SIZE * 0.5
         add_gbox(bm, gx - hp, gx + hp, y_base + 0.21, y_top, gz - hp, gz + hp, mat_idx=0, bevel=0.018)
@@ -732,10 +732,10 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         for i in range(n_ribs + 1):
             rx = x0 + i * dx
             dy_r = 0.004 * (i % 4)
-            r0 = Vector((rx - 0.032, y_low + 0.030 + dy_r, z_low - 0.02))
-            r1 = Vector((rx - 0.032, y_high + 0.030 + dy_r, z_high))
-            r2 = Vector((rx - 0.032, y_high + 0.085 + dy_r, z_high))
-            r3 = Vector((rx - 0.032, y_low + 0.085 + dy_r, z_low - 0.02))
+            r0 = Vector((rx - 0.032, y_low + 0.037 + dy_r, z_low - 0.018))
+            r1 = Vector((rx - 0.032, y_high + 0.037 + dy_r, z_high - 0.002))
+            r2 = Vector((rx - 0.032, y_high + 0.087 + dy_r, z_high - 0.002))
+            r3 = Vector((rx - 0.032, y_low + 0.087 + dy_r, z_low - 0.018))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.064, 0.0, 0.0)), mat_idx=3)
         # High crest ridge cap & lower eaves fascia/drip-edge
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_high + 0.02, y_high + 0.16, z_high - 0.12, z_high + 0.06, mat_idx=4)
@@ -747,8 +747,8 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
             dy_f = 0.004 * (i % 3)
             add_gbeam_between(
                 bm,
-                Vector((rx, y_low - 0.11 + dy_f, z_low + 0.05)),
-                Vector((rx, y_high - 0.11 + dy_f, z_high - 0.05)),
+                Vector((rx, y_low - 0.116 + dy_f, z_low + 0.056)),
+                Vector((rx, y_high - 0.116 + dy_f, z_high - 0.056)),
                 0.075, 0.10, mat_idx=0,
             )
 
@@ -772,10 +772,10 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
         for i in range(n_ribs + 1):
             rz = z0 + i * dz
             dy_r = 0.004 * (i % 4)
-            r0 = Vector((x_low - 0.02, y_low + 0.030 + dy_r, rz - 0.032))
-            r1 = Vector((x_high, y_high + 0.030 + dy_r, rz - 0.032))
-            r2 = Vector((x_high, y_high + 0.085 + dy_r, rz - 0.032))
-            r3 = Vector((x_low - 0.02, y_low + 0.085 + dy_r, rz - 0.032))
+            r0 = Vector((x_low - 0.018, y_low + 0.037 + dy_r, rz - 0.032))
+            r1 = Vector((x_high - 0.002, y_high + 0.037 + dy_r, rz - 0.032))
+            r2 = Vector((x_high - 0.002, y_high + 0.087 + dy_r, rz - 0.032))
+            r3 = Vector((x_low - 0.018, y_low + 0.087 + dy_r, rz - 0.032))
             add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.0, 0.0, 0.064)), mat_idx=3)
         # High crest ridge & lower eaves fascia
         add_gbox(bm, x_high - 0.06, x_high + 0.12, y_high + 0.02, y_high + 0.16, z0 - 0.04, z1 + 0.04, mat_idx=4)
@@ -787,8 +787,8 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
             dy_f = 0.004 * (i % 3)
             add_gbeam_between(
                 bm,
-                Vector((x_low + 0.05, y_low - 0.11 + dy_f, rz)),
-                Vector((x_high - 0.05, y_high - 0.11 + dy_f, rz)),
+                Vector((x_low + 0.056, y_low - 0.116 + dy_f, rz)),
+                Vector((x_high - 0.056, y_high - 0.116 + dy_f, rz)),
                 0.075, 0.10, mat_idx=0,
             )
 

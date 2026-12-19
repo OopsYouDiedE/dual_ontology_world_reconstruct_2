@@ -393,9 +393,10 @@ func _make_fire_wall() -> void:
 		for sg: int in [-1, 1]:
 			var xa: float = x0 if sg > 0 else x1
 			var xb: float = x1 if sg > 0 else x0
-			var sz: float = float(sg) * 0.43
-			_quad(Vector3(xa, yr, 0.0), Vector3(xa, bh - 0.004, sz), Vector3(xb, bh - 0.004, sz), Vector3(xb, yr, 0.0), slate)
-			_quad(Vector3(xb, yr - 0.032, 0.0), Vector3(xb, bh - 0.032, sz), Vector3(xa, bh - 0.032, sz), Vector3(xa, yr - 0.032, 0.0), timber)
+			var r_s: float = float(i % 5) * 0.0012
+			var sz: float = float(sg) * (0.43 - r_s)
+			_quad(Vector3(xa, yr - r_s, 0.0), Vector3(xa, bh - 0.004, sz), Vector3(xb, bh - 0.004, sz), Vector3(xb, yr - r_s, 0.0), slate)
+			_quad(Vector3(xb, yr - 0.032 - r_s, 0.0), Vector3(xb, bh - 0.032, sz), Vector3(xa, bh - 0.032, sz), Vector3(xa, yr - 0.032 - r_s, 0.0), timber)
 			for k: int in range(nt):
 				var tx: float = lerpf(x0 + 0.02, x1 - 0.02, (float(k) + 0.5) / float(nt))
 				_rod(Vector3(tx, yr + 0.008, 0.0), Vector3(tx, bh + 0.004, sz), 0.013, TILE, 0.015, 6)
@@ -418,7 +419,7 @@ func _make_fire_wall() -> void:
 		for sg: int in [-1, 1]:
 			var xa: float = x0 if sg > 0 else x1
 			var xb: float = x1 if sg > 0 else x0
-			var sz: float = float(sg) * 0.43
+			var sz: float = float(sg) * (0.43 - float(i % 5) * 0.0012)
 			_quad(Vector3(xa, bh - 0.006, sz + float(sg) * 0.002), Vector3(xa, bh - 0.032, sz + float(sg) * 0.002), Vector3(xb, bh - 0.032, sz + float(sg) * 0.002), Vector3(xb, bh - 0.006, sz + float(sg) * 0.002), timber)
 			for k: int in range(nt):
 				var tx: float = lerpf(x0 + 0.02, x1 - 0.02, (float(k) + 0.5) / float(nt))

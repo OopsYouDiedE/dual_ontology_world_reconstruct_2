@@ -532,8 +532,9 @@ def build_clock_face_mesh(pal: dict):
     for k in range(n_seg):
         a0 = k * (math.tau / n_seg)
         a1 = (k + 1) * (math.tau / n_seg)
-        p0 = (-0.18, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
-        p1 = (-0.18, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
+        rx_off = -0.18 - 0.002 * (k % 2)
+        p0 = (rx_off, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
+        p1 = (rx_off, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
         add_beam_between_g(bm, p0, p1, 0.34, r_outer - r_dial + 0.06, mat_idx=0)
 
     # 12 Roman numeral radial tick bars around dial perimeter
@@ -570,9 +571,9 @@ def build_corner_turret_mesh(pal: dict):
     ]
     bm = bmesh.new()
     # Local Y = 0..19.5m (placed at Y = 46.5m -> top at Y = 66.0m + 2.8m cupola spire)
-    add_cylinder_y(bm, 0.0, 0.0, 0.0, 12.0, 1.85, 1.75, segments=8, mat_idx=0, smooth=False)
+    add_cylinder_y(bm, 0.0, 0.0, 0.01, 12.0, 1.85, 1.75, segments=8, mat_idx=0, smooth=False)
     for by in (0.4, 5.8, 11.6):
-        add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.02, 2.02, segments=8, mat_idx=1, smooth=False)
+        add_cylinder_y(bm, 0.0, 0.0, by, by + 0.55, 2.028, 2.028, segments=8, mat_idx=1, smooth=False)
     # Openwork upper turret lantern (Y = 12.0..16.2)
     add_cylinder_y(bm, 0.0, 0.0, 12.02, 15.98, 1.15, 1.15, segments=8, mat_idx=4, smooth=False)
     for k in range(8):
@@ -705,7 +706,7 @@ def build_tier4_rotunda_and_dome(pal: dict):
             y1, r1 = dome_profile[i + 1]
             p0 = (ca * (r0 + 0.06), y0, sa * (r0 + 0.06))
             p1 = (ca * (r1 + 0.06), y1, sa * (r1 + 0.06))
-            add_beam_between_g(bm, p0, p1, 0.14, 0.18, mat_idx=3)
+            add_beam_between_g(bm, p0, p1, 0.14 + 0.004 * (i % 2), 0.18, mat_idx=3)
 
     # 4 projecting dormer oculus windows (+X, -X, +Z, -Z) at Y = 76.6m
     for ang_deg in (0, 90, 180, 270):

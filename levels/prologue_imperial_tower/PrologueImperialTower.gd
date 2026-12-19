@@ -174,7 +174,10 @@ func _ready() -> void:
 		var group_node := arch_container.get_node_or_null(group)
 		if group_node != null:
 			group_node.reparent(self, true)
-	for group in [$AuditCameras, $WarmLightPools]:
+	for group_name in ["AuditCameras", "WarmLightPools"]:
+		var group := get_node_or_null(group_name)
+		if group == null:
+			continue
 		for rig in group.get_children():
 			var device := rig.get_node_or_null("Device") as Node3D
 			if not device:
@@ -249,6 +252,15 @@ func _exit_tree() -> void:
 	_active_boundary_occupants.clear()
 	if is_instance_valid(_airship_flight_controller) and _airship_flight_controller.airship_first_gaze_triggered.is_connected(_on_airship_first_gaze_triggered):
 		_airship_flight_controller.airship_first_gaze_triggered.disconnect(_on_airship_first_gaze_triggered)
+	_airship_flight_controller = null
+	_airship_audio_controller = null
+	_bgm_controller = null
+	_tracked_player = null
+	_world_env = null
+	_key_sun = null
+	_city_palette = null
+	_audit_cameras.clear()
+	_triggered_beats.clear()
 	_runtime_gltf_scene_cache.clear()
 
 
@@ -261,9 +273,10 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _active_boundary_occupants.is_empty():
+	if _active_boundary_occupants.is_empty() or delta <= 0.0:
 		return
-	for zone_id in _active_boundary_occupants.keys():
+	var empty_zones: Array = []
+	for zone_id in _active_boundary_occupants:
 		var bodies: Array = _active_boundary_occupants[zone_id]
 		for i in range(bodies.size() - 1, -1, -1):
 			var body = bodies[i]
@@ -277,7 +290,7 @@ func _physics_process(delta: float) -> void:
 			if cb is ShoulderPlayer3D:
 				memory_boundary_approached.emit(String(zone_id), intensity)
 				continue
-			var damp := clampf(1.0 - intensity * 2.6 * delta, 0.35, 1.0)
+			var damp := maxf(0.35, exp(-intensity * 2.6 * delta))
 			cb.velocity.x *= damp
 			cb.velocity.z *= damp
 			if intensity > 0.72:
@@ -285,7 +298,9 @@ func _physics_process(delta: float) -> void:
 				cb.velocity.z += back_dir_z * (intensity - 0.72) * 8.5 * delta
 			memory_boundary_approached.emit(String(zone_id), intensity)
 		if bodies.is_empty():
-			_active_boundary_occupants.erase(zone_id)
+			empty_zones.append(zone_id)
+	for zone_id in empty_zones:
+		_active_boundary_occupants.erase(zone_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -804,7 +819,7 @@ func _lamp_bounce_points() -> PackedVector3Array:
 		for z: float in [-40.88,-31.12]:
 			points.append(Vector3(120+dx,18+dx/26.0,z))
 	var posts := get_node_or_null("UrbanBotanicalProps/MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
-	if posts:
+	if posts != null and posts.multimesh != null and posts.multimesh.has_meta(&"placements"):
 		for xf: Transform3D in posts.multimesh.get_meta(&"placements"):
 			points.append(posts.global_transform * xf.origin)
 	return points
@@ -874,7 +889,10 @@ func _build_memory_fade_silhouettes() -> void:
 
 func _setup_audit_cameras() -> void:
 	_audit_cameras.clear()
-	for node in get_node("AuditCameras").get_children():
+	var cam_root := get_node_or_null("AuditCameras")
+	if cam_root == null:
+		return
+	for node in cam_root.get_children():
 		var cam: Node = node if node is Camera3D else node.get_node_or_null("Device")
 		if cam is Camera3D:
 			_audit_cameras.append(cam)

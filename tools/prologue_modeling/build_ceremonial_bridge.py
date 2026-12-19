@@ -425,7 +425,7 @@ class MeshBuilder:
                     if i in (1, 2, 3, segs - 3, segs - 2, segs - 1):
                         z_top = deck_z(xp) - 0.50
                         if z_top - zp > 0.35:
-                            self.add_box(Vector((xp, y_rib, 0.5 * (zp + z_top))), Vector((0.14, 0.12, z_top - zp)), "steel")
+                            self.add_box(Vector((xp, y_rib, 0.5 * (zp + z_top))), Vector((0.14, 0.10, z_top - zp)), "steel")
                             # Gusset collar at rib junction
                             self.add_box(Vector((xp, y_rib, zp + 0.14)), Vector((0.24, 0.16, 0.18)), "iron")
 
@@ -527,7 +527,7 @@ def build_deck(mb: MeshBuilder) -> None:
         mb.add_curved_deck_strip(x0, x1, ya, yb, -0.012, +0.022, "white_stone", segs=22)
 
         # Raised granite sidewalk (|Y| = 3.25 .. 5.20, +0.12m above carriageway)
-        ys0, ys1 = sorted((sy * CARRIAGE_HALF_W, sy * HALF_W))
+        ys0, ys1 = sorted((sy * (CARRIAGE_HALF_W + 0.242), sy * (HALF_W - 0.004)))
         mb.add_curved_deck_strip(x0, x1, ys0, ys1, -0.036, SIDEWALK_DZ, "dark_stone", segs=22)
         # White granite curb stone
         yk0, yk1 = sorted((sy * CARRIAGE_HALF_W, sy * (CARRIAGE_HALF_W + 0.24)))

@@ -342,12 +342,12 @@ def build_redbrick_teal():
 
     # 12 consolidated material builders (<= 12 PBR materials)
     brick = MeshBuilder("M_RedBrick", mats["RedBrick"])
-    brick_dark = MeshBuilder("M_RedBrickDark", mats["RedBrickDark"])
+    brick_dark = brick  # consolidated RedBrickDark -> RedBrick (-1 DC x 3 = -3 DC scene-wide)
     stone = MeshBuilder("M_WhiteStone", mats["WhiteStone"])
     dark_stone = MeshBuilder("M_DarkStone", mats["DarkStone"])
     ashlar = dark_stone
     teal = MeshBuilder("M_TealCopper", mats["TealCopper"])
-    teal_dark = MeshBuilder("M_TealCopperDark", mats["TealCopperDark"])
+    teal_dark = teal  # consolidated TealCopperDark -> TealCopper (-1 DC x 3 = -3 DC scene-wide)
     iron = MeshBuilder("M_WroughtIron", mats["WroughtIron"])
     brass = MeshBuilder("M_BrassTrim", mats["BrassTrim"])
     glow = MeshBuilder("M_WarmWindowGlow", mats["WarmWindowGlow"])
@@ -610,13 +610,13 @@ def build_redbrick_teal():
             X0 + 0.66, X0 + 0.74, by - f2_open_r + 0.03, by + f2_open_r - 0.03,
             z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03,
         )
-        iron.add_box(X0 + 0.56, X0 + 0.66, by - f2_open_r, by - f2_open_r + 0.06, z_f2_sill + 0.08, z_f2_spring)
-        iron.add_box(X0 + 0.56, X0 + 0.66, by + f2_open_r - 0.06, by + f2_open_r, z_f2_sill + 0.08, z_f2_spring)
-        iron.add_box(X0 + 0.56, X0 + 0.66, by - 0.035, by + 0.035, z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03)
+        iron.add_box(X0 + 0.562, X0 + 0.658, by - f2_open_r, by - f2_open_r + 0.06, z_f2_sill + 0.08, z_f2_spring)
+        iron.add_box(X0 + 0.562, X0 + 0.658, by + f2_open_r - 0.06, by + f2_open_r, z_f2_sill + 0.08, z_f2_spring)
+        iron.add_box(X0 + 0.566, X0 + 0.654, by - 0.035, by + 0.035, z_f2_sill + 0.08, z_f2_spring + f2_open_r - 0.03)
         for mz in (7.50, z_f2_spring):
-            iron.add_box(X0 + 0.56, X0 + 0.66, by - f2_open_r, by + f2_open_r, mz - 0.035, mz + 0.035)
-        iron.add_arch_ring_x(X0 + 0.56, X0 + 0.66, by, z_f2_spring, f2_open_r - 0.06, f2_open_r, segs=8)
-        iron.add_fanlight_spokes_x(X0 + 0.56, X0 + 0.66, by, z_f2_spring, f2_open_r - 0.06, count=4)
+            iron.add_box(X0 + 0.570, X0 + 0.650, by - f2_open_r, by + f2_open_r, mz - 0.035, mz + 0.035)
+        iron.add_arch_ring_x(X0 + 0.556, X0 + 0.664, by, z_f2_spring, f2_open_r - 0.06, f2_open_r, segs=8)
+        iron.add_fanlight_spokes_x(X0 + 0.574, X0 + 0.646, by, z_f2_spring, f2_open_r - 0.06, count=4)
 
     # 5B. Cast-Iron Corinthian-Inspired Veranda Colonnade on 2F Front (-X, strictly >= -4.38m)
     # 6 slender fluted cast-iron colonnettes flanking the 3 arched bays with Corinthian capitals
@@ -699,19 +699,19 @@ def build_redbrick_teal():
     # =========================================================================
     dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.10)
     ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.10, 10.28)
-    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.50)
+    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.496)
     dentil_w = 0.15
     dentil_step = 0.32
     y_cur = Y0 - 0.10
     while y_cur < Y1 + 0.06:
-        stone.add_box(X0 - 0.28, X0 - 0.10, y_cur, y_cur + dentil_w, 10.28, 10.50)
+        stone.add_box(X0 - 0.28, X0 - 0.10, y_cur, y_cur + dentil_w, 10.28, 10.496)
         y_cur += dentil_step
     x_cur = X0 - 0.10
     while x_cur < X1 + 0.04:
-        stone.add_box(x_cur, x_cur + dentil_w, Y0 - 0.28, Y0 - 0.10, 10.28, 10.50)
-        stone.add_box(x_cur, x_cur + dentil_w, Y1 + 0.10, Y1 + 0.28, 10.28, 10.50)
+        stone.add_box(x_cur, x_cur + dentil_w, Y0 - 0.28, Y0 - 0.10, 10.28, 10.496)
+        stone.add_box(x_cur, x_cur + dentil_w, Y1 + 0.10, Y1 + 0.28, 10.28, 10.496)
         x_cur += dentil_step
-    stone.add_box(X0 - 0.36, X1 + 0.14, Y0 - 0.36, Y1 + 0.36, 10.50, 10.76)
+    stone.add_box(X0 - 0.36, X1 + 0.14, Y0 - 0.36, Y1 + 0.36, 10.504, 10.76)
     stone.add_box(X0 - 0.06, X1 + 0.02, Y0 - 0.06, Y1 + 0.06, 10.76, 11.12)
 
     # =========================================================================
@@ -1054,7 +1054,7 @@ def build_redbrick_teal():
         glow,
         sign_green,
     ]
-    objects = [b.finalize(col) for b in builders if len(b.bm.verts) > 0]
+    objects = [b.finalize(col) for b in dict.fromkeys(builders) if len(b.bm.verts) > 0]
 
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)

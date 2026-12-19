@@ -47,7 +47,6 @@ OUTPUT_PATH = os.path.join(
 PALETTE = {
     "RedBrick": ("#944232", 0.84, 0.0, None, 0.0),
     "WhiteGranite": ("#DBD2C2", 0.84, 0.0, None, 0.0),
-    "DarkGranite": ("#6E6961", 0.89, 0.0, None, 0.0),
     "Terrazzo": ("#CFC7B8", 0.44, 0.0, None, 0.0),
     "DarkTimber": ("#4A2E1E", 0.65, 0.0, None, 0.0),
     "TealCopper": ("#45736B", 0.38, 0.55, None, 0.0),
@@ -62,6 +61,7 @@ PALETTE_ALIASES = {
     "PostBoxCrimson": "RedBrick",
     "AgedPlaster": "WhiteGranite",
     "AshlarGranite": "WhiteGranite",
+    "DarkGranite": "WhiteGranite",  # consolidated (-1 DC)
     "RoofTileGrey": "WroughtIron",
     "RoofTileDark": "WroughtIron",
     "DarkGlass": "WroughtIron",
@@ -498,24 +498,24 @@ def build_leg1_floor(mb: GodotMeshBuilder) -> None:
     # Central terrazzo field
     mb.add_top_quad(16.0, 32.0, 11.998, -46.10, -41.90, "WhiteGranite")
 
-    # Longitudinal brass divider strips
+    # Longitudinal brass divider strips (staggered 3-5mm above terrazzo/sills)
     for z_strip in (-46.10, -45.35, -42.65, -41.90):
-        mb.add_top_quad(16.0, 32.0, 12.0005, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
+        mb.add_top_quad(16.0, 32.0, 12.004, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
 
     # Transverse brass divider strips every 2.0m
     for i in range(9):
         x_s = 16.0 + 2.0 * i
-        mb.add_top_quad(max(16.0, x_s - 0.015), min(32.0, x_s + 0.015), 12.000, -46.10, -41.90, "BrassTrim")
+        mb.add_top_quad(max(16.0, x_s - 0.015), min(32.0, x_s + 0.015), 12.0025, -46.10, -41.90, "BrassTrim")
 
     # Bay center diamond brass medallions
     for bay in range(4):
         bx = 18.0 + 4.0 * bay
-        mb.add_top_quad_rot_y(bx, 11.9995, -44.0, 0.72, 0.72, math.pi * 0.25, "BrassTrim")
-        mb.add_top_quad_rot_y(bx, 12.0000, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
+        mb.add_top_quad_rot_y(bx, 12.003, -44.0, 0.72, 0.72, math.pi * 0.25, "BrassTrim")
+        mb.add_top_quad_rot_y(bx, 12.005, -44.0, 0.62, 0.62, math.pi * 0.25, "DarkGranite")
 
     # Threshold granite sills at west (X=16) and east (X=32) portals
-    mb.add_top_quad(16.00, 16.16, 12.000, -46.70, -41.30, "WhiteGranite")
-    mb.add_top_quad(31.84, 32.00, 12.000, -46.70, -41.30, "WhiteGranite")
+    mb.add_top_quad(16.00, 16.16, 12.0035, -46.70, -41.30, "WhiteGranite")
+    mb.add_top_quad(31.84, 32.00, 12.0035, -46.70, -41.30, "WhiteGranite")
 
 
 def build_fanlight(mb: GodotMeshBuilder, cx: float, y_spring: float, z_in: float, z_out: float, r: float = 1.25) -> None:
@@ -629,7 +629,7 @@ def build_leg1_walls_and_bays(mb: GodotMeshBuilder) -> None:
 
         # Top exterior frieze & teal-copper cornice strictly X in [15.80, 32.00]
         mb.add_box(15.85, 32.00, 17.35, 17.65, z_lo - 0.14, z_hi + 0.14, "WhiteGranite")
-        mb.add_box(15.80, 32.00, 17.65, 18.05, z_lo - 0.18, z_hi + 0.18, "TealCopper")
+        mb.add_box(15.80, 32.00, 17.654, 18.05, z_lo - 0.18, z_hi + 0.18, "TealCopper")
         mb.add_box(15.90, 32.00, 18.05, 18.28, z_lo - 0.08, z_hi + 0.08, "WhiteGranite")
 
     # End portal arch headers at West (X=16.0) and East (X=32.0, flush <= 32.00)

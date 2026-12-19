@@ -19,7 +19,7 @@ void sky() {
 	vec3 blue = mix(vec3(0.17,0.65,1.18),vec3(0.025,0.16,0.55),smoothstep(0.12,0.87,h));
 	vec3 day = mix(horizon * 1.45,blue,smoothstep(-0.10,0.31,h));
 	if (night) {
-		day = mix(horizon*0.78,vec3(0.020,0.036,0.105),smoothstep(-0.09,0.52,h));
+		day = mix(horizon*0.78,vec3(0.034,0.058,0.145),smoothstep(-0.09,0.52,h));
 	}
 	if (!AT_CUBEMAP_PASS && h > 0.0) {
 		vec2 p = EYEDIR.xz * 2.65 / (h + 0.21) + vec2(3.4,7.5);
@@ -45,7 +45,7 @@ void sky() {
 			day += vec3(0.24,0.41,0.71)*exp(-moon*8.0);
 			float maria = noise2d(EYEDIR.xy*52.0)*0.52+noise2d(EYEDIR.yz*88.0)*0.48;
 			day += mix(vec3(2.6,2.34,1.95),vec3(1.18,1.24,1.32),smoothstep(0.55,0.64,maria))*(1.0-smoothstep(0.060,0.063,moon));
-			cloud = mix(vec3(0.056,0.082,0.165),vec3(0.076,0.116,0.228),billow);
+			cloud = mix(vec3(0.066,0.096,0.188),vec3(0.086,0.128,0.246),billow);
 			cloud += vec3(0.055,0.098,0.165)*(1.0-smoothstep(0.568,0.612,shape));
 			edge *= 0.88*smoothstep(0.07,0.22,moon);
 		}

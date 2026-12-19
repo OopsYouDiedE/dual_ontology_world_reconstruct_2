@@ -1,0 +1,329 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PeriodPiece.tscn" id="piece"]
+
+[node name="SizeStudies" type="Node3D"]
+script = ExtResource("root")
+editor_grid = 0.05
+
+[node name="GableRoof" type="Node3D" parent="."]
+position = Vector3(0, 0, -10.00)
+metadata/sample_count = 150
+
+[node name="GableRoof_P25" parent="GableRoof" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "GableRoof"
+width = 3.64
+height = 1.07
+depth = 2.41
+section = 0.085
+bays = 14
+rows = 4
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="GableRoof_P50" parent="GableRoof" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "GableRoof"
+width = 4.45
+height = 1.47
+depth = 3.05
+section = 0.085
+bays = 14
+rows = 4
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="GableRoof_P75" parent="GableRoof" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "GableRoof"
+width = 5.01
+height = 1.81
+depth = 3.90
+section = 0.085
+bays = 14
+rows = 4
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Colonnade" type="Node3D" parent="."]
+position = Vector3(0, 0, -3.20)
+metadata/sample_count = 18
+
+[node name="Colonnade_P25" parent="Colonnade" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Colonnade"
+width = 2.58
+height = 2.42
+depth = 0.32
+section = 0.2
+bays = 2
+rows = 1
+
+[node name="Colonnade_P50" parent="Colonnade" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Colonnade"
+width = 3.05
+height = 2.42
+depth = 0.33
+section = 0.2
+bays = 2
+rows = 1
+
+[node name="Colonnade_P75" parent="Colonnade" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Colonnade"
+width = 4.59
+height = 3.48
+depth = 0.37
+section = 0.2
+bays = 2
+rows = 1
+
+[node name="Shelves" type="Node3D" parent="."]
+position = Vector3(0, 0, -1.35)
+metadata/sample_count = 73
+
+[node name="Shelves_P25" parent="Shelves" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Shelves"
+width = 1.23
+height = 1.62
+depth = 0.34
+section = 0.069
+bays = 4
+rows = 4
+stock_density = 0.67
+stock_seed = 1900
+
+[node name="Shelves_P50" parent="Shelves" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Shelves"
+width = 1.54
+height = 1.84
+depth = 0.46
+section = 0.069
+bays = 4
+rows = 4
+stock_density = 0.67
+stock_seed = 1901
+
+[node name="Shelves_P75" parent="Shelves" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Shelves"
+width = 2.45
+height = 2.42
+depth = 0.57
+section = 0.069
+bays = 4
+rows = 4
+stock_density = 0.67
+stock_seed = 1902
+
+[node name="Lattice" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.71)
+metadata/sample_count = 7
+
+[node name="Lattice_P25" parent="Lattice" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Lattice"
+width = 0.90
+height = 0.64
+depth = 0.08
+section = 0.064
+bays = 6
+rows = 6
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Lattice_P50" parent="Lattice" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Lattice"
+width = 0.90
+height = 0.68
+depth = 0.10
+section = 0.064
+bays = 6
+rows = 6
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Lattice_P75" parent="Lattice" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Lattice"
+width = 1.86
+height = 0.81
+depth = 0.11
+section = 0.064
+bays = 6
+rows = 6
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Awning" type="Node3D" parent="."]
+position = Vector3(0, 0, 2.23)
+metadata/sample_count = 82
+
+[node name="Awning_P25" parent="Awning" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Awning"
+width = 1.73
+height = 0.63
+depth = 1.12
+section = 0.074
+bays = 9
+rows = 3
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Awning_P50" parent="Awning" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Awning"
+width = 1.92
+height = 0.84
+depth = 1.36
+section = 0.074
+bays = 9
+rows = 3
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Awning_P75" parent="Awning" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Awning"
+width = 2.92
+height = 0.86
+depth = 1.50
+section = 0.074
+bays = 9
+rows = 3
+infill = Color(0.23, 0.48, 0.49, 1)
+
+[node name="Counter" type="Node3D" parent="."]
+position = Vector3(0, 0, 5.15)
+metadata/sample_count = 26
+
+[node name="Counter_P25" parent="Counter" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Counter"
+width = 1.33
+height = 0.86
+depth = 0.71
+section = 0.067
+bays = 5
+rows = 3
+
+[node name="Counter_P50" parent="Counter" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Counter"
+width = 1.88
+height = 1.02
+depth = 0.79
+section = 0.067
+bays = 5
+rows = 3
+
+[node name="Counter_P75" parent="Counter" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Counter"
+width = 2.19
+height = 1.12
+depth = 0.85
+section = 0.067
+bays = 5
+rows = 3
+
+[node name="Bench" type="Node3D" parent="."]
+position = Vector3(0, 0, 7.42)
+metadata/sample_count = 20
+
+[node name="Bench_P25" parent="Bench" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Bench"
+width = 1.29
+height = 0.86
+depth = 0.69
+section = 0.052
+bays = 5
+rows = 3
+
+[node name="Bench_P50" parent="Bench" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Bench"
+width = 1.41
+height = 0.87
+depth = 0.72
+section = 0.052
+bays = 5
+rows = 3
+
+[node name="Bench_P75" parent="Bench" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Bench"
+width = 2.14
+height = 1.09
+depth = 0.79
+section = 0.052
+bays = 5
+rows = 3
+
+[node name="PackingCase" type="Node3D" parent="."]
+position = Vector3(0, 0, 9.57)
+metadata/sample_count = 167
+
+[node name="PackingCase_P25" parent="PackingCase" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "PackingCase"
+width = 0.53
+height = 0.43
+depth = 0.40
+section = 0.051
+bays = 6
+rows = 2
+
+[node name="PackingCase_P50" parent="PackingCase" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "PackingCase"
+width = 0.64
+height = 0.61
+depth = 0.52
+section = 0.051
+bays = 6
+rows = 2
+
+[node name="PackingCase_P75" parent="PackingCase" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "PackingCase"
+width = 0.86
+height = 0.83
+depth = 0.67
+section = 0.051
+bays = 6
+rows = 2
+
+[node name="Signboard" type="Node3D" parent="."]
+position = Vector3(0, 0, 11.77)
+metadata/sample_count = 13
+
+[node name="Signboard_P25" parent="Signboard" instance=ExtResource("piece")]
+position = Vector3(-6.60, 0, 0)
+recipe = "Signboard"
+width = 0.89
+height = 0.60
+depth = 0.10
+section = 0.039
+bays = 4
+rows = 2
+
+[node name="Signboard_P50" parent="Signboard" instance=ExtResource("piece")]
+position = Vector3(0.00, 0, 0)
+recipe = "Signboard"
+width = 0.89
+height = 0.60
+depth = 0.11
+section = 0.039
+bays = 4
+rows = 2
+
+[node name="Signboard_P75" parent="Signboard" instance=ExtResource("piece")]
+position = Vector3(6.60, 0, 0)
+recipe = "Signboard"
+width = 0.90
+height = 0.61
+depth = 0.20
+section = 0.039
+bays = 4
+rows = 2

@@ -117,6 +117,87 @@ func _junctions() -> void:
 	await physics_frame
 
 
+func _size_studies() -> void:
+	var scene := preload("res://levels/prologue_imperial_tower/SizeStudies.tscn").instantiate()
+	root.add_child(scene)
+	var geometry := City.new()
+	var count := 0
+	for group in scene.get_children():
+		if not group.has_meta("sample_count"):
+			continue
+		check(group.get_meta("sample_count") >= 6, "enough envelope samples")
+		var previous := Vector3.ZERO
+		for piece in group.get_children():
+			var dims := Vector3(piece.width, piece.height, piece.depth)
+			check(piece.recipe == group.name and dims.max(previous) == dims, "ordered size studies")
+			geometry.add_mesh(str(piece.name),piece._preview.mesh,piece.global_transform)
+			previous = dims
+			count += 1
+	check(count == 27, "three sizes of nine families")
+	var scan := Faces.new().scan(geometry)
+	check(scan.overlaps == 0, "study overlaps: " + str(scan.groups))
+	scene.free()
+
+
+func _period_joinery() -> void:
+	var library := preload("res://levels/prologue_imperial_tower/JoineryLibrary.tscn").instantiate()
+	root.add_child(library)
+	var queue := preload("res://world/structure/StructureRebuildQueue.gd")
+	var ops := preload("res://addons/archbuilder/structure_ops.gd")
+	var recipes := {}
+	var geometry := City.new()
+	for part in library.find_children("*", "Node3D", true, false):
+		if not part is StructurePiece3D:
+			continue
+		check(part.scope() == library, "nested joinery scope")
+		geometry.add_mesh(str(part.get_path()), part._preview.mesh, part._preview.global_transform)
+		if "recipe" in part:
+			recipes[part.recipe] = true
+			check(part.plan_handles().size() == 2 and part.plan_outline().size() == 4, "resize and move handles")
+	check(recipes.size() == 12, "twelve joinery recipes")
+	var scan := Faces.new().scan(geometry)
+	check(scan.overlaps == 0, "joinery coplanar overlaps: " + str(scan.groups))
+	var door := library.get_node("ParcelOffice/Screens")
+	var saved: Dictionary = ops.snapshot(door)
+	door.opening = 1
+	door.set_plan_handle(&"size",door.to_plan(Vector3(1.4,0,.1)))
+	queue.flush()
+	check(is_equal_approx(door.width,2.8) and is_equal_approx(door.depth,.2), "panel size from plan")
+	var cores := door.get_node("JoineryCore")
+	check(cores.get_child_count() == 2, "two separate moving leaves")
+	for leaf in cores.get_children():
+		check(is_equal_approx(absf(leaf.position.x)-leaf.shape.size.x*.5,1.4), "clear door opening")
+	check(is_equal_approx(door._preview.get_aabb().size.x,5.6), "parked leaves match collision")
+	ops.restore(door,saved)
+	queue.flush()
+	check(door.opening == saved.opening and door.width == saved.width, "undo joinery parameters")
+	var shelf := library.get_node("Shelves")
+	var original: PackedVector3Array = shelf._preview.mesh.get_faces()
+	shelf.stock_density = 0
+	queue.flush()
+	check(shelf._preview.mesh.get_faces().size() < original.size(), "stock density changes geometry")
+	shelf.stock_density = .78
+	queue.flush()
+	check(shelf._preview.mesh.get_faces() == original, "seeded stock repeatable")
+	var counter := library.get_node("TeaKiosk/TeaCounter")
+	counter.height = 1.21
+	queue.flush()
+	check(is_equal_approx(counter.get_node("Sprig/Preview").position.y,1.21), "tableware follows edited countertop")
+	var panel := library.get_node("Lattice")
+	panel.bays = 11
+	panel.rows = 7
+	panel.solid = false
+	queue.flush()
+	check(not panel.has_node("JoineryCore"), "non-blocking decorative panel")
+	var packed := PackedScene.new()
+	check(packed.pack(library) == OK, "pack joinery")
+	var loaded := packed.instantiate()
+	var restored := loaded.get_node("Lattice")
+	check(restored.bays == 11 and restored.rows == 7 and not restored.solid and restored.get_child_count() == 0, "parameters stored without generated helpers")
+	loaded.free()
+	library.free()
+
+
 func _hillside_library() -> void:
 	var library := preload("res://levels/prologue_imperial_tower/HillsideLibrary.tscn").instantiate()
 	root.add_child(library)
@@ -228,6 +309,8 @@ func _editable_layout() -> void:
 
 
 func _run() -> void:
+	_size_studies()
+	_period_joinery()
 	_hillside_library()
 	_editable_layout()
 	_geometry()

@@ -154,9 +154,6 @@ func build(architecture: Node3D) -> void:
 		_solid(Vector3(204,21.87,-36+side*12.15),Vector3(0.60,1.34,3.30))
 	# Static accessories share the street surface, not the guard collision.
 	var inverse := root.global_transform.affine_inverse()
-	for node in architecture.get_node("UrbanBotanicalProps").find_children("*", "Node3D", true, false):
-		if node.has_method("emit_tableware"):
-			node.emit_tableware(surface, inverse)
 	for node in architecture.find_children("*", "Node3D", true, false):
 		if is_instance_valid(node) and node.has_method("batch_hillside"):
 			node.batch_hillside(surface, inverse)

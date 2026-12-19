@@ -126,3 +126,11 @@ SOFTWARE.
 - 直接打开 `HillsideLibrary.tscn`，F6 看 33 件实物；在 ArchBuilder 平面或 3D 中选择、复制到 `CityStructure.tscn`。也可实例化 `HillsidePiece.tscn`，将 `assets/architecture/hillside/` 下任意 `.res` 拖入 `model`。修改摆放请保存场景，不要直接改烘焙网格。
 - `S10_CeremonialForecourt` 下是 2 张长椅、4 个花盆、4 组嵌套植株。移动花盆会带动植株，移动 `Flowers` 可单调。静态网格在开场并入街道表面，运行中不支持动态搬运；长椅、木箱、花盆及树干带简化碰撞，低矮植被不阻路。
 - 生成器、种子、材质与来源见 `tools/prologue_modeling/w22/README.md`。只有修改原型或换种子才需要重烘焙。
+
+## 可调木作、街铺和尺寸样本
+
+1. 打开 `JoineryLibrary.tscn`（可 F6）：前方是 12 类独立构件，后方的 `TeaKiosk.tscn`、`ParcelOffice.tscn` 是两套组合样板。要调内部构件，请从库入口展开实例，选子节点而不是 `Preview`。往关卡中放整套样板时，在结构根下实例化并打开“可编辑子节点”；父节点控制整套位置。两套样板不是已部署到主路段的建筑。
+2. 用 `PeriodPiece.tscn` 新建，或复制一个接近的预设。ArchBuilder 中心手柄平移，角手柄同步改 `width/depth`，检查器 `height` 改高度，单位米。参数保存在实例上，不用 Blender 或 Python 重新烘焙。生成网格及物理核心不写入场景。`CityStructure.tscn` 的 `S10_CeremonialForecourt/NorthSeat`、`SouthSeat` 已使用此配方。旧 `HillsideLibrary.tscn` 烘焙资源仍可用。
+3. `section` 是目标杆件截面，密集分格时会自动缩小。`timber`、`infill` 调双色，`solid` 切换简化碰撞。`bays`/`rows` 按类型控制分格、屋面立缝/檩条、货格、座板/靠背、木板/箍带等。柱廊只用 `bays`。对开门 `opening` 为 0 时闭合，1 时两扇完全退至洞口两侧，需在两边各留半个门宽；百叶窗同参数调叶片角度。它们都是静态设计参数，不是交互开门逻辑。
+4. 货架 `stock_density`、`stock_seed` 控制陈设数量和样式。直接挂在 `Counter` 下的 `TeaPiece` 按柜面高度偏移，局部 Y=0 即贴面；平面位置仍由用户控制。修改整个组合的单件尺寸时，不会自动挪动其他独立构件，请复核屋面、开口和相邻路面。屋面 `height` 为升高量、局部 Y=0 为檐口；杆件和包边可略超名义尺寸。序章运行时静态合批，不支持开场后动态改参。
+5. `SizeStudies.tscn` 是九类尺寸试样，每类 P25/P50/P75 三件。它们是同一配方的不同参数，不是另外 27 种模型。取样方法及来源见 `tools/prologue_modeling/w22/README.md`。

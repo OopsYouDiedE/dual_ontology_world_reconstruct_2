@@ -11,14 +11,16 @@ func shape_key() -> Array:
 	return [design]
 
 func rebuild() -> void:
-	if Engine.is_editor_hint() and is_inside_tree():
+	if is_inside_tree():
 		show_mesh(Forms.prototype(design))
+		var parent := get_parent()
+		_preview.position.y = parent.height if "recipe" in parent and parent.recipe == "Counter" else 0.0
 		super()
 
-func emit_tableware(surface: SurfaceTool, inverse: Transform3D) -> void:
-	if not is_visible_in_tree():
+func batch_hillside(surface: SurfaceTool, inverse: Transform3D) -> void:
+	if not is_instance_valid(_preview):
 		return
 	var table := get_parent()
-	if "part" in table and table.part != "BambooTeaStool_Table":
-		return
-	Forms.append(surface, Forms.prototype(design), inverse * global_transform)
+	if is_visible_in_tree() and (not "part" in table or table.part == "BambooTeaStool_Table"):
+		Forms.append(surface, _preview.mesh, inverse * _preview.global_transform)
+	_preview.free()

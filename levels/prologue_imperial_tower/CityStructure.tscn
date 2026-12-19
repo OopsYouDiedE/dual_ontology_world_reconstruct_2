@@ -25,7 +25,7 @@
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WarmLightPools.tscn" id="WarmLightPools"]
 
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/HillsidePiece.tscn" id="hill"]
-[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bench1.res" id="bench1"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PeriodPiece.tscn" id="period"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter1.res" id="planter1"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom0.res" id="bloom0"]
 [ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom1.res" id="bloom1"]
@@ -115,10 +115,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0, 17.2, -65.5)
 [node name="S10_CeremonialForecourt" parent="." instance=ExtResource("16")]
 script = ExtResource("piece")
 
-[node name="NorthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+[node name="NorthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("period")]
 position = Vector3(209, 21.2, -48.1)
-rotation = Vector3(0, 0, 0)
-model = ExtResource("bench1")
+recipe = "Bench"
+width = 1.85
+height = 0.92
+depth = 0.52
+section = 0.055
+bays = 5
+rows = 3
+timber = Color(0.64314, 0.36471, 0.22353, 1)
+infill = Color(0.45490, 0.25098, 0.20392, 1)
 
 [node name="NorthPot0" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
 position = Vector3(207.35, 21.2, -48.1)
@@ -140,10 +147,18 @@ position = Vector3(0, 0.4096, 0)
 rotation = Vector3(0, 0, 0)
 model = ExtResource("bloom1")
 
-[node name="SouthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+[node name="SouthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("period")]
 position = Vector3(209, 21.2, -23.9)
 rotation = Vector3(0, 3.14159265, 0)
-model = ExtResource("bench1")
+recipe = "Bench"
+width = 1.85
+height = 0.92
+depth = 0.52
+section = 0.055
+bays = 5
+rows = 3
+timber = Color(0.64314, 0.36471, 0.22353, 1)
+infill = Color(0.45490, 0.25098, 0.20392, 1)
 
 [node name="SouthPot0" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
 position = Vector3(207.35, 21.2, -23.9)

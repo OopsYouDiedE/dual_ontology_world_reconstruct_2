@@ -208,7 +208,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					_play_ui_sfx(&"click")
 					get_viewport().set_input_as_handled()
 			Tuning.key_swap:
-				var exchange := ke.shift_pressed if Tuning.key_quick == KEY_SHIFT else Input.is_key_pressed(Tuning.key_quick)
+				var exchange := ke.shift_pressed if Tuning.key_quick == KEY_SHIFT else Input.is_key_pressed(Tuning.key_quick as Key)
 				var changed := _inventory.swap_hands() if exchange else _inventory.cycle_main_hand()
 				if changed:
 					_play_ui_sfx(&"snap")
@@ -482,7 +482,7 @@ func _ensure_ui() -> void:
 	_strap_section.visible = false
 	_strap_section.size_flags_vertical = Control.SIZE_SHRINK_END
 	player_vbox.add_child(_strap_section)
-	_strap_section.add_child(Palette.label("腰带挂载点   ·   %s 切换" % OS.get_keycode_string(Tuning.key_swap), 13, Palette.mint))
+	_strap_section.add_child(Palette.label("腰带挂载点   ·   %s 切换" % OS.get_keycode_string(Tuning.key_swap as Key), 13, Palette.mint))
 
 	_strap_row = HBoxContainer.new()
 	_strap_row.name = "StrapSlotsRow"
@@ -618,7 +618,7 @@ func _is_item_readable(item: Dictionary) -> bool:
 
 
 func _on_grid_item_clicked(container: _Container, placement: Dictionary, button: int) -> void:
-	if placement.is_empty() or button != MOUSE_BUTTON_LEFT or not Input.is_key_pressed(Tuning.key_quick) or not _inventory.has_quick_place_handler():
+	if placement.is_empty() or button != MOUSE_BUTTON_LEFT or not Input.is_key_pressed(Tuning.key_quick as Key) or not _inventory.has_quick_place_handler():
 		return
 	_handle_item_quick_action(container, str(placement.get("uid", "")))
 

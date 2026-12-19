@@ -35,7 +35,7 @@ static func apply_cool_darkroom_environment(env: Environment, overrides: Diction
 	target.fog_density = float(overrides.get("fog_density", DEFAULT_FOG_DENSITY))
 	target.fog_sky_affect = 0.0
 
-	target.tonemap_mode = STYLE.daylight.tonemap_mode
+	target.tonemap_mode = STYLE.daylight.tonemap_mode as Environment.ToneMapper
 	target.tonemap_exposure = float(overrides.get("tonemap_exposure", 1.0))
 
 	target.adjustment_enabled = true

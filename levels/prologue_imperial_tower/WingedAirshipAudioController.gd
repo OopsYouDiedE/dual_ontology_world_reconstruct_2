@@ -2,6 +2,7 @@ class_name WingedAirshipAudioController
 extends Node3D
 ## 3D spatial audio controller mounted on the Hero Winged Steam Airship.
 ##
+## Legacy whistle and propeller slots now play the trailer flyover and canvas strokes.
 ## Creates 4 AudioStreamPlayer3D children (SfxWhistle, SfxBoilerChug, SfxPropeller,
 ## SfxRiggingWind) on bus &"Sfx" using ATTENUATION_INVERSE_SQUARE_DISTANCE and
 ## DOPPLER_TRACKING_PHYSICS_STEP. Fires airship_whistle_trigger.wav strictly on
@@ -50,7 +51,7 @@ const EMITTER_SPECS: Dictionary = {
 		"max_db": 0.0,
 		"cutoff_hz": 4200.0,
 		"filter_db": -16.0,
-		"initial_db": -16.0,
+		"initial_db": -10.0,
 	},
 	"SfxRiggingWind": {
 		"path": RIGGING_WIND_PATH,
@@ -79,8 +80,8 @@ var _current_speed_mps: float = 0.0
 
 var _boiler_pitch: float = 0.82
 var _boiler_db: float = -14.0
-var _prop_pitch: float = 0.72
-var _prop_db: float = -16.0
+var _prop_pitch: float = 0.94
+var _prop_db: float = -10.0
 var _wind_pitch: float = 0.85
 var _wind_db: float = -26.0
 var _last_applied_boiler_pitch: float = -1.0
@@ -161,7 +162,6 @@ func _setup_emitters() -> void:
 	if not _audio_active:
 		return
 
-	# Start the 3 continuous loops; SfxWhistle is strictly triggered by airship_first_gaze_triggered.
 	for loop_player in [_sfx_boiler_chug, _sfx_propeller, _sfx_rigging_wind]:
 		if is_instance_valid(loop_player) and loop_player.stream != null and not loop_player.playing:
 			loop_player.play()
@@ -209,6 +209,7 @@ func _exit_tree() -> void:
 	for player in [_sfx_whistle, _sfx_boiler_chug, _sfx_propeller, _sfx_rigging_wind]:
 		if is_instance_valid(player):
 			player.stop()
+			player.stream = null
 	_sfx_whistle = null
 	_sfx_boiler_chug = null
 	_sfx_propeller = null
@@ -248,8 +249,6 @@ func _on_airship_first_gaze_triggered() -> void:
 	if not _audio_active or not is_instance_valid(_sfx_whistle):
 		return
 	if _sfx_whistle.stream != null:
-		_sfx_whistle.pitch_scale = 1.0
-		_sfx_whistle.volume_db = float(EMITTER_SPECS["SfxWhistle"]["initial_db"])
 		_sfx_whistle.play(0.0)
 
 
@@ -261,8 +260,8 @@ func _update_continuous_modulation(delta: float) -> void:
 	var speed_01 := clampf(_current_speed_mps / MAX_REF_SPEED_MPS, 0.0, 1.0)
 	var target_boiler_pitch := lerpf(0.82, 1.16, speed_01)
 	var target_boiler_db := lerpf(-14.0, -5.0, speed_01)
-	var target_prop_pitch := lerpf(0.72, 1.32, speed_01)
-	var target_prop_db := lerpf(-16.0, -4.5, speed_01)
+	var target_prop_pitch := lerpf(0.94, 1.06, speed_01)
+	var target_prop_db := lerpf(-10.0, -4.5, speed_01)
 	var target_wind_pitch := lerpf(0.85, 1.28, speed_01)
 	var target_wind_db := -26.0 if _current_state == FlightController.FlightState.IDLE_HOVER else lerpf(-26.0, -7.5, pow(speed_01, 1.25))
 
@@ -270,8 +269,8 @@ func _update_continuous_modulation(delta: float) -> void:
 		FlightController.FlightState.IDLE_HOVER:
 			target_boiler_pitch = 0.82
 			target_boiler_db = -14.0
-			target_prop_pitch = 0.72
-			target_prop_db = -16.0
+			target_prop_pitch = 0.94
+			target_prop_db = -10.0
 			target_wind_pitch = 0.85
 			target_wind_db = -26.0
 		FlightController.FlightState.LAUNCH_ACCEL:

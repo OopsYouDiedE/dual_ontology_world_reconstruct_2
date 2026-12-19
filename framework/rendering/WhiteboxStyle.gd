@@ -24,7 +24,7 @@ extends Resource
 @export var night_fog := Color("213657")
 @export_group("Type")
 @export var shop: FontFile
-@export var sign: FontFile
+@export var sign_face: FontFile
 @export var notice: FontFile
 @export var roman: FontFile
 @export var interface_face: Font
@@ -98,7 +98,7 @@ func covers(face: Font, copy: String) -> bool:
 
 ## Test the whole inscription before shaping. Never mix two Chinese faces on one board.
 func type_for(copy: String, role: StringName = &"sign") -> Font:
-	var face: Font = sign
+	var face: Font = sign_face
 	match role:
 		&"shop": face = shop
 		&"notice": face = notice
@@ -106,9 +106,9 @@ func type_for(copy: String, role: StringName = &"sign") -> Font:
 		&"ui": return interface_face
 	if covers(face, copy):
 		return face
-	if not covers(sign, copy):
+	if not covers(sign_face, copy):
 		push_warning("No local lettering for part of «%s»" % copy)
-	return sign
+	return sign_face
 
 var _weights: Dictionary[Font, FontVariation] = {}
 

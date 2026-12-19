@@ -180,7 +180,7 @@ func finish() -> void:
 	root.mesh = surface.commit()
 	if root.mesh == null or root.mesh.get_surface_count() == 0:
 		return
-	var finish := StandardMaterial3D.new()
-	finish.resource_name = "StreetAlloys"
-	finish.vertex_color_use_as_albedo = true
-	root.mesh.surface_set_material(0,finish)
+	var material := StandardMaterial3D.new()
+	material.resource_name = "StreetAlloys"
+	material.vertex_color_use_as_albedo = true
+	root.mesh.surface_set_material(0, material)

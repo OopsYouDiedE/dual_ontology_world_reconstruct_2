@@ -86,8 +86,8 @@ class SettleSpring extends RefCounted:
 	func configure(freq_hz: float, damping_ratio: float, response: float) -> void:
 		_spring.configure(freq_hz, damping_ratio, response)
 
-	func reset(value: float = 0.0, vel: float = 0.0) -> void:
-		_spring.reset(value, vel)
+	func reset(initial_value: float = 0.0, vel: float = 0.0) -> void:
+		_spring.reset(initial_value, vel)
 
 	func impulse(delta_v: float) -> void:
 		_spring.impulse(delta_v)

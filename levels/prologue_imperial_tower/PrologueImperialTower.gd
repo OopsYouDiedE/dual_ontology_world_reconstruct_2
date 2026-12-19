@@ -711,6 +711,25 @@ func _ensure_container(node_name: String) -> Node3D:
 	return container
 
 
+# Reimporting unchanged settings can leave the .import timestamp behind the model.
+# Check Godot's source fingerprint before falling back to parsing the raw glTF.
+func _has_current_model_import(path: String) -> bool:
+	var settings := path + ".import"
+	if FileAccess.get_modified_time(path) <= FileAccess.get_modified_time(settings):
+		return true
+	var config := ConfigFile.new()
+	if config.load(settings) != OK:
+		return false
+	var scene_path := str(config.get_value("remap", "path", ""))
+	if scene_path.is_empty() or not FileAccess.file_exists(scene_path):
+		return false
+	var fingerprint := scene_path.get_basename() + ".md5"
+	if not FileAccess.file_exists(fingerprint) or config.load(fingerprint) != OK:
+		return false
+	var expected := str(config.get_value("", "source_md5", ""))
+	return not expected.is_empty() and expected == FileAccess.get_md5(path)
+
+
 func _load_asset_packed_scene(asset_path: String) -> PackedScene:
 	if _runtime_gltf_scene_cache.has(asset_path):
 		return _runtime_gltf_scene_cache[asset_path] as PackedScene
@@ -725,7 +744,7 @@ func _load_asset_packed_scene(asset_path: String) -> PackedScene:
 			ResourceLoader.exists(asset_path)
 			and FileAccess.file_exists(abs_import)
 			and FileAccess.file_exists(abs_path)
-			and FileAccess.get_modified_time(abs_path) <= FileAccess.get_modified_time(abs_import)
+			and _has_current_model_import(abs_path)
 		)
 		if has_fresh_import:
 			var imported := load(asset_path) as PackedScene

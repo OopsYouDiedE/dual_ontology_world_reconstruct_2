@@ -9,12 +9,15 @@ import numpy as np
 p = argparse.ArgumentParser()
 p.add_argument('--out',type=Path,default=Path('.runtime/pv2257/open_sky'))
 p.add_argument('--audio-only',action='store_true')
+p.add_argument('--stems', action='store_true', help='Also export dry prologue layers')
 args = p.parse_args()
 out = args.out.resolve()
 sr = 48000
 t = np.arange(8*sr)/sr
 tau = 2*np.pi
 mix = np.zeros((len(t),2))
+stems = {}
+layer = 'engine'
 rng = np.random.default_rng(2257)
 
 
@@ -30,8 +33,15 @@ def put(sound,at=0,pan=0):
     start = round(at*sr)
     count = min(len(sound),len(t)-start)
     a = sound[:count]
-    mix[start:start+count,0] += a*np.sqrt(0.5-pan*0.5)
-    mix[start:start+count,1] += a*np.sqrt(0.5+pan*0.5)
+    left = a*np.sqrt(0.5-pan*0.5)
+    right = a*np.sqrt(0.5+pan*0.5)
+    mix[start:start+count,0] += left
+    mix[start:start+count,1] += right
+    if args.stems:
+        if layer not in stems:
+            stems[layer] = np.zeros_like(mix)
+        stems[layer][start:start+count,0] += left
+        stems[layer][start:start+count,1] += right
 
 
 def bell(at,base,volume,pan,decay=0.24):
@@ -62,16 +72,20 @@ for side,hz in [(-1,3.95),(1,4.017)]:
     put(near**2*(0.04+beat*0.05)*air(len(t),31,154),pan=side*0.52)
     put(near**3*air(len(t),340,970)*(0.009+0.022*beat),pan=side*0.6)
 # Low pressure front from the bow, canvas downstroke, then a softer trailing wake.
+layer = 'wake'
 gust(2.60,0.76,0.095,34,93,-0.28)
 gust(3.32,0.72,0.058,110,560,-0.72)
 gust(3.57,0.86,0.06,110,600,0.71)
 gust(4.30,0.94,0.12,22,75,0.05)
 gust(5.74,0.88,0.07,45,222,0.47)
 for side in [-1,1]:
+    layer = 'wake'
     gust(4.80+side*0.17,1.25,0.013,500,4300,side*0.7)
     gust(2.80+side*0.08,0.27,0.016,800,5900,side*0.68)
     # Quiet street air and a small high, loose metal rattle after the pressure wave.
+    layer = 'street'
     put(air(len(t),180,2700)*0.007,pan=side*0.92)
+    layer = 'metal'
     for j in range(5):
         bell(4.25+0.19*side+j*0.092,530+17*j,0.027/(1+j*0.3),0.86*side,0.085)
 # Friction in the hinge as the load reverses.
@@ -93,6 +107,8 @@ mix *= 0.82/np.max(abs(mix))
 with wave.open(str(out/'overhead.wav'),'wb') as wav:
     wav.setparams((2,2,sr,len(t),'NONE','uncompressed'))
     wav.writeframes((mix*32767).astype('<i2').tobytes())
+if args.stems:
+    np.savez(out/'layers.npz', **stems)
 if args.audio_only:
     raise SystemExit
 for i in range(1,193):

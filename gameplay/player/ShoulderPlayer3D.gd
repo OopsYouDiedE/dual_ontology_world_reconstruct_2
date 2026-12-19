@@ -1450,9 +1450,8 @@ func request_jump() -> void:
 
 
 func _clear_jump_state() -> void:
-	if _input_buf != null:
-		_input_buf.clear(&"jump")
-		_input_buf.consume_coyote()
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
 
 
 func is_first_person() -> bool:
@@ -1560,7 +1559,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 			hand_action_requested.emit()
 		return
 	if mb.button_index == Tuning.throw_button and _throw_state_allowed() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
-		if not _throw_cancelled and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.place_button):
+		if not _throw_cancelled and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.place_button as MouseButton):
 			_throw_held = true
 			_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
 			_throw_charge_time = 0.0
@@ -1708,10 +1707,10 @@ func _physics_process(delta: float) -> void:
 		wish = Vector3(raw_move_axes.x, 0.0, raw_move_axes.y).rotated(Vector3.UP, yaw)
 		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
 			_exit_controller_action_state()
-		raw_shift_held = Input.is_physical_key_pressed(Tuning.key_rogue_sprint) or Input.is_key_pressed(Tuning.key_rogue_sprint) or Input.is_action_pressed("rogue_sprint")
+		raw_shift_held = Input.is_physical_key_pressed(Tuning.key_rogue_sprint as Key) or Input.is_key_pressed(Tuning.key_rogue_sprint as Key) or Input.is_action_pressed("rogue_sprint")
 		if raw_shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _action_state != &"mounted_prop" and _can_stand_up():
 			set_crouching(false)
-		_formal_walk = (not two_speed_mode) and (Input.is_physical_key_pressed(Tuning.key_formal) or Input.is_key_pressed(Tuning.key_formal)) and not wish.is_zero_approx() and not crouching
+		_formal_walk = (not two_speed_mode) and (Input.is_physical_key_pressed(Tuning.key_formal as Key) or Input.is_key_pressed(Tuning.key_formal as Key)) and not wish.is_zero_approx() and not crouching
 		sprinting = raw_shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk and _action_state != &"mounted_prop"
 	# Auto-clean dangling or out-of-tree references if carried prop, lantern, riding ball, or mounted prop was freed/removed mid-frame.
 	if mounted_prop != null and (not is_instance_valid(mounted_prop) or not mounted_prop.is_inside_tree()):
@@ -3830,7 +3829,7 @@ func _tick_mounted_interactive_prop(
 			prop.hop()
 		var spin := 0.0
 		if controls and _is_window_focused() and not _has_active_modal():
-			spin = float(Input.is_physical_key_pressed(Tuning.key_spin_left)) - float(Input.is_physical_key_pressed(Tuning.key_spin_right))
+			spin = float(Input.is_physical_key_pressed(Tuning.key_spin_left as Key)) - float(Input.is_physical_key_pressed(Tuning.key_spin_right as Key))
 		yaw = wrapf(yaw + spin * 2.5 * delta, -PI, PI)
 		prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), 0.0, sprint_held, delta)
 		if prop.has_method("steer_seat"):

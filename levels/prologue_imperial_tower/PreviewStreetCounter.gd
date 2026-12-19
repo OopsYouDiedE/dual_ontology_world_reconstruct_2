@@ -71,7 +71,7 @@ func _ready() -> void:
 	_hint.add_theme_font_override("font", SCOPED_CJK)
 	_hint.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.06, 0.90))
 	_hint.add_theme_constant_override("outline_size", 5)
-	_hint.text = "%s  看看报摊（可跳过）" % OS.get_keycode_string(Tuning.key_interact)
+	_hint.text = "%s  看看报摊（可跳过）" % OS.get_keycode_string(Tuning.key_interact as Key)
 	var hint_pill := PanelContainer.new()
 	hint_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pill_style := StyleBoxFlat.new()

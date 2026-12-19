@@ -41,14 +41,14 @@ func snap(id: String) -> void:
 func run() -> void:
 	root.get_node("WindowFocusMouseGuard").disable_mouse_capture()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	for face in [STYLE.shop, STYLE.roman, STYLE.sign, STYLE.notice, STYLE.interface_face.base_font]:
+	for face in [STYLE.shop, STYLE.roman, STYLE.sign_face, STYLE.notice, STYLE.interface_face.base_font]:
 		check(not face.allow_system_fallback,face.resource_path)
 	check(STYLE.type_for("江 海 印 社",&"shop")==STYLE.shop,"brush")
-	check(STYLE.type_for("帝國鐵道",&"shop")==STYLE.sign,"entire title must change face")
+	check(STYLE.type_for("帝國鐵道",&"shop")==STYLE.sign_face,"entire title must change face")
 	check(STYLE.type_for("新刊發售",&"notice")==STYLE.notice,"Fang")
 	check(STYLE.type_for("No. 27",&"roman")==STYLE.roman,"Roman")
 	check(STYLE.covers(STYLE.interface_face.base_font,"↶ ↻ ▸ ✓ ✗ 背包"),"HUD signs")
-	check(STYLE.covers(STYLE.sign,"帝國郵務局　江海印社"),"traditional")
+	check(STYLE.covers(STYLE.sign_face,"帝國郵務局　江海印社"),"traditional")
 	check(preload("res://framework/ui/UiTheme.gd").make_font()==STYLE.interface_face,"UI type")
 	var hud := Label.new()
 	root.add_child(hud)
@@ -59,7 +59,7 @@ func run() -> void:
 	var late := Label3D.new()
 	late.text = "江海印社"
 	root.add_child(late)
-	check(late.font == STYLE.sign, "late board")
+	check(late.font == STYLE.sign_face, "late board")
 	late.free()
 	var custom := Label3D.new()
 	custom.font = STYLE.notice

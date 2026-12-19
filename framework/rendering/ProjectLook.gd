@@ -40,7 +40,7 @@ func _bind(node: Node) -> void:
 			world.environment = Stage.environment()
 		elif world.environment.tonemap_mode != STYLE.daylight.tonemap_mode:
 			var env := world.environment.duplicate() as Environment
-			env.tonemap_mode = STYLE.daylight.tonemap_mode
+			env.tonemap_mode = STYLE.daylight.tonemap_mode as Environment.ToneMapper
 			world.environment = env
 
 func _process(_delta: float) -> void:

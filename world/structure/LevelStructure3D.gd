@@ -171,7 +171,7 @@ func anchor_points() -> Dictionary:
 # ── gameplay lot (same shape as NativeBlueprint.read().lot) ────────────────────
 
 static func edge(a: Vector2i, b: Vector2i) -> Vector4i:
-	if a.x > b.x or a.y > b.y:
+	if a.x > b.x or (a.x == b.x and a.y > b.y):
 		var swap := a
 		a = b
 		b = swap
@@ -208,11 +208,11 @@ func derive_lot(buckets: Dictionary = {}) -> Dictionary:
 		var b3: Vector3 = xform * wall.end_point
 		var a := Vector2(a3.x, a3.z)
 		var b := Vector2(b3.x, b3.z)
-		var steps := roundi(a.distance_to(b))
+		var length := a.distance_to(b)
+		var steps := roundi(length)
 		if steps < 1:
 			continue
 		var unit := (b - a) / float(steps)
-		var length := a.distance_to(b)
 		for step in steps:
 			var along := (float(step) + 0.5) * length / float(steps)
 			var door := false

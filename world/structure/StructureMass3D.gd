@@ -310,12 +310,14 @@ func _build_box(box_size: Vector3, offset: Vector3, mat: Material, solid: bool) 
 
 
 func _build_cylinder(r: float, h: float, mat: Material, solid: bool) -> void:
+	var safe_r := maxf(0.02, absf(r))
+	var safe_h := maxf(0.02, absf(h))
 	var mi := MeshInstance3D.new()
 	mi.name = "CylinderMesh"
 	var cm := CylinderMesh.new()
-	cm.top_radius = r
-	cm.bottom_radius = r
-	cm.height = h
+	cm.top_radius = safe_r
+	cm.bottom_radius = safe_r
+	cm.height = safe_h
 	cm.radial_segments = segments
 	mi.mesh = cm
 	mi.material_override = mat
@@ -327,8 +329,8 @@ func _build_cylinder(r: float, h: float, mat: Material, solid: bool) -> void:
 		body.collision_mask = 0
 		var cs := CollisionShape3D.new()
 		var shape := CylinderShape3D.new()
-		shape.radius = r
-		shape.height = h
+		shape.radius = safe_r
+		shape.height = safe_h
 		cs.shape = shape
 		body.add_child(cs)
 		_add_generated(body)

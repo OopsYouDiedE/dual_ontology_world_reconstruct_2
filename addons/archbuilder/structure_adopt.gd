@@ -48,7 +48,7 @@ static func adopt(node: Node, root: Node) -> bool:
 
 ## Adopt every generated mesh under root (scene opened before the plugin, rebuilds…).
 static func sweep(root: Node) -> int:
-	if root == null:
+	if not is_instance_valid(root):
 		return 0
 	var count := 0
 	for node in root.find_children("*", "Node3D", true, false):

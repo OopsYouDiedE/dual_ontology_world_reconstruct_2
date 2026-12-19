@@ -203,8 +203,8 @@ func _make_king_truss() -> void:
 	for side:int in range(2):
 		s = -1.0 if side == 0 else 1.0
 		sz = s
-		_box(0.0, 0.165, sz * 0.227, 0.042, 0.26, 0.036, IRON)
-		_box(0.0, 0.805, sz * 0.227, 0.088, 0.14, 0.036, IRON)
+		_box(0.0, 0.165, sz * 0.231, 0.042, 0.26, 0.030, IRON)
+		_box(0.0, 0.805, sz * 0.222, 0.088, 0.14, 0.030, IRON)
 		_box(0.0, 0.062, sz * 0.215, 0.72, 0.026, 0.028, RED)
 		_box(-0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
 		_box(0.42, 0.135, sz * 0.225, 0.095, 0.14, 0.04, IRON)
@@ -621,7 +621,7 @@ func _make_carved_beam() -> void:
 		var px: float = -0.41 + float(i) * bw
 		var py: float = 0.25 + arch * (1.0 - (px / 0.41) * (px / 0.41))
 		var top_y: float = 0.68 - float(i % 6) * 0.0012
-		_box(px, (py + top_y) * 0.5, 0.0, pw, top_y - py, 0.36 - float(i % 6) * 0.0012, WOOD)
+		_box(px, (py + top_y) * 0.5, 0.0, pw, top_y - py, 0.354 - float(i % 6) * 0.0012, WOOD)
 	_cut()
 	var brk: float = minf(0.08, bw * 0.42)
 	for s: int in range(2):
@@ -672,7 +672,7 @@ func _make_carved_beam() -> void:
 		for p: int in range(2):
 			var sg: float = -1.0 if p == 0 else 1.0
 			_leaf(Vector3(0.0, 0.785, fz), Vector3(sg * 0.048, 0.785, fz), Vector3(0.0, 0.042, 0.0), BRASS)
-			_leaf(Vector3(0.0, 0.785, fz), Vector3(0.0, 0.785 + sg * 0.105, fz), Vector3(0.013, 0.0, 0.0), CREAM)
+			_leaf(Vector3(0.0, 0.785, fz * 1.004), Vector3(0.0, 0.785 + sg * 0.105, fz * 1.004), Vector3(0.013, 0.0, 0.0), CREAM)
 		for s: int in range(2):
 			var sx: float = -1.0 if s == 0 else 1.0
 			_rod(Vector3(sx * 0.445, 0.65, fz * 1.15), Vector3(sx * 0.482, 0.80, fz * 1.15), 0.009, BRASS, 0.006, 5)

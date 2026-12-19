@@ -147,7 +147,9 @@ func clear() -> void:
 
 func _drop() -> void:
 	if has_subject():
-		_subject.get_parent().remove_child(_subject)
+		var p := _subject.get_parent()
+		if p != null:
+			p.remove_child(_subject)
 		_subject.queue_free()
 	_subject = null
 	_box = AABB()

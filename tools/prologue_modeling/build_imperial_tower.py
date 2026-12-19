@@ -605,10 +605,13 @@ def build_tier3_belfry_and_clocks(pal: dict):
     # Projecting stone corbel gallery at Y = 46.0 .. 48.5m (corbeled out to ±10.6m)
     add_box_g(bm, -10.5, 10.5, 47.2, 48.4, -10.5, 10.5, mat_idx=1)
     # Corbel brackets beneath gallery deck on all 4 sides
-    for off in (-7.2, -4.8, -2.4, 0.0, 2.4, 4.8, 7.2):
+    for i, off in enumerate((-7.2, -4.8, -2.4, 0.0, 2.4, 4.8, 7.2)):
+        cw = 0.48 + 0.004 * (i % 7)
+        ct = 0.65 + 0.004 * (i % 5)
+        dy_c = 0.003 * (i % 4)
         for s in (-1, 1):
-            add_beam_between_g(bm, (s * 9.1, 45.8, off), (s * 10.4, 47.3, off), 0.48, 0.65, mat_idx=0)
-            add_beam_between_g(bm, (off, 45.8, s * 9.1), (off, 47.3, s * 10.4), 0.48, 0.65, mat_idx=0)
+            add_beam_between_g(bm, (s * 9.1, 45.8 + dy_c, off), (s * 10.4, 47.3 + dy_c, off), cw, ct, mat_idx=0)
+            add_beam_between_g(bm, (off, 45.8 + dy_c, s * 9.1), (off, 47.3 + dy_c, s * 10.4), cw, ct, mat_idx=0)
     # Openwork gallery railing (Y = 48.4 .. 49.8m)
     for s in (-1, 1):
         add_box_g(bm, s * 10.2, s * 10.5, 49.55, 49.85, -10.4, 10.4, mat_idx=1)

@@ -725,9 +725,9 @@ def build_redbrick_teal():
     z_a_frieze_top = 13.16
 
     teal_dark.add_box(X0 - 0.22, X1 + 0.12, Y0 - 0.22, Y1 + 0.22, z_a0, z_a0 + 0.15)
-    teal.add_box(X0 - 0.16, X1 + 0.10, Y0 - 0.16, Y1 + 0.16, z_a0 + 0.15, z_a_sill)
-    teal_dark.add_box(X0 + 0.36, X1 - 0.02, Y0 + 0.34, Y1 - 0.34, z_a_sill, z_a_frieze_top)
-    teal.add_box(X1 - 0.12, X1 + 0.08, Y0 - 0.12, Y1 + 0.12, z_a_sill, z_a_frieze_top)
+    teal.add_box(X0 - 0.16, X1 + 0.10, Y0 - 0.16, Y1 + 0.16, z_a0 + 0.15, z_a_sill - 0.004)
+    teal_dark.add_box(X0 + 0.36, X1 - 0.02, Y0 + 0.34, Y1 - 0.34, z_a_sill + 0.004, z_a_frieze_top - 0.006)
+    teal.add_box(X1 - 0.12, X1 + 0.08, Y0 - 0.12, Y1 + 0.12, z_a_sill + 0.006, z_a_frieze_top - 0.008)
 
     attic_r = 0.44
     pair_dx = 0.62

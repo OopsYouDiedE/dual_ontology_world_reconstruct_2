@@ -612,8 +612,8 @@ func _garden(kind: String) -> void:
 					var start := p.lerp(tip,.47+j*.087)
 					for k in 6:
 						var v := start-Vector3.UP*((.032+.015*sin(j*4.0)) * k)
-						var lv := v + dir * (float(k % 5) * 0.0012)
-						_leaf(lv,lv-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032+dir*(float(k%4)*0.0015),tint.lightened(.028*k))
+						var lv := v + dir * (float(k) * 0.0018)
+						_leaf(lv,lv-Vector3.UP*.13+dir*.046,dir.cross(Vector3.UP)*.032,tint.lightened(.028*k))
 						_rod(v,v-Vector3.UP*(.032+.015*sin(j*4.0)),.005,JADE,.004,4)
 			else:
 				for j in 9:

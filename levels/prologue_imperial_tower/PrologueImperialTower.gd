@@ -210,7 +210,9 @@ func _ready() -> void:
 	_tracked_player = _find_default_player_node()
 
 	if not has_meta("cloud_review"):
-		arch_container.get_node("BasinDistrict").generate(night_city)
+		var basin := arch_container.get_node_or_null("BasinDistrict")
+		if basin != null and basin.has_method("generate"):
+			basin.generate(night_city)
 
 	# 4. MemoryFade boundary silhouettes, 10-segment Que'er story beat triggers & avenue fade zones
 	_build_memory_fade_silhouettes()
@@ -238,7 +240,7 @@ func _ready() -> void:
 		_scattered_prop_count,
 		_generated_collision_count,
 		_memory_fade_bound_count,
-		get_node("WarmLightPools").get_child_count(),
+		get_node_or_null("WarmLightPools").get_child_count() if get_node_or_null("WarmLightPools") != null else 0,
 		_audit_cameras.size(),
 		_queer_story_beats.size(),
 	])
@@ -363,7 +365,8 @@ func switch_audit_camera(index: int) -> Camera3D:
 func get_audit_camera(index: int) -> Camera3D:
 	if index < 1 or index > _audit_cameras.size():
 		return null
-	return _audit_cameras[index - 1]
+	var cam := _audit_cameras[index - 1]
+	return cam if is_instance_valid(cam) else null
 
 
 func set_detective_at_window_ledge(at_ledge: bool) -> void:
@@ -408,7 +411,7 @@ func get_assembly_report() -> Dictionary:
 		"memory_fade_shader_ready": _memory_fade_shader != null,
 		"generated_collision_count": _generated_collision_count,
 		"memory_fade_bound_count": _memory_fade_bound_count,
-		"warm_light_pool_count": get_node("WarmLightPools").get_child_count(),
+		"warm_light_pool_count": get_node_or_null("WarmLightPools").get_child_count() if get_node_or_null("WarmLightPools") != null else 0,
 		"audit_camera_count": _audit_cameras.size(),
 		"airship_controller_ready": is_instance_valid(_airship_flight_controller),
 		"airship_audio_ready": is_instance_valid(_airship_audio_controller),
@@ -428,7 +431,9 @@ func _populate_botanical_and_street_props() -> int:
 	if kit_scene == null:
 		push_warning("[PrologueImperialTower] UrbanBotanicalPropsKit not found: %s" % URBAN_PROPS_KIT_PATH)
 		return 0
-	var props_root := get_node("UrbanBotanicalProps") as Node3D
+	var props_root := get_node_or_null("UrbanBotanicalProps") as Node3D
+	if props_root == null:
+		return 0
 	return PropScatterManifest.populate_multimeshes(props_root, kit_scene)
 
 
@@ -570,6 +575,8 @@ func _should_generate_collision_for_mesh(mi: MeshInstance3D) -> bool:
 # ---------------------------------------------------------------------------
 
 func _compute_avenue_fade_intensity(world_pos: Vector3) -> float:
+	if not world_pos.is_finite():
+		return 0.0
 	var lateral := absf(world_pos.z - AVENUE_SPINE_Z)
 	return clampf(
 		(lateral - MEMORY_FADE_Z_MIN_OFFSET) / maxf(0.01, MEMORY_FADE_Z_MAX_OFFSET - MEMORY_FADE_Z_MIN_OFFSET),

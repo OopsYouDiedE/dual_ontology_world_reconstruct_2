@@ -121,12 +121,16 @@ static func sample_spine_at_distance(distance_m: float) -> Vector3:
 
 
 static func sample_spine_at_progress(progress_01: float) -> Vector3:
+	if not is_finite(progress_01):
+		return _SPINE_WAYPOINTS[0] if not _SPINE_WAYPOINTS.is_empty() else Vector3.ZERO
 	return sample_spine_at_distance(clampf(progress_01, 0.0, 1.0) * get_total_route_length())
 
 
 static func get_route_distance_for_pos(pos: Vector3) -> float:
 	## Projects world position onto the 19-waypoint spine using vertical-emphasized distance
 	## so overlapping terraces (S1/S3 and S5/S6) never mis-project or jump in elevation.
+	if not pos.is_finite() or _SPINE_WAYPOINTS.size() < 2:
+		return 0.0
 	var best_dist_sq := INF
 	var best_arc := 0.0
 	var traversed := 0.0
@@ -307,6 +311,8 @@ static func get_segment_index_for_pos(pos: Vector3) -> int:
 	## Returns 0..9 (S1..S10) for BGM layer & narrative pacing.
 	## Uses vertical-emphasized 3D point-to-segment distance so overlapping vertical
 	## terraces (S1/S3 and S5/S6) never misclassify each other.
+	if not pos.is_finite() or _SPINE_WAYPOINTS.size() < 2:
+		return 0
 	var best_seg := 0
 	var best_dist_sq := INF
 	var ps := Vector3(pos.x, pos.y * Y_PROJECTION_WEIGHT, pos.z)

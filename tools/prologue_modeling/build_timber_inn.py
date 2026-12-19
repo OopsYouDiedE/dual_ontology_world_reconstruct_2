@@ -407,7 +407,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             mb.add_box(xc - 0.18, xc + 0.18, Y_GROUND, Y_GROUND + 0.12, zc - 0.18, zc + 0.18, "stone")
             mb.add_cylinder((xc, Y_GROUND + 0.12, zc), (xc, Y_GROUND + 0.30, zc), radius=0.145, radius2=0.12, segments=8, mat_key="stone")
             # Continuous Ø200mm dark cedar column rising through all 3 stories to eave plate
-            mb.add_cylinder((xc, Y_GROUND + 0.28, zc), (xc, Y_EAVE, zc), radius=COL_R, segments=8, mat_key="cedar")
+            mb.add_cylinder((xc, Y_GROUND + 0.28, zc), (xc, Y_EAVE - 0.01, zc), radius=COL_R, segments=8, mat_key="cedar")
 
     # B. Recessed whitewashed lime-plaster infill walls (白灰夹壁墙) + horizontal timber lacing (穿枋)
     # Ground floor recessed shopfront core (X = -3.12 .. +2.05, Z = -3.72 .. +3.72)
@@ -508,8 +508,9 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Carved vertical balusters (6 per bay)
             for k in range(6):
                 bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
-                ox = 0.003 * (k % 3)
-                dw = 0.002 * (k % 2)
+                idx_b = bay_i * 6 + k
+                ox = 0.002 * (idx_b % 9)
+                dw = 0.002 * (idx_b % 5)
                 mb.add_bar((gal_x - 0.05 - ox, floor_y + 0.044, bz), (gal_x - 0.05 - ox, y_seat - 0.004, bz), width=0.032 + dw, thick=0.032 + dw, mat_key="timber_warm")
                 mb.add_bar((gal_x - 0.04 - ox, y_seat + 0.004, bz), (gal_x + 0.12 - ox, y_rail - 0.04, bz), width=0.030 + dw, thick=0.030 + dw, mat_key="timber_warm")
 
@@ -590,13 +591,13 @@ def _build_curved_tile_slope(
     n_ribs = max(4, int((z1 - z0) / tile_pitch))
     for k in range(n_ribs + 1):
         v = k / n_ribs
-        k_dy = 0.003 * (k % 3)
-        k_th = 0.002 * (k % 2)
+        k_dy = 0.002 * (k % 11)
+        k_th = 0.002 * (k % 5)
         # Follow slope in 4 crisp segments per rib
         for seg in range(4):
             p0 = surf_pt(seg / 4.0, v)
             p1 = surf_pt((seg + 1) / 4.0, v)
-            dy = 0.025 + 0.005 * seg + k_dy
+            dy = 0.025 + 0.007 * seg + k_dy
             w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0) + k_th
             mb.add_bar(
                 (p0[0], p0[1] + dy, p0[2]),
@@ -606,9 +607,11 @@ def _build_curved_tile_slope(
         # 滴水 (drip tile tooth) & round eave end-cap (瓦当) at eave edge (u=1.0)
         pe = surf_pt(1.0, v)
         sign_x = 1.0 if x_eave > x_top else -1.0
+        d_x = 0.002 * (k % 7)
+        d_y = 0.002 * (k % 5)
         mb.add_box(
-            pe[0] - 0.03, pe[0] + sign_x * 0.06,
-            pe[1] - 0.09, pe[1] + 0.03,
+            pe[0] - 0.03 - sign_x * d_x, pe[0] + sign_x * (0.06 + d_x),
+            pe[1] - 0.09 - d_y, pe[1] + 0.03 + d_y,
             pe[2] - 0.045, pe[2] + 0.045,
             "clay_ridge",
         )
@@ -639,7 +642,9 @@ def build_double_eave_roofs(mb: GodotMeshBuilder) -> None:
         eb = max(0.0, abs(z_b) / 4.48 - 0.70) / 0.30
         ya = Y_RIDGE + 0.14 * (ea ** 2) + 0.08
         yb = Y_RIDGE + 0.14 * (eb ** 2) + 0.08
-        mb.add_bar((x_ridge, ya, z_a), (x_ridge, yb, z_b), width=0.22, thick=0.22, mat_key="clay_ridge")
+        rw = 0.22 + 0.004 * (s % 5)
+        rt = 0.22 + 0.004 * (s % 3)
+        mb.add_bar((x_ridge, ya, z_a), (x_ridge, yb, z_b), width=rw, thick=rt, mat_key="clay_ridge")
     # Upturned dragon/scroll ridge end finials (max Y = ~10.82m!)
     for z_end in (z_eave0 + 0.10, z_eave1 - 0.10):
         mb.add_box(x_ridge - 0.12, x_ridge + 0.12, Y_RIDGE + 0.05, Y_RIDGE + 0.34, z_end - 0.14, z_end + 0.14, "clay_ridge")

@@ -338,9 +338,10 @@ func run() -> void:
 	singular_arch.queue_free()
 	singular_parent.queue_free()
 	var deg_station: Node3D = Station.new()
-	s.add_child(deg_station)
 	deg_station.height = 0.0
 	deg_station.basis = Basis(Vector3.ZERO, Vector3.UP, Vector3.BACK)
+	s.add_child(deg_station)
+	check(deg_station.get_node_or_null("StationBody") == null, "LevelStation3D skips StationBody under singular basis")
 	var st_size_before: Vector2 = deg_station.footprint
 	deg_station.set_plan_handle(&"east", Vector2(8.0, 0.0))
 	check(deg_station.footprint.is_equal_approx(st_size_before), "LevelStation3D ignores set_plan_handle on singular basis")

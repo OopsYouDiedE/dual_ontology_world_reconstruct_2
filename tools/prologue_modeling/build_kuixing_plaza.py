@@ -869,12 +869,12 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
     mb.add_box(31.96, 32.04, 11.86, 12.000, -40.70, -21.96, "WhiteGranite")
 
     # Dark mortar paving sub-layer (flush top at 11.994)
-    mb.add_top_quad(32.05, 43.95, 11.994, -47.25, -22.05, "DarkGranite")
+    mb.add_top_quad(32.05, 43.95, 11.990, -47.25, -22.05, "DarkGranite")
 
-    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.003m
+    # 1. Radial flagstone medallion centered at (+36.0, 12.0, -44.0), top strictly Y = 12.005m
     mcx, mcz = 36.0, -44.0
-    mb.add_ring_annulus_y(mcx, mcz, 12.003, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
-    mb.add_ring_annulus_y(mcx, mcz, 12.000, 0.01, 0.16, segs=12, mat_key="BrassTrim")
+    mb.add_ring_annulus_y(mcx, mcz, 12.005, 0.01, 0.44, segs=16, mat_key="WhiteGranite")
+    mb.add_ring_annulus_y(mcx, mcz, 12.008, 0.01, 0.16, segs=12, mat_key="BrassTrim")
     rings = [
         (0.46, 0.50, "BrassTrim"),
         (0.51, 1.12, "DarkGranite"),
@@ -885,7 +885,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
         (2.53, 2.58, "BrassTrim"),
     ]
     for r0, r1, mk in rings:
-        mb.add_ring_annulus_y(mcx, mcz, 11.9992, r0, r1, segs=20, mat_key=mk)
+        mb.add_ring_annulus_y(mcx, mcz, 11.999, r0, r1, segs=20, mat_key=mk)
 
     # 8 radial brass compass-star ribs (top-only quads, 2 tris each)
     for i in range(8):
@@ -893,7 +893,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
         r_mid = 1.50
         rcx = mcx + r_mid * math.cos(ang)
         rcz = mcz + r_mid * math.sin(ang)
-        mb.add_top_quad_rot_y(rcx, 12.000, rcz, 2.08, 0.038, ang, "BrassTrim")
+        mb.add_top_quad_rot_y(rcx, 12.002, rcz, 2.08, 0.038, ang, "BrassTrim")
 
     # 2. 45-degree herringbone granite deck across Leg 2 (flush top-only quads, strictly Y = 11.9995m <= 12.000m)
     step = 1.28
@@ -906,7 +906,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
             if math.hypot(gx - mcx, gz - mcz) > 2.90:
                 ang = math.pi * 0.25 if ((col_i + row_j) % 2 == 0) else -math.pi * 0.25
                 mat_k = "AshlarGranite" if ((col_i + row_j) % 3 != 0) else "WhiteGranite"
-                mb.add_top_quad_rot_y(gx, 11.9995, gz, 1.18, 0.54, ang, mat_k)
+                mb.add_top_quad_rot_y(gx, 11.995, gz, 1.18, 0.54, ang, mat_k)
             gz += step
             row_j += 1
         gx += step

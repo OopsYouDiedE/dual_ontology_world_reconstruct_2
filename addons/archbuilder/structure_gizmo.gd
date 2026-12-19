@@ -31,7 +31,8 @@ func _has_gizmo(node: Node3D) -> bool:
 	return node is Piece and node.has_method("plan_handles")
 
 func _selected(node: Node3D) -> bool:
-	return node in EditorInterface.get_selection().get_selected_nodes()
+	var sel := EditorInterface.get_selection()
+	return is_instance_valid(sel) and node in sel.get_selected_nodes()
 
 ## Plan point (scope space) at a local height → this node's local space.
 func _local(node: Node3D, plan: Vector2, local_y: float) -> Vector3:
@@ -139,6 +140,10 @@ func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool,
 	_warned = false
 	var node := gizmo.get_node_3d()
 	if not is_instance_valid(node):
+		for k in _before.keys():
+			if not is_instance_id_valid(k):
+				_before.erase(k)
+				_drag_plane.erase(k)
 		return
 	var before: Dictionary = _before.get(node.get_instance_id(), {})
 	_before.erase(node.get_instance_id())

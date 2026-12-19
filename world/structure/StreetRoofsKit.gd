@@ -314,7 +314,7 @@ func _make_eave_tile() -> void:
 		var sc:float = 2.0 * cx
 		var yw:float = 0.285 + curve * 0.18 * sc * sc
 		for r:int in range(rows):
-			var z0:float = 0.455 - float(r) * rz - float(c % 5) * 0.0012
+			var z0:float = 0.455 - float(r) * rz - 0.006 - float(c % 6) * 0.0012
 			var z1:float = maxf(-0.486 + float(c % 6) * 0.0012, z0 - rz - 0.025)
 			var t0:float = maxf(0.0, (0.45 - z0) / 0.94)
 			var t1:float = maxf(0.0, (0.45 - z1) / 0.94)
@@ -841,8 +841,8 @@ func _make_ridge_crest() -> void:
 		_quad(Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), dark_c)
 		_quad(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), trim_c)
 		_rod(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), 0.017, trim_c, 0.017, 5)
-	_box(-0.28, 0.026, -0.24, 0.13, 0.048, 0.42, body_c)
-	_box(0.28, 0.026, -0.24, 0.13, 0.048, 0.42, body_c)
+	_box(-0.28, 0.026, -0.24, 0.13, 0.048, 0.412, body_c)
+	_box(0.28, 0.026, -0.24, 0.13, 0.048, 0.412, body_c)
 	_box(0.0, 0.85, 0.07 + lk * 0.5, 0.13, 0.04, 0.16 + lk, trim_c)
 	_drum(0.76, 0.866, 0.072, 12, body_c)
 	_cut()
@@ -853,7 +853,8 @@ func _make_ridge_crest() -> void:
 			var t1: float = float(k + 1) / 8.0
 			var u0: Vector3 = Vector3(s * (0.215 + 0.145 * (1.0 - 0.80 * t0) * cos(1.9 - t0 * 5.6)), 0.57 + 0.145 * (1.0 - 0.80 * t0) * sin(1.9 - t0 * 5.6), 0.0)
 			var u1: Vector3 = Vector3(s * (0.215 + 0.145 * (1.0 - 0.80 * t1) * cos(1.9 - t1 * 5.6)), 0.57 + 0.145 * (1.0 - 0.80 * t1) * sin(1.9 - t1 * 5.6), 0.0)
-			_rod(Vector3(u0.x, u0.y, 0.156 + lk * (u0.y / 0.86) * (u0.y / 0.86)), Vector3(u1.x, u1.y, 0.156 + lk * (u1.y / 0.86) * (u1.y / 0.86)), 0.028 - 0.013 * t0, trim_c, 0.028 - 0.013 * t1, 6)
+			var kz: float = 0.156 + float(k % 4) * 0.0012
+			_rod(Vector3(u0.x, u0.y, kz + lk * (u0.y / 0.86) * (u0.y / 0.86)), Vector3(u1.x, u1.y, kz + lk * (u1.y / 0.86) * (u1.y / 0.86)), 0.028 - 0.013 * t0, trim_c, 0.028 - 0.013 * t1, 6)
 			if k < 6:
 				var q0: float = float(k) / 6.0
 				var q1: float = float(k + 1) / 6.0

@@ -1,5 +1,7 @@
 @tool
 extends "res://world/structure/StreetWorkshop.gd"
+static var _fanlight_gs := PackedFloat32Array([0.33, 0.072, 0.356, 0.108, 0.356, 0.108, 0.372, 0.14, 0.372, 0.14, 0.373, 0.158])
+static var _fanlight_jw := PackedFloat32Array([0.0, 0.922, 0.01, 0.018, 0.488, 0.5, 0.0, 0.104, 0.016, 0.02, 0.055, 0.082])
 
 func _construct(kind: String) -> void:
 	match kind:
@@ -217,7 +219,7 @@ func _make_skirt_wall() -> void:
 	for i: int in range(bays + 1):
 		_box(-0.5 + bw * float(i) + (sw_e * 0.5 if i == 0 else (-sw_e * 0.5 if i == bays else 0.0)), 0.495, 0.06, sw_e if (i == 0 or i == bays) else sw, 0.72, 0.56, c_wood)
 		if i < bays:
-			_quad(Vector3(-0.5 + bw * float(i), 0.875, 0.31), Vector3(-0.5 + bw * float(i + 1), 0.875, 0.31), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.37 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i), 0.92, 0.37 + sin(float(i) * bw * PI) * curve * 0.16), c_red)
+			_quad(Vector3(-0.5 + bw * float(i), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.875, 0.314), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.368 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i), 0.92, 0.368 + sin(float(i) * bw * PI) * curve * 0.16), c_red)
 			_quad(Vector3(-0.5 + bw * float(i), 0.92, 0.37 + sin(float(i) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.92, 0.37 + sin(float(i + 1) * bw * PI) * curve * 0.16), Vector3(-0.5 + bw * float(i + 1), 0.958, 0.44), Vector3(-0.5 + bw * float(i), 0.958, 0.44), c_wood)
 	_cut()
 	for i: int in range(bays + 1):
@@ -767,7 +769,7 @@ func _make_fanlight() -> void:
 	_box(0.0, 0.935, 0.0, 0.026, 0.105, 0.975, BRASS)
 	_drum(0.972, 1.0, 0.032, 10, BRASS)
 	var nc: int = maxi(4, nb)
-	var gs: PackedFloat32Array = PackedFloat32Array([0.33, 0.072, 0.356, 0.108, 0.356, 0.108, 0.372, 0.14, 0.372, 0.14, 0.373, 0.158])
+	var gs: PackedFloat32Array = _fanlight_gs
 	for i: int in range(10):
 		a0 = PI * float(i) / 10.0
 		a1 = PI * float(i + 1) / 10.0
@@ -837,24 +839,25 @@ func _make_fanlight() -> void:
 			_tri(vb if s > 0.0 else vc, vc if s > 0.0 else vb, vt, BRASS)
 			_tri(vc if s > 0.0 else vd, vd if s > 0.0 else vc, vt, BRASS)
 			_tri(vd if s > 0.0 else va, va if s > 0.0 else vd, vt, BRASS)
-	bz = Vector3(0.0, 0.0, -0.38)
 	for si: int in range(2):
 		var s: float = 1.0 if si == 0 else -1.0
 		for i: int in range(0, gs.size(), 4):
+			var gz: float = 0.189 - float(i / 4) * 0.0012
+			bz = Vector3(0.0, 0.0, -gz * 2.0)
 			var dx: float = (gs[i + 2] - gs[i]) * s * 2.0
 			var dy: float = gs[i + 3] - gs[i + 1]
 			var ln: float = maxf(sqrt(dx * dx + dy * dy), 0.0001)
 			var ox: float = -dy / ln * 0.0055
 			var oy: float = dx / ln * 0.011
-			p0 = Vector3(gs[i] * s + ox, gs[i + 1] + oy, 0.19)
-			p1 = Vector3(gs[i] * s - ox, gs[i + 1] - oy, 0.19)
-			p2 = Vector3(gs[i + 2] * s - ox, gs[i + 3] - oy, 0.19)
-			p3 = Vector3(gs[i + 2] * s + ox, gs[i + 3] + oy, 0.19)
+			p0 = Vector3(gs[i] * s + ox, gs[i + 1] + oy, gz)
+			p1 = Vector3(gs[i] * s - ox, gs[i + 1] - oy, gz)
+			p2 = Vector3(gs[i + 2] * s - ox, gs[i + 3] - oy, gz)
+			p3 = Vector3(gs[i + 2] * s + ox, gs[i + 3] + oy, gz)
 			_quad(p0, p1, p2, p3, IRON)
 			_quad(p3 + bz, p2 + bz, p1 + bz, p0 + bz, IRON)
 			_quad(p1, p1 + bz, p2 + bz, p2, IRON)
 			_quad(p3, p3 + bz, p0 + bz, p0, IRON)
-	var jw: PackedFloat32Array = PackedFloat32Array([0.0, 0.922, 0.01, 0.018, 0.488, 0.5, 0.0, 0.104, 0.016, 0.02, 0.055, 0.082])
+	var jw: PackedFloat32Array = _fanlight_jw
 	for ji: int in range(0, jw.size(), 6):
 		for si: int in range(2):
 			var s: float = 1.0 if si == 0 else -1.0

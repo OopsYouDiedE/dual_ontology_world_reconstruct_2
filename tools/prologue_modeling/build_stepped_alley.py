@@ -462,7 +462,7 @@ def build_bluestone_steps_and_gutters(pal: dict):
                     # Subtle organic hand-chiseled variation (±2.5mm)
                     wear = 0.0025 * math.sin(r * 2.1 + c * 1.7)
                     m_idx = 0 if ((r + c) % 3 != 0) else 1
-                    add_box_g(bm, xa, xb, y0 - 0.055, y0 + wear, rz0 - 0.004, rz1 + 0.004, mat_idx=m_idx, bevel=0.006)
+                    add_box_g(bm, xa, xb, y0 - 0.055, y0 + wear, rz0 + 0.002, rz1 - 0.002, mat_idx=m_idx, bevel=0.006)
 
     # 20 exact hand-chiseled beveled bluestone steps (150mm x 340mm, split 5 + 7 + 8)
     total_steps = 0

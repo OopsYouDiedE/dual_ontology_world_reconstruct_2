@@ -107,10 +107,11 @@ func rebuild() -> void:
 	if length >= 2.0 and merlon_height > 0.05:
 		var count := maxi(1, int(floor(length / maxf(1.0, merlon_spacing))))
 		var step := length / float(count)
+		var mw := minf(merlon_width, maxf(0.2, step * 0.9))
 		for i in count:
 			var dist := (float(i) + 0.5) * step
 			var m_pos := Vector3(start_point.x, base_y, start_point.z) + ux * dist + Vector3(0.0, wall_height + 0.5 * merlon_height, 0.0)
-			_add_box_part("Merlon%d" % i, Vector3(merlon_width, merlon_height, thickness), Transform3D(basis, m_pos), mat, body)
+			_add_box_part("Merlon%d" % i, Vector3(mw, merlon_height, thickness), Transform3D(basis, m_pos), mat, body)
 
 
 func _add_box_part(part_name: String, box_size: Vector3, xform: Transform3D, mat: Material, body: StaticBody3D) -> void:

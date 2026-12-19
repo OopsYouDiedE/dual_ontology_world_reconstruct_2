@@ -65,6 +65,8 @@ func handle_height(id: StringName) -> float:
 	return 0.0 if landing else 1.1 + (end_offset.y if id == &"end" else 0.0)
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
+	if not point.is_finite():
+		return
 	var local := from_plan(point)
 	match id:
 		&"size": deck_size = Vector2(absf(local.x), absf(local.z)) * 2

@@ -360,7 +360,7 @@ transform = Transform3D(0, 0, -0.55, 0, 0.55, 0, 0.55, 0, 0, -2.45, 2.8, -22.5)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_02" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]
-transform = Transform3D(-0.92, 0, 0, 0, 0.92, 0, 0, 0, -0.92, -11.5, 3.45, -27.8)
+transform = Transform3D(0.92, 0, 0, 0, 0.92, 0, 0, 0, 0.92, -11.5, 3.45, -27.8)
 part = "HuanggeTree_WallSapling"
 
 [node name="HuanggeTree_WallSapling_03" parent="HuanggeTree_WallSapling" instance=ExtResource("1")]

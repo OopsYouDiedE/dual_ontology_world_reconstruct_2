@@ -383,8 +383,8 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
     add_sloped_slab_x(bm, 0.0, 24.0, 1.98, 2.20, ramp_y(0.0) - 0.028, ramp_y(24.0) - 0.028, 0.45, m["granite_cool"])
 
     # Longitudinal dressed-granite curb border strips + staggered running-bond ashlar flagstones
-    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.014, m["granite_kerb"])
-    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.014, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.020, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.024, m["granite_kerb"])
     lane_zs = [(-1.76, -0.60), (-0.58, 0.52), (0.54, 1.56)]
     for lane_idx, (zl, zh) in enumerate(lane_zs):
         offset_x = 0.70 if (lane_idx % 2 == 1) else 0.0
@@ -398,12 +398,12 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
                 is_cool = ((tile_idx + lane_idx * 2) % 4 == 0)
                 mat_stone = m["granite_cool"] if is_cool else m["granite_warm"]
                 dy_t = -0.0015 if is_cool else 0.0005
-                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa) + dy_t, ramp_y(xb) + dy_t, 0.014, mat_stone)
+                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa) + dy_t, ramp_y(xb) + dy_t, 0.014 + 0.004 * (lane_idx + (tile_idx % 3)), mat_stone)
             x_cur += 1.40
             tile_idx += 1
     # Transition edge strips for gx=24..28
-    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.014, m["granite_warm"])
-    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.014, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.028, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.032, m["granite_warm"])
 
     # 2. Transverse anti-slip stone ribs (防滑石楞, 18mm high @ 1.2m pitch, visual only)
     x_rib = 0.60

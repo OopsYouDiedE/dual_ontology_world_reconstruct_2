@@ -927,9 +927,8 @@ def build_propeller_object(
                 center - n_dir * ht,
             ])
 
-        # Inner 3 segments: varnished mahogany wood; outer tip segment: brass sheathing
-        add_lofted_solid(bm, blade_rings[:4], m["mahogany"], cap_start=True, cap_end=False)
-        add_lofted_solid(bm, blade_rings[3:], m["brass"], cap_start=False, cap_end=True)
+        # Unified brushed brass propeller blades (saves 1 DC per spinning propeller node)
+        add_lofted_solid(bm, blade_rings, m["brass"], cap_start=True, cap_end=True)
 
     return finalize_mesh_obj(name, bm, materials, location=hub_location, uv_scale=1.0)
 

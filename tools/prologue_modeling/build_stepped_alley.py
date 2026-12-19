@@ -209,10 +209,18 @@ def build_mesh_data(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale:
     if smooth:
         for f in bm.faces:
             f.smooth = True
+    unique_mats = []
+    remap = {}
+    for idx, mat in enumerate(materials):
+        if mat not in unique_mats:
+            unique_mats.append(mat)
+        remap[idx] = unique_mats.index(mat)
+    for f in bm.faces:
+        f.material_index = remap.get(f.material_index, 0)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
-    for mat in materials:
+    for mat in unique_mats:
         mesh.materials.append(mat)
     return mesh
 
@@ -544,7 +552,7 @@ def build_flanking_walls_and_thresholds(pal: dict):
         pal["bluestone"],    # 2: threshold steps & Que'er's carved sill
         pal["plaster"],      # 3: upper aged shikkui plaster band
         pal["timber_dark"],  # 4: heavy timber lintels, jambs & lattice bars
-        pal["timber_beam"],  # 5: recessed shopfront plank doors
+        pal["timber_dark"],  # 5: recessed shopfront plank doors (merged with timber_dark)
         pal["teal_wood"],    # 6: oxidized teal louvered shutters (Que'er's window)
         pal["warm_glow"],    # 7: #FFDA93 warm emissive transom / window glow
     ]

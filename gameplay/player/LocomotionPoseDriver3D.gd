@@ -45,7 +45,7 @@ func configure(skeleton: Skeleton3D, body: Node3D) -> void:
 	_skeleton = skeleton
 	_body = body
 	_resolve_bones()
-	if _skeleton != null and not _skeleton.skeleton_updated.is_connected(_on_skeleton_updated):
+	if is_instance_valid(_skeleton) and not _skeleton.skeleton_updated.is_connected(_on_skeleton_updated):
 		_skeleton.skeleton_updated.connect(_on_skeleton_updated)
 
 
@@ -109,7 +109,7 @@ func update_motion(
 		var lat_acc := accel.dot(right)
 		var yaw_rate := wrapf(body_yaw - _prev_body_yaw, -PI, PI) / dt
 		# Forward acceleration + steady run speed lean forward; abrupt braking leans slightly back.
-		var speed_lean := clampf(speed / movement.sprint_speed, 0.0, 1.0) * deg_to_rad(5.0)
+		var speed_lean := clampf(speed / maxf(movement.sprint_speed, 0.01), 0.0, 1.0) * deg_to_rad(5.0)
 		var acc_lean := clampf(fwd_acc * 0.022, -deg_to_rad(movement.max_backward_lean_deg), deg_to_rad(movement.max_forward_lean_deg))
 		target_pitch = clampf(
 			speed_lean + acc_lean,
@@ -182,7 +182,7 @@ func update_motion(
 
 
 func _on_skeleton_updated() -> void:
-	if _skeleton == null or not _skeleton.is_inside_tree():
+	if not is_instance_valid(_skeleton) or not _skeleton.is_inside_tree():
 		return
 
 	var hips_drop := _land_offset - movement.crouch_hips_drop * _crouch_t

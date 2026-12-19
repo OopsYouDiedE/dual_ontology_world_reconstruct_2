@@ -456,10 +456,12 @@ func apply_throw_impulse(
 			PhysicsServer3D.body_add_collision_exception(my_rid, thrower_rid)
 			_active_throw_exception_rid = thrower_rid
 			var gen := _throw_exception_gen
+			var thrower_ref := _thrower_node
 			var clear_timer := get_tree().create_timer(0.15)
 			clear_timer.timeout.connect(func() -> void:
 				if is_instance_valid(self) and _throw_exception_gen == gen and my_rid.is_valid() and thrower_rid.is_valid():
-					PhysicsServer3D.body_remove_collision_exception(my_rid, thrower_rid)
+					if thrower_ref == null or is_instance_valid(thrower_ref):
+						PhysicsServer3D.body_remove_collision_exception(my_rid, thrower_rid)
 					if _active_throw_exception_rid == thrower_rid:
 						_active_throw_exception_rid = RID()
 			)

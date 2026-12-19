@@ -135,8 +135,11 @@ static func surface(vertices: Array, key: String) -> MeshInstance3D:
 	if vertices.is_empty(): return node
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(0,vertices.size(),3):
-		var normal = (vertices[i+2]-vertices[i]).cross(vertices[i+1]-vertices[i]).normalized()
+	for i in range(0, vertices.size() - 2, 3):
+		var cross: Vector3 = (vertices[i+2] - vertices[i]).cross(vertices[i+1] - vertices[i])
+		if cross.length_squared() < 1e-10:
+			continue
+		var normal: Vector3 = cross.normalized()
 		for j in range(3):
 			st.set_normal(normal)
 			st.add_vertex(vertices[i+j])

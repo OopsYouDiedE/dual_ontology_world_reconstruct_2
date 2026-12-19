@@ -247,10 +247,6 @@ func _physics_process(delta: float) -> void:
 
 	_sanitize_mounted_player()
 
-	# Zero-work sleep fast path when completely stationary, unmounted, and idle.
-	if _is_sleeping:
-		return
-
 	if _remount_cooldown > 0.0:
 		_remount_cooldown = maxf(0.0, _remount_cooldown - delta)
 	if _input_debounce_timer > 0.0:
@@ -258,6 +254,10 @@ func _physics_process(delta: float) -> void:
 
 	_tick_impact_cooldowns(delta)
 	_tick_release_exemptions(delta)
+
+	# Zero-work sleep fast path when completely stationary, unmounted, and idle.
+	if _is_sleeping:
+		return
 
 	var pump_input := 0.0
 	if is_mounted():

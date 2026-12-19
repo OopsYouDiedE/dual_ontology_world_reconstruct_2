@@ -219,9 +219,31 @@ static func to_json_safe_dict(item: Dictionary) -> Dictionary:
 		elif val is Dictionary:
 			out[str(key)] = to_json_safe_dict(val as Dictionary)
 		elif val is Array:
-			out[str(key)] = (val as Array).duplicate(true)
+			out[str(key)] = _to_json_safe_array(val as Array)
 		elif val is int or val is float or val is bool or val is String:
 			out[str(key)] = val
+	return out
+
+
+static func _to_json_safe_array(arr: Array) -> Array:
+	var out: Array = []
+	for val in arr:
+		if val is Vector2i:
+			var v := val as Vector2i
+			out.append([v.x, v.y])
+		elif val is StringName:
+			out.append(String(val))
+		elif val is PackedStringArray:
+			var s_arr: Array[String] = []
+			for s in val:
+				s_arr.append(str(s))
+			out.append(s_arr)
+		elif val is Dictionary:
+			out.append(to_json_safe_dict(val as Dictionary))
+		elif val is Array:
+			out.append(_to_json_safe_array(val as Array))
+		elif val is int or val is float or val is bool or val is String:
+			out.append(val)
 	return out
 
 

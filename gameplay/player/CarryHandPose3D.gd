@@ -199,7 +199,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			if not grip.hinges.is_empty():
 				_curl_two_handed(skel, grip, 1.0)
 		return
-	var using_tool: bool = is_instance_valid(tool) and tool.model.visible and not is_instance_valid(_two_hand_prop)
+	var using_tool: bool = is_instance_valid(tool) and is_instance_valid(tool.model) and tool.model.visible and not is_instance_valid(_two_hand_prop)
 	_suspension = move_toward(_suspension, float(using_tool and gliding), safe_dt*6.0)
 	var max_progress := 1.0 if using_tool else _suspension
 	for g in _grips:
@@ -266,7 +266,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			var shoulder := skel.global_transform * skel.get_bone_global_pose(_grips[1].upper).origin
 			var socket := _two_hand_prop.get_parent_node_3d()
 			var rail := Vector3(-_two_hand_prop.get_ladder_width() * 0.5 + 0.018, _two_hand_prop.get_folded_length() * 0.5, 0.0)
-			socket.position = _facing.to_local(shoulder) + shoulder_offset - socket.basis * rail
+			if is_instance_valid(socket) and is_instance_valid(_facing):
+				socket.position = _facing.to_local(shoulder) + shoulder_offset - socket.basis * rail
 			var grip_point := _two_hand_prop.to_global(rail + Vector3(-0.02, 0.34, 0.0))
 			_pose_two_handed_arm(skel, _grips[1], false, grip_point, facing_basis, to_skeleton, to_skel_basis, two_w, false, true, true)
 			if not _grips[1].hinges.is_empty():
@@ -282,7 +283,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _suspension > 0.0:
 		_hang_under_canopy(skel, smoothstep(0.0, 1.0, _suspension))
 	if using_tool:
-		if tool.has_method("unfurl_pose") and _grips[1].progress <= 0.0:
+		if tool.has_method("unfurl_pose") and _grips[1].progress <= 0.0 and is_instance_valid(_facing):
 			var turn: float = tool.unfurl_pose()
 			var arm := _grips[1]
 			var axes := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
@@ -360,10 +361,14 @@ func _pose_two_handed_arm(
 	var pole_world := facing_basis * Vector3(side_sign * 0.85, -0.85, 0.45)
 	var pole := to_skeleton.basis * pole_world
 	var animated_pole := fore.origin - upper.origin
-	animated_pole = (animated_pole - animated_pole.dot(axis) * axis).normalized()
-	pole = (pole - pole.dot(axis) * axis).normalized()
+	animated_pole -= animated_pole.dot(axis) * axis
+	animated_pole = animated_pole.normalized() if animated_pole.length_squared() > 1e-8 else Vector3.ZERO
+	pole -= pole.dot(axis) * axis
+	pole = pole.normalized() if pole.length_squared() > 1e-8 else Vector3.DOWN
 	if not animated_pole.is_zero_approx() and animated_pole.dot(pole) > -0.8 and weight < 0.999:
-		pole = animated_pole.lerp(pole, weight).normalized()
+		var blended := animated_pole.lerp(pole, weight)
+		if blended.length_squared() > 1e-8:
+			pole = blended.normalized()
 	var along := (a * a - b * b + distance * distance) / (2.0 * distance)
 	var elbow := upper.origin + axis * along + pole * sqrt(maxf(0.0, a * a - along * along))
 	_aim_segment(skel, g.upper, fore.origin - upper.origin, elbow - upper.origin)
@@ -395,7 +400,7 @@ func _curl_two_handed(skel: Skeleton3D, g: Grip, weight: float) -> void:
 				skel.set_bone_pose_rotation(bone, animated.slerp(authored, weight))
 
 func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
-	if g.upper < 0 or g.fore < 0:
+	if g.upper < 0 or g.fore < 0 or not is_instance_valid(_facing) or not is_instance_valid(g.socket):
 		return
 	var facing_basis := _facing.global_basis.orthonormalized()
 	var to_skeleton := skel.global_transform.affine_inverse()
@@ -420,10 +425,14 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	var pole := to_skeleton.basis * pole_world
 	# Preserve the animated elbow plane during the first frames of the hand-over.
 	var animated_pole := fore.origin - upper.origin
-	animated_pole = (animated_pole - animated_pole.dot(axis) * axis).normalized()
-	pole = (pole - pole.dot(axis) * axis).normalized()
+	animated_pole -= animated_pole.dot(axis) * axis
+	animated_pole = animated_pole.normalized() if animated_pole.length_squared() > 1e-8 else Vector3.ZERO
+	pole -= pole.dot(axis) * axis
+	pole = pole.normalized() if pole.length_squared() > 1e-8 else Vector3.DOWN
 	if not animated_pole.is_zero_approx() and animated_pole.dot(pole) > -0.8 and weight < 0.999:
-		pole = animated_pole.lerp(pole, weight).normalized()
+		var blended := animated_pole.lerp(pole, weight)
+		if blended.length_squared() > 1e-8:
+			pole = blended.normalized()
 	var along := (a * a - b * b + distance * distance) / (2.0 * distance)
 	var elbow := upper.origin + axis * along + pole * sqrt(maxf(0.0, a * a - along * along))
 	_aim_segment(skel, g.upper, fore.origin - upper.origin, elbow - upper.origin)
@@ -462,6 +471,8 @@ func _swim_pose(skel: Skeleton3D, weight: float, using_tool: bool, two: float) -
 
 # Aim in body space so bone roll and the direction of travel cannot swing the knees.
 func _hang_under_canopy(skel: Skeleton3D, weight: float) -> void:
+	if not is_instance_valid(_facing):
+		return
 	var frame := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
 	for i in 2:
 		var leg := _legs[i]
@@ -477,10 +488,12 @@ func _hang_under_canopy(skel: Skeleton3D, weight: float) -> void:
 
 static func _suspend_segment(skel: Skeleton3D, bone: int, tip: int, target: Vector3, weight: float) -> void:
 	var axis := skel.get_bone_global_pose(tip).origin - skel.get_bone_global_pose(bone).origin
-	if axis.length_squared() > 0.000001:
+	if axis.length_squared() > 0.000001 and target.length_squared() > 0.000001:
 		_aim_segment(skel, bone, axis, axis.normalized().slerp(target.normalized(), weight))
 
 static func _aim_segment(skel: Skeleton3D, bone: int, from: Vector3, to: Vector3) -> void:
+	if from.length_squared() <= 1e-8 or to.length_squared() <= 1e-8:
+		return
 	var pose := skel.get_bone_global_pose(bone)
 	pose.basis = Basis(Quaternion(from.normalized(), to.normalized())) * pose.basis
 	skel.set_bone_global_pose(bone, pose)

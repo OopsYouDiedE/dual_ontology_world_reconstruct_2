@@ -437,6 +437,8 @@ func place_at(item: Dictionary, pos: Vector2i, rotated: bool = false, forced_uid
 	if not can_place_at(normalized, pos, rotated):
 		return ""
 
+	if not forced_uid.is_empty() and _placements.has(forced_uid):
+		return ""
 	var uid := forced_uid if not forced_uid.is_empty() else _next_uid()
 	var base_size := _ItemData.get_grid_size(normalized)
 	var eff := _ItemData.effective_size(base_size, rotated)
@@ -468,6 +470,8 @@ func place_in_slot(slot_index: int, item: Dictionary, forced_uid: String = "") -
 	if not can_place_in_slot(slot_index, normalized):
 		return ""
 
+	if not forced_uid.is_empty() and _placements.has(forced_uid):
+		return ""
 	var uid := forced_uid if not forced_uid.is_empty() else _next_uid()
 	var base_size := _ItemData.get_grid_size(normalized)
 	var placement := {
@@ -689,7 +693,7 @@ func _solve_maxrects_bssf(pinned_list: Array[Dictionary], sortable: Array[Dictio
 		if best_pos.x < 0:
 			return []
 
-		var new_entry := entry.duplicate(true)
+		var new_entry := entry.duplicate(false)
 		new_entry["pos"] = best_pos
 		new_entry["size"] = best_size
 		new_entry["rotated"] = best_rot
@@ -776,7 +780,7 @@ func _solve_bitmask_dfs(pinned_list: Array[Dictionary], sortable: Array[Dictiona
 	for p in pinned_list:
 		result.append(p)
 	for i: int in range(sortable.size()):
-		var entry := (sortable[i] as Dictionary).duplicate(true)
+		var entry := (sortable[i] as Dictionary).duplicate(false)
 		var pick: Dictionary = chosen[i]
 		entry["pos"] = pick["pos"]
 		entry["size"] = pick["size"]
@@ -988,8 +992,12 @@ func to_snapshot() -> Dictionary:
 	var placements_copy := get_placements()
 	var slots_copy: Array[Dictionary] = []
 	if mode == StorageMode.MODE_FIXED_SLOTS:
+		var by_uid: Dictionary = {}
+		for p in placements_copy:
+			by_uid[str(p["uid"])] = p
 		for i: int in range(_slot_uids.size()):
-			slots_copy.append(get_item_in_slot(i))
+			var slot_uid: String = _slot_uids[i]
+			slots_copy.append(by_uid[slot_uid] if (not slot_uid.is_empty() and by_uid.has(slot_uid)) else {})
 	return {
 		"container_id": container_id,
 		"container_kind": container_kind,
@@ -1009,11 +1017,18 @@ func to_snapshot() -> Dictionary:
 
 
 func _clear_cells_for_uid(uid: String) -> void:
-	if _uses_bitmask() and _placements.has(uid):
+	if _placements.has(uid):
 		var p: Dictionary = _placements[uid]
 		var pos: Vector2i = p["pos"]
 		var sz: Vector2i = p["size"]
-		_occupancy_mask &= ~make_rect_mask(pos.x, pos.y, sz.x, sz.y, grid_size.x)
+		if _uses_bitmask():
+			_occupancy_mask &= ~make_rect_mask(pos.x, pos.y, sz.x, sz.y, grid_size.x)
+		for dy: int in range(sz.y):
+			for dx: int in range(sz.x):
+				var cell := Vector2i(pos.x + dx, pos.y + dy)
+				if _cell_map.get(cell, "") == uid:
+					_cell_map.erase(cell)
+		return
 	var to_erase: Array[Vector2i] = []
 	for cell in _cell_map.keys():
 		if _cell_map[cell] == uid:

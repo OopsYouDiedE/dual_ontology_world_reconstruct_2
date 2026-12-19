@@ -129,10 +129,18 @@ def build_mesh_data(name: str, bm: bmesh.types.BMesh, materials: list, uv_scale:
     if smooth:
         for f in bm.faces:
             f.smooth = True
+    unique_mats = []
+    remap = {}
+    for idx, mat in enumerate(materials):
+        if mat not in unique_mats:
+            unique_mats.append(mat)
+        remap[idx] = unique_mats.index(mat)
+    for f in bm.faces:
+        f.material_index = remap.get(f.material_index, 0)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
     bm.free()
-    for mat in materials:
+    for mat in unique_mats:
         mesh.materials.append(mat)
     return mesh
 
@@ -310,7 +318,7 @@ def add_arch_voussoirs_x(
 
 def build_tier1_podium_and_portico(pal: dict):
     mats = [
-        pal["granite"],      # 0: rusticated granite plinth & abyss skirt
+        pal["ashlar"],       # 0: consolidated plinth & abyss skirt (merged with ashlar)
         pal["ashlar"],       # 1: ashlar stonework, columns, voussoirs
         pal["sandstone"],    # 2: pale sandstone cornice, keystone, pediment trim
         pal["bronze"],       # 3: monumental double bronze portal doors
@@ -718,7 +726,7 @@ def build_tier5_wireless_spire(pal: dict):
     mats = [
         pal["iron"],         # 0: riveted tapered steel-lattice legs & X-bracing
         pal["brass"],        # 1: gilded collar rings, Y=92m airship mooring gallery, finial
-        pal["beacon_glow"],  # 2: #FFDA93 100.0m apex amber beacon lantern
+        pal["window_glow"],  # 2: #FFDA93 100.0m apex amber beacon lantern (shared glow mat)
     ]
     bm = bmesh.new()
 

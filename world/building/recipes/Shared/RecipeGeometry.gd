@@ -26,8 +26,9 @@ static func gen_box(label, location, size, mat, bevel = 0.015, parent = null):
 	return result
 
 static func gen_cylinder(label, location, radius, depth, mat, vertices = 8, parent = null):
+	var sides := maxi(3, int(vertices))
 	var points = []
-	for i in range(maxi(3, int(vertices))): points.append([radius * cos(TAU * i / vertices), radius * sin(TAU * i / vertices)])
+	for i in range(sides): points.append([radius * cos(TAU * i / sides), radius * sin(TAU * i / sides)])
 	var result = gen_polyprism(label, points, -depth/2.0, depth/2.0, mat, parent)
 	result.location = location
 	return result
@@ -212,7 +213,10 @@ static func finish(record) -> Node3D:
 	node.scale = converted(record.scale).abs()
 	for key in record:
 		if key not in ["children","data","location","rotation_euler","scale","basis","modifier","light"]: node.set_meta(key,record[key])
-	for child in record.children: node.add_child(finish(child),true)
+	for child in record.children:
+		var child_node := finish(child)
+		if child_node != null:
+			node.add_child(child_node, true)
 	return node
 
 static func make_mesh(record) -> ArrayMesh:

@@ -60,7 +60,7 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 		return {}
 	var vols: Array[LocalEnvironmentVolume3D] = []
 	for n in tree.get_nodes_in_group(GROUP_NAME):
-		if n is LocalEnvironmentVolume3D and (n as LocalEnvironmentVolume3D).active:
+		if is_instance_valid(n) and n is LocalEnvironmentVolume3D and (n as LocalEnvironmentVolume3D).active:
 			vols.append(n as LocalEnvironmentVolume3D)
 	if vols.is_empty():
 		return {}
@@ -70,12 +70,6 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 	)
 
 	var env := world_env.environment
-	# Ensure local color-based environment overrides are never polluted by a bright procedural sky.
-	env.background_mode = Environment.BG_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_sky_contribution = 0.0
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-
 	var amb_col := env.ambient_light_color
 	var amb_e := env.ambient_light_energy
 	var bg_col := env.background_color
@@ -116,6 +110,12 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 	if not any_hit:
 		return {}
 
+	# Ensure local color-based environment overrides are never polluted by a bright procedural sky.
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_sky_contribution = 0.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+
 	var alpha := 1.0 if delta <= 0.0 else clampf(1.0 - exp(-spd * delta), 0.0, 1.0)
 	env.ambient_light_color = env.ambient_light_color.lerp(amb_col, alpha)
 	env.ambient_light_energy = lerpf(env.ambient_light_energy, amb_e, alpha)
@@ -129,10 +129,12 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 	env.fog_enabled = next_fog_d > 0.0005
 
 	for role in ["floor", "wall", "ceiling", "door", "interactable", "prop", "character", "character_joint"]:
-		var mat := WhiteboxRender.get_material(role)
+		var mat := WhiteboxRender.get_cached_material(role)
 		if mat is ShaderMaterial:
 			var cur_f := float((mat as ShaderMaterial).get_shader_parameter("fresnel_strength"))
-			(mat as ShaderMaterial).set_shader_parameter("fresnel_strength", lerpf(cur_f, fresnel, alpha))
+			var next_f := lerpf(cur_f, fresnel, alpha)
+			if not is_equal_approx(cur_f, next_f):
+				(mat as ShaderMaterial).set_shader_parameter("fresnel_strength", next_f)
 
 	return {
 		"ambient_light_energy": env.ambient_light_energy,

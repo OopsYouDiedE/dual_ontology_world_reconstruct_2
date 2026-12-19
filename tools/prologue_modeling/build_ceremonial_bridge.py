@@ -589,7 +589,7 @@ def build_arches_piers_and_abutments(mb: MeshBuilder) -> None:
             w_x = PIER_TOP_W + (PIER_BOT_W - PIER_TOP_W) * t_depth
             w_y = (arch_y_half * 2.0) + 1.80 * t_depth
             if za < -20.0:
-                mat_k = "pier_damp"
+                mat_k = "dark_stone"
             else:
                 mat_k = "stone" if ci % 2 == 0 else "dark_stone"
 
@@ -659,8 +659,8 @@ def build_arches_piers_and_abutments(mb: MeshBuilder) -> None:
         z_crown_intrados=-24.0,
         ring_thick=0.95,
         segs=8,
-        mat_ring="pier_damp",
-        mat_spandrel="pier_damp",
+        mat_ring="dark_stone",
+        mat_spandrel="dark_stone",
         build_spandrel=False,
     )
 
@@ -676,7 +676,7 @@ def build_arches_piers_and_abutments(mb: MeshBuilder) -> None:
         # Upper ashlar abutment block
         mb.add_box(Vector((xc, 0.0, 0.5 * (z_top - 18.0))), Vector((w_x, HALF_W * 2.0 + 0.5, z_top + 18.0)), "stone")
         # Lower mist-dampened widened footing down to Z = -34.0m
-        mb.add_box(Vector((xc, 0.0, 0.5 * (-18.0 + PIER_BOTTOM_Z))), Vector((w_x + 1.2, HALF_W * 2.0 + 1.8, 18.0 - abs(PIER_BOTTOM_Z) * -1.0 if False else abs(PIER_BOTTOM_Z) - 18.0)), "pier_damp")
+        mb.add_box(Vector((xc, 0.0, 0.5 * (-18.0 + PIER_BOTTOM_Z))), Vector((w_x + 1.2, HALF_W * 2.0 + 1.8, 18.0 - abs(PIER_BOTTOM_Z) * -1.0 if False else abs(PIER_BOTTOM_Z) - 18.0)), "dark_stone")
         # Projecting stone stringcourse belt courses at upper springline & lower granite-to-limestone transition
         mb.add_box(Vector((xc, 0.0, z_top - 4.80)), Vector((w_x + 0.42, HALF_W * 2.0 + 0.96, 0.42)), "white_stone")
         mb.add_box(Vector((xc, 0.0, -18.0)), Vector((w_x + 1.48, HALF_W * 2.0 + 2.08, 0.44)), "white_stone")
@@ -720,7 +720,7 @@ def build_arches_piers_and_abutments(mb: MeshBuilder) -> None:
             mb.add_box(
                 Vector((wing_xy.x, wing_xy.y, 0.5 * (-18.0 + PIER_BOTTOM_Z))),
                 Vector((5.20, 1.48, wing_h_lower)),
-                "pier_damp",
+                "dark_stone",
                 rot_matrix=rot_w,
             )
 

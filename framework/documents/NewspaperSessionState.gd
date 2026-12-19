@@ -206,18 +206,24 @@ func from_dict(data: Dictionary) -> void:
 	reset()
 	if data.is_empty():
 		return
-	for id in data.get("collected_issues", []):
-		var s := str(id).strip_edges()
-		if not s.is_empty() and not (s in collected_issues):
-			collected_issues.append(s)
-	for id in data.get("read_issues", []):
-		var s := str(id).strip_edges()
-		if not s.is_empty() and not (s in read_issues):
-			read_issues.append(s)
-	for cid in data.get("lamp_verified_clues", []):
-		var s := str(cid).strip_edges()
-		if not s.is_empty() and not (s in lamp_verified_clues):
-			lamp_verified_clues.append(s)
+	var raw_collected: Variant = data.get("collected_issues", [])
+	if raw_collected is Array:
+		for id in raw_collected:
+			var s := str(id).strip_edges()
+			if not s.is_empty() and not (s in collected_issues):
+				collected_issues.append(s)
+	var raw_read: Variant = data.get("read_issues", [])
+	if raw_read is Array:
+		for id in raw_read:
+			var s := str(id).strip_edges()
+			if not s.is_empty() and not (s in read_issues):
+				read_issues.append(s)
+	var raw_verified: Variant = data.get("lamp_verified_clues", [])
+	if raw_verified is Array:
+		for cid in raw_verified:
+			var s := str(cid).strip_edges()
+			if not s.is_empty() and not (s in lamp_verified_clues):
+				lamp_verified_clues.append(s)
 	var raw_clues: Variant = data.get("unlocked_clues", {})
 	if raw_clues is Dictionary:
 		for cid in (raw_clues as Dictionary).keys():

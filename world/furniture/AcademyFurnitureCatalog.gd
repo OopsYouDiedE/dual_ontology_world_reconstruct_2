@@ -13,6 +13,7 @@ const GLB_CATALOG := {}
 const RECIPE_CATALOG := {}
 
 static var _mat_cache: Dictionary = {}
+static var _glb_mat_cache: Dictionary = {}
 
 static func _load_tex(path: String) -> Texture2D:
 	if ResourceLoader.exists(path):
@@ -175,18 +176,23 @@ static func refine_furniture_materials(root: Node, default_preset: String = "wal
 		if preserve_textured_glb:
 			var existing := mi.get_active_material(0)
 			if existing is StandardMaterial3D and (existing as StandardMaterial3D).albedo_texture != null:
-				var tuned := (existing as StandardMaterial3D).duplicate() as StandardMaterial3D
-				if default_preset == "brass_antique":
-					tuned.metallic = 0.65
-					tuned.roughness = 0.34
-					tuned.clearcoat_enabled = true
-					tuned.clearcoat = 0.20
-				else:
-					tuned.roughness = clampf(tuned.roughness, 0.44, 0.68)
-					tuned.clearcoat_enabled = true
-					tuned.clearcoat = 0.28 if default_preset == "walnut_varnish" else 0.14
-					tuned.clearcoat_roughness = 0.32
-					tuned.albedo_color = tuned.albedo_color.lerp(Color("d6c4ae"), 0.15)
+				var src_mat := existing as StandardMaterial3D
+				var cache_key := "%d|%s" % [src_mat.get_instance_id(), default_preset]
+				var tuned: StandardMaterial3D = _glb_mat_cache.get(cache_key, null)
+				if tuned == null:
+					tuned = src_mat.duplicate() as StandardMaterial3D
+					if default_preset == "brass_antique":
+						tuned.metallic = 0.65
+						tuned.roughness = 0.34
+						tuned.clearcoat_enabled = true
+						tuned.clearcoat = 0.20
+					else:
+						tuned.roughness = clampf(tuned.roughness, 0.44, 0.68)
+						tuned.clearcoat_enabled = true
+						tuned.clearcoat = 0.28 if default_preset == "walnut_varnish" else 0.14
+						tuned.clearcoat_roughness = 0.32
+						tuned.albedo_color = tuned.albedo_color.lerp(Color("d6c4ae"), 0.15)
+					_glb_mat_cache[cache_key] = tuned
 				mi.material_override = tuned
 				continue
 

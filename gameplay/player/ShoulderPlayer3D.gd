@@ -2999,15 +2999,17 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 	var space := world.direct_space_state
 	var headroom_center_y := movement.crouch_capsule_height + (movement.capsule_height - movement.crouch_capsule_height) * 0.5 + 0.02
 	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
+	_self_exclude.clear()
+	_self_exclude.append(get_rid())
 	_stand_query.collision_mask = collision_mask
-	_stand_query.exclude = [get_rid()]
+	_stand_query.exclude = _self_exclude
 	if not space.intersect_shape(_stand_query, 1).is_empty():
 		return false
 	# Secondary upward raycast so thin overhead duct ceilings never get missed
 	_ray_query.from = feet_pos + Vector3.UP * 0.90
 	_ray_query.to = feet_pos + Vector3.UP * (movement.capsule_height + 0.06)
 	_ray_query.collision_mask = collision_mask
-	_ray_query.exclude = [get_rid()]
+	_ray_query.exclude = _self_exclude
 	return not space.intersect_ray_into(_ray_query, _ray_result)
 
 
@@ -3096,17 +3098,22 @@ func _update_hand(delta: float) -> void:
 		var from := global_position + b * Vector3(HAND_REST.x * 0.5, CHEST.y, 0.0)
 		var fwd := -b.z
 		var side := -b.x
-		var space := get_world_3d().direct_space_state
-		_ray_query.collision_mask = camera_collision_mask
-		_ray_query.exclude = [get_rid()]
-		for dir in [fwd, (fwd + side).normalized(), side]:
+		var world := get_world_3d()
+		var space := world.direct_space_state if world != null else null
+		if space != null:
+			_self_exclude.clear()
+			_self_exclude.append(get_rid())
+			_ray_query.collision_mask = camera_collision_mask
+			_ray_query.exclude = _self_exclude
 			var reach := carry_feel.hand_probe + absf(HAND_REST.x) * 0.5
-			_ray_query.from = from
-			_ray_query.to = from + dir * reach
-			var hit := space.intersect_ray(_ray_query)
-			if not hit.is_empty():
-				var gap := from.distance_to(hit["position"] as Vector3) - absf(HAND_REST.x) * 0.5
-				tuck = maxf(tuck, 1.0 - smoothstep(carry_feel.hand_probe - 0.12, carry_feel.hand_probe, gap))
+			var diag := (fwd + side).normalized()
+			for i in 3:
+				var dir := fwd if i == 0 else (diag if i == 1 else side)
+				_ray_query.from = from
+				_ray_query.to = from + dir * reach
+				if space.intersect_ray_into(_ray_query, _ray_result):
+					var gap := from.distance_to(_ray_result.position) - absf(HAND_REST.x) * 0.5
+					tuck = maxf(tuck, 1.0 - smoothstep(carry_feel.hand_probe - 0.12, carry_feel.hand_probe, gap))
 	_hand_tuck = lerpf(_hand_tuck, tuck, Feel.exp_damp(14.0, delta))
 	hand.position = HAND_REST + (CHEST - HAND_REST).normalized() * carry_feel.hand_retract * _hand_tuck
 	# A short pendulum sway from acceleration (body-local), damped.
@@ -3865,8 +3872,11 @@ func _tick_mounted_interactive_prop(
 
 
 func _can_board_cart(cart: RigidBody3D) -> bool:
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return false
 	var anchor: Vector3 = cart.get_ride_anchor_world_position()
-	var space := get_world_3d().direct_space_state
+	var space := world.direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := CapsuleShape3D.new()
 	clearance.radius = movement.capsule_radius

@@ -71,8 +71,10 @@ static func parameter_defaults(entry: Dictionary) -> Dictionary:
 	var instance := create(str(entry.path))
 	if instance == null: return parameters
 	if "recipe_parameters" in instance:
-		var declared: Dictionary = instance.get("recipe_parameters").duplicate(true)
-		declared.merge(parameters, true)
-		parameters = declared
+		var raw: Variant = instance.get("recipe_parameters")
+		if raw is Dictionary:
+			var declared: Dictionary = (raw as Dictionary).duplicate(true)
+			declared.merge(parameters, true)
+			parameters = declared
 	instance.free()
 	return parameters

@@ -147,6 +147,16 @@ static func is_test_level(node: Node) -> bool:
 	return not saw_formal
 
 
+## Returns an already-cached ShaderMaterial for `role` without allocating a new one.
+static func get_cached_material(role: String) -> ShaderMaterial:
+	var key := role if PALETTE.has(role) else "prop"
+	if _material_cache.has(key):
+		var cached: Variant = _material_cache[key]
+		if cached is ShaderMaterial:
+			return cached as ShaderMaterial
+	return null
+
+
 ## Cached ShaderMaterial per semantic role (`floor`, `wall`, `ceiling`, `door`, `interactable`, `prop`, `character`).
 static func get_material(role: String) -> ShaderMaterial:
 	var key := role if PALETTE.has(role) else "prop"
@@ -178,6 +188,8 @@ static func create_environment() -> Environment:
 	var env := STYLE.daylight.duplicate() as Environment
 	if RenderingServer.get_current_rendering_method() != &"forward_plus":
 		env.ssao_enabled = false
+		env.sdfgi_enabled = false
+		env.volumetric_fog_enabled = false
 	return env
 
 

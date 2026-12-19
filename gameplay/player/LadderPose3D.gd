@@ -16,12 +16,14 @@ func _process_modification_with_delta(_delta: float) -> void:
 	if not is_instance_valid(ladder):
 		return
 	var skel := get_skeleton()
+	if skel == null:
+		return
 	var local := skel.global_transform.affine_inverse() * ladder.global_transform
 	var slope: float = ladder.get_climb_tilt_rad()
 	var along := Vector3(0, sin(slope), -cos(slope))
 	var out := Vector3(0, cos(slope), sin(slope))
 	var distance: float = ladder.get_climb_progress() * ladder.get_deployed_length()
-	var step: float = ladder.RUNG_STEP_Y
+	var step: float = maxf(float(ladder.RUNG_STEP_Y), 0.001)
 	var phase: float = (distance - ladder.RUNG_FIRST_Y) / step
 	for i in _chains.size():
 		var ids := _chains[i]
@@ -57,7 +59,8 @@ func _solve(skel: Skeleton3D, ids: PackedInt32Array, goal: Vector3, pole: Vector
 		return
 	var d := clampf(root.distance_to(goal), absf(a - b) + 0.001, a + b - 0.001)
 	var along := (a * a - b * b + d * d) / (2.0 * d)
-	var bend := pole.slide(axis).normalized()
+	var bend_proj := pole.slide(axis)
+	var bend := bend_proj.normalized() if bend_proj.length_squared() > 1e-6 else Vector3.FORWARD
 	var elbow := root + axis * along + bend * sqrt(maxf(a * a - along * along, 0.0))
 	_aim(skel, ids[0], ids[1], elbow)
 	_aim(skel, ids[1], ids[2], goal)

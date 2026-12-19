@@ -70,7 +70,7 @@ func reset_state() -> void:
 		f.ray_valid = false
 
 func _physics_process(_delta: float) -> void:
-	if role != Role.PLAN or body == null or not is_inside_tree() or feet.is_empty():
+	if role != Role.PLAN or not is_instance_valid(body) or not is_inside_tree() or feet.is_empty():
 		return
 	var skel := get_skeleton()
 	var world := get_world_3d()
@@ -107,7 +107,7 @@ func _physics_process(_delta: float) -> void:
 
 func _process_modification_with_delta(delta: float) -> void:
 	var skel := get_skeleton()
-	if skel == null or body == null or not is_inside_tree():
+	if skel == null or not is_instance_valid(body) or not is_inside_tree():
 		return
 	if role == Role.PLAN:
 		_plan(skel, delta)
@@ -199,7 +199,8 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 		var slope_comp := minf(maxf(0.0, f.anim_h) * (1.0 - clampf(n.y, 0.5, 1.0)) * 0.25, 0.04)
 		var grounded: Vector3 = Vector3(a.x, root_y + f.off + f.anim_h + slope_comp, a.z)
 		var target := a.lerp(grounded, f.w)
-		(f.target as Node3D).global_position = target
+		if is_instance_valid(f.target):
+			(f.target as Node3D).global_position = target
 		var hip_w := s_xf * skel.get_bone_global_pose(f.upper).origin
 		var knee_w := s_xf * skel.get_bone_global_pose(f.lower).origin
 		# Knee plane: the clip's own knee bend, biased to the body's forward so near-straight
@@ -211,10 +212,11 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 		var pole_dir := (fwd_perp.normalized() * 0.05 + bend).normalized()
 		if bend.dot(fwd_perp) < 0.0 or not pole_dir.is_finite():
 			pole_dir = fwd_perp.normalized()
-		(f.pole as Node3D).global_position = knee_w + pole_dir * 0.6
+		if is_instance_valid(f.pole):
+			(f.pole as Node3D).global_position = knee_w + pole_dir * 0.6
 
 func _align(skel: Skeleton3D) -> void:
-	if not align_feet or planner == null:
+	if not align_feet or not is_instance_valid(planner):
 		return
 	var s_basis_inv := skel.global_transform.basis.orthonormalized().inverse()
 	for f in planner.feet:

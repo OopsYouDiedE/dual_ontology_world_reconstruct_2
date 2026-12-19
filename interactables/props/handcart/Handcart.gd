@@ -245,10 +245,14 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	if _push_operator != null:
+	if is_instance_valid(_push_operator):
 		end_push()
-	if _rider != null:
+	else:
+		_push_operator = null
+	if is_instance_valid(_rider):
 		end_ride(false)
+	else:
+		_rider = null
 	for id in _secured.keys():
 		_release_slot(id)
 	_tracked_cargo.clear()

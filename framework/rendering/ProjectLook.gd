@@ -62,6 +62,10 @@ func _process(_delta: float) -> void:
 		var existing := active.get_node_or_null(Edges.EDGE_NODE_NAME) as MeshInstance3D
 		if existing == null and prior_edge != null and prior_edge.get_parent() != active:
 			prior_edge.reparent(active, false)
-		_edge = Edges.attach_edge_pass(active, active.get_meta(&"stage_ink_settings", {}))
+		var ink_cfg: Dictionary = STYLE.ink_settings()
+		var stage_ink: Variant = active.get_meta(&"stage_ink_settings", {})
+		if stage_ink is Dictionary:
+			ink_cfg.merge(stage_ink as Dictionary, true)
+		_edge = Edges.attach_edge_pass(active, ink_cfg)
 		if _edge != null:
 			_edge.visible = resume_visible

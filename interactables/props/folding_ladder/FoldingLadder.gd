@@ -247,8 +247,10 @@ func _exit_tree() -> void:
 	if is_instance_valid(_visual_root):
 		_visual_root.position = Vector3.ZERO
 	_is_transitioning = false
-	if _active_climber != null:
+	if is_instance_valid(_active_climber):
 		end_climb(false)
+	else:
+		_active_climber = null
 
 
 func _ready() -> void:

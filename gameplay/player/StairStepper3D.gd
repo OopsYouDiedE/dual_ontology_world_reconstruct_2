@@ -24,6 +24,7 @@ var _test_params: PhysicsTestMotionParameters3D = PhysicsTestMotionParameters3D.
 var _test_result: PhysicsTestMotionResult3D = PhysicsTestMotionResult3D.new()
 var _ray_params: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
+var _ray_exclude: Array[RID] = [RID()]
 
 
 func configure(
@@ -59,7 +60,7 @@ func move_with_stairs(body: CharacterBody3D, delta: float, desired_planar_vel: V
 		"step_delta_y": 0.0,
 		"was_grounded": _was_grounded,
 	}
-	if body == null or not body.is_inside_tree() or delta <= 0.0:
+	if not is_instance_valid(body) or not body.is_inside_tree() or delta <= 0.0:
 		return result
 
 	var up_dir := body.up_direction.normalized() if body.up_direction.length_squared() > 0.001 else Vector3.UP
@@ -294,11 +295,12 @@ func _refine_surface_normal(body: CharacterBody3D, contact_point: Vector3, up_di
 	_ray_params.from = contact_point + up_dir * 0.08
 	_ray_params.to = contact_point - up_dir * 0.14
 	_ray_params.collision_mask = body.collision_mask
-	_ray_params.exclude = [body.get_rid()]
+	_ray_exclude[0] = body.get_rid()
+	_ray_params.exclude = _ray_exclude
 	_ray_params.hit_back_faces = false
 	if not space.intersect_ray_into(_ray_params, _ray_result):
 		return Vector3.ZERO
-	return _ray_result.normal.normalized()
+	return _ray_result.normal.normalized() if _ray_result.normal.length_squared() > 1e-8 else Vector3.ZERO
 
 
 func _best_floor_normal(res: PhysicsTestMotionResult3D) -> Vector3:

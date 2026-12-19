@@ -51,6 +51,7 @@ uniform vec4 albedo_color : source_color = vec4(0.84, 0.79, 0.71, 1.0);
 uniform sampler2D base_texture : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float base_roughness : hint_range(0.0, 1.0) = 0.88;
 uniform float base_metallic : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_vertex_color = false;
 
 // Vintage newsprint (#EBE3D2), Ligne Claire ink (#2A241E), and warm-white memory mist
 uniform vec4 paper_color : source_color = vec4(0.922, 0.890, 0.824, 1.0);
@@ -156,6 +157,9 @@ void fragment() {
 
 	// Base gouache sample + early soft desaturation before full paper bleach
 	vec3 gouache = albedo_color.rgb * texture(base_texture, UV).rgb;
+	if (use_vertex_color && !dwelling) {
+		gouache *= COLOR.rgb * COLOR.rgb;
+	}
 	vec3 windows = vec3(0.0);
 	if (dwelling) {
 		gouache = district_finish(UV, UV2, COLOR.rgb*COLOR.rgb, night, windows);

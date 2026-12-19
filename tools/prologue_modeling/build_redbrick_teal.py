@@ -344,14 +344,14 @@ def build_redbrick_teal():
     brick = MeshBuilder("M_RedBrick", mats["RedBrick"])
     brick_dark = MeshBuilder("M_RedBrickDark", mats["RedBrickDark"])
     stone = MeshBuilder("M_WhiteStone", mats["WhiteStone"])
-    ashlar = MeshBuilder("M_AshlarStone", mats["AshlarStone"])
     dark_stone = MeshBuilder("M_DarkStone", mats["DarkStone"])
+    ashlar = dark_stone
     teal = MeshBuilder("M_TealCopper", mats["TealCopper"])
     teal_dark = MeshBuilder("M_TealCopperDark", mats["TealCopperDark"])
     iron = MeshBuilder("M_WroughtIron", mats["WroughtIron"])
     brass = MeshBuilder("M_BrassTrim", mats["BrassTrim"])
     glow = MeshBuilder("M_WarmWindowGlow", mats["WarmWindowGlow"])
-    terracotta = MeshBuilder("M_Terracotta", mats["Terracotta"])
+    terracotta = brick
     sign_green = MeshBuilder("M_ShopSignGreen", mats["ShopSignGreen"])
 
     # Footprint bounds:
@@ -434,10 +434,10 @@ def build_redbrick_teal():
         stone.add_box(X0 - 0.06, X0 + 0.04, by - g_bay_half, by + g_bay_half, 4.78, 4.98)
         # Alternating Tatsuno brick & white-granite voussoirs
         stone.add_arch_voussoirs_x(
-            X0 - 0.09, X0 - 0.01, by, z_g_spring, g_open_r - 0.02, g_open_r + 0.24, segs=8, parity=0
+            X0 - 0.09, X0 - 0.005, by, z_g_spring, g_open_r - 0.02, g_open_r + 0.24, segs=8, parity=0
         )
         brick_dark.add_arch_voussoirs_x(
-            X0 - 0.06, X0 - 0.01, by, z_g_spring, g_open_r - 0.02, g_open_r + 0.22, segs=8, parity=1
+            X0 - 0.065, X0 - 0.012, by, z_g_spring, g_open_r - 0.02, g_open_r + 0.22, segs=8, parity=1
         )
         # Prominent tapered white-granite WEDGE KEYSTONE (拱心石)
         stone.add_wedge_keystone_x(
@@ -596,10 +596,10 @@ def build_redbrick_teal():
         )
         stone.add_box(X0 - 0.06, X0 + 0.04, by - g_bay_half, by + g_bay_half, 9.65, 9.88)
         stone.add_arch_voussoirs_x(
-            X0 - 0.10, X0 - 0.01, by, z_f2_spring, f2_open_r - 0.02, f2_open_r + 0.22, segs=8, parity=0
+            X0 - 0.10, X0 - 0.005, by, z_f2_spring, f2_open_r - 0.02, f2_open_r + 0.22, segs=8, parity=0
         )
         brick_dark.add_arch_voussoirs_x(
-            X0 - 0.07, X0 - 0.01, by, z_f2_spring, f2_open_r - 0.02, f2_open_r + 0.20, segs=8, parity=1
+            X0 - 0.075, X0 - 0.012, by, z_f2_spring, f2_open_r - 0.02, f2_open_r + 0.20, segs=8, parity=1
         )
         stone.add_wedge_keystone_x(
             X0 - 0.16, X0 + 0.08, by, 0.20, 0.34,
@@ -870,7 +870,7 @@ def build_redbrick_teal():
                 py_next = y_cr0 + (y_cr1 - y_cr0) * ((k + 1) / n_pickets)
                 # Decorative X-scroll lattice between pickets
                 iron.add_seg_bar((rx, py, z_cr0 + 0.04), (rx, py_next, z_cr_mid), 0.010, 0.010)
-                iron.add_seg_bar((rx, py, z_cr_mid), (rx, py_next, z_cr0 + 0.04), 0.010, 0.010)
+                iron.add_seg_bar((rx + 0.006, py, z_cr_mid), (rx + 0.006, py_next, z_cr0 + 0.04), 0.008, 0.008)
 
     # End cresting rails along +/-Y ridge caps
     for ry in (y_cr0, y_cr1):
@@ -955,9 +955,9 @@ def build_redbrick_teal():
             iron.add_seg_bar((xa_r, y_a, z_rail_mid), (xb_r, y_b, z_rail_mid), 0.016, 0.016)
             iron.add_seg_bar((xa_r, y_a, z_rail_bot), (xb_r, y_b, z_rail_bot), 0.020, 0.020)
             iron.add_seg_bar((xa_r, y_a, z_rail_bot), (xb_r, y_b, z_rail_mid), 0.012, 0.012)
-            iron.add_seg_bar((xa_r, y_a, z_rail_mid), (xb_r, y_b, z_rail_bot), 0.012, 0.012)
+            iron.add_seg_bar((xa_r + 0.006, y_a, z_rail_mid), (xb_r + 0.006, y_b, z_rail_bot), 0.009, 0.009)
             iron.add_seg_bar((xa_r, y_a, z_rail_mid), (xb_r, y_b, z_rail_top), 0.012, 0.012)
-            iron.add_seg_bar((xa_r, y_a, z_rail_top), (xb_r, y_b, z_rail_mid), 0.012, 0.012)
+            iron.add_seg_bar((xa_r + 0.006, y_a, z_rail_top), (xb_r + 0.006, y_b, z_rail_mid), 0.009, 0.009)
 
         for k, (px, py) in enumerate(bow_pts):
             px_r = px + 0.02
@@ -1046,14 +1046,12 @@ def build_redbrick_teal():
         brick,
         brick_dark,
         stone,
-        ashlar,
         dark_stone,
         teal,
         teal_dark,
         iron,
         brass,
         glow,
-        terracotta,
         sign_green,
     ]
     objects = [b.finalize(col) for b in builders if len(b.bm.verts) > 0]

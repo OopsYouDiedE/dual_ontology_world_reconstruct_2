@@ -73,8 +73,8 @@ func handle_height(id: StringName) -> float:
 func set_plan_handle(id: StringName, point: Vector2) -> void:
 	var local := from_plan(point)
 	if id == &"size":
-		width = absf(local.x)*2
-		depth = absf(local.z)*2
+		width = maxf(0.05, absf(local.x)*2.0)
+		depth = maxf(0.05, absf(local.z)*2.0)
 	else:
 		var delta := point - to_plan(Vector3.ZERO)
 		if absf(basis.determinant()) < 1e-6:

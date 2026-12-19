@@ -12,6 +12,7 @@ const Queue := preload("res://world/structure/StructureRebuildQueue.gd")
 
 var ops
 var _before := {}  # node instance id -> snapshot taken when a handle drag starts
+var _drag_plane := {}  # node instance id -> {plane: Plane, anchor: Vector2}
 var _warned := false  # one toast per drag, not one per mouse-move
 
 func _init(o = null) -> void:
@@ -105,8 +106,13 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 	var s := scope.global_transform
 	var h: Vector2 = handles[handle_id].position
 	var xf: Transform3D = node.to_scope()
+	if s.basis.y.length_squared() < 1e-12 or absf(xf.basis.determinant()) < 1e-6:
+		return
 	var hy := (xf * Vector3(0, node.handle_height(id), 0)).y
-	var plane := Plane(s.basis.y.normalized(), s * Vector3(h.x, hy, h.y))
+	var nid := node.get_instance_id()
+	if not _drag_plane.has(nid):
+		_drag_plane[nid] = {"plane": Plane(s.basis.y.normalized(), s * Vector3(h.x, hy, h.y)), "anchor": h}
+	var plane: Plane = _drag_plane[nid].plane
 	var ray_origin := camera.project_ray_origin(screen_pos)
 	var ray_dir := camera.project_ray_normal(screen_pos)
 	if absf(ray_dir.dot(plane.normal)) < 0.08:
@@ -116,8 +122,9 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 		return
 	var local: Vector3 = s.affine_inverse() * hit
 	var p := Vector2(local.x, local.z)
-	if p.distance_to(h) > 50.0:
-		p = h + (p - h).normalized() * 50.0
+	var anchor: Vector2 = _drag_plane[nid].anchor
+	if p.distance_to(anchor) > 50.0:
+		p = anchor + (p - anchor).normalized() * 50.0
 	var grid: float = scope.get(&"editor_grid") if scope.get(&"editor_grid") != null else 0.25
 	var magnet_r: float = scope.get(&"editor_magnet") if scope.get(&"editor_magnet") != null else 0.2
 	if not Input.is_key_pressed(KEY_ALT) and magnet_r > 0.0:
@@ -135,6 +142,7 @@ func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool,
 		return
 	var before: Dictionary = _before.get(node.get_instance_id(), {})
 	_before.erase(node.get_instance_id())
+	_drag_plane.erase(node.get_instance_id())
 	if before.is_empty():
 		return
 	if cancel:

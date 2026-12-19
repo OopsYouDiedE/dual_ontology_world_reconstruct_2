@@ -8,7 +8,7 @@ script = ExtResource("root")
 editor_grid = 0.01
 editor_magnet = 0.0
 
-[node name="SM_RoundColumn_RoundColumn" parent="." instance=ExtResource("authored")]
+[node name="SM_RoundColumn" parent="." instance=ExtResource("authored")]
 position = Vector3(0.27500, 0, 0)
 metadata/source_id = "M:RoundColumn"
 metadata/design_status = "authored"
@@ -24,7 +24,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_StonePedestal_StonePedestal" parent="." instance=ExtResource("authored")]
+[node name="SM_StonePedestal" parent="." instance=ExtResource("authored")]
 position = Vector3(2.00000, 0, 0)
 metadata/source_id = "M:StonePedestal"
 metadata/design_status = "authored"
@@ -40,7 +40,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_CornerPost_CornerPost" parent="." instance=ExtResource("authored")]
+[node name="SM_CornerPost" parent="." instance=ExtResource("authored")]
 position = Vector3(3.80000, 0, 0)
 metadata/source_id = "M:CornerPost"
 metadata/design_status = "authored"
@@ -56,7 +56,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_IronCapital_IronCapital" parent="." instance=ExtResource("authored")]
+[node name="SM_IronCapital" parent="." instance=ExtResource("authored")]
 position = Vector3(5.60000, 0, 0)
 metadata/source_id = "M:IronCapital"
 metadata/design_status = "authored"
@@ -72,7 +72,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_StiltBent_StiltBent" parent="." instance=ExtResource("authored")]
+[node name="SM_StiltBent" parent="." instance=ExtResource("authored")]
 position = Vector3(9.05000, 0, 0)
 metadata/source_id = "M:StiltBent"
 metadata/design_status = "authored"
@@ -88,7 +88,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_BundledPier_BundledPier" parent="." instance=ExtResource("authored")]
+[node name="SM_BundledPier" parent="." instance=ExtResource("authored")]
 position = Vector3(12.70000, 0, 0)
 metadata/source_id = "M:BundledPier"
 metadata/design_status = "authored"
@@ -104,7 +104,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_FootCollar_FootCollar" parent="." instance=ExtResource("authored")]
+[node name="SM_FootCollar" parent="." instance=ExtResource("authored")]
 position = Vector3(14.67500, 0, 0)
 metadata/source_id = "M:FootCollar"
 metadata/design_status = "authored"
@@ -120,7 +120,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_LintelGate_LintelGate" parent="." instance=ExtResource("authored")]
+[node name="SM_LintelGate" parent="." instance=ExtResource("authored")]
 position = Vector3(18.00000, 0, 0)
 metadata/source_id = "M:LintelGate"
 metadata/design_status = "authored"
@@ -136,7 +136,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_Dougong_Dougong" parent="." instance=ExtResource("authored")]
+[node name="SM_Dougong" parent="." instance=ExtResource("authored")]
 position = Vector3(21.70000, 0, 0)
 metadata/source_id = "M:Dougong"
 metadata/design_status = "authored"
@@ -152,7 +152,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_RainbowBeam_RainbowBeam" parent="." instance=ExtResource("authored")]
+[node name="SM_RainbowBeam" parent="." instance=ExtResource("authored")]
 position = Vector3(25.40000, 0, 0)
 metadata/source_id = "M:RainbowBeam"
 metadata/design_status = "authored"
@@ -168,7 +168,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_KingTruss_KingTruss" parent="." instance=ExtResource("authored")]
+[node name="SM_KingTruss" parent="." instance=ExtResource("authored")]
 position = Vector3(31.40000, 0, 0)
 metadata/source_id = "M:KingTruss"
 metadata/design_status = "authored"
@@ -184,7 +184,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_PurlinRack_PurlinRack" parent="." instance=ExtResource("authored")]
+[node name="SM_PurlinRack" parent="." instance=ExtResource("authored")]
 position = Vector3(37.90000, 0, 0)
 metadata/source_id = "M:PurlinRack"
 metadata/design_status = "authored"
@@ -200,7 +200,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_Cantilever_Cantilever" parent="." instance=ExtResource("authored")]
+[node name="SM_Cantilever" parent="." instance=ExtResource("authored")]
 position = Vector3(42.80000, 0, 0)
 metadata/source_id = "M:Cantilever"
 metadata/design_status = "authored"
@@ -216,7 +216,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_CeilingGrid_CeilingGrid" parent="." instance=ExtResource("authored")]
+[node name="SM_CeilingGrid" parent="." instance=ExtResource("authored")]
 position = Vector3(46.70000, 0, 0)
 metadata/source_id = "M:CeilingGrid"
 metadata/design_status = "authored"
@@ -232,7 +232,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_FloorJoist_FloorJoist" parent="." instance=ExtResource("authored")]
+[node name="SM_FloorJoist" parent="." instance=ExtResource("authored")]
 position = Vector3(51.20000, 0, 0)
 metadata/source_id = "M:FloorJoist"
 metadata/design_status = "authored"
@@ -248,7 +248,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_CarvedBeam_CarvedBeam" parent="." instance=ExtResource("authored")]
+[node name="SM_CarvedBeam" parent="." instance=ExtResource("authored")]
 position = Vector3(55.90000, 0, 0)
 metadata/source_id = "M:CarvedBeam"
 metadata/design_status = "authored"
@@ -264,7 +264,7 @@ tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_HipRoof_HipRoof" parent="." instance=ExtResource("authored")]
+[node name="SM_HipRoof" parent="." instance=ExtResource("authored")]
 position = Vector3(61.60000, 0, 0)
 metadata/source_id = "M:HipRoof"
 metadata/design_status = "authored"
@@ -280,7 +280,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_GableInfill_GableInfill" parent="." instance=ExtResource("authored")]
+[node name="SM_GableInfill" parent="." instance=ExtResource("authored")]
 position = Vector3(67.60000, 0, 0)
 metadata/source_id = "M:GableInfill"
 metadata/design_status = "authored"
@@ -296,7 +296,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_EaveTile_EaveTile" parent="." instance=ExtResource("authored")]
+[node name="SM_EaveTile" parent="." instance=ExtResource("authored")]
 position = Vector3(71.80000, 0, 0)
 metadata/source_id = "M:EaveTile"
 metadata/design_status = "authored"
@@ -312,7 +312,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_DoubleEave_DoubleEave" parent="." instance=ExtResource("authored")]
+[node name="SM_DoubleEave" parent="." instance=ExtResource("authored")]
 position = Vector3(75.60000, 0, 0)
 metadata/source_id = "M:DoubleEave"
 metadata/design_status = "authored"
@@ -328,7 +328,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_FlyingCorner_FlyingCorner" parent="." instance=ExtResource("authored")]
+[node name="SM_FlyingCorner" parent="." instance=ExtResource("authored")]
 position = Vector3(79.20000, 0, 0)
 metadata/source_id = "M:FlyingCorner"
 metadata/design_status = "authored"
@@ -344,7 +344,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_TileField_TileField" parent="." instance=ExtResource("authored")]
+[node name="SM_TileField" parent="." instance=ExtResource("authored")]
 position = Vector3(82.50000, 0, 0)
 metadata/source_id = "M:TileField"
 metadata/design_status = "authored"
@@ -360,7 +360,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_RidgeCrest_RidgeCrest" parent="." instance=ExtResource("authored")]
+[node name="SM_RidgeCrest" parent="." instance=ExtResource("authored")]
 position = Vector3(85.22000, 0, 0)
 metadata/source_id = "M:RidgeCrest"
 metadata/design_status = "authored"
@@ -376,7 +376,7 @@ tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_EarthWall_EarthWall" parent="." instance=ExtResource("authored")]
+[node name="SM_EarthWall" parent="." instance=ExtResource("authored")]
 position = Vector3(88.14000, 0, 0)
 metadata/source_id = "M:EarthWall"
 metadata/design_status = "authored"
@@ -392,7 +392,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_TimberBay_TimberBay" parent="." instance=ExtResource("authored")]
+[node name="SM_TimberBay" parent="." instance=ExtResource("authored")]
 position = Vector3(92.44000, 0, 0)
 metadata/source_id = "M:TimberBay"
 metadata/design_status = "authored"
@@ -408,7 +408,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_SkirtWall_SkirtWall" parent="." instance=ExtResource("authored")]
+[node name="SM_SkirtWall" parent="." instance=ExtResource("authored")]
 position = Vector3(96.74000, 0, 0)
 metadata/source_id = "M:SkirtWall"
 metadata/design_status = "authored"
@@ -424,7 +424,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_HangingWall_HangingWall" parent="." instance=ExtResource("authored")]
+[node name="SM_HangingWall" parent="." instance=ExtResource("authored")]
 position = Vector3(100.64000, 0, 0)
 metadata/source_id = "M:HangingWall"
 metadata/design_status = "authored"
@@ -440,7 +440,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_FireWall_FireWall" parent="." instance=ExtResource("authored")]
+[node name="SM_FireWall" parent="." instance=ExtResource("authored")]
 position = Vector3(105.04000, 0, 0)
 metadata/source_id = "M:FireWall"
 metadata/design_status = "authored"
@@ -456,7 +456,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_StoneRevetment_StoneRevetment" parent="." instance=ExtResource("authored")]
+[node name="SM_StoneRevetment" parent="." instance=ExtResource("authored")]
 position = Vector3(110.29000, 0, 0)
 metadata/source_id = "M:StoneRevetment"
 metadata/design_status = "authored"
@@ -472,7 +472,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_BrickArch_BrickArch" parent="." instance=ExtResource("authored")]
+[node name="SM_BrickArch" parent="." instance=ExtResource("authored")]
 position = Vector3(115.54000, 0, 0)
 metadata/source_id = "M:BrickArch"
 metadata/design_status = "authored"
@@ -488,7 +488,7 @@ tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
 luminous = false
 profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
 
-[node name="SM_Fanlight_Fanlight" parent="." instance=ExtResource("authored")]
+[node name="SM_Fanlight" parent="." instance=ExtResource("authored")]
 position = Vector3(119.54000, 0, 0)
 metadata/source_id = "M:Fanlight"
 metadata/design_status = "authored"

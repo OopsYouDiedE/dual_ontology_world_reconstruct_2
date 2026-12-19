@@ -756,9 +756,11 @@ def _add_channel_chord(
     x_web1 = x_web0 + t
     # Vertical web
     mb.add_box(x_web0, x_web1, y0, y1, z0, z1, mat_key)
-    # Bottom & top horizontal flanges
-    mb.add_box(x_center - depth_x * 0.5, x_center + depth_x * 0.5, y0, y0 + t, z0, z1, mat_key)
-    mb.add_box(x_center - depth_x * 0.5, x_center + depth_x * 0.5, y1 - t, y1, z0, z1, mat_key)
+    # Bottom & top horizontal flanges (stop against inner face of web to avoid coplanar overlap)
+    fx0 = x_center - depth_x * 0.5 if outward_sign > 0 else x_web1
+    fx1 = x_web0 if outward_sign > 0 else x_center + depth_x * 0.5
+    mb.add_box(fx0, fx1, y0, y0 + t, z0, z1, mat_key)
+    mb.add_box(fx0, fx1, y1 - t, y1, z0, z1, mat_key)
 
 
 def _add_truss_wall_side(
@@ -783,9 +785,9 @@ def _add_truss_wall_side(
 
     # End H-section vertical columns at z0 and z1
     if include_end_cols[0]:
-        _add_h_column(mb, x_wall, z0 + 0.10, y_cb0, y_ct1, mat_key="steel_dark")
+        _add_h_column(mb, x_wall, z0 + 0.10, y_cb0 + 0.006, y_ct1 - 0.006, mat_key="steel_dark")
     if include_end_cols[1]:
-        _add_h_column(mb, x_wall, z1 - 0.10, y_cb0, y_ct1, mat_key="steel_dark")
+        _add_h_column(mb, x_wall, z1 - 0.10, y_cb0 + 0.006, y_ct1 - 0.006, mat_key="steel_dark")
 
     # Determine walkable/solid grille sub-segments (respecting any portal opening)
     if open_z_range is None:
@@ -861,9 +863,9 @@ def _add_truss_wall_side(
         mb.add_box(x_wall - 0.04, x_wall + 0.04, 0.06, 0.11, gz0, gz1, "cast_iron")
         mb.add_box(x_wall - 0.05, x_wall + 0.05, y_rail - 0.045, y_rail, gz0, gz1, "cast_iron")
         # Heavy structural X-braced steel flats across the panel
-        mb.add_bar((x_wall + outward_sign * 0.025, 0.08, gz0), (x_wall + outward_sign * 0.025, y_rail - 0.04, gz1),
+        mb.add_bar((x_wall + outward_sign * 0.020, 0.08, gz0), (x_wall + outward_sign * 0.020, y_rail - 0.04, gz1),
                    width=0.055, thick=0.016, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
-        mb.add_bar((x_wall + outward_sign * 0.025, y_rail - 0.04, gz0), (x_wall + outward_sign * 0.025, 0.08, gz1),
+        mb.add_bar((x_wall + outward_sign * 0.038, y_rail - 0.04, gz0), (x_wall + outward_sign * 0.038, 0.08, gz1),
                    width=0.055, thick=0.016, mat_key="steel_dark", up_hint=(1.0, 0.0, 0.0))
         # Central riveted X-brace gusset diamond
         z_mid = (gz0 + gz1) * 0.5
@@ -885,9 +887,9 @@ def _add_truss_wall_side(
                 t0 = max(0.0, (gz0 - za) / (zb - za))
                 t1 = min(1.0, (gz1 - za) / (zb - za))
                 if t1 - t0 > 0.05:
-                    p_a = (x_wall - outward_sign * 0.018, ya + t0 * (yb - ya), za + t0 * (zb - za))
-                    p_b = (x_wall - outward_sign * 0.018, ya + t1 * (yb - ya), za + t1 * (zb - za))
-                    mb.add_bar(p_a, p_b, width=0.016, thick=0.012, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+                    p_a = (x_wall - outward_sign * 0.020, ya + t0 * (yb - ya), za + t0 * (zb - za))
+                    p_b = (x_wall - outward_sign * 0.020, ya + t1 * (yb - ya), za + t1 * (zb - za))
+                    mb.add_bar(p_a, p_b, width=0.016, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
             # -slope bar: (z_cur, y_g1) -> (z_cur + h_g, y_g0)
             za, ya = z_cur, y_g1
             zb, yb = z_cur + h_g, y_g0
@@ -895,9 +897,9 @@ def _add_truss_wall_side(
                 t0 = max(0.0, (gz0 - za) / (zb - za))
                 t1 = min(1.0, (gz1 - za) / (zb - za))
                 if t1 - t0 > 0.05:
-                    p_a = (x_wall - outward_sign * 0.018, ya + t0 * (yb - ya), za + t0 * (zb - za))
-                    p_b = (x_wall - outward_sign * 0.018, ya + t1 * (yb - ya), za + t1 * (zb - za))
-                    mb.add_bar(p_a, p_b, width=0.016, thick=0.012, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+                    p_a = (x_wall - outward_sign * 0.033, ya + t0 * (yb - ya), za + t0 * (zb - za))
+                    p_b = (x_wall - outward_sign * 0.033, ya + t1 * (yb - ya), za + t1 * (zb - za))
+                    mb.add_bar(p_a, p_b, width=0.016, thick=0.010, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
             z_cur += step_z
 
 
@@ -914,12 +916,12 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
 
     # 1. Transverse steel I-beams supporting deck (bottom at y = -0.54 -> world Y = 16.26m)
     for bz in (-1.90, 0.0):
-        mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0, y_cb0 + 0.03, bz - 0.09, bz + 0.09, "steel_dark")
+        mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0 + 0.004, y_cb0 + 0.03, bz - 0.09, bz + 0.09, "steel_dark")
         mb.add_box(x_w - 0.16, x_e + 0.16, y_cb0 + 0.03, -0.112, bz - 0.025, bz + 0.025, "steel_dark")
 
     # 2. Timber + cast-iron diamond-plate deck (top flush at local Y = 0.0 -> world Y = 16.80m)
     # Structural sub-deck
-    mb.add_box(x_w, x_e, -0.11, -0.045, z0, z1, "steel_dark")
+    mb.add_box(x_w + 0.004, x_e - 0.004, -0.11, -0.045, z0, z1, "steel_dark")
     # Central weathered timber planks (X = -1.15 .. +1.15)
     num_planks = 4
     plank_dz = BAY_LEN / num_planks

@@ -34,23 +34,24 @@ func _make_earth_wall() -> void:
 	_box(0.0, 0.085, 0.0, 0.96, 0.05, 0.78, st.lerp(CREAM, 0.18))
 	_box(0.0, 0.13, 0.0, 0.96, 0.04, 0.68, tm)
 	_box(0.0, 0.835, 0.0, 0.98, 0.05, 0.70, tm)
-	for i in range(nb + 1): _box(-0.46 + float(i) * bw, 0.475, 0.0, 0.034, 0.73, 0.69, tm)
+	for i in range(nb + 1): _box(-0.46 + float(i) * bw, 0.475, 0.0, 0.034, 0.724, 0.69, tm)
 	for p in range(4):
 		var px: float = (-0.46 + vl) * 0.5 if p == 0 else ((vr + 0.18) * 0.5 if p == 3 else vx)
 		var py: float = 0.325 if p == 1 else (0.745 if p == 2 else 0.48)
 		var pw: float = vl + 0.46 if p == 0 else (0.18 - vr if p == 3 else vw)
 		var ph: float = 0.35 if p == 1 else (0.13 if p == 2 else 0.66)
-		_box(px, py, -0.22, pw, ph, 0.16, pl.lerp(st, 0.14))
+		var pd_off: float = float(p % 2) * 0.004
+		_box(px, py, -0.22, pw, ph, 0.16 - pd_off, pl.lerp(st, 0.14))
 		if p < 3:
-			_box(px, py, 0.125, pw, ph, 0.17, ea)
-			_box(px, py, 0.255, pw, ph, 0.09, pl)
+			_box(px, py, 0.125, pw, ph, 0.17 - pd_off, ea)
+			_box(px, py, 0.255, pw, ph, 0.09 - pd_off, pl)
 	for j in range(nl):
 		var t: float = (float(j) + 0.5) / float(nl)
 		var ym: float = 0.15 + (float(j) + 0.5) * lh
 		var er: float = lerpf(0.35, 0.08, t) - sin(t * PI) * (0.02 + cv * 0.08)
 		var pr: float = er - 0.14 - 0.04 * sin(t * PI)
 		_box((vr + er) * 0.5, ym, 0.125, maxf(0.02, er - vr), lh * 0.96, 0.165 + 0.012 * float(j % 2), ea if j % 2 == 0 else WOOD.lerp(RED, 0.26).lerp(CREAM, 0.20))
-		if pr > vr + 0.015: _box((vr + pr) * 0.5, ym, 0.255, pr - vr, lh * 0.98, 0.09, pl)
+		if pr > vr + 0.015: _box((vr + pr) * 0.5, ym, 0.255, pr - vr, lh * 0.98, 0.088 + float(j % 2) * 0.004, pl)
 	for s in range(ns):
 		for si in range(2):
 			var sg: float = 1.0 if si == 0 else -1.0
@@ -550,7 +551,7 @@ func _make_brick_arch() -> void:
 	_box(0.0, 0.9875, 0.0, 0.96, 0.025, 0.86, brk_d)
 	for si in 2:
 		var s: float = -1.0 if si == 0 else 1.0
-		_box(s * 0.3625, 0.50, 0.0, 0.235, 0.80, 0.80, brk)
+		_box(s * 0.3625, 0.50, 0.0, 0.235, 0.796, 0.796, brk)
 		_box(s * 0.3675, 0.05, 0.0, 0.245, 0.10, 0.86, stn)
 	for i in 16:
 		var c0: float = cos(PI * float(i) / 16.0)
@@ -579,13 +580,13 @@ func _make_brick_arch() -> void:
 	var nd: int = mini(9, 3 + nb * 2)
 	for si in 2:
 		var s: float = -1.0 if si == 0 else 1.0
-		_box(s * 0.448, 0.50, 0.0, 0.068, 0.80, 0.848, brk_d)
-		_box(s * 0.273, 0.25, 0.0, 0.056, 0.30, 0.838, slt)
+		_box(s * 0.448, 0.50, 0.0, 0.068, 0.794, 0.848, brk_d)
+		_box(s * 0.273, 0.251, 0.0, 0.056, 0.296, 0.838, slt)
 		_box(s * 0.365, 0.412, 0.0, 0.250, 0.042, 0.878, stn)
 		for k in nr:
 			_box(s * 0.368, lerpf(0.16, 0.35, 0.5 if nr == 1 else float(k) / float(nr - 1)), 0.0, 0.240, 0.018, 0.862, stn if k % 2 == 0 else slt)
 	for d in nd:
-		_box(lerpf(-0.44, 0.44, float(d) / float(nd - 1)), 0.892, 0.0, 0.036, 0.022, 0.895, brk_d)
+		_box(lerpf(-0.44, 0.44, float(d) / float(nd - 1)), 0.892, 0.0, 0.036, 0.022, 0.895 - float(d % 2) * 0.002, brk_d)
 	_box(0.0, 0.42 + ry + 0.032, 0.0, 0.072, 0.092, 0.905, stn)
 	_box(0.0, 0.42 + ry + 0.072, 0.0, 0.090, 0.020, 0.918, stn.lightened(0.06))
 	for i in 16:

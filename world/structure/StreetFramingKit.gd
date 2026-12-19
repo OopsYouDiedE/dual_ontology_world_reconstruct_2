@@ -521,8 +521,8 @@ func _make_floor_joist() -> void:
 	var arch: float = clampf(curve, 0.0, 0.38) * 0.50
 	var tw: float = minf(bw * 0.24, 0.046)
 	var pd: float = minf(rd * 0.30, 0.048)
-	_box(-0.455, 0.44, 0.0, 0.072, 0.88, 0.86, WOOD)
-	_box(0.455, 0.44, 0.0, 0.072, 0.88, 0.86, WOOD)
+	_box(-0.455, 0.441, 0.0, 0.072, 0.878, 0.86, WOOD)
+	_box(0.455, 0.441, 0.0, 0.072, 0.878, 0.86, WOOD)
 	_box(0.0, 0.58, 0.29, 0.96, 0.30, 0.10, WOOD)
 	_box(0.0, 0.58, -0.35, 0.96, 0.30, 0.10, WOOD)
 	_box(0.0, 0.925, 0.445, 0.985, 0.13, 0.085, tint)
@@ -532,18 +532,19 @@ func _make_floor_joist() -> void:
 		var x0: float = -0.45 + float(i) * (0.90 / float(na))
 		var y0: float = arch * (1.0 - (x0 / 0.45) * (x0 / 0.45)) + 0.024
 		var y1: float = arch * (1.0 - ((x0 + 0.90 / float(na)) / 0.45) * ((x0 + 0.90 / float(na)) / 0.45)) + 0.024
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, 0.085, WOOD)
-		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, 0.085, WOOD)
+		var web_d: float = 0.085 - float(i % 2) * 0.004
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, 0.29, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
+		_box(x0 + 0.45 / float(na), 0.23 + (y0 + y1) * 0.25, -0.35, 0.90 / float(na) + 0.006, 0.46 - (y0 + y1) * 0.5, web_d, WOOD)
 		_rod(Vector3(x0, y0, 0.29), Vector3(x0 + 0.90 / float(na), y1, 0.29), 0.022, RED, -1.0, 8)
 		_rod(Vector3(x0, y0, -0.35), Vector3(x0 + 0.90 / float(na), y1, -0.35), 0.022, RED, -1.0, 8)
 	for i: int in range(nb + 1):
 		var xi: float = -0.45 + float(i) * bw
-		_box(xi, 0.72, 0.0, tw, 0.28, 0.94, WOOD)
+		_box(xi, 0.72, 0.0, tw, 0.276, 0.94, WOOD)
 		_box(xi, 0.52, 0.39, tw * 0.88, 0.24, 0.16, WOOD)
 	for j: int in range(nr):
 		var zj: float = -0.28 + (float(j) + 0.5) * rd
 		_box(0.0, 0.78, zj, 0.92, 0.22, pd, WOOD)
-		_box(0.0, 0.93, zj, 0.98, 0.12, pd * 0.85, tint)
+		_box(0.0, 0.928, zj, 0.98, 0.116, pd * 0.85, tint)
 	_cut()
 	_rod(Vector3(-0.486, 0.47, 0.365), Vector3(0.486, 0.47, 0.365), 0.010, IRON, -1.0, 8)
 	_rod(Vector3(-0.486, 0.47, -0.285), Vector3(0.486, 0.47, -0.285), 0.010, IRON, -1.0, 8)

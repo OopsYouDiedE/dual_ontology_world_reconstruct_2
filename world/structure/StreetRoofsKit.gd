@@ -268,7 +268,8 @@ func _make_eave_tile() -> void:
 		var x0:float = -0.5 + rx + float(i) * bw
 		var dw:float = bw - rx * 1.1
 		var dx0:float = x0 + rx * 0.55
-		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.165, 0.088, c_wood)
+		var stagger: float = float(i % 2) * 0.002
+		_box(xm, 0.175 + curve * 0.18 * (2.0 * xm) * (2.0 * xm), 0.335, xb - xa + 0.002, 0.165 - stagger, 0.088 - stagger, c_wood)
 		for r:int in range(rows):
 			var zf:float = 0.455 - float(r) * rz
 			var zb2:float = maxf(-0.49, zf - rz - 0.025)
@@ -358,8 +359,8 @@ func _make_eave_tile() -> void:
 			var e1:float = 2.0 * v1 - 1.0
 			var yb0:float = 0.30 + curve * 0.18 * (2.0 * lx0) * (2.0 * lx0) - 0.055 * (1.0 - e0 * e0) - 0.068 - 0.102 * (1.0 - e0 * e0)
 			var yb1:float = 0.30 + curve * 0.18 * (2.0 * lx1) * (2.0 * lx1) - 0.055 * (1.0 - e1 * e1) - 0.068 - 0.102 * (1.0 - e1 * e1)
-			_quad(Vector3(lx0, yb0 - 0.012, 0.484), Vector3(lx0, yb0 + 0.022, 0.484), Vector3(lx1, yb1 + 0.022, 0.484), Vector3(lx1, yb1 - 0.012, 0.484), c_cream)
-			_quad(Vector3(lx0, yb0 - 0.012, 0.484), Vector3(lx1, yb1 - 0.012, 0.484), Vector3(lx1, yb1 - 0.012, 0.448), Vector3(lx0, yb0 - 0.012, 0.448), c_cream.darkened(0.15))
+			_quad(Vector3(lx0, yb0 - 0.012, 0.486), Vector3(lx0, yb0 + 0.022, 0.486), Vector3(lx1, yb1 + 0.022, 0.486), Vector3(lx1, yb1 - 0.012, 0.486), c_cream)
+			_quad(Vector3(lx0, yb0 - 0.012, 0.486), Vector3(lx1, yb1 - 0.012, 0.486), Vector3(lx1, yb1 - 0.012, 0.450), Vector3(lx0, yb0 - 0.012, 0.450), c_cream.darkened(0.15))
 	for c:int in range(nc):
 		var cx:float = -0.5 + rx + float(c) * bw
 		var sc:float = 2.0 * cx

@@ -131,6 +131,8 @@ var slice_check: CheckBox
 var slice_slider: VSlider
 var slice_spin: SpinBox
 var _y_cache := {}  # node instance id -> Vector2(lowest, highest) in structure space
+var _snap_cache := PackedVector2Array()
+var _snap_cache_valid := false
 
 func setup(p: EditorPlugin, o) -> void:
 	plugin = p
@@ -608,7 +610,7 @@ func _snap_plan(p: Vector2, exclude: Array = []) -> Vector2:
 	snapped_to = null
 	if not snap or Input.is_key_pressed(KEY_ALT):
 		return p
-	var targets := snap_targets(exclude)
+	var targets := _snap_cache if _snap_cache_valid else snap_targets(exclude)
 	var q := Piece.snap_point(p, grid(), targets, 10.0 / zoom)
 	for t in targets:
 		if t.is_equal_approx(q):
@@ -910,12 +912,22 @@ func _press(mb: InputEventMouseButton) -> void:
 func _begin_drag(mode: String, mb: InputEventMouseButton, more: Dictionary) -> void:
 	drag = {"mode": mode, "press": mb.position, "moved": false, "shift": mb.shift_pressed}
 	drag.merge(more)
+	if mode == "handle":
+		_snap_cache = snap_targets([drag.node])
+		_snap_cache_valid = true
+	elif mode == "move":
+		_snap_cache = snap_targets(drag.nodes)
+		_snap_cache_valid = true
+	elif mode == "rect":
+		_snap_cache = snap_targets([])
+		_snap_cache_valid = true
 
 ## End the drag at the cursor. released = false when the button came up somewhere this view
 ## never saw: finished edits are kept as one undo step, an unfinished box or shape is dropped.
 func _finish_drag(released: bool) -> void:
 	var d := drag
 	drag = {}
+	_clear_snap_cache()
 	_dirty = true
 	match d.get("mode", ""):
 		"handle":
@@ -960,6 +972,7 @@ func _finish_drag(released: bool) -> void:
 func cancel_drag() -> void:
 	var d := drag
 	drag = {}
+	_clear_snap_cache()
 	match d.get("mode", ""):
 		"handle":
 			if is_instance_valid(d.node):
@@ -1193,7 +1206,7 @@ func _draw_item(it: Dictionary, grey := false) -> void:
 		if it.kind in ["trigger", "mover", "assembly", "env", "envelope_piece"]:
 			_dashed(pts, col[1])
 		else:
-			_poly_line(it.outline, col[1].darkened(0.25), 1.0)
+			_poly_line_screen(pts, col[1].darkened(0.25), 1.0)
 	elif pts.size() == 2:
 		canvas.draw_line(pts[0], pts[1], col[1], 2.0)
 	if grey or not is_instance_valid(it.node) or not it.node.is_inside_tree():
@@ -1442,13 +1455,23 @@ func _draw_help() -> void:
 		canvas.draw_string(font, Vector2(origin.x + 14, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if l[1] else 12, ACCENT if l[1] else Color(0.86, 0.88, 0.92))
 		y += 18.0
 
+func _clear_snap_cache() -> void:
+	_snap_cache_valid = false
+	_snap_cache = PackedVector2Array()
+
+func _poly_line_screen(pts: PackedVector2Array, color: Color, width: float) -> void:
+	if pts.size() >= 3:
+		var closed := pts.duplicate()
+		closed.append(pts[0])
+		canvas.draw_polyline(closed, color, width)
+	else:
+		canvas.draw_polyline(pts, color, width)
+
 func _poly_line(outline: PackedVector2Array, color: Color, width: float) -> void:
 	var pts := PackedVector2Array()
 	for p in outline:
 		pts.append(to_screen(p))
-	if pts.size() >= 3:
-		pts.append(pts[0])
-	canvas.draw_polyline(pts, color, width)
+	_poly_line_screen(pts, color, width)
 
 func _dashed(pts: PackedVector2Array, color: Color) -> void:
 	for i in pts.size():

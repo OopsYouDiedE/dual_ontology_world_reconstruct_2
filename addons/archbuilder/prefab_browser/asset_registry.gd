@@ -10,6 +10,16 @@ const SCENE_SOURCES := [
 	{"dir": "res://interactables", "group": "scene", "category": "交互物体", "grid": 0.25, "color": Color("c5a260")},
 ]
 
+const EXPLICIT_SCENES := [
+	{"path": "res://levels/prologue_imperial_tower/TeaKiosk.tscn", "group": "assemblies", "category": "序章建筑", "grid": 0.25, "color": Color("f59e0b")},
+	{"path": "res://levels/prologue_imperial_tower/ParcelOffice.tscn", "group": "assemblies", "category": "序章建筑", "grid": 0.25, "color": Color("c2845a")},
+	{"path": "res://levels/prologue_imperial_tower/PeriodPiece.tscn", "group": "assemblies", "category": "序章构件", "grid": 0.25, "color": Color("b87333")},
+	{"path": "res://levels/prologue_imperial_tower/WorkshopPiece.tscn", "group": "assemblies", "category": "序章构件", "grid": 0.25, "color": Color("d97706")},
+	{"path": "res://levels/prologue_imperial_tower/HillsidePiece.tscn", "group": "assemblies", "category": "序章构件", "grid": 0.25, "color": Color("4ade80")},
+	{"path": "res://levels/prologue_imperial_tower/TeaPiece.tscn", "group": "assemblies", "category": "序章构件", "grid": 0.1, "color": Color("fbbf24")},
+	{"path": "res://levels/prologue_imperial_tower/EnvelopePiece.tscn", "group": "assemblies", "category": "序章体量", "grid": 0.25, "color": Color("38bdf8")},
+]
+
 const CATEGORY_ZH := {
 	"Walls": "墙", "Floors": "地面", "Stairs": "楼梯", "Railings": "栏杆", "Doors": "门",
 	"Windows": "窗", "Tables": "桌台", "Lighting": "灯具", "Chairs": "座椅", "Cabinets": "柜架",
@@ -43,6 +53,30 @@ static func build_index() -> Array[Dictionary]:
 				"grid_hint": float(src["grid"]),
 				"cache_key": ckey,
 			})
+
+	for spec in EXPLICIT_SCENES:
+		var path := str(spec["path"])
+		if not ResourceLoader.exists(path):
+			continue
+		var fname := path.get_file().get_basename()
+		var pretty := fname.replace("_", " ").capitalize()
+		var mtime := FileAccess.get_modified_time(path)
+		var ckey := ("%s|%s|%d" % [BAKER_VERSION, path, mtime]).sha256_text().left(16)
+		items.append({
+			"id": fname,
+			"title": pretty,
+			"source_kind": "scene",
+			"group": str(spec["group"]),
+			"category": str(spec["category"]),
+			"path": path,
+			"entry": {},
+			"cells": [Vector2i(0, 0)],
+			"open_edges": [],
+			"structure_type": "compound",
+			"piece_color": spec["color"],
+			"grid_hint": float(spec["grid"]),
+			"cache_key": ckey,
+		})
 
 	# 2. Procedural catalog.json components
 	var catalog := Components.load_catalog()

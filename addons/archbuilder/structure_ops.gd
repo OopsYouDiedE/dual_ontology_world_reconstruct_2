@@ -23,7 +23,9 @@ const Help := preload("res://addons/archbuilder/piece_help.gd")
 const GROUPS := {"wall": "Walls", "floor": "Floors", "anchor": "Anchors", "station": "Stations",
 	"column": "Structure", "arch": "Structure", "colonnade": "Structure", "stair": "Stairs",
 	"trigger": "Triggers", "mover": "Movers", "assembly": "Structure", "component": "Components", "note": "Notes",
-	"env": "Environment", "instrument": "Instruments", "route": "Actors"}
+	"env": "Environment", "instrument": "Instruments", "route": "Actors",
+	"tea_piece": "Props", "hillside_piece": "Props",
+	"period_piece": "Structure", "envelope_piece": "Structure", "workshop_piece": "Structure"}
 
 var plugin: EditorPlugin
 
@@ -281,6 +283,11 @@ static func make(kind: String, c: Vector2) -> Dictionary:
 		"station": return make_station(Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
 		"anchor": return make_anchor(c)
 		"note": return make_note(c)
+		"tea_piece": return _made("tea_piece", load("res://levels/prologue_imperial_tower/TeaPiece.gd").new(), "茶摊器物", c)
+		"hillside_piece": return _made("hillside_piece", load("res://levels/prologue_imperial_tower/HillsidePiece.gd").new(), "山城烘焙件", c)
+		"period_piece": return _made("period_piece", load("res://levels/prologue_imperial_tower/PeriodPiece.gd").new(), "时代细木构", c)
+		"envelope_piece": return _made("envelope_piece", load("res://levels/prologue_imperial_tower/EnvelopePiece.gd").new(), "体量研究块", c)
+		"workshop_piece": return _made("workshop_piece", load("res://levels/prologue_imperial_tower/WorkshopPiece.gd").new(), "工坊构件", c)
 	return {}
 
 static func make_wall(a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Dictionary:

@@ -232,28 +232,50 @@ func _undo_register_piece(board: BoardScript, piece: PieceScript) -> void:
 		board.apply_board_state()
 
 
+const StructureScript := preload("res://world/structure/LevelStructure3D.gd")
+
+
+func _drop_parent(root: Node) -> Node:
+	if root is StructureScript:
+		return root
+	if plugin != null and is_instance_valid(plugin.plan):
+		var active: Node = plugin.plan.find_structure()
+		if is_instance_valid(active) and (active == root or root.is_ancestor_of(active)):
+			return active
+	for n in root.find_children("*", "Node3D", true, false):
+		if n is StructureScript:
+			return n
+	return root
+
+
 func _drop_into_world(root: Node, world_pos: Vector3, data: Dictionary, rot_deg: int) -> void:
 	var node := _instantiate_world_node(data)
 	if node == null:
 		return
-	node.position = world_pos
-	node.rotation = Vector3(0.0, -deg_to_rad(float(rot_deg)), 0.0)
+	var target := _drop_parent(root)
+	if target is Node3D:
+		var t3 := target as Node3D
+		node.position = t3.to_local(world_pos)
+		node.rotation = Vector3(0.0, -deg_to_rad(float(rot_deg)) - t3.global_rotation.y, 0.0)
+	else:
+		node.position = world_pos
+		node.rotation = Vector3(0.0, -deg_to_rad(float(rot_deg)), 0.0)
 	if plugin != null:
 		var ur := plugin.get_undo_redo()
 		ur.create_action("拖放资产到场景：%s" % str(data.get("display_name", node.name)), UndoRedo.MERGE_DISABLE, root)
-		ur.add_do_method(self, "_do_add_world_node", root, node)
+		ur.add_do_method(self, "_do_add_world_node", root, target, node)
 		ur.add_do_reference(node)
-		ur.add_undo_method(self, "_undo_add_world_node", root, node)
+		ur.add_undo_method(self, "_undo_add_world_node", target, node)
 		ur.commit_action()
 	else:
-		_do_add_world_node(root, node)
+		_do_add_world_node(root, target, node)
 
 
-func _do_add_world_node(root: Node, node: Node3D) -> void:
-	if not is_instance_valid(root) or not is_instance_valid(node):
+func _do_add_world_node(root: Node, target: Node, node: Node3D) -> void:
+	if not is_instance_valid(root) or not is_instance_valid(target) or not is_instance_valid(node):
 		return
-	if node.get_parent() != root:
-		root.add_child(node)
+	if node.get_parent() != target:
+		target.add_child(node)
 	node.owner = root
 	var sel := EditorInterface.get_selection()
 	if sel != null:
@@ -262,9 +284,9 @@ func _do_add_world_node(root: Node, node: Node3D) -> void:
 		EditorInterface.edit_node(node)
 
 
-func _undo_add_world_node(root: Node, node: Node3D) -> void:
-	if is_instance_valid(node) and node.get_parent() == root:
-		root.remove_child(node)
+func _undo_add_world_node(target: Node, node: Node3D) -> void:
+	if is_instance_valid(node) and is_instance_valid(target) and node.get_parent() == target:
+		target.remove_child(node)
 
 
 func _build_puzzle_piece(board: BoardScript, data: Dictionary, cells_arr: Array[Vector2i]) -> PieceScript:

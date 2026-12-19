@@ -928,6 +928,8 @@ func _apply_memory_fade_recursive(node: Node, is_distant_airship := false) -> in
 				mat.set_shader_parameter(&"base_roughness", std.roughness)
 				mat.set_shader_parameter(&"base_metallic", std.metallic)
 			if distant_flag:
+				mat.set_shader_parameter(&"albedo_color", Color.WHITE)
+				mat.set_shader_parameter(&"use_vertex_color", true)
 				mat.set_shader_parameter(&"fade_cap", 0.28)
 				mat.set_shader_parameter(&"mist_strength", 0.10)
 				mat.set_shader_parameter(&"paper_unlit_lift", 0.04)
@@ -1017,7 +1019,21 @@ func _collapse_distant_airship_to_proxy(distant_ship: Node3D) -> void:
 					if source_mat == null:
 						source_mat = mi.get_active_material(0)
 					for s_idx in range(mi.mesh.get_surface_count()):
-						st.append_from(mi.mesh, s_idx, child_xform)
+						var arrays := mi.mesh.surface_get_arrays(s_idx)
+						var verts := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+						if verts.is_empty():
+							continue
+						var s_color := Color.WHITE
+						var s_mat: Material = mi.get_active_material(s_idx)
+						if s_mat is StandardMaterial3D:
+							s_color = (s_mat as StandardMaterial3D).albedo_color
+						var v_colors := PackedColorArray()
+						v_colors.resize(verts.size())
+						v_colors.fill(s_color)
+						arrays[Mesh.ARRAY_COLOR] = v_colors
+						var tinted := ArrayMesh.new()
+						tinted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+						st.append_from(tinted, 0, child_xform)
 						appended = true
 			stack.append([child, child_xform])
 

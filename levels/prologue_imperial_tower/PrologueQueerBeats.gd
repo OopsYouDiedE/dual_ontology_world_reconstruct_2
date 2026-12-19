@@ -156,7 +156,7 @@ static func get_airship_lookup_beat() -> Dictionary:
 		"id": "airship_first_lookup",
 		"beat_code": "B0_AIRSHIP_LOOKUP",
 		"segment": "S1",
-		"trigger_pos": Vector3(0.0, 0.5, -4.0),
+		"trigger_pos": Vector3(0.0, 0.0, -4.0),
 		"radius": 6.5,
 		"speaker": "雀儿",
 		"text": "快抬头瞧！帝国邮政飞艇拉响铜汽笛离泊了——双桨压得雾谷瓦片都在轻颤，咱们得赶在它绕塔停靠前爬上高塔。",

@@ -73,7 +73,8 @@ func view_overview() -> void:
 	var c := box.get_center()
 	var radius := box.size.length() * 0.5
 	var fit := 1.02 if box.size.length() > 60.0 else 0.85
-	var dist := radius / tan(deg_to_rad(camera.fov * 0.5)) * fit
+	var half_fov := clampf(camera.fov, 1.0, 178.0) * 0.5
+	var dist := radius / maxf(tan(deg_to_rad(half_fov)), 1e-4) * fit
 	_place(c + Vector3(0.55, 0.6, 0.75).normalized() * dist, c)
 
 func _tune_for_scale(box: AABB) -> void:
@@ -112,7 +113,10 @@ func bounds() -> AABB:
 
 func _place(eye: Vector3, target: Vector3) -> void:
 	camera.global_position = eye
-	camera.look_at(target, Vector3.UP)
+	var dir := target - eye
+	if dir.length_squared() > 1e-8:
+		var up := Vector3.FORWARD if absf(dir.normalized().dot(Vector3.UP)) > 0.999 else Vector3.UP
+		camera.look_at(target, up)
 	_yaw = camera.rotation.y
 	_pitch = camera.rotation.x
 

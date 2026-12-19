@@ -306,12 +306,23 @@ static func make(kind: String, c: Vector2) -> Dictionary:
 		"station": return make_station(Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
 		"anchor": return make_anchor(c)
 		"note": return make_note(c)
-		"tea_piece": return _made("tea_piece", load("res://levels/prologue_imperial_tower/TeaPiece.gd").new(), "茶摊器物", c)
-		"hillside_piece": return _made("hillside_piece", load("res://levels/prologue_imperial_tower/HillsidePiece.gd").new(), "山城烘焙件", c)
-		"period_piece": return _made("period_piece", load("res://levels/prologue_imperial_tower/PeriodPiece.gd").new(), "时代细木构", c)
-		"envelope_piece": return _made("envelope_piece", load("res://levels/prologue_imperial_tower/EnvelopePiece.gd").new(), "体量研究块", c)
-		"workshop_piece": return _made("workshop_piece", load("res://levels/prologue_imperial_tower/WorkshopPiece.gd").new(), "工坊构件", c)
+		"tea_piece": return _made_script("tea_piece", "res://levels/prologue_imperial_tower/TeaPiece.gd", "茶摊器物", c)
+		"hillside_piece": return _made_script("hillside_piece", "res://levels/prologue_imperial_tower/HillsidePiece.gd", "山城烘焙件", c)
+		"period_piece": return _made_script("period_piece", "res://levels/prologue_imperial_tower/PeriodPiece.gd", "时代细木构", c)
+		"envelope_piece": return _made_script("envelope_piece", "res://levels/prologue_imperial_tower/EnvelopePiece.gd", "体量研究块", c)
+		"workshop_piece": return _made_script("workshop_piece", "res://levels/prologue_imperial_tower/WorkshopPiece.gd", "工坊构件", c)
 	return {}
+
+static func _made_script(kind: String, script_path: String, title: String, at: Vector2) -> Dictionary:
+	if not ResourceLoader.exists(script_path):
+		return {}
+	var scr := load(script_path) as Script
+	if scr == null:
+		return {}
+	var node := scr.new() as Node3D
+	if node == null:
+		return {}
+	return _made(kind, node, title, at)
 
 static func make_wall(a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Dictionary:
 	var w: Node3D = Wall.new()

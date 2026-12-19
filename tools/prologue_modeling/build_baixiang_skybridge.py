@@ -829,9 +829,9 @@ def _add_truss_wall_side(
         mb.add_rivet_row_x(
             r_face, outward_sign,
             [
-                (y_ct0 - 0.07, z_end + sgn_z * 0.08),
-                (y_ct0 - 0.07, z_end + sgn_z * 0.22),
-                (y_ct0 - 0.07, z_end + sgn_z * 0.36),
+                (y_ct0 - 0.070, z_end + sgn_z * 0.08),
+                (y_ct0 - 0.076, z_end + sgn_z * 0.22),
+                (y_ct0 - 0.082, z_end + sgn_z * 0.36),
                 (y_ct0 - 0.20, z_end + sgn_z * 0.08),
                 (y_ct0 - 0.34, z_end + sgn_z * 0.08),
             ],
@@ -846,9 +846,9 @@ def _add_truss_wall_side(
             mb.add_rivet_row_x(
                 r_face, outward_sign,
                 [
-                    (y_cb1 + 0.07, z_end + sgn_z * 0.08),
-                    (y_cb1 + 0.07, z_end + sgn_z * 0.22),
-                    (y_cb1 + 0.07, z_end + sgn_z * 0.36),
+                    (y_cb1 + 0.070, z_end + sgn_z * 0.08),
+                    (y_cb1 + 0.076, z_end + sgn_z * 0.22),
+                    (y_cb1 + 0.082, z_end + sgn_z * 0.36),
                     (y_cb1 + 0.20, z_end + sgn_z * 0.08),
                     (y_cb1 + 0.32, z_end + sgn_z * 0.08),
                 ],

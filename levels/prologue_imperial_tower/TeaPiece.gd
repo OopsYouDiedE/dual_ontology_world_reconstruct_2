@@ -17,7 +17,7 @@ func rebuild() -> void:
 	if is_inside_tree():
 		show_mesh(Forms.prototype(design))
 		var parent := get_parent()
-		_preview.position.y = parent.height if parent != null and "recipe" in parent and parent.recipe == "Counter" else 0.0
+		_preview.position.y = parent.height if parent != null and "recipe" in parent and "height" in parent and parent.recipe == "Counter" else 0.0
 		super()
 
 func batch_hillside(surface: SurfaceTool, inverse: Transform3D) -> void:

@@ -606,6 +606,8 @@ func to_screen(p: Vector2) -> Vector2:
 	return xform * p
 
 func to_plan(s: Vector2) -> Vector2:
+	if not s.is_finite():
+		return Vector2.ZERO
 	var det := xform.determinant()
 	if not is_finite(det) or absf(det) < 1e-6:
 		return Vector2.ZERO

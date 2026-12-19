@@ -182,7 +182,7 @@ func _instantiate_item(item: Dictionary) -> Node3D:
 				if inst is Node3D:
 					return inst as Node3D
 				if inst != null:
-					inst.queue_free()
+					inst.free()
 	elif kind == "catalog":
 		var entry: Dictionary = item.get("entry", {})
 		if not entry.is_empty():

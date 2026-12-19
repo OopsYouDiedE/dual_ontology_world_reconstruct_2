@@ -209,7 +209,7 @@ func _make_skirt_wall() -> void:
 	_box(0.0, 0.135, 0.01, 0.992, 0.03, 0.72, IRON.lerp(WOOD, 0.32))
 	_quad(Vector3(-0.5, 0.122, 0.44), Vector3(0.5, 0.122, 0.44), Vector3(0.498, 0.145, 0.37), Vector3(-0.498, 0.145, 0.37), c_stone)
 	_box(0.0, 0.49, -0.06, 0.98, 0.70, 0.34, c_dark)
-	_box(0.0, 0.855, 0.03, 0.99, 0.05, 0.56, CREAM.lerp(tint, 0.16))
+	_box(0.0, 0.855, 0.03, 0.99, 0.05, 0.554, CREAM.lerp(tint, 0.16))
 	_box(0.0, 0.90, 0.04, 0.996, 0.04, 0.66, c_red)
 	_box(0.0, 0.955, 0.02, 1.0, 0.07, 0.84, c_wood)
 	_box(0.0, 0.992, 0.02, 0.994, 0.016, 0.72, c_dark)
@@ -394,7 +394,7 @@ func _make_fire_wall() -> void:
 		_box(bx, (wt + bh) * 0.5, 0.0, bw - 0.006, bh - wt - by_j, bay_d - 0.0008, lime)
 		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.004, lime)
 		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.004, wt - wb - by_j, bay_d - 0.005, lime)
-		_rod(Vector3(x0, yr + 0.012, 0.0), Vector3(x1, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
+		_rod(Vector3(x0 + 0.002, yr + 0.012, 0.0), Vector3(x1 - 0.002, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
 		_tri(Vector3(x1, yr, 0.0), Vector3(x1, bh - 0.032, 0.43), Vector3(x1, bh - 0.032, -0.43), slate)
 		_tri(Vector3(x0, yr, 0.0), Vector3(x0, bh - 0.032, -0.43), Vector3(x0, bh - 0.032, 0.43), slate)
 		for sg: int in _signs_i:

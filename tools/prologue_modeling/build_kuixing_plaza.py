@@ -1174,8 +1174,9 @@ def build_octagonal_kiosk(mb: GodotMeshBuilder) -> None:
         p_bot = (kx + 1.04 * math.cos(a), 14.55, kz + 1.04 * math.sin(a))
         p_mid = (kx + 0.62 * math.cos(a), 14.96, kz + 0.62 * math.sin(a))
         p_top = (kx + 0.16 * math.cos(a), 15.32, kz + 0.16 * math.sin(a))
-        mb.add_bar(p_bot, p_mid, 0.03, "BrassTrim")
-        mb.add_bar(p_mid, p_top, 0.026, "BrassTrim")
+        dw_rib = 0.002 * (i % 3)
+        mb.add_bar(p_bot, p_mid, 0.030 + dw_rib, "BrassTrim")
+        mb.add_bar(p_mid, p_top, 0.026 + dw_rib, "BrassTrim")
 
     mb.add_cylinder_y(kx, kz, 15.32, 15.46, 0.13, 0.06, segs=8, mat_key="BrassTrim", smooth=True)
     mb.add_cylinder_y(kx, kz, 15.46, 15.65, 0.055, 0.008, segs=8, mat_key="BrassTrim", smooth=True)

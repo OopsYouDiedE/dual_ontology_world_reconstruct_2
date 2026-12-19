@@ -222,7 +222,7 @@ func _frame(kind: String) -> void:
 	var pane := LIGHT if kind == "Lightbox" else tint
 	if kind != "Gate":
 		_box(0,.5,-.12,.91,.91,.37,pane)
-	for side in [-1,1]:
+	for side in _signs_i:
 		_box(side*.465,.5,0,.07,1,.91,WOOD)
 		_box(0,.5+side*.458,0,.86,.084,.93,WOOD)
 	if kind == "Gate":
@@ -246,8 +246,8 @@ func _frame(kind: String) -> void:
 		for i in bays:
 			for j in rows:
 				var center := Vector3(.86*((i+.5)/bays-.5),.084+.832*(j+.5)/rows,.39)
-				for a in [-1,1]:
-					for b in [-1,1]:
+				for a in _signs_i:
+					for b in _signs_i:
 						_rod(center+Vector3(a*.43/bays,0,0),center+Vector3(0,b*.416/rows,0),.008,BRASS)
 	if kind == "Gate":
 		for x in [-.085,.085]:
@@ -388,7 +388,7 @@ func _house(kind: String) -> void:
 	var floors := 1 if kind=="Warehouse" else rows
 	var base := .34 if arcade else .02
 	_box(0,(.75+base)*.5,-.032,.88,.75-base,.77,tint)
-	for side in [-1,1]:
+	for side in _signs_i:
 		var a := Vector3(-.5,.74,side*.5)
 		var b := Vector3(.5,.74,side*.5)
 		var c := Vector3(.5,.99,0)
@@ -414,14 +414,14 @@ func _house(kind: String) -> void:
 	_cut()
 	for i in bays*3+1:
 		var x := float(i)/(bays*3)-.5
-		for side in [-1,1]:
+		for side in _signs_i:
 			_rod(Vector3(x,.99,0),Vector3(x,.74,side*.5),.009,IRON)
 	for i in bays+1:
 		var x := .86*(float(i)/bays-.5)
 		for k in 3:
 			_box(x,.664+k*.03,.41,.055+.041*k,.026,.085+.039*k,BRASS if k==1 else RED)
 	_rod(Vector3(-.52,.99,0),Vector3(.52,.99,0),.025,IRON)
-	for side in [-1,1]:
+	for side in _signs_i:
 		for j in floors:
 			var step := (.74-base)/floors
 			var y := base+step*(j+.51)
@@ -429,7 +429,7 @@ func _house(kind: String) -> void:
 			for k in 3:
 				var z := (k-1)*.236-.032
 				_box(side*.446,y,z,.025,step*.64,.169,JADE)
-				for edge in [-1,1]:
+				for edge in _signs_i:
 					_box(side*.467,y,z+edge*.088,.023,step*.72,.017,WOOD)
 					_box(side*.463,y+edge*step*.34,z,.036,.016,.17,WOOD)
 				_box(side*.461,y,z,.017,.014,.17,BRASS)
@@ -449,7 +449,7 @@ func _house(kind: String) -> void:
 		var x := .86*((floori(bays*.5)+.5)/bays-.5)
 		var step := (.74-base)/floors
 		_box(x,base+.43*step,.403,.75/bays,.852*step,.037,WOOD)
-		for side in [-1,1]:
+		for side in _signs_i:
 			_box(x+side*.168/bays,base+.46*step,.427,.293/bays,.74*step,.021,RED)
 			_box(x+side*.053/bays,base+.42*step,.445,.012,.022,.014,BRASS)
 		_box(x,.023,.434,.85/bays,.038,.14,IRON)
@@ -483,7 +483,7 @@ func _works(kind: String) -> void:
 				var b := PI*(k+1)/12
 				var x := cx+.46*cos(a)/bays
 				var xx := cx+.46*cos(b)/bays
-				for side in [-1,1]:
+				for side in _signs_i:
 					var z: float = .43*side
 					_quad(Vector3(x,.27+.51*sin(a),z),Vector3(x,.87,z),Vector3(xx,.87,z),Vector3(xx,.27+.51*sin(b),z),tint.lightened(.07*(k%2)))
 	elif kind=="Fence":
@@ -533,7 +533,9 @@ func _leaf(a: Vector3,b: Vector3,side: Vector3,color: Color) -> void:
 	var width := side.length()
 	if width < .05:
 		var mid := a.lerp(b,.51)
-		var ridge := mid+Vector3.UP*width*.4
+		var n := (b - a).cross(side)
+		var lift := n.normalized() if n.length_squared() > 1e-10 and absf(Vector3.UP.dot(n.normalized())) < 0.25 else Vector3.UP
+		var ridge := mid+lift*width*.4
 		_quad(a,mid+side,b,ridge,color)
 		_quad(a,ridge,b,mid-side,color.lightened(.14))
 		return

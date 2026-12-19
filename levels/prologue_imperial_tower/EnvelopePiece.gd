@@ -48,7 +48,8 @@ func rebuild() -> void:
 	_mat.emission_enabled = false
 	var xf := Transform3D.IDENTITY
 	if form == "Plant":
-		var mesh := load("res://assets/architecture/hillside/%s.res" % variant) as ArrayMesh
+		var mesh_path := "res://assets/architecture/hillside/%s.res" % variant
+		var mesh: ArrayMesh = load(mesh_path) as ArrayMesh if ResourceLoader.exists(mesh_path) else null
 		if mesh == null:
 			show_mesh(null)
 			return
@@ -79,7 +80,7 @@ func handle_height(id: StringName) -> float:
 	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
-	if absf(to_scope().basis.determinant()) < 1e-6:
+	if not point.is_finite() or absf(to_scope().basis.determinant()) < 1e-6:
 		return
 	var local := from_plan(point)
 	if id == &"size":

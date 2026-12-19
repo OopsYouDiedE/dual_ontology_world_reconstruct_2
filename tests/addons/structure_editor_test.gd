@@ -567,5 +567,34 @@ func run() -> void:
 	check(ar_ol.size() == 4 and ar_ol[0].is_finite() and ar_ol[1].is_finite() and ar_ol[0].distance_to(ar_ol[3]) > 0.05, "StructureArch3D plan_outline survives zero-plan-length arch")
 	r17_arch.free()
 
+	# R18 regression checks: Colonnade3D clamps + zero-length plan_outline, OverheadPipe3D degenerate segment, PlanView NaN det
+	var r18_col: Node3D = Colonnade.new()
+	r18_col.bays = 0
+	r18_col.column_radius = 0.0
+	r18_col.column_height = 0.0
+	r18_col.band = 0.0
+	r18_col.depth = 0.0
+	r18_col.start_point = Vector3.ZERO
+	r18_col.end_point = Vector3.ZERO
+	var col_ol: PackedVector2Array = r18_col.plan_outline()
+	check(r18_col.bays >= 1 and r18_col.column_radius >= 0.05 and r18_col.column_height >= 0.1 and r18_col.band >= 0.02 and r18_col.depth >= 0.02, "Colonnade3D setters clamp non-positive dimensions")
+	check(col_ol.size() == 4 and col_ol[0].is_finite() and col_ol[1].is_finite() and col_ol[0].distance_to(col_ol[3]) > 0.05, "Colonnade3D plan_outline survives zero-length span")
+	r18_col.free()
+
+	var PipeScript := preload("res://world/structure/OverheadPipe3D.gd")
+	var r18_pipe: Node3D = PipeScript.new()
+	root.add_child(r18_pipe)
+	var before_cnt: int = r18_pipe.get_child_count()
+	r18_pipe._round_part(Vector3.ZERO, 0.0, 0.0, null)
+	check(r18_pipe.get_child_count() == before_cnt, "OverheadPipe3D._round_part skips zero-radius/height part")
+	root.remove_child(r18_pipe)
+	r18_pipe.free()
+
+	var PlanViewScript := preload("res://addons/archbuilder/plan_view.gd")
+	var r18_pv = PlanViewScript.new()
+	var nan_pt: Vector2 = r18_pv.to_plan(Vector2(NAN, 0.0))
+	check(nan_pt.is_finite(), "PlanView.to_plan returns finite fallback on NaN input")
+	r18_pv.free()
+
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

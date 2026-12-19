@@ -168,7 +168,7 @@ func _make_gable_infill() -> void:
 			_quad(Vector3(pa, y0, sz * 0.10), Vector3(pb, y0, sz * 0.10), Vector3(pb, qb, sz * 0.10), Vector3(pa, qa, sz * 0.10), plaster)
 			var tz: float = sz * (0.46 + float(i) * 0.0008)
 			_quad(Vector3(pa, qa - 0.015, tz), Vector3(pb, qb - 0.015, tz), Vector3(pb, qb + 0.025, tz), Vector3(pa, qa + 0.025, tz), TILE)
-			_rod(Vector3(xa, ya - 0.012, sz * 0.24), Vector3(xb, yb - 0.012, sz * 0.24), 0.016, WOOD, -1.0, 6)
+			_rod(Vector3(xa, ya - 0.012, sz * (0.24 + float(i % 2) * 0.002)), Vector3(xb, yb - 0.012, sz * (0.24 + float(i % 2) * 0.002)), 0.016, WOOD, -1.0, 6)
 		_quad(Vector3(xa, ya + 0.025, 0.46), Vector3(xb, yb + 0.025, 0.46), Vector3(xb, yb + 0.025, -0.46), Vector3(xa, ya + 0.025, -0.46), TILE)
 		_quad(Vector3(xa, ya - 0.015, -0.46), Vector3(xb, yb - 0.015, -0.46), Vector3(xb, yb - 0.015, 0.46), Vector3(xa, ya - 0.015, 0.46), WOOD)
 	_cut()
@@ -211,7 +211,7 @@ func _make_gable_infill() -> void:
 	_box(0.0, 0.32, 0.0, 0.014, 0.028, 0.17, BRASS)
 	for si: int in range(2):
 		var s: float = -1.0 if si == 0 else 1.0
-		_box(s * 0.492, 0.067, 0.0, 0.016, 0.048, 0.92, TILE)
+		_box(s * 0.492, 0.067, 0.0, 0.016, 0.048, 0.914, TILE)
 		_box(s * 0.465, 0.066, 0.0, 0.044, 0.042, 0.68, IRON)
 		_box(s * 0.05, 0.32, 0.0, 0.008, 0.24, 0.08, trim)
 		_rod(Vector3(s * 0.085, 0.32, 0.0), Vector3(0.0, 0.425, 0.0), 0.0055, trim, -1.0, 6)
@@ -840,7 +840,8 @@ func _make_ridge_crest() -> void:
 		_quad(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.04), Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.04), body_c)
 		_quad(Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.04), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), dark_c)
 		_quad(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a0) * 0.185, sin(a0) * 0.18, -0.44), Vector3(cos(a1) * 0.185, sin(a1) * 0.18, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), trim_c)
-		_rod(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, -0.44), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, -0.44), 0.017, trim_c, 0.017, 5)
+		var oz_a: float = -0.44 + float(i % 2) * 0.002
+		_rod(Vector3(cos(a0) * 0.255, sin(a0) * 0.255, oz_a), Vector3(cos(a1) * 0.255, sin(a1) * 0.255, oz_a), 0.017, trim_c, 0.017, 5)
 	_box(-0.28, 0.026, -0.236, 0.13, 0.048, 0.412, body_c)
 	_box(0.28, 0.026, -0.236, 0.13, 0.048, 0.412, body_c)
 	_box(0.0, 0.85, 0.07 + lk * 0.5, 0.13, 0.04, 0.16 + lk, trim_c)
@@ -872,10 +873,13 @@ func _make_ridge_crest() -> void:
 		var b0: float = float(k) / 8.0 * PI
 		var b1: float = float(k + 1) / 8.0 * PI
 		_rod(Vector3(cos(b0) * 0.205, sin(b0) * 0.202, 0.158 + lk * (sin(b0) * 0.235) * (sin(b0) * 0.235)), Vector3(cos(b1) * 0.205, sin(b1) * 0.202, 0.158 + lk * (sin(b1) * 0.235) * (sin(b1) * 0.235)), 0.018, trim_c, 0.018, 5)
-		_rod(Vector3(cos(float(k) * TAU / 8.0) * 0.115, 0.39 + sin(float(k) * TAU / 8.0) * 0.115, 0.166 + lk * 0.205), Vector3(cos(float(k + 1) * TAU / 8.0) * 0.115, 0.39 + sin(float(k + 1) * TAU / 8.0) * 0.115, 0.166 + lk * 0.205), 0.015, BRASS, 0.015, 5)
+		var kz_r: float = 0.166 + lk * 0.205 + float(k % 2) * 0.002
+		_rod(Vector3(cos(float(k) * TAU / 8.0) * 0.115, 0.39 + sin(float(k) * TAU / 8.0) * 0.115, kz_r), Vector3(cos(float(k + 1) * TAU / 8.0) * 0.115, 0.39 + sin(float(k + 1) * TAU / 8.0) * 0.115, kz_r), 0.015, BRASS, 0.015, 5)
 	for r: int in range(rows):
 		var rz: float = -0.09 - 0.30 * float(r) / float(maxi(1, rows - 1)) if rows > 1 else -0.24
-		for k: int in range(6): _rod(Vector3(cos(float(k) / 6.0 * PI) * 0.262, sin(float(k) / 6.0 * PI) * 0.262, rz), Vector3(cos(float(k + 1) / 6.0 * PI) * 0.262, sin(float(k + 1) / 6.0 * PI) * 0.262, rz), 0.014, IRON, 0.014, 5)
+		for k: int in range(6):
+			var rzk: float = rz + float(k % 2) * 0.002
+			_rod(Vector3(cos(float(k) / 6.0 * PI) * 0.262, sin(float(k) / 6.0 * PI) * 0.262, rzk), Vector3(cos(float(k + 1) / 6.0 * PI) * 0.262, sin(float(k + 1) / 6.0 * PI) * 0.262, rzk), 0.014, IRON, 0.014, 5)
 	_drum(0.86, 0.905, 0.080, 10, BRASS)
 	_drum(0.90, 0.955, 0.052, 10, JADE)
 	_drum(0.945, 0.99, 0.022, 8, BRASS)

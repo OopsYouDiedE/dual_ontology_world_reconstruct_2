@@ -18,6 +18,7 @@ func rebuild() -> void:
 		return
 	if is_instance_valid(_body):
 		_body.free()
+		_body = null
 	show_mesh(model)
 	if not model:
 		if is_instance_valid(_preview):
@@ -52,6 +53,7 @@ func batch_hillside(target: SurfaceTool, inverse: Transform3D) -> void:
 	if not model or not is_visible_in_tree():
 		if is_instance_valid(_body):
 			_body.free()
+			_body = null
 		return
 	if not model.resource_path.begins_with("res://assets/architecture/hillside/"):
 		return # Foreign meshes retain their own material and draw call.

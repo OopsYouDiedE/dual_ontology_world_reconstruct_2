@@ -700,7 +700,7 @@ def build_bamboo_sunshade(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
                            0.052, 0.044, h_post - 0.12, 8, m["bamboo_pole"])
             nh = 0.65
             while nh < h_post - 0.15:
-                add_cylinder_g(bm, (px, PLAZA_Y + nh, pz), 0.054, 0.054, 0.018, 8, m["bamboo_node"])
+                add_cylinder_g(bm, (px, PLAZA_Y + nh, pz), 0.060, 0.060, 0.018, 8, m["bamboo_node"])
                 nh += 0.65
             add_cylinder_g(bm, (px, PLAZA_Y + h_post - 0.03, pz), 0.068, 0.068, 0.11, 8, m["rope_hemp"])
 

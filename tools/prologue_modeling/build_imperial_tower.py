@@ -765,7 +765,7 @@ def build_tier5_wireless_spire(pal: dict):
             add_beam_between_g(bm, p10, p11, 0.11, 0.11, mat_idx=1)
             # Riveted X-bracing diagonals
             add_beam_between_g(bm, p00, p11, 0.08, 0.08, mat_idx=0)
-            add_beam_between_g(bm, p01, p10, 0.08, 0.08, mat_idx=0)
+            add_beam_between_g(bm, p01, p10, 0.068, 0.068, mat_idx=0)
 
     # Central wireless mast core tube
     add_cylinder_y(bm, 0.0, 0.0, 84.0, 98.4, 0.42, 0.16, segments=8, mat_idx=0)

@@ -353,7 +353,7 @@ func _detail_tile_roof() -> void:
 func _detail_canopy() -> void:
 	var sides: Array[int] = _sides_i
 	_box(0.0, 0.942, -0.46, 0.936, 0.056, 0.072, WOOD)
-	_rod(Vector3(-0.468, 0.978, -0.46), Vector3(0.468, 0.978, -0.46), 0.014, BRASS, -1.0, 10)
+	_rod(Vector3(-0.464, 0.978, -0.46), Vector3(0.464, 0.978, -0.46), 0.014, BRASS, -1.0, 10)
 	_box(0.0, 0.942, -0.419, 0.076, 0.068, 0.016, BRASS)
 	_box(0.0, 0.942, -0.409, 0.052, 0.044, 0.010, JADE)
 	_rod(Vector3(-0.38, 0.58, -0.22), Vector3(0.38, 0.58, -0.22), 0.018, WOOD, -1.0, 8)
@@ -388,7 +388,7 @@ func _detail_warehouse() -> void:
 	_rod(Vector3(dx, 0.416, 0.576), Vector3(dx + 0.018, 0.424, 0.576), 0.006, IRON)
 	_box(dx, 0.872, 0.459, 0.094, 0.036, 0.008, BRASS)
 	_box(dx, 0.872, 0.464, 0.082, 0.026, 0.008, RED)
-	for side: int in [-1, 1]:
+	for side: int in _sides_i:
 		var px: float = dx + float(side) * 0.056
 		var lx: float = dx + float(side) * 0.14
 		_box(px, 0.81, 0.44, 0.022, 0.18, 0.028, WOOD)
@@ -459,7 +459,7 @@ func _detail_viaduct() -> void:
 			var ox1: float = cx + clampf((rx + 0.010) * cos(b), -rx, rx)
 			var vc: Color = CREAM if k % 2 == 0 else CREAM.darkened(0.10)
 			_quad(Vector3(x0, y0, 0.43), Vector3(x1, y1, 0.43), Vector3(x1, y1, -0.43), Vector3(x0, y0, -0.43), tint.darkened(0.14 + 0.08 * float(k % 2)))
-			for side in [-1, 1]:
+			for side in _sides_i:
 				var z: float = 0.436 * float(side)
 				_quad(Vector3(x0, y0, z), Vector3(ox0, minf(0.844, 0.27 + 0.558 * sin(a)), z), Vector3(ox1, minf(0.844, 0.27 + 0.558 * sin(b)), z), Vector3(x1, y1, z), vc)
 	for i in bays + 1:
@@ -580,7 +580,7 @@ func _detail_screen() -> void:
 		_box(-0.465, hy, 0.465, 0.06, 0.072, 0.06, IRON)
 		_rod(Vector3(-0.496, hy - 0.052, 0.466), Vector3(-0.496, hy + 0.052, 0.466), 0.014, BRASS)
 	_box(0.0, 0.5, 0.408, 0.87, 0.014, 0.036, BRASS)
-	_box(0.0, 0.5, 0.408, 0.014, 0.842, 0.036, BRASS)
+	_box(0.0, 0.5, 0.408, 0.014, 0.842, 0.032, BRASS)
 	_box(0.465, 0.28, 0.465, 0.056, 0.156, 0.06, IRON)
 	for i: int in 2:
 		var sy: float = -1.0 if i == 0 else 1.0
@@ -596,8 +596,7 @@ func _detail_screen() -> void:
 func _detail_gate() -> void:
 	_box(0.0, 0.958, 0.476, 0.50, 0.056, 0.028, RED)
 	_box(0.0, 0.958, 0.492, 0.36, 0.032, 0.016, CREAM)
-	for side in [-1.0, 1.0]:
-		var sx: float = float(side)
+	for sx: float in _sides_f:
 		_box(0.0, 0.958 + sx * 0.030, 0.480, 0.54, 0.010, 0.042, BRASS)
 		_box(sx * 0.260, 0.958, 0.480, 0.022, 0.072, 0.046, BRASS)
 		for h in [0.24, 0.76]:

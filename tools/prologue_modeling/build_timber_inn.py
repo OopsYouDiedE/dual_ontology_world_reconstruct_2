@@ -512,7 +512,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
                 ox = 0.002 * (idx_b % 9)
                 dw = 0.002 * (idx_b % 5)
                 mb.add_bar((gal_x - 0.05 - ox, floor_y + 0.044, bz), (gal_x - 0.05 - ox, y_seat - 0.004, bz), width=0.032 + dw, thick=0.032 + dw, mat_key="timber_warm")
-                mb.add_bar((gal_x - 0.04 - ox, y_seat + 0.004, bz), (gal_x + 0.12 - ox, y_rail - 0.04, bz), width=0.030 + dw, thick=0.030 + dw, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.04 - ox - 0.004 * (k % 3), y_seat + 0.004, bz), (gal_x + 0.12 - ox + 0.004 * (k % 3), y_rail - 0.04, bz), width=0.028 + 0.003 * (k % 3) + dw, thick=0.028 + 0.003 * (k % 3) + dw, mat_key="timber_warm")
 
         # Return end railings on -Z and +Z gallery ends
         for z_end in (Z_COLS[0], Z_COLS[-1]):

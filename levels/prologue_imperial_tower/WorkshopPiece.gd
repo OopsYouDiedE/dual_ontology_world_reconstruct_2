@@ -100,8 +100,13 @@ func rebuild() -> void:
 		_body.set_meta(GENERATED_META, true)
 		_body.collision_layer = 4
 		_body.collision_mask = 0
+		var trimesh: Shape3D = mesh.create_trimesh_shape()
+		if trimesh == null:
+			_body.free()
+			_body = null
+			return
 		var collider := CollisionShape3D.new()
-		collider.shape = mesh.create_trimesh_shape()
+		collider.shape = trimesh
 		_body.add_child(collider)
 		add_child(_body)
 
@@ -119,7 +124,7 @@ func handle_height(id: StringName) -> float:
 	return height + 0.05 if id == &"size" else height
 
 func set_plan_handle(id: StringName, point: Vector2) -> void:
-	if absf(to_scope().basis.determinant()) < 1e-6:
+	if not point.is_finite() or absf(to_scope().basis.determinant()) < 1e-6:
 		return
 	var local := from_plan(point)
 	if id == &"size":

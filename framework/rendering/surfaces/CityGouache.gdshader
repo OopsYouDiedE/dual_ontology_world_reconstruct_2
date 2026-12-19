@@ -91,6 +91,7 @@ void fragment() {
 	EMISSION = glow * shine * (night ? vec3(1.18,0.80,0.46) : vec3(1.0))
 		+ (night ? vec3(0.017,0.028,0.058) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
 		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-fn.y,0.0);
+	if (finish == 6 && night) { EMISSION += (1.0 - COLOR.a) * vec3(2.3, 0.96, 0.24); }
 	if (night && pos.y < 26.0 && pos.y > -4.0 && pos.x < 210.0) {
 		float bounce = 0.0;
 		for (int i = 0; i < 40; i++) {

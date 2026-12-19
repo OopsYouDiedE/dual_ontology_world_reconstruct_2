@@ -1,0 +1,505 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WorkshopPiece.tscn" id="authored"]
+
+[node name="MemberLibrary" type="Node3D"]
+script = ExtResource("root")
+editor_grid = 0.01
+editor_magnet = 0.0
+
+[node name="SM_RoundColumn_RoundColumn" parent="." instance=ExtResource("authored")]
+position = Vector3(0.27500, 0, 0)
+metadata/source_id = "M:RoundColumn"
+metadata/design_status = "authored"
+pattern = "RoundColumn"
+width = 0.55
+height = 4.0
+depth = 0.55
+design_seed = 2800
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_StonePedestal_StonePedestal" parent="." instance=ExtResource("authored")]
+position = Vector3(2.00000, 0, 0)
+metadata/source_id = "M:StonePedestal"
+metadata/design_status = "authored"
+pattern = "StonePedestal"
+width = 0.9
+height = 0.6
+depth = 0.9
+design_seed = 2801
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_CornerPost_CornerPost" parent="." instance=ExtResource("authored")]
+position = Vector3(3.80000, 0, 0)
+metadata/source_id = "M:CornerPost"
+metadata/design_status = "authored"
+pattern = "CornerPost"
+width = 0.7
+height = 3.0
+depth = 0.7
+design_seed = 2802
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_IronCapital_IronCapital" parent="." instance=ExtResource("authored")]
+position = Vector3(5.60000, 0, 0)
+metadata/source_id = "M:IronCapital"
+metadata/design_status = "authored"
+pattern = "IronCapital"
+width = 0.9
+height = 0.8
+depth = 0.9
+design_seed = 2803
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_StiltBent_StiltBent" parent="." instance=ExtResource("authored")]
+position = Vector3(9.05000, 0, 0)
+metadata/source_id = "M:StiltBent"
+metadata/design_status = "authored"
+pattern = "StiltBent"
+width = 4.0
+height = 1.6
+depth = 1.0
+design_seed = 2804
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_BundledPier_BundledPier" parent="." instance=ExtResource("authored")]
+position = Vector3(12.70000, 0, 0)
+metadata/source_id = "M:BundledPier"
+metadata/design_status = "authored"
+pattern = "BundledPier"
+width = 1.3
+height = 3.6
+depth = 1.3
+design_seed = 2805
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_FootCollar_FootCollar" parent="." instance=ExtResource("authored")]
+position = Vector3(14.67500, 0, 0)
+metadata/source_id = "M:FootCollar"
+metadata/design_status = "authored"
+pattern = "FootCollar"
+width = 0.65
+height = 0.9
+depth = 0.65
+design_seed = 2806
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_LintelGate_LintelGate" parent="." instance=ExtResource("authored")]
+position = Vector3(18.00000, 0, 0)
+metadata/source_id = "M:LintelGate"
+metadata/design_status = "authored"
+pattern = "LintelGate"
+width = 4.0
+height = 3.5
+depth = 0.85
+design_seed = 2807
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_Dougong_Dougong" parent="." instance=ExtResource("authored")]
+position = Vector3(21.70000, 0, 0)
+metadata/source_id = "M:Dougong"
+metadata/design_status = "authored"
+pattern = "Dougong"
+width = 1.4
+height = 1.1
+depth = 1.1
+design_seed = 2808
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_RainbowBeam_RainbowBeam" parent="." instance=ExtResource("authored")]
+position = Vector3(25.40000, 0, 0)
+metadata/source_id = "M:RainbowBeam"
+metadata/design_status = "authored"
+pattern = "RainbowBeam"
+width = 4.0
+height = 0.95
+depth = 0.36
+design_seed = 2809
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_KingTruss_KingTruss" parent="." instance=ExtResource("authored")]
+position = Vector3(31.40000, 0, 0)
+metadata/source_id = "M:KingTruss"
+metadata/design_status = "authored"
+pattern = "KingTruss"
+width = 6.0
+height = 2.2
+depth = 0.48
+design_seed = 2810
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_PurlinRack_PurlinRack" parent="." instance=ExtResource("authored")]
+position = Vector3(37.90000, 0, 0)
+metadata/source_id = "M:PurlinRack"
+metadata/design_status = "authored"
+pattern = "PurlinRack"
+width = 5.0
+height = 2.1
+depth = 2.0
+design_seed = 2811
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_Cantilever_Cantilever" parent="." instance=ExtResource("authored")]
+position = Vector3(42.80000, 0, 0)
+metadata/source_id = "M:Cantilever"
+metadata/design_status = "authored"
+pattern = "Cantilever"
+width = 2.8
+height = 1.0
+depth = 1.4
+design_seed = 2812
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_CeilingGrid_CeilingGrid" parent="." instance=ExtResource("authored")]
+position = Vector3(46.70000, 0, 0)
+metadata/source_id = "M:CeilingGrid"
+metadata/design_status = "authored"
+pattern = "CeilingGrid"
+width = 3.0
+height = 0.48
+depth = 3.0
+design_seed = 2813
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_FloorJoist_FloorJoist" parent="." instance=ExtResource("authored")]
+position = Vector3(51.20000, 0, 0)
+metadata/source_id = "M:FloorJoist"
+metadata/design_status = "authored"
+pattern = "FloorJoist"
+width = 4.0
+height = 0.55
+depth = 2.0
+design_seed = 2814
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_CarvedBeam_CarvedBeam" parent="." instance=ExtResource("authored")]
+position = Vector3(55.90000, 0, 0)
+metadata/source_id = "M:CarvedBeam"
+metadata/design_status = "authored"
+pattern = "CarvedBeam"
+width = 3.4
+height = 0.8
+depth = 0.35
+design_seed = 2815
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.6745098039215687, 0.33725490196078434, 0.20784313725490197, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_HipRoof_HipRoof" parent="." instance=ExtResource("authored")]
+position = Vector3(61.60000, 0, 0)
+metadata/source_id = "M:HipRoof"
+metadata/design_status = "authored"
+pattern = "HipRoof"
+width = 6.0
+height = 2.0
+depth = 4.0
+design_seed = 2816
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_GableInfill_GableInfill" parent="." instance=ExtResource("authored")]
+position = Vector3(67.60000, 0, 0)
+metadata/source_id = "M:GableInfill"
+metadata/design_status = "authored"
+pattern = "GableInfill"
+width = 4.0
+height = 1.6
+depth = 0.34
+design_seed = 2817
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_EaveTile_EaveTile" parent="." instance=ExtResource("authored")]
+position = Vector3(71.80000, 0, 0)
+metadata/source_id = "M:EaveTile"
+metadata/design_status = "authored"
+pattern = "EaveTile"
+width = 2.4
+height = 0.32
+depth = 0.9
+design_seed = 2818
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_DoubleEave_DoubleEave" parent="." instance=ExtResource("authored")]
+position = Vector3(75.60000, 0, 0)
+metadata/source_id = "M:DoubleEave"
+metadata/design_status = "authored"
+pattern = "DoubleEave"
+width = 3.2
+height = 0.85
+depth = 1.5
+design_seed = 2819
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_FlyingCorner_FlyingCorner" parent="." instance=ExtResource("authored")]
+position = Vector3(79.20000, 0, 0)
+metadata/source_id = "M:FlyingCorner"
+metadata/design_status = "authored"
+pattern = "FlyingCorner"
+width = 2.0
+height = 1.2
+depth = 2.0
+design_seed = 2820
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_TileField_TileField" parent="." instance=ExtResource("authored")]
+position = Vector3(82.50000, 0, 0)
+metadata/source_id = "M:TileField"
+metadata/design_status = "authored"
+pattern = "TileField"
+width = 2.6
+height = 0.8
+depth = 2.1
+design_seed = 2821
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_RidgeCrest_RidgeCrest" parent="." instance=ExtResource("authored")]
+position = Vector3(85.22000, 0, 0)
+metadata/source_id = "M:RidgeCrest"
+metadata/design_status = "authored"
+pattern = "RidgeCrest"
+width = 0.84
+height = 0.86
+depth = 0.42
+design_seed = 2822
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.25098039215686274, 0.3764705882352941, 0.4666666666666667, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_EarthWall_EarthWall" parent="." instance=ExtResource("authored")]
+position = Vector3(88.14000, 0, 0)
+metadata/source_id = "M:EarthWall"
+metadata/design_status = "authored"
+pattern = "EarthWall"
+width = 3.0
+height = 2.7
+depth = 0.3
+design_seed = 2823
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_TimberBay_TimberBay" parent="." instance=ExtResource("authored")]
+position = Vector3(92.44000, 0, 0)
+metadata/source_id = "M:TimberBay"
+metadata/design_status = "authored"
+pattern = "TimberBay"
+width = 3.6
+height = 3.0
+depth = 0.32
+design_seed = 2824
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_SkirtWall_SkirtWall" parent="." instance=ExtResource("authored")]
+position = Vector3(96.74000, 0, 0)
+metadata/source_id = "M:SkirtWall"
+metadata/design_status = "authored"
+pattern = "SkirtWall"
+width = 3.0
+height = 1.3
+depth = 0.24
+design_seed = 2825
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_HangingWall_HangingWall" parent="." instance=ExtResource("authored")]
+position = Vector3(100.64000, 0, 0)
+metadata/source_id = "M:HangingWall"
+metadata/design_status = "authored"
+pattern = "HangingWall"
+width = 2.8
+height = 0.85
+depth = 0.24
+design_seed = 2826
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_FireWall_FireWall" parent="." instance=ExtResource("authored")]
+position = Vector3(105.04000, 0, 0)
+metadata/source_id = "M:FireWall"
+metadata/design_status = "authored"
+pattern = "FireWall"
+width = 4.0
+height = 3.5
+depth = 0.55
+design_seed = 2827
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_StoneRevetment_StoneRevetment" parent="." instance=ExtResource("authored")]
+position = Vector3(110.29000, 0, 0)
+metadata/source_id = "M:StoneRevetment"
+metadata/design_status = "authored"
+pattern = "StoneRevetment"
+width = 4.5
+height = 2.0
+depth = 1.2
+design_seed = 2828
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_BrickArch_BrickArch" parent="." instance=ExtResource("authored")]
+position = Vector3(115.54000, 0, 0)
+metadata/source_id = "M:BrickArch"
+metadata/design_status = "authored"
+pattern = "BrickArch"
+width = 4.0
+height = 3.6
+depth = 1.2
+design_seed = 2829
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)
+
+[node name="SM_Fanlight_Fanlight" parent="." instance=ExtResource("authored")]
+position = Vector3(119.54000, 0, 0)
+metadata/source_id = "M:Fanlight"
+metadata/design_status = "authored"
+pattern = "Fanlight"
+width = 2.0
+height = 1.0
+depth = 0.18
+design_seed = 2830
+rows = 3
+bays = 4
+curve = 0.16
+tint = Color(0.788235294117647, 0.6862745098039216, 0.5333333333333333, 1)
+luminous = false
+profile = PackedFloat32Array(0.45714285714285713, 0.5571428571428572, 0.5714285714285714, 0.5142857142857142, 0.35714285714285715)

@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PeriodPiece.tscn" id="period"]
+
+[node name="ParcelOffice" type="Node3D"]
+
+[node name="FrontArcade" parent="." instance=ExtResource("period")]
+position = Vector3(0, 0, 1.4)
+recipe = "Colonnade"
+width = 4.6
+height = 3.01
+depth = 0.23
+section = 0.18
+bays = 1
+rows = 1
+timber = Color(0.21961, 0.32941, 0.31765, 1)
+infill = Color(0.77647, 0.71373, 0.60000, 1)
+
+[node name="FrontWall" parent="." instance=ExtResource("period")]
+position = Vector3(2.19, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
+recipe = "Shutters"
+width = 2.61
+height = 2.68
+depth = 0.13
+section = 0.09
+bays = 8
+rows = 10
+timber = Color(0.21961, 0.32941, 0.31765, 1)
+infill = Color(0.16078, 0.39608, 0.38824, 1)
+opening = 0.6
+
+[node name="BackArcade" parent="." instance=ExtResource("period")]
+position = Vector3(0, 0, -1.4)
+recipe = "Colonnade"
+width = 4.6
+height = 3.01
+depth = 0.23
+section = 0.18
+bays = 1
+rows = 1
+timber = Color(0.21961, 0.32941, 0.31765, 1)
+infill = Color(0.77647, 0.71373, 0.60000, 1)
+
+[node name="BackWall" parent="." instance=ExtResource("period")]
+position = Vector3(-2.19, 0, 0)
+rotation = Vector3(0, -1.5707963, 0)
+recipe = "Shutters"
+width = 2.61
+height = 2.68
+depth = 0.13
+section = 0.09
+bays = 8
+rows = 10
+timber = Color(0.21961, 0.32941, 0.31765, 1)
+infill = Color(0.16078, 0.39608, 0.38824, 1)
+opening = 0.6
+
+[node name="Canopy" parent="." instance=ExtResource("period")]
+position = Vector3(0, 2.75, 0)
+recipe = "GableRoof"
+width = 5.32
+height = 1.1
+depth = 3.8
+section = 0.094
+bays = 17
+rows = 5
+timber = Color(0.14510, 0.21569, 0.28235, 1)
+infill = Color(0.25098, 0.34118, 0.44314, 1)
+
+[node name="RearScreen" parent="." instance=ExtResource("period")]
+position = Vector3(0, 0, -1.4)
+recipe = "Lattice"
+width = 4.2
+height = 2.6
+depth = 0.125
+section = 0.087
+bays = 14
+rows = 7
+timber = Color(0.21961, 0.32941, 0.31765, 1)
+infill = Color(1.00000, 0.86275, 0.56863, 1)
+
+[node name="ServiceShelf" parent="." instance=ExtResource("period")]
+position = Vector3(-0.6, 0, -1.01)
+recipe = "Shelves"
+stock_density = 0.78
+stock_seed = 1812
+width = 2.89
+height = 2.13
+depth = 0.5
+section = 0.062
+bays = 5
+rows = 4
+timber = Color(0.45490, 0.25098, 0.20392, 1)
+infill = Color(0.77647, 0.71373, 0.60000, 1)
+
+[node name="NamePanel" parent="." instance=ExtResource("period")]
+position = Vector3(0, 2.295, 1.55)
+recipe = "Signboard"
+width = 2.3
+height = 0.43
+depth = 0.089
+section = 0.048
+bays = 5
+rows = 2
+timber = Color(0.19608, 0.15294, 0.20392, 1)
+infill = Color(0.77647, 0.71373, 0.60000, 1)
+solid = false
+
+[node name="Screens" parent="." instance=ExtResource("period")]
+position = Vector3(0, 0, 1.31)
+recipe = "SlidingDoor"
+width = 2.25
+height = 2.44
+depth = 0.15
+section = 0.09
+bays = 6
+rows = 9
+timber = Color(0.45490, 0.25098, 0.20392, 1)
+infill = Color(1.00000, 0.86275, 0.56863, 1)
+opening = 0.83
+
+[node name="Dispatch" parent="." instance=ExtResource("period")]
+position = Vector3(1.62, 0, 1.95)
+recipe = "PackingCase"
+width = 0.76
+height = 0.54
+depth = 0.6
+section = 0.062
+bays = 6
+rows = 2
+timber = Color(0.64314, 0.36471, 0.22353, 1)
+infill = Color(0.14510, 0.21569, 0.28235, 1)

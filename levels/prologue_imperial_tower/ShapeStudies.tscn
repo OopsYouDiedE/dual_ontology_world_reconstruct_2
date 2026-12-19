@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PeriodPiece.tscn" id="fit"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/EnvelopePiece.tscn" id="proxy"]
+
+[node name="ShapeStudies" type="Node3D"]
+script = ExtResource("root")
+editor_grid = 0.01
+editor_magnet = 0.0
+
+[node name="S01_17_ProxyBlock" parent="." instance=ExtResource("proxy")]
+position = Vector3(0.06835, 0, 0)
+metadata/source_id = "01:17"
+metadata/design_status = "proxy"
+width = 0.1367
+height = 1.5522
+depth = 0.1336
+tint = Color(0.7137254901960784, 0.5843137254901961, 0.4549019607843137, 1)
+form = "Block"
+
+[node name="S01_26_ProxyPlant" parent="." instance=ExtResource("proxy")]
+position = Vector3(3.89720, 0, 0)
+metadata/source_id = "01:26"
+metadata/design_status = "proxy"
+width = 5.521
+height = 0.3959
+depth = 0.3184
+tint = Color(0.32941176470588235, 0.4627450980392157, 0.34509803921568627, 1)
+form = "Plant"
+variant = "fern1"
+
+[node name="S01_72_Counter" parent="." instance=ExtResource("fit")]
+position = Vector3(8.20915, 0, 0)
+metadata/source_id = "01:72"
+metadata/design_status = "fit"
+width = 1.1029
+height = 0.8232
+depth = 0.9392
+recipe = "Counter"
+bays = 5
+rows = 3
+section = 0.067
+solid = false
+
+[node name="S01_78_PackingCase" parent="." instance=ExtResource("fit")]
+position = Vector3(10.29210, 0, 0)
+metadata/source_id = "01:78"
+metadata/design_status = "fit"
+width = 1.063
+height = 0.7635
+depth = 0.8905
+recipe = "PackingCase"
+bays = 6
+rows = 2
+section = 0.051
+solid = false
+
+[node name="S01_130_GableRoof" parent="." instance=ExtResource("fit")]
+position = Vector3(13.08090, 0, 0)
+metadata/source_id = "01:130"
+metadata/design_status = "fit"
+width = 2.5146
+height = 0.9977
+depth = 2.3318
+recipe = "GableRoof"
+bays = 14
+rows = 4
+section = 0.085
+solid = false
+
+[node name="S01_173_Awning" parent="." instance=ExtResource("fit")]
+position = Vector3(16.37225, 0, 0)
+metadata/source_id = "01:173"
+metadata/design_status = "fit"
+width = 2.0681
+height = 1.072
+depth = 1.2222
+recipe = "Awning"
+bays = 9
+rows = 3
+section = 0.074
+solid = false
+
+[node name="S01_198_Shelves" parent="." instance=ExtResource("fit")]
+position = Vector3(19.22575, 0, 0)
+metadata/source_id = "01:198"
+metadata/design_status = "fit"
+width = 1.6389
+height = 2.2486
+depth = 0.5978
+recipe = "Shelves"
+bays = 4
+rows = 4
+section = 0.069
+solid = false
+stock_seed = 161157230
+stock_density = 0.67
+
+[node name="S01_305_ProxyGlow" parent="." instance=ExtResource("proxy")]
+position = Vector3(22.55205, 0, 0)
+metadata/source_id = "01:305"
+metadata/design_status = "proxy"
+width = 3.0137
+height = 2.6307
+depth = 2.3381
+tint = Color(1.0, 0.7647058823529411, 0.4588235294117647, 1)
+form = "Glow"
+
+[node name="S02_229_Colonnade" parent="." instance=ExtResource("fit")]
+position = Vector3(28.03640, 0, 0)
+metadata/source_id = "02:229"
+metadata/design_status = "fit"
+width = 5.955
+height = 3.6921
+depth = 0.3945
+recipe = "Colonnade"
+bays = 2
+rows = 1
+section = 0.2
+solid = false
+
+[node name="S02_658_Signboard" parent="." instance=ExtResource("fit")]
+position = Vector3(32.40290, 0, 0)
+metadata/source_id = "02:658"
+metadata/design_status = "fit"
+width = 0.778
+height = 0.5964
+depth = 0.2199
+recipe = "Signboard"
+bays = 4
+rows = 2
+section = 0.039
+solid = false
+
+[node name="S03_152_Lattice" parent="." instance=ExtResource("fit")]
+position = Vector3(34.74015, 0, 0)
+metadata/source_id = "03:152"
+metadata/design_status = "fit"
+width = 1.8965
+height = 0.9162
+depth = 0.0675
+recipe = "Lattice"
+bays = 6
+rows = 6
+section = 0.064
+solid = false
+
+[node name="S04_1967_Bench" parent="." instance=ExtResource("fit")]
+position = Vector3(37.33490, 0, 0)
+metadata/source_id = "04:1967"
+metadata/design_status = "fit"
+width = 1.293
+height = 0.864
+depth = 0.5725
+recipe = "Bench"
+bays = 5
+rows = 3
+section = 0.052
+solid = false

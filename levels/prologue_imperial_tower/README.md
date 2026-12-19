@@ -81,3 +81,60 @@ python3 tools/qa/prologue_contact_sheet.py --night
 - `UrbanBotanicalProps` 按类别分组，单件 `part` 下拉换型。`BasinDistrict` 按整片编辑，`city_seed` 改排布，框线内部留给街景点选。`S10_CeremonialForecourt` 整体移动，细节及配套碰撞在 `Forecourt.tscn` 编辑。
 - `AuditCameras` 和 `WarmLightPools` 拖有名称的父构件；子节点 `Device` 调镜头、灯色和能量。夜间测试按原方案对暖光乘 1.55。
 - 用 `ProloguePlayerPreview.tscn` F6 试玩。街具和接缝在运行时合批，镜头与灯光恢复兼容路径。主建筑挂点仍有独立 QA 基准；移动后要复查连接处、净空、剧情航点和构景，不会自动移动相邻路段。角色、飞艇动画、雾和剧情触发仍由序章脚本管理。
+
+## W22 通用陈设迁移与模型分析
+
+分析基线：Chaotic-Pendulum/Gensokyo-3D `0f4b4c13c4bd850d8136ff0e98b4234c78c7b6a1`，以本地生成器和引擎源码为准，并非对全部分包逐件解包。仅移植通用生成方法，按重庆茶摊重新设计，不依赖外部仓库、Blender、原版 PAK、角色或第三方贴图。
+
+| 上游实现 | 模型与算法 | 本项目取舍 |
+|---|---|---|
+| `Generators/torifune/w22_mesh.py`、`w22_shrine.py` | 米制 Z 向上，环带连面、柱体、椭球及分件材质；灯框、灯罩、铜檐分层，器皿上配置枝叶 | `world/structure/TeaForms.gd` 以 Y 向上、落点为原点，统一断面环生成四棱灯檐、瓶身和盘沿；省掉贴桌底盖，避免叠面。果碟换为三枚柑橘。 |
+| `w22_grove.py` | 原型复用，枝干路径插值后扫管；叶脉抛物线、正弦叶宽和边缘卷曲 | 移植叶片公式，改用封闭菱形截面，背面也可见；缓存三类本地原型，未引入整片森林。 |
+| `Generators/terrain/terrain.py`、`torifune/w22_plan.py` | 控制点距离加权叠加分区细节，场地压平；路径按平面距离加密后求高 | 同一平面坐标可能有桥上、桥下两个标高，保留序章现有分层碰撞和 A*，不拿单值高度场代替通行测试。 |
+| `Engine/src/regions.cpp`、`renderer.cpp` | 多区预取、粗层页面常驻，超预算按访问年龄回收；网格预算按显存比例再限幅 | 小物件不另建流式系统。编辑时独立实例，运行时写入现有 `StreetClosures` 静态表面，UV2 存金属度与粗糙度，顶点 alpha 为 0 的灯纸在夜间自发光，不增真实光源。 |
+
+从 `CityStructure.tscn` 展开 `UrbanBotanicalProps/BambooTeaStool_Table/BambooTeaStool_Table_00` 至 `_05`。每桌 `Lantern`、`Sprig`、`FruitDish` 各一，均为独立 `TeaPiece.tscn`，在 ArchBuilder 局部放大后移动，或改 `design`。第一桌高度切片可用 12.9 m。桌面局部 Y=0.76 m，半宽 0.42 m，留出原盖碗和壶的位置。整体挪桌移动父节点；换成非桌街具时应移除桌饰。仅为静态陈设，沿用桌体碰撞，不是拾取道具。运行时合批只收集 `UrbanBotanicalProps` 内的可见陈设。
+
+上游生成算法许可（仅适用于上述来源部分）：
+
+```text
+MIT License
+
+Copyright (c) 2026 Chaotic Pendulum
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 山城配件库：批量生成和使用
+
+- 直接打开 `HillsideLibrary.tscn`，F6 看 33 件实物；在 ArchBuilder 平面或 3D 中选择、复制到 `CityStructure.tscn`。也可实例化 `HillsidePiece.tscn`，将 `assets/architecture/hillside/` 下任意 `.res` 拖入 `model`。修改摆放请保存场景，不要直接改烘焙网格。
+- `S10_CeremonialForecourt` 下是 2 张长椅、4 个花盆、4 组嵌套植株。移动花盆会带动植株，移动 `Flowers` 可单调。静态网格在开场并入街道表面，运行中不支持动态搬运；长椅、木箱、花盆及树干带简化碰撞，低矮植被不阻路。
+- 生成器、种子、材质与来源见 `tools/prologue_modeling/w22/README.md`。只有修改原型或换种子才需要重烘焙。
+
+## 可调木作、街铺和尺寸样本
+
+1. 打开 `JoineryLibrary.tscn`（可 F6）：前方是 12 类独立构件，后方的 `TeaKiosk.tscn`、`ParcelOffice.tscn` 是两套组合样板。要调内部构件，请从库入口展开实例，选子节点而不是 `Preview`。往关卡中放整套样板时，在结构根下实例化并打开“可编辑子节点”；父节点控制整套位置。两套样板不是已部署到主路段的建筑。
+2. 用 `PeriodPiece.tscn` 新建，或复制一个接近的预设。ArchBuilder 中心手柄平移，角手柄同步改 `width/depth`，检查器 `height` 改高度，单位米。参数保存在实例上，不用 Blender 或 Python 重新烘焙。生成网格及物理核心不写入场景。`CityStructure.tscn` 的 `S10_CeremonialForecourt/NorthSeat`、`SouthSeat` 已使用此配方。旧 `HillsideLibrary.tscn` 烘焙资源仍可用。
+3. `section` 是目标杆件截面，密集分格时会自动缩小。`timber`、`infill` 调双色，`solid` 切换简化碰撞。`bays`/`rows` 按类型控制分格、屋面立缝/檩条、货格、座板/靠背、木板/箍带等。柱廊只用 `bays`。对开门 `opening` 为 0 时闭合，1 时两扇完全退至洞口两侧，需在两边各留半个门宽；百叶窗同参数调叶片角度。它们都是静态设计参数，不是交互开门逻辑。
+4. 货架 `stock_density`、`stock_seed` 控制陈设数量和样式。直接挂在 `Counter` 下的 `TeaPiece` 按柜面高度偏移，局部 Y=0 即贴面；平面位置仍由用户控制。修改整个组合的单件尺寸时，不会自动挪动其他独立构件，请复核屋面、开口和相邻路面。屋面 `height` 为升高量、局部 Y=0 为檐口；杆件和包边可略超名义尺寸。序章运行时静态合批，不支持开场后动态改参。
+5. `SizeStudies.tscn` 是九类尺寸试样，每类 P25/P50/P75 三件。它们是同一配方的不同参数，不是另外 27 种模型。取样方法及来源见 `tools/prologue_modeling/w22/README.md`。
+
+### 全量配方选样
+
+打开 `ShapeStudies.tscn` 可在 ArchBuilder 中试调九种尺寸匹配木作及三类代理。节点名含归档号与序号，检查器元数据 `source_id` 可回查。`EnvelopePiece` 中心手柄移动、角手柄调宽深，检查器调高度、色调、形态与植株变体。代理只供构景，不代表已复原物品。按 ID、区域或配方批量创建新场景见 [目录工具](../../tools/prologue_modeling/w22/README.md#逐条程序生成记录离线可单独使用)。

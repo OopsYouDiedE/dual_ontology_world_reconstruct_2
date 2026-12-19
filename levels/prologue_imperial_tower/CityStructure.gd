@@ -9,6 +9,10 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		preload("res://levels/prologue_imperial_tower/StreetClosures.gd").new().build(self)
 		if get_tree().current_scene == self:
+			var props := get_node_or_null("UrbanBotanicalProps")
+			if props != null:
+				var scatter := preload("res://levels/prologue_imperial_tower/ProloguePropScatterManifest.gd")
+				scatter.populate_multimeshes(props, scatter.Prop.Source)
 			var basin := get_node_or_null("BasinDistrict")
 			if basin != null and basin.has_method("generate"):
 				basin.generate(false)

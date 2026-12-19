@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="root"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/HillsidePiece.tscn" id="piece"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/sapling0.res" id="sapling0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/sapling1.res" id="sapling1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/sapling2.res" id="sapling2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bench0.res" id="bench0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bench1.res" id="bench1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bench2.res" id="bench2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/crown0.res" id="crown0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/crown1.res" id="crown1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/crown2.res" id="crown2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/crown3.res" id="crown3"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/crown4.res" id="crown4"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/nest0.res" id="nest0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/nest1.res" id="nest1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/nest2.res" id="nest2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/nest3.res" id="nest3"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom0.res" id="bloom0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom1.res" id="bloom1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom2.res" id="bloom2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/fern0.res" id="fern0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/fern1.res" id="fern1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/fern2.res" id="fern2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/reed0.res" id="reed0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/reed1.res" id="reed1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/reed2.res" id="reed2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter0.res" id="planter0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter1.res" id="planter1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter2.res" id="planter2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/cargo0.res" id="cargo0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/cargo1.res" id="cargo1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/cargo2.res" id="cargo2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/ivy0.res" id="ivy0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/ivy1.res" id="ivy1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/ivy2.res" id="ivy2"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.67, 0.73, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="base"]
+material = SubResource("mat")
+size = Vector3(18, 0.15, 14)
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.11, 0.15, 0.2, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.88, 1, 1)
+ambient_light_energy = 0.72
+
+[node name="HillsideLibrary" type="Node3D"]
+script = ExtResource("root")
+editor_grid = 0.05
+
+[node name="Stage" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.075, 0)
+mesh = SubResource("base")
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.96, -0.64, 0)
+light_energy = 1.85
+shadow_enabled = true
+
+[node name="View" type="Camera3D" parent="."]
+projection = 1
+size = 13.5
+position = Vector3(0, 15, 12)
+rotation = Vector3(-0.88, 0, 0)
+
+[node name="sapling0" parent="." instance=ExtResource("piece")]
+position = Vector3(-7.125, 0, -5.50)
+model = ExtResource("sapling0")
+
+[node name="sapling1" parent="." instance=ExtResource("piece")]
+position = Vector3(-4.275, 0, -5.50)
+model = ExtResource("sapling1")
+
+[node name="sapling2" parent="." instance=ExtResource("piece")]
+position = Vector3(-1.425, 0, -5.50)
+model = ExtResource("sapling2")
+
+[node name="bench0" parent="." instance=ExtResource("piece")]
+position = Vector3(1.425, 0, -5.50)
+model = ExtResource("bench0")
+
+[node name="bench1" parent="." instance=ExtResource("piece")]
+position = Vector3(4.275, 0, -5.50)
+model = ExtResource("bench1")
+
+[node name="bench2" parent="." instance=ExtResource("piece")]
+position = Vector3(7.125, 0, -5.50)
+model = ExtResource("bench2")
+
+[node name="crown0" parent="." instance=ExtResource("piece")]
+position = Vector3(-7.125, 0, -3.30)
+model = ExtResource("crown0")
+
+[node name="crown1" parent="." instance=ExtResource("piece")]
+position = Vector3(-4.275, 0, -3.30)
+model = ExtResource("crown1")
+
+[node name="crown2" parent="." instance=ExtResource("piece")]
+position = Vector3(-1.425, 0, -3.30)
+model = ExtResource("crown2")
+
+[node name="crown3" parent="." instance=ExtResource("piece")]
+position = Vector3(1.425, 0, -3.30)
+model = ExtResource("crown3")
+
+[node name="crown4" parent="." instance=ExtResource("piece")]
+position = Vector3(4.275, 0, -3.30)
+model = ExtResource("crown4")
+
+[node name="nest0" parent="." instance=ExtResource("piece")]
+position = Vector3(7.125, 0, -3.30)
+model = ExtResource("nest0")
+
+[node name="nest1" parent="." instance=ExtResource("piece")]
+position = Vector3(-7.125, 0, -1.10)
+model = ExtResource("nest1")
+
+[node name="nest2" parent="." instance=ExtResource("piece")]
+position = Vector3(-4.275, 0, -1.10)
+model = ExtResource("nest2")
+
+[node name="nest3" parent="." instance=ExtResource("piece")]
+position = Vector3(-1.425, 0, -1.10)
+model = ExtResource("nest3")
+
+[node name="bloom0" parent="." instance=ExtResource("piece")]
+position = Vector3(1.425, 0, -1.10)
+model = ExtResource("bloom0")
+
+[node name="bloom1" parent="." instance=ExtResource("piece")]
+position = Vector3(4.275, 0, -1.10)
+model = ExtResource("bloom1")
+
+[node name="bloom2" parent="." instance=ExtResource("piece")]
+position = Vector3(7.125, 0, -1.10)
+model = ExtResource("bloom2")
+
+[node name="fern0" parent="." instance=ExtResource("piece")]
+position = Vector3(-7.125, 0, 1.10)
+model = ExtResource("fern0")
+
+[node name="fern1" parent="." instance=ExtResource("piece")]
+position = Vector3(-4.275, 0, 1.10)
+model = ExtResource("fern1")
+
+[node name="fern2" parent="." instance=ExtResource("piece")]
+position = Vector3(-1.425, 0, 1.10)
+model = ExtResource("fern2")
+
+[node name="reed0" parent="." instance=ExtResource("piece")]
+position = Vector3(1.425, 0, 1.10)
+model = ExtResource("reed0")
+
+[node name="reed1" parent="." instance=ExtResource("piece")]
+position = Vector3(4.275, 0, 1.10)
+model = ExtResource("reed1")
+
+[node name="reed2" parent="." instance=ExtResource("piece")]
+position = Vector3(7.125, 0, 1.10)
+model = ExtResource("reed2")
+
+[node name="planter0" parent="." instance=ExtResource("piece")]
+position = Vector3(-7.125, 0, 3.30)
+model = ExtResource("planter0")
+
+[node name="planter1" parent="." instance=ExtResource("piece")]
+position = Vector3(-4.275, 0, 3.30)
+model = ExtResource("planter1")
+
+[node name="planter2" parent="." instance=ExtResource("piece")]
+position = Vector3(-1.425, 0, 3.30)
+model = ExtResource("planter2")
+
+[node name="cargo0" parent="." instance=ExtResource("piece")]
+position = Vector3(1.425, 0, 3.30)
+model = ExtResource("cargo0")
+
+[node name="cargo1" parent="." instance=ExtResource("piece")]
+position = Vector3(4.275, 0, 3.30)
+model = ExtResource("cargo1")
+
+[node name="cargo2" parent="." instance=ExtResource("piece")]
+position = Vector3(7.125, 0, 3.30)
+model = ExtResource("cargo2")
+
+[node name="ivy0" parent="." instance=ExtResource("piece")]
+position = Vector3(-2.850, 0, 5.50)
+model = ExtResource("ivy0")
+
+[node name="ivy1" parent="." instance=ExtResource("piece")]
+position = Vector3(0.000, 0, 5.50)
+model = ExtResource("ivy1")
+
+[node name="ivy2" parent="." instance=ExtResource("piece")]
+position = Vector3(2.850, 0, 5.50)
+model = ExtResource("ivy2")

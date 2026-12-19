@@ -24,6 +24,14 @@
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/AuditCameras.tscn" id="AuditCameras"]
 [ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/WarmLightPools.tscn" id="WarmLightPools"]
 
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/HillsidePiece.tscn" id="hill"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bench1.res" id="bench1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/planter1.res" id="planter1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom0.res" id="bloom0"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom1.res" id="bloom1"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/bloom2.res" id="bloom2"]
+[ext_resource type="ArrayMesh" path="res://assets/architecture/hillside/nest1.res" id="nest1"]
+
 [node name="Architecture" type="Node3D"]
 script = ExtResource("19")
 template_id = "prologue_chongqing"
@@ -106,6 +114,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0, 17.2, -65.5)
 
 [node name="S10_CeremonialForecourt" parent="." instance=ExtResource("16")]
 script = ExtResource("piece")
+
+[node name="NorthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(209, 21.2, -48.1)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("bench1")
+
+[node name="NorthPot0" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(207.35, 21.2, -48.1)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("planter1")
+
+[node name="Flowers" parent="S10_CeremonialForecourt/NorthPot0" instance=ExtResource("hill")]
+position = Vector3(0, 0.4096, 0)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("bloom0")
+
+[node name="NorthPot1" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(210.65, 21.2, -48.1)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("planter1")
+
+[node name="Flowers" parent="S10_CeremonialForecourt/NorthPot1" instance=ExtResource("hill")]
+position = Vector3(0, 0.4096, 0)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("bloom1")
+
+[node name="SouthSeat" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(209, 21.2, -23.9)
+rotation = Vector3(0, 3.14159265, 0)
+model = ExtResource("bench1")
+
+[node name="SouthPot0" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(207.35, 21.2, -23.9)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("planter1")
+
+[node name="Flowers" parent="S10_CeremonialForecourt/SouthPot0" instance=ExtResource("hill")]
+position = Vector3(0, 0.4096, 0)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("bloom2")
+
+[node name="SouthPot1" parent="S10_CeremonialForecourt" instance=ExtResource("hill")]
+position = Vector3(210.65, 21.2, -23.9)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("planter1")
+
+[node name="Flowers" parent="S10_CeremonialForecourt/SouthPot1" instance=ExtResource("hill")]
+position = Vector3(0, 0.4096, 0)
+rotation = Vector3(0, 0, 0)
+model = ExtResource("nest1")
 
 [node name="Junctions" parent="." instance=ExtResource("17")]
 

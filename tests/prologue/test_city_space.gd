@@ -117,6 +117,28 @@ func _junctions() -> void:
 	await physics_frame
 
 
+func _hillside_library() -> void:
+	var library := preload("res://levels/prologue_imperial_tower/HillsideLibrary.tscn").instantiate()
+	root.add_child(library)
+	var models := {}
+	var cores := 0
+	for piece in library.get_children():
+		if not piece is StructurePiece3D:
+			continue
+		var mesh: ArrayMesh = piece.model
+		check(mesh.resource_name == piece.name and mesh.get_surface_count() == 1, "prototype: " + piece.name)
+		check(piece.scope() == library and piece.plan_outline().size() == 4, "editable library piece")
+		var arrays := mesh.surface_get_arrays(0)
+		var count: int = arrays[Mesh.ARRAY_VERTEX].size()
+		for attr in [Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_NORMAL]:
+			check(arrays[attr].size() == count, "batch vertex channels: " + piece.name)
+		check(mesh.get_aabb().is_finite() and mesh.get_aabb().has_volume(), "finite prototype bounds")
+		models[mesh.resource_path] = true
+		cores += piece.find_children("*", "StaticBody3D", true, false).size()
+	check(models.size() == 33 and cores == 12, "33 hillside meshes, only hard props and trunks block passage")
+	library.free()
+
+
 func _editable_layout() -> void:
 	var level := Level.instantiate()
 	var arch := level.get_node("Architecture")
@@ -140,7 +162,7 @@ func _editable_layout() -> void:
 				check(not other.intersects(bounds), "overlapping tea pieces")
 			occupied.append(bounds)
 	var ops := preload("res://addons/archbuilder/structure_ops.gd")
-	for piece in [lantern, rail, arch.get_node("ImperialTower"), arch.get_node("BasinDistrict"),
+	for piece in [arch.get_node("S10_CeremonialForecourt/NorthPot0/Flowers"), lantern, rail, arch.get_node("ImperialTower"), arch.get_node("BasinDistrict"),
 			arch.get_node("UrbanBotanicalProps/CastIronGasLamp_1900/CastIronGasLamp_1900_00"),
 			arch.get_node("AuditCameras/Cam1AlleyAirship"), arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow")]:
 		check(piece is StructurePiece3D and piece.scope() == arch, "ArchBuilder gizmo scope: " + str(piece.name))
@@ -178,6 +200,15 @@ func _editable_layout() -> void:
 	check(expected.is_equal_approx(batch.multimesh.get_meta(&"placements")[0]), "nested prop batch transform")
 	var core := props.get_node("StreetFurniture/CastIronGasLamp_1900_0") as CollisionShape3D
 	check(core.position.is_equal_approx(expected * (Vector3.UP * 1.8)), "prop collision follows edit")
+	for side in ["North", "South"]:
+		var court := arch.get_node("S10_CeremonialForecourt")
+		for suffix in ["Seat", "Pot0", "Pot1"]:
+			var piece := court.get_node(side + suffix) as Node3D
+			check(piece.find_children("*", "MeshInstance3D", true, false).is_empty(), "batched without duplicate preview")
+			check(piece.find_children("*", "StaticBody3D", true, false).size() == 1, "one solid core")
+			check(is_equal_approx(piece.position.y, 21.2), "forecourt floor contact")
+			if suffix != "Seat":
+				check(is_equal_approx(piece.get_node("Flowers").position.y, .4096), "plant rooted in soil")
 	var street: Mesh = arch.get_node("StreetClosures").mesh
 	var vertices: PackedVector3Array = street.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var sample: Vector3 = forms.prototype("Lantern").surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
@@ -197,6 +228,7 @@ func _editable_layout() -> void:
 
 
 func _run() -> void:
+	_hillside_library()
 	_editable_layout()
 	_geometry()
 	_materials()

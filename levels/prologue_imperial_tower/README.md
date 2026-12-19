@@ -120,3 +120,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## 山城配件库：批量生成和使用
+
+- 直接打开 `HillsideLibrary.tscn`，F6 看 33 件实物；在 ArchBuilder 平面或 3D 中选择、复制到 `CityStructure.tscn`。也可实例化 `HillsidePiece.tscn`，将 `assets/architecture/hillside/` 下任意 `.res` 拖入 `model`。修改摆放请保存场景，不要直接改烘焙网格。
+- `S10_CeremonialForecourt` 下是 2 张长椅、4 个花盆、4 组嵌套植株。移动花盆会带动植株，移动 `Flowers` 可单调。静态网格在开场并入街道表面，运行中不支持动态搬运；长椅、木箱、花盆及树干带简化碰撞，低矮植被不阻路。
+- 生成器、种子、材质与来源见 `tools/prologue_modeling/w22/README.md`。只有修改原型或换种子才需要重烘焙。

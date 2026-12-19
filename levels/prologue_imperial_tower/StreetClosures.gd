@@ -157,6 +157,9 @@ func build(architecture: Node3D) -> void:
 	for node in architecture.get_node("UrbanBotanicalProps").find_children("*", "Node3D", true, false):
 		if node.has_method("emit_tableware"):
 			node.emit_tableware(surface, inverse)
+	for node in architecture.find_children("*", "Node3D", true, false):
+		if is_instance_valid(node) and node.has_method("batch_hillside"):
+			node.batch_hillside(surface, inverse)
 	finish()
 
 

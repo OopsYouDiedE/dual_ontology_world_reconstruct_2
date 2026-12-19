@@ -369,11 +369,11 @@ def build_redbrick_teal():
     # 2. DRESSED RUSTICATED GRANITE/SANDSTONE BASEMENT PLINTH (Z = -3.20 -> 0.92m)
     #    Extends down to Godot Y = -3.20m for zero floating gaps on terraced Chongqing slopes!
     # =========================================================================
-    # Deep stepped subterranean foundation tiers (-3.20 -> 0.00m)
-    dark_stone.add_box(X0 - 0.26, X1 + 0.16, Y0 - 0.26, Y1 + 0.26, -3.20, -2.40)
-    ashlar.add_box(X0 - 0.23, X1 + 0.13, Y0 - 0.23, Y1 + 0.23, -2.40, -1.60)
-    dark_stone.add_box(X0 - 0.20, X1 + 0.10, Y0 - 0.20, Y1 + 0.20, -1.60, -0.80)
-    ashlar.add_box(X0 - 0.17, X1 + 0.07, Y0 - 0.17, Y1 + 0.17, -0.80, 0.00)
+    # Deep stepped subterranean foundation tiers (-3.20 -> 0.00m), 5mm vertical inset prevents coplanar z-fighting
+    dark_stone.add_box(X0 - 0.26, X1 + 0.16, Y0 - 0.26, Y1 + 0.26, -3.20, -2.405)
+    ashlar.add_box(X0 - 0.23, X1 + 0.13, Y0 - 0.23, Y1 + 0.23, -2.395, -1.605)
+    dark_stone.add_box(X0 - 0.20, X1 + 0.10, Y0 - 0.20, Y1 + 0.20, -1.595, -0.805)
+    ashlar.add_box(X0 - 0.17, X1 + 0.07, Y0 - 0.17, Y1 + 0.17, -0.795, -0.005)
     # Rusticated horizontal stone-course groove bands on exposed slope skirt (-2.80 .. -0.40)
     for rz in (-2.42, -1.62, -0.82):
         stone.add_box(X0 - 0.25, X1 + 0.15, Y0 - 0.25, Y1 + 0.25, rz, rz + 0.07)
@@ -382,10 +382,10 @@ def build_redbrick_teal():
         for yq0, yq1 in ((Y0 - 0.26, Y0 + 0.22), (Y1 - 0.22, Y1 + 0.26)):
             stone.add_box(X0 - 0.28, X0 + 0.18, yq0, yq1, qz, qz + 0.34)
             stone.add_box(X1 - 0.18, X1 + 0.18, yq0, yq1, qz, qz + 0.34)
-    # Above-ground water-table plinth (0.00 -> 0.92m)
-    dark_stone.add_box(X0 - 0.14, X1 + 0.04, Y0 - 0.14, Y1 + 0.14, 0.00, 0.26)
-    ashlar.add_box(X0 - 0.09, X1 + 0.02, Y0 - 0.09, Y1 + 0.09, 0.26, 0.78)
-    stone.add_box(X0 - 0.13, X1 + 0.04, Y0 - 0.13, Y1 + 0.13, 0.78, 0.92)
+    # Above-ground water-table plinth (0.00 -> 0.92m), stepped clear of seams
+    dark_stone.add_box(X0 - 0.14, X1 + 0.04, Y0 - 0.14, Y1 + 0.14, 0.005, 0.255)
+    ashlar.add_box(X0 - 0.09, X1 + 0.02, Y0 - 0.09, Y1 + 0.09, 0.265, 0.775)
+    stone.add_box(X0 - 0.13, X1 + 0.04, Y0 - 0.13, Y1 + 0.13, 0.785, 0.915)
 
     # =========================================================================
     # 3. GROUND FLOOR — TATSUNO BANDED ARCADE + BRASS SHOPFRONTS & SCONCES

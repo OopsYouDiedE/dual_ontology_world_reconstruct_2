@@ -93,7 +93,7 @@ static func fit_joints(architecture: Node3D) -> void:
 	# The north-west arcade was authored for a single arch. Keep the three
 	# bays but fit their front and rear to the full triple gate (local X 7.60).
 	var arcade := func(p: Vector3) -> Vector3:
-		if p.x >= 2.95 and p.x < 12.8 and p.z < -6.58 and p.y > 0.175:
+		if p.x >= 2.95 and p.x < 12.8 and p.z < -6.58 and p.y > 0.25:
 			p.x = 12.8 + (p.x - 12.8) * (12.8 - 7.9) / (12.8 - 3.2)
 		return p
 	# Stone surrounds sit in front of the render; the timber frame is inset.

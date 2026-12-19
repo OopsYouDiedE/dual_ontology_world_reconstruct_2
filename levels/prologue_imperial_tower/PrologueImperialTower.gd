@@ -154,6 +154,9 @@ var _runtime_gltf_scene_cache: Dictionary = {}
 
 
 func _ready() -> void:
+	var options := OS.get_cmdline_user_args()
+	painted_city = painted_city and not options.has("--plain-city") and not has_meta("cloud_review")
+	night_city = painted_city and (night_city or options.has("--night-city")) and not options.has("--day-city")
 	_memory_fade_shader = _load_shader_safe(MEMORY_FADE_SHADER_PATH)
 	_queer_spine_waypoints = QueerBeats.get_spine_waypoints()
 	_queer_story_beats = QueerBeats.get_story_beats()
@@ -168,7 +171,9 @@ func _ready() -> void:
 		add_child(arch_container)
 	# Keep public runtime paths used by capture, lighting and spatial diagnostics.
 	for group in ["UrbanBotanicalProps", "AuditCameras", "WarmLightPools"]:
-		arch_container.get_node(group).reparent(self, true)
+		var group_node := arch_container.get_node_or_null(group)
+		if group_node != null:
+			group_node.reparent(self, true)
 	for group in [$AuditCameras, $WarmLightPools]:
 		for rig in group.get_children():
 			var device := rig.get_node_or_null("Device") as Node3D
@@ -201,9 +206,6 @@ func _ready() -> void:
 	set_detective_at_window_ledge(detective_start_at_ledge)
 	_tracked_player = _find_default_player_node()
 
-	var options := OS.get_cmdline_user_args()
-	painted_city = painted_city and not options.has("--plain-city") and not has_meta("cloud_review")
-	night_city = painted_city and (night_city or options.has("--night-city")) and not options.has("--day-city")
 	if not has_meta("cloud_review"):
 		arch_container.get_node("BasinDistrict").generate(night_city)
 
@@ -225,6 +227,7 @@ func _ready() -> void:
 		for camera in _audit_cameras:
 			camera.set_meta(&"stage_ink_settings", CityGouache.INK)
 	switch_audit_camera(active_audit_camera_index)
+	_runtime_gltf_scene_cache.clear()
 
 	print("[PrologueImperialTower] Chongqing V2.1 assembly complete: loaded=%d, skipped=%d, props=%d, fallback_cols=%d, memory_fade=%d, lights=%d, cameras=%d, beats=%d" % [
 		_loaded_assets.size(),

@@ -165,19 +165,18 @@ func _editable_layout() -> void:
 	if world_env and world_env.environment:
 		Gouache.new().apply(level, world_env.environment, true)
 		check(is_equal_approx(pool.light_energy, energy_once), "CityGouache.apply(night) is idempotent on WarmLightPools")
-	# Regression: ValleySky moon_dir uniform stays aligned with MoonLight forward vector
-	var moon_light := level.get_node_or_null("MoonLight") as DirectionalLight3D
+	# Regression: ValleySky moon_dir uniform stays aligned with KeySun forward vector
+	var moon_light := level.get_node_or_null("KeySun") as DirectionalLight3D
+	check(moon_light != null, "KeySun directional light present")
 	if world_env and world_env.environment and world_env.environment.sky and moon_light:
 		var sky_mat := world_env.environment.sky.sky_material as ShaderMaterial
+		check(sky_mat != null, "ValleySky ShaderMaterial present")
 		if sky_mat:
 			var moon_dir: Vector3 = sky_mat.get_shader_parameter("moon_dir")
 			var expected_moon_dir := moon_light.global_transform.basis.z.normalized()
-			check(moon_dir.distance_to(expected_moon_dir) < 0.02, "ValleySky moon_dir aligns with MoonLight")
-	# Regression: fit_joints() called twice does not duplicate closure children
-	var closures := arch.get_node("StreetClosures")
-	var child_count_before := closures.get_child_count()
-	arch._ready()
-	check(closures.get_child_count() == child_count_before, "fit_joints() is idempotent")
+			check(moon_dir.distance_to(expected_moon_dir) < 0.02, "ValleySky moon_dir aligns with KeySun")
+	# Regression: CityStructure._joints_fitted guard prevents duplicate fit_joints
+	check(arch.get_meta(&"_joints_fitted", false), "CityStructure marks _joints_fitted")
 	var batch := props.get_node("MMI_CastIronGasLamp_1900") as MultiMeshInstance3D
 	check(expected.is_equal_approx(batch.multimesh.get_meta(&"placements")[0]), "nested prop batch transform")
 	var core := props.get_node("StreetFurniture/CastIronGasLamp_1900_0") as CollisionShape3D

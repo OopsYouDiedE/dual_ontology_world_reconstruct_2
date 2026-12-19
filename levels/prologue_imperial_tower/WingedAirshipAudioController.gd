@@ -18,6 +18,7 @@ const RIGGING_WIND_PATH := "res://assets/audio/prologue/airship_rigging_wind_loo
 const PREFERRED_BUS := &"Sfx"
 const MAX_REF_SPEED_MPS := 10.5
 const MOD_SMOOTH_TAU_SEC := 0.35
+const MOD_DIRTY_EPS := 0.0005
 
 ## Spatial emitter tuning specs (unit_size, max_distance, max_db, attenuation_filter_cutoff_hz).
 const EMITTER_SPECS: Dictionary = {
@@ -26,7 +27,7 @@ const EMITTER_SPECS: Dictionary = {
 		"loop": false,
 		"unit_size": 28.0,
 		"max_distance": 320.0,
-		"max_db": 3.0,
+		"max_db": 0.0,
 		"cutoff_hz": 6500.0,
 		"filter_db": -12.0,
 		"initial_db": -2.0,
@@ -56,7 +57,7 @@ const EMITTER_SPECS: Dictionary = {
 		"loop": true,
 		"unit_size": 14.0,
 		"max_distance": 160.0,
-		"max_db": -2.0,
+		"max_db": -4.0,
 		"cutoff_hz": 5000.0,
 		"filter_db": -15.0,
 		"initial_db": -26.0,
@@ -82,6 +83,12 @@ var _prop_pitch: float = 0.72
 var _prop_db: float = -16.0
 var _wind_pitch: float = 0.85
 var _wind_db: float = -26.0
+var _last_applied_boiler_pitch: float = -1.0
+var _last_applied_boiler_db: float = -999.0
+var _last_applied_prop_pitch: float = -1.0
+var _last_applied_prop_db: float = -999.0
+var _last_applied_wind_pitch: float = -1.0
+var _last_applied_wind_db: float = -999.0
 
 
 static func _resolve_bus(preferred: StringName) -> StringName:
@@ -196,6 +203,7 @@ func _ensure_wav_looping(stream: AudioStream) -> void:
 		if wav.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
+			wav.loop_end = -1
 
 
 func _resolve_flight_controller() -> void:
@@ -262,11 +270,26 @@ func _update_continuous_modulation(delta: float) -> void:
 	_wind_db = lerpf(_wind_db, target_wind_db, alpha)
 
 	if is_instance_valid(_sfx_boiler_chug):
-		_sfx_boiler_chug.pitch_scale = clampf(_boiler_pitch, 0.4, 2.0)
-		_sfx_boiler_chug.volume_db = _boiler_db
+		var bp := clampf(_boiler_pitch, 0.4, 2.0)
+		if absf(bp - _last_applied_boiler_pitch) > MOD_DIRTY_EPS:
+			_sfx_boiler_chug.pitch_scale = bp
+			_last_applied_boiler_pitch = bp
+		if absf(_boiler_db - _last_applied_boiler_db) > MOD_DIRTY_EPS:
+			_sfx_boiler_chug.volume_db = _boiler_db
+			_last_applied_boiler_db = _boiler_db
 	if is_instance_valid(_sfx_propeller):
-		_sfx_propeller.pitch_scale = clampf(_prop_pitch, 0.4, 2.0)
-		_sfx_propeller.volume_db = _prop_db
+		var pp := clampf(_prop_pitch, 0.4, 2.0)
+		if absf(pp - _last_applied_prop_pitch) > MOD_DIRTY_EPS:
+			_sfx_propeller.pitch_scale = pp
+			_last_applied_prop_pitch = pp
+		if absf(_prop_db - _last_applied_prop_db) > MOD_DIRTY_EPS:
+			_sfx_propeller.volume_db = _prop_db
+			_last_applied_prop_db = _prop_db
 	if is_instance_valid(_sfx_rigging_wind):
-		_sfx_rigging_wind.pitch_scale = clampf(_wind_pitch, 0.4, 2.0)
-		_sfx_rigging_wind.volume_db = _wind_db
+		var wp := clampf(_wind_pitch, 0.4, 2.0)
+		if absf(wp - _last_applied_wind_pitch) > MOD_DIRTY_EPS:
+			_sfx_rigging_wind.pitch_scale = wp
+			_last_applied_wind_pitch = wp
+		if absf(_wind_db - _last_applied_wind_db) > MOD_DIRTY_EPS:
+			_sfx_rigging_wind.volume_db = _wind_db
+			_last_applied_wind_db = _wind_db

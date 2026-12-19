@@ -19,7 +19,7 @@ static func collect(node: Node, meshes: Dictionary) -> void:
 		collect(child, meshes)
 
 
-static func assemble(parent: Node3D, kit: PackedScene, recipe: Dictionary, shadows := GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> int:
+static func assemble(parent: Node3D, kit: PackedScene, recipe: Dictionary, shadows := GeometryInstance3D.SHADOW_CASTING_SETTING_ON, no_shadow_keys: Array = []) -> int:
 	if not parent or not kit:
 		return 0
 	var source := kit.instantiate()
@@ -44,7 +44,7 @@ static func assemble(parent: Node3D, kit: PackedScene, recipe: Dictionary, shado
 		var node := MultiMeshInstance3D.new()
 		node.name = "MMI_" + key
 		node.multimesh = batch
-		node.cast_shadow = shadows
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if no_shadow_keys.has(key) else shadows
 		parent.add_child(node)
 		count += placements.size()
 	return count

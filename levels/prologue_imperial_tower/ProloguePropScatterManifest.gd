@@ -11,6 +11,10 @@ const StreetKit := preload("res://world/structure/StreetKit.gd")
 
 const Prop := preload("res://levels/prologue_imperial_tower/StreetProp.gd")
 const PROP_NAMES := Prop.PROP_NAMES
+const NO_SHADOW_PROPS := [
+	"StoneDrainGrate_Curb",
+	"HangingClothSign_Banner",
+]
 
 
 static func get_scatter_entries() -> Dictionary:
@@ -48,8 +52,12 @@ static func populate_multimeshes(
 	kit_scene: PackedScene,
 	shadow_mode: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
 ) -> int:
+	var markers: Array[Node] = parent.get_children()
 	var recipe := _read_layout(parent)
-	var count := StreetKit.assemble(parent, kit_scene, recipe, shadow_mode)
+	var count := StreetKit.assemble(parent, kit_scene, recipe, shadow_mode, NO_SHADOW_PROPS)
 	if count > 0:
 		preload("res://levels/prologue_imperial_tower/PrologueStreetParts.gd").add_colliders(parent, recipe)
+		for marker in markers:
+			parent.remove_child(marker)
+			marker.free()
 	return count

@@ -354,11 +354,11 @@ COL_R = 0.100         # Ø200mm exposed dark cedar columns
 
 def build_stilt_foundation(mb: GodotMeshBuilder) -> None:
     # Stepped granite ground-level foundation beam / base plinth slab (Y = -0.35..0.00m)
-    mb.add_box(X_BACK - 0.12, X_FRONT + 0.12, -0.35, 0.00, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone")
-    mb.add_box(X_BACK - 0.16, X_FRONT + 0.16, -0.45, -0.35, Z_COLS[0] - 0.16, Z_COLS[-1] + 0.16, "stone_dark")
+    mb.add_box(X_BACK - 0.12, X_FRONT + 0.12, -0.345, -0.005, Z_COLS[0] - 0.12, Z_COLS[-1] + 0.12, "stone")
+    mb.add_box(X_BACK - 0.16, X_FRONT + 0.16, -0.445, -0.355, Z_COLS[0] - 0.16, Z_COLS[-1] + 0.16, "stone_dark")
 
     # Rear retaining rubble-stone apron under back half so hillside embed feels solid
-    mb.add_box(X_BACK - 0.08, X_MID_W, Y_STILT_BOT, -0.45, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "stone_dark")
+    mb.add_box(X_BACK - 0.08, X_MID_W, Y_STILT_BOT, -0.455, Z_COLS[0] - 0.08, Z_COLS[-1] + 0.08, "stone_dark")
 
     # Exposed circular cedar stilt columns (Ø220mm) across the column grid down to Y = -3.60m
     for xi, xc in enumerate(X_COLS):
@@ -409,9 +409,9 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
 
     # B. Recessed whitewashed lime-plaster infill walls (白灰夹壁墙) + horizontal timber lacing (穿枋)
     # Ground floor recessed shopfront core (X = -3.12 .. +2.05, Z = -3.72 .. +3.72)
-    mb.add_box(X_BACK + 0.06, X_SHOP_WALL, Y_GROUND + 0.45, Y_F2 - 0.06, Z_COLS[0] + 0.06, Z_COLS[-1] - 0.06, "plaster")
+    mb.add_box(X_BACK + 0.06, X_SHOP_WALL, Y_GROUND + 0.555, Y_F2 - 0.06, Z_COLS[0] + 0.06, Z_COLS[-1] - 0.06, "plaster")
     # Ground floor stone wainscot dado (勒脚) around back & side walls
-    mb.add_box(X_BACK + 0.02, X_SHOP_WALL + 0.04, Y_GROUND, Y_GROUND + 0.55, Z_COLS[0] + 0.02, Z_COLS[-1] - 0.02, "stone")
+    mb.add_box(X_BACK + 0.02, X_SHOP_WALL + 0.04, Y_GROUND + 0.005, Y_GROUND + 0.55, Z_COLS[0] + 0.02, Z_COLS[-1] - 0.02, "stone")
 
     # 2nd & 3rd floor main wall enclosures (recessed slightly inside exterior columns so columns & 穿枋 stand proud!)
     mb.add_box(X_BACK + 0.07, X_FRONT - 0.08, Y_F2 + 0.08, Y_F3 - 0.06, Z_COLS[0] + 0.07, Z_COLS[-1] - 0.07, "plaster")

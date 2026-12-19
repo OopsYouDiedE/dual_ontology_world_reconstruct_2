@@ -25,7 +25,8 @@ void fragment() {
 	if (relief_strength > 0.0) {
 		vec2 xy = (texture(relief_texture, UV).rg * 2.0 - 1.0) * relief_strength;
 		float nz = sqrt(max(0.0, 1.0 - dot(xy, xy)));
-		NORMAL = normalize(TANGENT * xy.x + BINORMAL * xy.y + NORMAL * nz);
+		vec3 n_raw = TANGENT * xy.x + BINORMAL * xy.y + NORMAL * nz;
+		NORMAL = length(n_raw) > 1e-4 ? normalize(n_raw) : NORMAL;
 	}
 	vec3 tex = base_color.rgb * texture(base_texture, UV).rgb;
 	ALBEDO = tex;
@@ -56,7 +57,7 @@ void light() {
 	DIFFUSE_LIGHT += response * att_band * LIGHT_COLOR / PI;
 	if (!eye_wet_on && rim_strength > 0.0) {
 		float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		float rim = pow(1.0 - ndv, rim_power) * smoothstep(-0.25, 0.35, ndl);
+		float rim = pow(max(1.0 - ndv, 1e-4), rim_power) * smoothstep(-0.25, 0.35, ndl);
 		// Written to SPECULAR_LIGHT so dark coat albedo does not absorb warm lantern rim light.
 		SPECULAR_LIGHT += rim * rim_strength * ATTENUATION * LIGHT_COLOR / PI;
 	}

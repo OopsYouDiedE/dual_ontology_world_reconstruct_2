@@ -455,7 +455,7 @@ def build_walkway_and_stairs(pal: dict):
             add_box_g(bm, xw - 0.04, xw + 0.04, y0 - 0.30, y0 - 0.02, z0, z1, mat_idx=1)
         else:
             # Continuous sloped sub-slab under stair flight (zero toe-gaps!)
-            add_sloped_slab_g(bm, xw, WALKWAY_X_EAST, z0, z1, y0 - 0.02, y1 - 0.02, 0.24, mat_idx=1)
+            add_sloped_slab_g(bm, xw + 0.14, WALKWAY_X_EAST - 0.14, z0, z1, y0 - 0.02, y1 - 0.02, 0.24, mat_idx=1)
             # Twin timber stair stringers (梯帮) on west & east edges
             add_sloped_slab_g(bm, xw, xw + 0.14, z0, z1, y0 + 0.08, y1 + 0.08, 0.34, mat_idx=1)
             add_sloped_slab_g(bm, WALKWAY_X_EAST - 0.14, WALKWAY_X_EAST, z0, z1, y0 + 0.08, y1 + 0.08, 0.34, mat_idx=1)

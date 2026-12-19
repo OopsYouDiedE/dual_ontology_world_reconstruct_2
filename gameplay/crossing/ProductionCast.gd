@@ -9,7 +9,15 @@ const INK_TAG := "_Ink"
 const INK_SKIN := Color(0.20, 0.11, 0.09)
 const Animator := preload("res://gameplay/crossing/CharacterAnimator.gd")
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
-static var _materials := {}
+static var _illustration_cache := {}
+static var _prologue_cache := {}
+static var _finish_cache := {}
+
+
+static func clear_caches() -> void:
+	_illustration_cache.clear()
+	_prologue_cache.clear()
+	_finish_cache.clear()
 
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const WHITEBOX_HERO_ID := "whitebox"
@@ -120,6 +128,8 @@ static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, pat
 				var stock := dst.mesh.surface_get_material(i) as StandardMaterial3D
 				dst.set_surface_override_material(i, _illustration(stock) if stock else null)
 		donor.free()
+		if parent.get_meta("prologue_finish", false):
+			apply_prologue_finish(parent, bool(parent.get_meta("detective_tailoring", false)))
 		return true
 	for part in parts:
 		part.owner = null
@@ -144,8 +154,8 @@ static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, pat
 
 
 static func _illustration(stock: StandardMaterial3D) -> ShaderMaterial:
-	if _materials.has(stock):
-		return _materials[stock]
+	if _illustration_cache.has(stock):
+		return _illustration_cache[stock]
 	var mat := ShaderMaterial.new()
 	mat.shader = DETECTIVE_INK
 	var panel := 0
@@ -166,7 +176,7 @@ static func _illustration(stock: StandardMaterial3D) -> ShaderMaterial:
 		edge.set_shader_parameter("edge_px", 0.95)
 		edge.set_shader_parameter("edge_color", Color("352727"))
 		mat.next_pass = edge
-	_materials[stock] = mat
+	_illustration_cache[stock] = mat
 	return mat
 
 
@@ -193,6 +203,8 @@ static func apply_prologue_finish(actor: Node3D, detective_tailoring: bool = fal
 	var parts: Array = actor.get_meta("scholar_layers")
 	if parts.size() != 4:
 		return false
+	actor.set_meta("prologue_finish", true)
+	actor.set_meta("detective_tailoring", detective_tailoring)
 	if detective_tailoring:
 		var coat := parts[3] as MeshInstance3D
 		# Match the measured reverse pose without widening the outer coat or
@@ -206,13 +218,21 @@ static func apply_prologue_finish(actor: Node3D, detective_tailoring: bool = fal
 			var material := _illustration(stock)
 			var paint_panel: int = material.get_shader_parameter("panel")
 			if paint_panel == 3:
-				material = material.duplicate() as ShaderMaterial
 				var is_locks: bool = part == parts[0]
-				material.set_shader_parameter("stage_lock_shade", is_locks)
-				material.set_shader_parameter("fabric_tint_highlights", not is_locks)
+				var cache_key := "%d:p3:%d" % [stock.get_instance_id(), 1 if is_locks else 0]
+				if not _prologue_cache.has(cache_key):
+					var dup := material.duplicate() as ShaderMaterial
+					dup.set_shader_parameter("stage_lock_shade", is_locks)
+					dup.set_shader_parameter("fabric_tint_highlights", not is_locks)
+					_prologue_cache[cache_key] = dup
+				material = _prologue_cache[cache_key]
 			elif paint_panel == 0 and stock.resource_name.begins_with("DetectiveDetail"):
-				material = material.duplicate() as ShaderMaterial
-				material.set_shader_parameter("stage_skin_blend", 0.56)
+				var cache_key := "%d:skin" % [stock.get_instance_id()]
+				if not _prologue_cache.has(cache_key):
+					var dup := material.duplicate() as ShaderMaterial
+					dup.set_shader_parameter("stage_skin_blend", 0.56)
+					_prologue_cache[cache_key] = dup
+				material = _prologue_cache[cache_key]
 			part.set_surface_override_material(i, material)
 	return true
 
@@ -278,8 +298,8 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 				var is_joint := base_m != null and base_m.resource_name.to_lower().contains("joint")
 				mesh.set_surface_override_material(i, joint_mat if is_joint else shell_mat)
 		return
-	if not _materials.has(key): _materials[key] = {}
-	var finishes: Dictionary = _materials[key]
+	if not _finish_cache.has(key): _finish_cache[key] = {}
+	var finishes: Dictionary = _finish_cache[key]
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		if mesh.mesh == null: continue
 		for i in mesh.mesh.get_surface_count():

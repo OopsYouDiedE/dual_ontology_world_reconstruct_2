@@ -34,13 +34,13 @@ function select(i){const v=Object.values(data.views)[i];q('#plain').src=q('#old'
  q('output').textContent=`可见结构 ${v.visible.length} / 2304 格　·　近暖远冷　·　深色为空景`;wipe()}
 titles.forEach((title,i)=>{const b=document.createElement('button');b.textContent=`0${i+1}  ${title}`;b.onclick=()=>select(i);q('nav').append(b)});
 figure.onpointermove=e=>{const rect=figure.getBoundingClientRect(),x=Math.floor(64*(e.clientX-rect.left)/rect.width),y=Math.floor(36*(e.clientY-rect.top)/rect.height),s=grid[64*y+x];q('output').textContent=s?`${s[2]}　·　XYZ (${s.slice(3,6).map(v=>v.toFixed(2)).join(', ')}) m　·　距相机 ${s[6].toFixed(2)} m　·　面 ${s[7]}`:'空景 / 未采到结构'};
-q('#depth').onclick=()=>{showDepth=!showDepth;wipe()};q('#split').oninput=wipe; select(4);
+q('#depth').onclick=()=>{showDepth=!showDepth;wipe()};q('#split').oninput=wipe; select(Math.min(4, Math.max(0, Object.keys(data.views).length - 1)));
 let length=0;
 for (const leg of data.legs){const route=data.route.slice(leg.offset,leg.offset+leg.count);for(let j=1;j<route.length;j++){
  const a=route[j-1],b=route[j];length+=Math.hypot(...a.map((v,k)=>v-b[k]));const l=document.createElementNS('http://www.w3.org/2000/svg','line');
  for(const [k,v] of Object.entries({x1:a[0],y1:a[2],x2:b[0],y2:b[2],stroke:`hsl(${197-a[1]*7},72%,${44+a[1]*1.6}%)`,'stroke-width':1.35,'stroke-linecap':'round'}))l.setAttribute(k,v); q('svg').append(l)}}
 q('#summary').textContent=`${data.legs.length} 段　·　${length.toFixed(1)} m　·　不可达 ${data.blocked.length} 段　·　检查异常 ${data.issues.length} 项　·　起点在左，终点为塔前广场`;
-const f=data.faces;q('#audit').textContent=`全场同向重叠 ${f.overlaps} 对，其中采样命中 ${f.sampled_pairs} 对，异材质 ${f.sampled_mixed} 对。几何命中不等于画面闪烁。`;
+const f=data.faces||{overlaps:0,sampled_pairs:0,sampled_mixed:0,groups:{}};q('#audit').textContent=`全场同向重叠 ${f.overlaps} 对，其中采样命中 ${f.sampled_pairs} 对，异材质 ${f.sampled_mixed} 对。几何命中不等于画面闪烁。`;
 for (const [k,g] of Object.entries(f.groups)) for(const r of g.sampled||[]){const el=document.createElement('p');el.textContent=`${k.split(' | ')[0]}　·　${r[4]} / ${r[5]}　·　${r[2]}　·　${r[3].toFixed(4)} m²`;q('#pairs').append(el)}
 </script></html>'''
 
@@ -48,21 +48,33 @@ for (const [k,g] of Object.entries(f.groups)) for(const r of g.sampled||[]){cons
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--night', action='store_true', help='compare daytime and night gouache')
-    night = parser.parse_args().night
+    parser.add_argument('--dir', type=Path, default=ROOT, help='artifacts directory containing PNGs and space_faces.json')
+    args = parser.parse_args()
+    root = args.dir
+    night = args.night
     a, b = ('paint', 'night') if night else ('plain', 'paint')
     left, right = ('日间漫绘', '夜间漫绘') if night else ('原 PBR', '漫绘 PBR')
     page = (PAGE.replace('__TIME__', '日夜对照' if night else '16:30')
             .replace('__A__', a).replace('__B__', b)
             .replace('__LEFT__', left).replace('__RIGHT__', right))
-    data = json.loads((ROOT / 'space_faces.json').read_text(encoding='utf-8'))
+    problems = []
+    faces_path = root / 'space_faces.json'
+    if not faces_path.is_file():
+        problems.append(f'missing {faces_path}')
     for i in range(1, 8):
         for prefix in (a, b):
-            path = ROOT / f'{prefix}{i}.png'
+            path = root / f'{prefix}{i}.png'
+            if not path.is_file():
+                problems.append(f'missing {path}')
+                continue
             with path.open('rb') as image:
                 header = image.read(24)
             if header[:8] != b'\x89PNG\r\n\x1a\n' or header[16:24] != b'\0\0\x05\0\0\0\x02\xd0':
-                raise ValueError(f'Expected 1280 x 720 PNG: {path}')
-    target = ROOT / ('day-night.html' if night else 'review.html')
+                problems.append(f'expected 1280x720 PNG: {path}')
+    if problems:
+        raise SystemExit('Cannot build contact sheet:\n  - ' + '\n  - '.join(problems))
+    data = json.loads(faces_path.read_text(encoding='utf-8'))
+    target = root / ('day-night.html' if night else 'review.html')
     payload = json.dumps(data, separators=(',', ':')).replace('<', r'\u003c')
     target.write_text(page.replace('__DATA__', payload), encoding='utf-8')
     print(target)

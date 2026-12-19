@@ -37,10 +37,12 @@ void fragment() {
 	v_metal = orm.b;
 
 	// Commercial Toon-PBR contour + subtle grazing fabric/velvet sheen
-	float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
+	vec3 n_dir = length(NORMAL) > 1e-4 ? normalize(NORMAL) : vec3(0.0, 0.0, 1.0);
+	vec3 v_dir = length(VIEW) > 1e-4 ? normalize(VIEW) : vec3(0.0, 0.0, 1.0);
+	float facing = clamp(abs(dot(n_dir, v_dir)), 0.0, 1.0);
 	float transition = clamp(fwidth(facing), 0.018, 0.09);
 	float ink = 1.0 - smoothstep(contour_width - transition, contour_width + transition, facing);
-	float sheen = pow(1.0 - facing, 2.8) * cloth_sheen * (1.0 - v_metal) * v_rough;
+	float sheen = pow(max(1.0 - facing, 1e-4), 2.8) * cloth_sheen * (1.0 - v_metal) * v_rough;
 	ALBEDO = dye * (0.76 + 0.24 * v_ao) * (1.0 - contour_strength * ink) + dye * sheen;
 	ROUGHNESS = v_rough;
 	METALLIC = v_metal;
@@ -64,10 +66,11 @@ void light() {
 
 	// Crisp stylized specular glint strictly for brass/silver/gold hardware & semi-matte leather
 	if (v_rough < 0.72 || v_metal > 0.25) {
-		vec3 H = normalize(LIGHT + VIEW);
+		vec3 h_raw = LIGHT + VIEW;
+		vec3 H = length(h_raw) > 1e-4 ? normalize(h_raw) : NORMAL;
 		float ndoth = max(dot(NORMAL, H), 0.0);
 		float spec_pow = mix(12.0, 64.0, 1.0 - v_rough);
-		float spec_step = smoothstep(0.35, 0.65, pow(ndoth, spec_pow));
+		float spec_step = smoothstep(0.35, 0.65, pow(max(ndoth, 1e-4), spec_pow));
 		vec3 spec_tint = mix(vec3(1.0), ALBEDO, v_metal);
 		SPECULAR_LIGHT += spec_tint * spec_step * mix(0.12, 0.65, max(v_metal, 1.0 - v_rough)) * ATTENUATION * LIGHT_COLOR / PI;
 	}

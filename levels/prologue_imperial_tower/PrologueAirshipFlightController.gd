@@ -60,7 +60,7 @@ const ORBIT_APPROACH_BLEND_M := 36.0
 
 ## Aerodynamic attitude & propeller scaling limits.
 const MAX_BANK_DEG := 6.0
-const MAX_PITCH_DEG := 18.0
+const MAX_PITCH_DEG := 26.0
 const BANK_GAIN := 110.0
 const BANK_SMOOTH_TAU := 0.45
 const ORIENT_SMOOTH_TAU := 0.22
@@ -129,6 +129,8 @@ var _propeller_rad_s: float = PROP_IDLE_RAD_S
 
 var _gaze_dwell_sec: float = 0.0
 var _gaze_triggered: bool = false
+var _gaze_exclude: Array[RID] = []
+var _gaze_query: PhysicsRayQueryParameters3D = null
 var _last_gaze_criteria: Dictionary = {
 	"pitch_ok": false,
 	"angle_ok": false,
@@ -459,16 +461,14 @@ func _evaluate_first_gaze(delta: float) -> void:
 		_gaze_dwell_sec = maxf(0.0, _gaze_dwell_sec - delta * 2.0)
 
 	var dwell_ok := _gaze_dwell_sec >= GAZE_DWELL_REQUIRED_SEC
-	_last_gaze_criteria = {
-		"pitch_ok": pitch_ok,
-		"angle_ok": angle_ok,
-		"frustum_ok": frustum_ok,
-		"raycast_ok": raycast_ok,
-		"dwell_ok": dwell_ok,
-		"pitch_deg": pitch_deg,
-		"angle_deg": angle_deg,
-		"dwell_sec": _gaze_dwell_sec,
-	}
+	_last_gaze_criteria["pitch_ok"] = pitch_ok
+	_last_gaze_criteria["angle_ok"] = angle_ok
+	_last_gaze_criteria["frustum_ok"] = frustum_ok
+	_last_gaze_criteria["raycast_ok"] = raycast_ok
+	_last_gaze_criteria["dwell_ok"] = dwell_ok
+	_last_gaze_criteria["pitch_deg"] = pitch_deg
+	_last_gaze_criteria["angle_deg"] = angle_deg
+	_last_gaze_criteria["dwell_sec"] = _gaze_dwell_sec
 
 	if dwell_ok:
 		_trigger_launch()
@@ -482,28 +482,33 @@ func _check_gaze_los_passthrough(cam: Camera3D, from_pos: Vector3, to_pos: Vecto
 	if space_state == null:
 		return true
 
-	var exclude: Array[RID] = []
-	exclude.append_array(_hero_collider_rids)
+	_gaze_exclude.clear()
+	_gaze_exclude.append_array(_hero_collider_rids)
 	var cam_parent := cam.get_parent()
 	while cam_parent != null:
 		if cam_parent is CollisionObject3D:
-			exclude.append((cam_parent as CollisionObject3D).get_rid())
+			_gaze_exclude.append((cam_parent as CollisionObject3D).get_rid())
 			break
 		cam_parent = cam_parent.get_parent()
 
+	if _gaze_query == null:
+		_gaze_query = PhysicsRayQueryParameters3D.new()
+		_gaze_query.collision_mask = GAZE_RAYCAST_MASK
+		_gaze_query.collide_with_areas = false
+		_gaze_query.collide_with_bodies = true
+	_gaze_query.from = from_pos
+	_gaze_query.to = to_pos
+
 	for _step in range(GAZE_MAX_PASSTHROUGH_HITS):
-		var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos, GAZE_RAYCAST_MASK)
-		query.exclude = exclude
-		query.collide_with_areas = false
-		query.collide_with_bodies = true
-		var hit := space_state.intersect_ray(query)
+		_gaze_query.exclude = _gaze_exclude
+		var hit := space_state.intersect_ray(_gaze_query)
 		if hit.is_empty():
 			return true
 		var collider: Object = hit.get("collider")
 		var hit_rid: RID = hit.get("rid", RID())
 		if _is_gaze_passthrough_collider(collider):
 			if hit_rid.is_valid():
-				exclude.append(hit_rid)
+				_gaze_exclude.append(hit_rid)
 				continue
 		return false
 	return false
@@ -615,7 +620,6 @@ func _apply_airship_basis(ship: Node3D, forward_dir: Vector3, bank_deg: float, b
 		horiz = Vector3(0.0, 0.0, -1.0)
 	var horiz_len := horiz.length()
 	var pitch_rad := clampf(atan2(forward_dir.y, horiz_len), deg_to_rad(-MAX_PITCH_DEG), deg_to_rad(MAX_PITCH_DEG))
-	_current_pitch_deg = rad_to_deg(pitch_rad)
 
 	var clamped_fwd := (horiz.normalized() * cos(pitch_rad) + Vector3.UP * sin(pitch_rad)).normalized()
 	# WingedAirship.glb nose points along local -Z.

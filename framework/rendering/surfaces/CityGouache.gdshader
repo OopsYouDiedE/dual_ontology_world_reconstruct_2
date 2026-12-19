@@ -87,8 +87,8 @@ void fragment() {
 	ROUGHNESS = clamp((finish == 6 ? UV2.y : tooth) + stain * 0.15, 0.08, 1.0);
 	SPECULAR = reflectance;
 	// Cool reflected skylight and warm contact bounce, even under covered stairs.
-	EMISSION = glow * shine * (night ? vec3(1.32,0.88,0.52) : vec3(1.0))
-		+ (night ? vec3(0.009,0.016,0.036) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
+	EMISSION = glow * shine * (night ? vec3(1.18,0.80,0.46) : vec3(1.0))
+		+ (night ? vec3(0.014,0.024,0.052) : vec3(0.014,0.025,0.052)) * (0.8 + 0.4 * broad)
 		+ paint * (night ? vec3(0.025,0.021,0.027) : vec3(0.11,0.095,0.09)) * max(-fn.y,0.0);
 	if (night && pos.y < 26.0 && pos.y > -4.0 && pos.x < 210.0) {
 		float bounce = 0.0;

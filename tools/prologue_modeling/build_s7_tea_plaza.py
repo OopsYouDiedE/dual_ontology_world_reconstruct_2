@@ -477,8 +477,9 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
         add_box_g(bm, (gx_but, by_top - 0.04, 2.71), (0.60, 0.12, 0.26), m["granite_kerb"])
     for gx_weep in (3.5, 7.5, 11.5, 15.5, 19.5):
         wy = ramp_y(gx_weep) - 1.56
-        add_box_g(bm, (gx_weep, wy, 2.62), (0.16, 0.16, 0.08), m["drain_void"])
-        add_box_g(bm, (gx_weep, wy - 0.10, 2.68), (0.24, 0.05, 0.16), m["granite_warm"])
+        add_box_g(bm, (gx_weep, wy, 2.62), (0.18, 0.22, 0.08), m["drain_void"])
+        add_box_g(bm, (gx_weep, wy + 0.13, 2.66), (0.28, 0.06, 0.12), m["granite_kerb"])
+        add_box_g(bm, (gx_weep, wy - 0.12, 2.69), (0.26, 0.05, 0.18), m["granite_warm"])
 
     gx_corb = 1.4
     while gx_corb <= 23.8:
@@ -560,6 +561,15 @@ def build_s7b_plaza_base(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
 
     # Solid cliff retaining masonry substructure underneath S7-B down to gy = -2.8m
     add_box_g(bm, (29.8, -1.36, 0.2), (10.4, 2.88, 8.8), m["stone_dark"])
+    # R16a: Battered sandstone buttress pilasters & recessed weep holes on S7-B valley skirt
+    for gx_sb in (26.2, 29.8, 33.4):
+        add_box_g(bm, (gx_sb, -0.78, -4.26), (0.58, 1.32, 0.26), m["granite_warm"])
+        add_box_g(bm, (gx_sb, -2.06, -4.32), (0.70, 1.30, 0.36), m["granite_warm"])
+        add_box_g(bm, (gx_sb, -0.06, -4.28), (0.66, 0.12, 0.30), m["granite_kerb"])
+    for gx_sw in (28.0, 31.6):
+        add_box_g(bm, (gx_sw, -1.42, -4.22), (0.18, 0.20, 0.08), m["drain_void"])
+        add_box_g(bm, (gx_sw, -1.29, -4.26), (0.28, 0.06, 0.12), m["granite_kerb"])
+        add_box_g(bm, (gx_sw, -1.55, -4.28), (0.24, 0.05, 0.16), m["granite_warm"])
 
     # Cantilevered stone corbels along S7-B north & east cliff edges
     for gx_c in (25.6, 28.4, 31.2, 34.0):
@@ -637,11 +647,23 @@ def build_tiger_stove(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
 
     add_box_g(bm, (sx - 0.02, sy + 0.72, fz + 0.10), (1.32, 0.04, 0.18), m["galv_tin"])
 
-    # 5. 4.1m Stovepipe Chimney with Rain Cap
+    # 5. 4.1m Stovepipe Chimney with Tapered Masonry Flue Base & Flanking 披水檐 Rain Eave
     ch_x, ch_z = sx + 0.74, sz - 0.36
     ch_base_y = sy + sh
     ch_h = 4.10
-    add_cylinder_g(bm, (ch_x, ch_base_y + 0.14, ch_z), 0.125, 0.095, 0.28, 10, m["galv_soot"])
+    # Tapered 1900s sandstone-and-iron masonry flue plinth around chimney base
+    add_box_g(bm, (ch_x, ch_base_y + 0.26, ch_z), (0.44, 0.52, 0.44), m["granite_warm"])
+    add_box_g(bm, (ch_x, ch_base_y + 0.55, ch_z), (0.48, 0.07, 0.48), m["granite_kerb"])
+    # Compact timber-and-tin 披水檐 rain-eave shelter cantilevered over the tiger stove boilers
+    eave_y = sy + 2.38
+    for ex_post in (sx - 0.88, sx + 0.88):
+        add_box_g(bm, (ex_post, sy + 1.18, sz - 0.50), (0.09, 2.36, 0.09), m["timber_dark"])
+        add_pipe_between_g(bm, (ex_post, eave_y - 0.34, sz - 0.46), (ex_post, eave_y - 0.04, sz + 0.18), 0.028, 6, m["timber_dark"])
+    add_box_g(bm, (sx, eave_y, sz - 0.10), (2.10, 0.07, 1.18), m["timber_dark"])
+    add_box_g(bm, (sx, eave_y + 0.055, sz - 0.10), (2.18, 0.04, 1.24), m["granite_cool"])
+    for k_rib in range(-4, 5):
+        add_box_g(bm, (sx + k_rib * 0.24, eave_y + 0.09, sz - 0.10), (0.045, 0.04, 1.24), m["wrought_iron"])
+    add_cylinder_g(bm, (ch_x, ch_base_y + 0.70, ch_z), 0.125, 0.095, 0.28, 10, m["galv_soot"])
     add_cylinder_g(bm, (ch_x, ch_base_y + ch_h * 0.5, ch_z), 0.090, 0.090, ch_h, 10, m["galv_soot"])
     for h_col in (1.15, 2.30, 3.45):
         add_cylinder_g(bm, (ch_x, ch_base_y + h_col, ch_z), 0.102, 0.102, 0.045, 10, m["wrought_iron"])

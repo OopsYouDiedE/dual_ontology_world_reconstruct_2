@@ -466,6 +466,36 @@ def add_cast_iron_bollard(
     add_cylinder_g(bm, (gx, 0.905, gz), 0.052, 0.012, 0.045, 8, mat_idx=mat_iron)
 
 
+def add_r17_treaty_port_ironwork(bm: bmesh.types.BMesh, mat_iron: int, mat_brass: int) -> None:
+    """R17a: 1900s Treaty-Port Chongqing forged-iron arch details (central clear >= 4.65m x 6.15m)."""
+    # 1. Cast-iron cross tie-rod anchor plates (铁拉杆锚板) on front (-Z) and rear (+Z) pier faces
+    for px in (-6.32, -3.35, 3.35, 6.32):
+        for py in (2.85, 5.45, 7.65):
+            for sz in (-1.27, 1.27):
+                add_box_g(bm, (px, py, sz), (0.34, 0.055, 0.04), mat_idx=mat_iron)
+                add_box_g(bm, (px, py, sz), (0.055, 0.34, 0.04), mat_idx=mat_iron)
+                add_box_g(bm, (px, py, sz + (0.025 if sz > 0 else -0.025)), (0.09, 0.09, 0.03), mat_idx=mat_brass)
+
+    # 2. Wrought-iron corner wheel-guards (铁护角) at inner central pier plinth corners
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            add_cylinder_g(bm, (sx * 2.52, 0.36, sz * 1.18), 0.11, 0.05, 0.72, 8, mat_idx=mat_iron)
+
+    # 3. Brass civic warning bell on wrought-iron bracket (inner east pier face at Y=4.35m, outside clear path)
+    bx = 2.48
+    add_box_g(bm, (bx - 0.12, 4.46, -0.78), (0.28, 0.04, 0.04), mat_idx=mat_iron)
+    add_cylinder_g(bm, (bx - 0.22, 4.32, -0.78), 0.11, 0.05, 0.20, 8, mat_idx=mat_brass)
+
+    # 4. Sunburst iron transom spokes high inside central arch intrados (Y >= 6.45m, well above 6.15m clear)
+    for k in range(-3, 4):
+        ang = math.radians(k * 20.0)
+        r0, r1 = 1.85, 2.38
+        xm = 0.5 * (r0 + r1) * math.sin(ang)
+        ym = 4.65 + 0.5 * (r0 + r1) * math.cos(ang)
+        if ym >= 6.35:
+            add_box_g(bm, (xm, ym, 0.0), (0.045, 0.52, 0.045), mat_idx=mat_iron)
+
+
 def build_archway_gate() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -803,6 +833,8 @@ def build_archway_gate() -> None:
     for bx in bollard_xs:
         for bz in (-1.52, +1.52):
             add_cast_iron_bollard(bm_iron, bx, bz, mat_granite=1, mat_iron=9, mat_brass=10)
+
+    add_r17_treaty_port_ironwork(bm_iron, mat_iron=9, mat_brass=10)
 
     obj_iron = finalize_mesh_obj("Archway_LanternsAndBollards", bm_iron, all_mats, uv_scale=1.5)
 

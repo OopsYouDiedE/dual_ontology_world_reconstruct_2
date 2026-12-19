@@ -314,6 +314,194 @@ def add_arch_voussoirs_x(
         add_beam_between_g(bm, c0, c1, depth + ext, thick, mat_idx=keystone_idx if is_key else mat_idx)
 
 
+def add_box_rot_g(bm, center_g, size_g, rot_euler_bl=(0.0, 0.0, 0.0), mat_idx=0):
+    from mathutils import Euler
+    sx, sy, sz = size_g
+    if sx <= 1e-5 or sy <= 1e-5 or sz <= 1e-5:
+        return
+    c_bl = to_bl(*center_g)
+    mat_rot = Euler(rot_euler_bl, "XYZ").to_matrix().to_4x4()
+    mat_scale = Matrix.Diagonal((sx, sz, sy, 1.0))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(c_bl) @ mat_rot @ mat_scale)
+    vset = set(res["verts"])
+    for f in bm.faces:
+        if all(v in vset for v in f.verts):
+            f.material_index = mat_idx
+
+
+def add_ring_axis_g(bm, center_g, r_outer, r_inner, thickness, axis="X", segments=18, mat_idx=0):
+    cx, cy, cz = center_g
+    h = thickness * 0.5
+    o0, o1, i0, i1 = [], [], [], []
+    for idx in range(segments):
+        ang = math.tau * idx / segments
+        ca, sa = math.cos(ang), math.sin(ang)
+        if axis == "X":
+            p_o0, p_o1 = (cx - h, cy + r_outer * ca, cz + r_outer * sa), (cx + h, cy + r_outer * ca, cz + r_outer * sa)
+            p_i0, p_i1 = (cx - h, cy + r_inner * ca, cz + r_inner * sa), (cx + h, cy + r_inner * ca, cz + r_inner * sa)
+        elif axis == "Y":
+            p_o0, p_o1 = (cx + r_outer * ca, cy - h, cz + r_outer * sa), (cx + r_outer * ca, cy + h, cz + r_outer * sa)
+            p_i0, p_i1 = (cx + r_inner * ca, cy - h, cz + r_inner * sa), (cx + r_inner * ca, cy + h, cz + r_inner * sa)
+        else:
+            p_o0, p_o1 = (cx + r_outer * ca, cy + r_outer * sa, cz - h), (cx + r_outer * ca, cy + r_outer * sa, cz + h)
+            p_i0, p_i1 = (cx + r_inner * ca, cy + r_inner * sa, cz - h), (cx + r_inner * ca, cy + r_inner * sa, cz + h)
+        o0.append(bm.verts.new(to_bl(*p_o0)))
+        o1.append(bm.verts.new(to_bl(*p_o1)))
+        i0.append(bm.verts.new(to_bl(*p_i0)))
+        i1.append(bm.verts.new(to_bl(*p_i1)))
+    for idx in range(segments):
+        j = (idx + 1) % segments
+        for quad in ((o0[idx], o0[j], i0[j], i0[idx]), (i1[idx], i1[j], o1[j], o1[idx]),
+                     (o0[j], o0[idx], o1[idx], o1[j]), (i0[idx], i0[j], i1[j], i1[idx])):
+            f = bm.faces.new(quad)
+            f.material_index = mat_idx
+
+
+def add_swallowtail_banner_g(bm, x_top, y_top, z_top, width=1.52, length=5.8, notch=1.20, billow_x=0.38, thickness=0.05, mat_idx=0):
+    rows, cols = 5, 2
+    front_grid, back_grid = [], []
+    for r in range(rows + 1):
+        t = r / rows
+        dx = math.sin(t * math.pi * 1.45) * billow_x * (0.25 + 0.75 * t)
+        f_row, b_row = [], []
+        for c in range(cols + 1):
+            u = (c / cols) - 0.5
+            notch_pull = (1.0 - abs(u) * 2.0) * notch * (t ** 2.2)
+            gy = y_top - t * length + notch_pull
+            gz = z_top + u * width
+            gx = x_top + dx
+            f_row.append(bm.verts.new(to_bl(gx - thickness * 0.5, gy, gz)))
+            b_row.append(bm.verts.new(to_bl(gx + thickness * 0.5, gy, gz)))
+        front_grid.append(f_row)
+        back_grid.append(b_row)
+    created = []
+    for r in range(rows):
+        for c in range(cols):
+            created.append(bm.faces.new((front_grid[r][c], front_grid[r + 1][c], front_grid[r + 1][c + 1], front_grid[r][c + 1])))
+            created.append(bm.faces.new((back_grid[r][c + 1], back_grid[r + 1][c + 1], back_grid[r + 1][c], back_grid[r][c])))
+    for c in range(cols):
+        created.append(bm.faces.new((front_grid[0][c], front_grid[0][c + 1], back_grid[0][c + 1], back_grid[0][c])))
+        created.append(bm.faces.new((back_grid[rows][c], back_grid[rows][c + 1], front_grid[rows][c + 1], front_grid[rows][c])))
+    for r in range(rows):
+        created.append(bm.faces.new((back_grid[r][0], back_grid[r + 1][0], front_grid[r + 1][0], front_grid[r][0])))
+        created.append(bm.faces.new((front_grid[r][cols], front_grid[r + 1][cols], back_grid[r + 1][cols], back_grid[r][cols])))
+    for f in created:
+        f.material_index = mat_idx
+
+
+def add_flying_eave_corners_g(bm, cx, cz, y_base, half_outer, upturn, scale, mat_copper, mat_iron, mat_brass):
+    y_corner = y_base + upturn
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            x0, z0 = cx + sx * (half_outer - 0.55 * scale), cz + sz * (half_outer - 0.55 * scale)
+            x1, z1 = cx + sx * (half_outer + 1.25 * scale), cz + sz * (half_outer + 1.25 * scale)
+            y0, y1 = y_corner - 0.28 * scale, y_corner + 0.92 * scale
+            add_cylinder_between_g(bm, (x0, y0, z0), (x1, y1, z1), 0.34 * scale, 0.14 * scale, segments=4, mat_idx=mat_copper, smooth=False)
+            xm, ym, zm = (x0 + x1) * 0.52, (y0 + y1) * 0.52 + 0.24 * scale, (z0 + z1) * 0.52
+            ang_bl = math.atan2(-sz, sx)
+            add_box_rot_g(bm, (xm, ym, zm), (0.82 * scale, 0.58 * scale, 0.36 * scale), (0.0, 0.0, ang_bl), mat_idx=mat_iron)
+            add_cylinder_y(bm, x1, z1, y1 - 0.05 * scale, y1 + 1.30 * scale, 0.26 * scale, 0.04 * scale, segments=5, mat_idx=mat_brass, smooth=False)
+            add_box_rot_g(bm, (x1, y1 + 0.22 * scale, z1), (0.38 * scale, 0.26 * scale, 0.38 * scale), (0.0, 0.0, math.pi * 0.25), mat_idx=mat_brass)
+
+
+def add_openwork_tier_balustrade_g(bm, cx, cz, y_base, half_span, baluster_step, corner_pinnacles, mat_ashlar, mat_sandstone, mat_copper, mat_brass):
+    h = 1.45
+    y_top = y_base + h
+    for sign in (-1.0, 1.0):
+        add_box_g(bm, cx - half_span, cx + half_span, y_base, y_base + 0.32, cz + sign * half_span - 0.18, cz + sign * half_span + 0.18, mat_idx=mat_sandstone)
+        add_box_g(bm, cx - half_span, cx + half_span, y_top - 0.20, y_top, cz + sign * half_span - 0.21, cz + sign * half_span + 0.21, mat_idx=mat_copper)
+        add_box_g(bm, cx + sign * half_span - 0.18, cx + sign * half_span + 0.18, y_base, y_base + 0.32, cz - half_span, cz + half_span, mat_idx=mat_sandstone)
+        add_box_g(bm, cx + sign * half_span - 0.21, cx + sign * half_span + 0.21, y_top - 0.20, y_top, cz - half_span, cz + half_span, mat_idx=mat_copper)
+    n_posts = max(3, int((half_span * 2.0) / baluster_step))
+    for i in range(1, n_posts):
+        t = -half_span + (2.0 * half_span) * i / n_posts
+        m_bal = mat_ashlar if (i % 2 == 0) else mat_copper
+        for sign in (-1.0, 1.0):
+            add_box_g(bm, cx + t - 0.11, cx + t + 0.11, y_base + 0.30, y_top - 0.18, cz + sign * half_span - 0.11, cz + sign * half_span + 0.11, mat_idx=m_bal)
+            add_box_g(bm, cx + sign * half_span - 0.11, cx + sign * half_span + 0.11, y_base + 0.30, y_top - 0.18, cz + t - 0.11, cz + t + 0.11, mat_idx=m_bal)
+    for sx in (-1.0, 1.0):
+        for sz in (-1.0, 1.0):
+            px, pz = cx + sx * half_span, cz + sz * half_span
+            add_box_g(bm, px - 0.425, px + 0.425, y_base, y_top + 0.30, pz - 0.425, pz + 0.425, mat_idx=mat_ashlar)
+            add_box_g(bm, px - 0.49, px + 0.49, y_top + 0.27, y_top + 0.45, pz - 0.49, pz + 0.49, mat_idx=mat_sandstone)
+
+
+def add_openwork_circular_balustrade_y(bm, y_base, radius, height, n_balusters, mat_ashlar, mat_sandstone, mat_copper):
+    add_ring_y(bm, y_base + 0.14, radius - 0.18, radius + 0.18, 0.28, segments=n_balusters, mat_idx=mat_sandstone)
+    add_ring_y(bm, y_base + height - 0.08, radius - 0.20, radius + 0.20, 0.16, segments=n_balusters, mat_idx=mat_copper)
+    for k in range(n_balusters):
+        ang = k * (math.tau / n_balusters)
+        bx, bz = math.cos(ang) * radius, math.sin(ang) * radius
+        m_bal = mat_ashlar if (k % 2 == 0) else mat_copper
+        add_box_g(bm, bx - 0.10, bx + 0.10, y_base + 0.26, y_base + height - 0.16, bz - 0.10, bz + 0.10, mat_idx=m_bal)
+
+
+def add_stone_lion_pedestal_g(bm, cx, y_base, cz, facing_x, mat_ashlar, mat_sandstone, mat_brass):
+    add_box_g(bm, cx - 1.2, cx + 1.2, y_base, y_base + 0.95, cz - 1.0, cz + 1.0, mat_idx=mat_ashlar)
+    add_box_g(bm, cx - 0.95, cx + 0.95, y_base + 0.95, y_base + 1.85, cz - 0.775, cz + 0.775, mat_idx=mat_ashlar)
+    add_box_g(bm, cx - 1.05, cx + 1.05, y_base + 1.80, y_base + 2.04, cz - 0.86, cz + 0.86, mat_idx=mat_sandstone)
+    ly = y_base + 2.04
+    add_box_g(bm, cx - 0.15 * facing_x - 0.625, cx - 0.15 * facing_x + 0.625, ly, ly + 0.84, cz - 0.41, cz + 0.41, mat_idx=mat_ashlar)
+    add_box_g(bm, cx + 0.35 * facing_x - 0.34, cx + 0.35 * facing_x + 0.34, ly + 0.245, ly + 1.195, cz - 0.46, cz + 0.46, mat_idx=mat_ashlar)
+    add_box_g(bm, cx + 0.52 * facing_x - 0.31, cx + 0.52 * facing_x + 0.31, ly + 1.02, ly + 1.58, cz - 0.33, cz + 0.33, mat_idx=mat_ashlar)
+    add_box_g(bm, cx + 0.38 * facing_x - 0.36, cx + 0.38 * facing_x + 0.36, ly + 0.94, ly + 1.36, cz - 0.48, cz + 0.48, mat_idx=mat_ashlar)
+    for sz in (-0.28, 0.28):
+        add_box_g(bm, cx + 0.45 * facing_x - 0.14, cx + 0.45 * facing_x + 0.14, ly, ly + 0.70, cz + sz - 0.12, cz + sz + 0.12, mat_idx=mat_ashlar)
+    add_cylinder_y(bm, cx + 0.62 * facing_x, cz, ly + 0.05, ly + 0.39, 0.22, 0.22, segments=8, mat_idx=mat_brass)
+
+
+def add_ceremonial_brazier_pillar_g(bm, cx, y_base, cz, height, mat_ashlar, mat_sandstone, mat_iron, mat_brass, mat_glow):
+    add_box_g(bm, cx - 0.925, cx + 0.925, y_base, y_base + 0.69, cz - 0.925, cz + 0.925, mat_idx=mat_ashlar)
+    add_box_g(bm, cx - 0.71, cx + 0.71, y_base + 0.63, y_base + 1.13, cz - 0.71, cz + 0.71, mat_idx=mat_ashlar)
+    shaft_h = max(0.8, height - 1.95)
+    add_cylinder_y(bm, cx, cz, y_base + 1.13, y_base + 1.13 + shaft_h, 0.58, 0.50, segments=8, mat_idx=mat_ashlar, smooth=False)
+    y_cap = y_base + 1.13 + shaft_h
+    add_cylinder_y(bm, cx, cz, y_cap, y_cap + 0.34, 0.68, 0.82, segments=8, mat_idx=mat_sandstone, smooth=False)
+    add_cylinder_y(bm, cx, cz, y_cap + 0.34, y_cap + 0.86, 0.62, 1.05, segments=8, mat_idx=mat_iron, smooth=False)
+    add_ring_axis_g(bm, (cx, y_cap + 0.86, cz), 1.10, 0.94, 0.12, axis="Y", segments=8, mat_idx=mat_brass)
+    add_cylinder_y(bm, cx, cz, y_cap + 0.78, y_cap + 1.20, 0.82, 0.46, segments=6, mat_idx=mat_glow, smooth=False)
+    add_cylinder_y(bm, cx, cz, y_cap + 1.18, y_cap + 1.76, 0.46, 0.06, segments=6, mat_idx=mat_glow, smooth=False)
+
+
+def add_imperial_lintel_emblem_g(bm, x_face, cy, cz, scale, mat_iron, mat_brass):
+    add_cylinder_between_g(bm, (x_face + 0.08 * scale, cy, cz), (x_face - 0.04 * scale, cy, cz), 1.25 * scale, 1.25 * scale, segments=14, mat_idx=mat_iron)
+    for k in range(12):
+        ang = math.radians(k * 30.0)
+        r_end = (1.18 if (k % 2 == 0) else 0.92) * scale
+        add_cylinder_between_g(
+            bm,
+            (x_face - 0.09 * scale, cy + 0.40 * scale * math.sin(ang), cz + 0.40 * scale * math.cos(ang)),
+            (x_face - 0.09 * scale, cy + r_end * math.sin(ang), cz + r_end * math.cos(ang)),
+            0.055 * scale, 0.020 * scale, segments=4, mat_idx=mat_brass, smooth=False,
+        )
+    add_ring_axis_g(bm, (x_face - 0.17 * scale, cy, cz), 1.02 * scale, 0.88 * scale, 0.06 * scale, axis="X", segments=14, mat_idx=mat_brass)
+    add_ring_axis_g(bm, (x_face - 0.27 * scale, cy + 0.14 * scale, cz + 0.18 * scale), 0.72 * scale, 0.62 * scale, 0.06 * scale, axis="X", segments=12, mat_idx=mat_brass)
+    add_cylinder_between_g(bm, (x_face - 0.16 * scale, cy, cz), (x_face - 0.34 * scale, cy, cz), 0.44 * scale, 0.44 * scale, segments=12, mat_idx=mat_brass)
+    for sz in (-1.0, 1.0):
+        add_box_g(bm, x_face - 0.11 * scale, x_face + 0.01 * scale, cy + 0.09 * scale, cy + 0.27 * scale, cz + (sz * 2.05 - 0.925) * scale, cz + (sz * 2.05 + 0.925) * scale, mat_idx=mat_brass)
+        add_box_g(bm, x_face - 0.11 * scale, x_face + 0.01 * scale, cy - 0.235 * scale, cy - 0.085 * scale, cz + (sz * 1.85 - 0.725) * scale, cz + (sz * 1.85 + 0.725) * scale, mat_idx=mat_brass)
+        add_box_rot_g(bm, (x_face - 0.13 * scale, cy + 0.18 * scale, cz + sz * 3.05 * scale), (0.14 * scale, 0.34 * scale, 0.34 * scale), (math.pi * 0.25, 0.0, 0.0), mat_idx=mat_brass)
+
+
+def add_ceremonial_flagpole_g(bm, cx, y_base, cz, height, mat_ashlar, mat_sandstone, mat_brass, mat_banner):
+    add_box_g(bm, cx - 0.875, cx + 0.875, y_base, y_base + 0.75, cz - 0.875, cz + 0.875, mat_idx=mat_ashlar)
+    add_box_g(bm, cx - 0.675, cx + 0.675, y_base + 0.69, y_base + 1.41, cz - 0.675, cz + 0.675, mat_idx=mat_ashlar)
+    add_box_g(bm, cx - 0.75, cx + 0.75, y_base + 1.40, y_base + 1.60, cz - 0.75, cz + 0.75, mat_idx=mat_sandstone)
+    add_cylinder_y(bm, cx, cz, y_base + 1.60, y_base + 2.15, 0.36, 0.22, segments=8, mat_idx=mat_brass)
+    shaft_y0 = y_base + 2.15
+    y_tip = y_base + height
+    add_cylinder_y(bm, cx, cz, shaft_y0, y_tip, 0.13, 0.06, segments=6, mat_idx=mat_brass)
+    add_cylinder_y(bm, cx, cz, y_tip - 0.10, y_tip + 0.16, 0.26, 0.26, segments=8, mat_idx=mat_brass)
+    add_cylinder_y(bm, cx, cz, y_tip + 0.16, y_tip + 0.94, 0.14, 0.02, segments=6, mat_idx=mat_brass)
+    y_bar = y_tip - 1.05
+    add_cylinder_between_g(bm, (cx - 0.18, y_bar, cz - 0.92), (cx - 0.18, y_bar, cz + 0.92), 0.055, 0.055, segments=6, mat_idx=mat_brass)
+    for sz in (-0.96, 0.96):
+        add_cylinder_y(bm, cx - 0.18, cz + sz, y_bar - 0.08, y_bar + 0.08, 0.11, 0.11, segments=6, mat_idx=mat_brass)
+    add_swallowtail_banner_g(bm, x_top=cx - 0.18, y_top=y_bar - 0.04, z_top=cz, width=1.52, length=5.8, notch=1.20, billow_x=0.38, thickness=0.05, mat_idx=mat_banner)
+    add_box_g(bm, cx - 0.225, cx - 0.135, y_bar - 0.22, y_bar - 0.06, cz - 0.78, cz + 0.78, mat_idx=mat_brass)
+    add_box_rot_g(bm, (cx - 0.05, y_bar - 2.25, cz), (0.10, 0.58, 0.58), (math.pi * 0.25, 0.0, 0.0), mat_idx=mat_brass)
+
+
 # ---------------------------------------------------------------------------
 # Tier 1: Abyss Granite Skirt (Y = -14..0m) + Base Podium & Grand Portico (Y = 0..16m)
 # ---------------------------------------------------------------------------
@@ -327,6 +515,7 @@ def build_tier1_podium_and_portico(pal: dict):
         pal["brass"],        # 4: brass door rings, window grilles, column collars
         pal["iron"],         # 5: wrought-iron arch grilles
         pal["window_glow"],  # 6: #FFDA93 warm backlit recessed windows
+        pal["copper"],       # 7: patinated verdigris copper (eaves, balustrade, banners)
     ]
     bm = bmesh.new()
 
@@ -361,6 +550,8 @@ def build_tier1_podium_and_portico(pal: dict):
     # Heavy projecting entablature cornice & balustrade crowning Tier 1 (Y = 14.8 .. 16.0m)
     add_box_g(bm, -(pw + 0.95), pw + 0.95, 14.8, 15.55, -(pw + 0.95), pw + 0.95, mat_idx=2)
     add_box_g(bm, -(pw + 1.25), pw + 1.25, 15.55, 16.0, -(pw + 1.25), pw + 1.25, mat_idx=1)
+    add_openwork_tier_balustrade_g(bm, 0.0, 0.0, 16.0, 13.55, 2.6, False, 1, 2, 7, 4)
+    add_flying_eave_corners_g(bm, 0.0, 0.0, 15.75, 14.05, 0.45, 0.88, 7, 5, 4)
 
     # 1C. Monumental Arched Ceremonial Entrance Portal & Pedimented Portico facing -X (towards S10 forecourt)
     # Broad 5-step granite entrance stair projecting to X = -17.4m
@@ -391,6 +582,11 @@ def build_tier1_podium_and_portico(pal: dict):
     # Raking cornice beams
     add_beam_between_g(bm, (-16.05, 13.95, -6.5), (-16.05, 16.05, 0.0), 0.55, 0.42, mat_idx=2)
     add_beam_between_g(bm, (-16.05, 13.95,  6.5), (-16.05, 16.05, 0.0), 0.55, 0.42, mat_idx=2)
+    add_imperial_lintel_emblem_g(bm, -16.02, 13.35, 0.0, 0.68, 5, 4)
+    for sz in (-1.0, 1.0):
+        add_stone_lion_pedestal_g(bm, -18.2, 0.0, sz * 5.8, -1.0, 1, 2, 4)
+        add_ceremonial_brazier_pillar_g(bm, -16.8, 0.0, sz * 8.2, 3.6, 1, 2, 5, 4, 6)
+        add_ceremonial_flagpole_g(bm, -19.8, 0.0, sz * 9.6, 13.0, 1, 2, 4, 7)
 
     # Deep recessed ceremonial archway + radial voussoirs + monumental double bronze doors (Y = 1.2 .. 11.4m)
     add_box_g(bm, -(pw + 0.25), -pw + 0.30, 1.20, 9.0, -2.55, -2.05, mat_idx=1)
@@ -530,36 +726,36 @@ def build_clock_face_mesh(pal: dict):
     # Backlit circular clock dial (#FFDA93)
     add_cylinder_between_g(bm, (-0.12, 0.0, 0.0), (0.14, 0.0, 0.0), r_dial, r_dial, segments=24, mat_idx=1, smooth=True)
 
-    # Outer brass bezel ring (24 segments)
-    n_seg = 24
-    r_ring_mid = 0.5 * (r_dial + r_outer)
-    for k in range(n_seg):
-        a0 = k * (math.tau / n_seg)
-        a1 = (k + 1) * (math.tau / n_seg)
-        rx_off = -0.18 - 0.002 * (k % 2)
-        p0 = (rx_off, math.cos(a0) * r_ring_mid, math.sin(a0) * r_ring_mid)
-        p1 = (rx_off, math.cos(a1) * r_ring_mid, math.sin(a1) * r_ring_mid)
-        add_beam_between_g(bm, p0, p1, 0.34, r_outer - r_dial + 0.06, mat_idx=0)
+    # Double-stepped brass bezel ring & dark-iron chapter ring
+    add_ring_axis_g(bm, (-0.18, 0.0, 0.0), r_outer + 0.34, r_dial - 0.08, 0.24, axis="X", segments=24, mat_idx=0)
+    add_ring_axis_g(bm, (-0.30, 0.0, 0.0), r_outer + 0.14, r_dial - 0.12, 0.10, axis="X", segments=24, mat_idx=0)
+    add_ring_axis_g(bm, (-0.16, 0.0, 0.0), r_dial * 0.96, r_dial * 0.90, 0.06, axis="X", segments=24, mat_idx=2)
 
-    # 12 Roman numeral radial tick bars around dial perimeter
+    # Concentric brass astrolabe rings & eccentric ecliptic ring
+    add_ring_axis_g(bm, (-0.22, 0.0, 0.0), r_dial * 0.74, r_dial * 0.68, 0.06, axis="X", segments=20, mat_idx=0)
+    add_ring_axis_g(bm, (-0.22, 0.0, 0.0), r_dial * 0.45, r_dial * 0.37, 0.08, axis="X", segments=20, mat_idx=0)
+    add_ring_axis_g(bm, (-0.28, r_dial * 0.12, r_dial * 0.11), r_dial * 0.55, r_dial * 0.50, 0.06, axis="X", segments=20, mat_idx=0)
+
     for h in range(12):
-        ang = h * (math.tau / 12.0)  # 0 = 12 o'clock (+Y), clockwise around -X face
+        ang = h * (math.tau / 12.0)
         is_card = (h % 3 == 0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        add_cylinder_between_g(bm, (-0.22, r_dial * 0.43 * ca, r_dial * 0.43 * sa), (-0.22, r_dial * 0.52 * ca, r_dial * 0.52 * sa), 0.09, 0.06, segments=4, mat_idx=0, smooth=False)
         r_in = 2.18 if is_card else 2.34
         r_out = 2.74
-        p0 = (-0.17, math.cos(ang) * r_in, math.sin(ang) * r_in)
-        p1 = (-0.17, math.cos(ang) * r_out, math.sin(ang) * r_out)
-        add_beam_between_g(bm, p0, p1, 0.10, 0.14 if is_card else 0.09, mat_idx=2)
+        add_beam_between_g(bm, (-0.17, ca * r_in, sa * r_in), (-0.17, ca * r_out, sa * r_out), 0.10, 0.14 if is_card else 0.09, mat_idx=2)
+        add_cylinder_between_g(bm, (-0.24, r_dial * 0.84 * ca, r_dial * 0.84 * sa), (-0.30, r_dial * 0.84 * ca, r_dial * 0.84 * sa), 0.16 if is_card else 0.11, 0.16 if is_card else 0.11, segments=6, mat_idx=0)
+        r_ray_in = r_outer + 0.18
+        r_ray_out = r_outer + (1.15 if is_card else 0.78)
+        add_cylinder_between_g(bm, (-0.26, r_ray_in * ca, r_ray_in * sa), (-0.26, r_ray_out * ca, r_ray_out * sa), 0.18 if is_card else 0.12, 0.02, segments=4, mat_idx=0, smooth=False)
 
-    # Center brass hub boss
-    add_cylinder_between_g(bm, (-0.28, 0.0, 0.0), (-0.10, 0.0, 0.0), 0.24, 0.24, segments=12, mat_idx=0)
+    add_cylinder_between_g(bm, (-0.34, 0.0, 0.0), (-0.14, 0.0, 0.0), 0.34, 0.34, segments=12, mat_idx=2)
+    add_cylinder_between_g(bm, (-0.42, 0.0, 0.0), (-0.28, 0.0, 0.0), 0.24, 0.24, segments=12, mat_idx=0)
 
-    # Iconic 16:30 Clock Hands:
-    # Hour hand at 4:30 -> 135 deg clockwise from 12 o'clock (+Y)
+    # Iconic 16:30 Clock Hands
     ang_hr = math.radians(135.0)
-    add_beam_between_g(bm, (-0.22, 0.0, 0.0), (-0.22, math.cos(ang_hr) * 1.75, math.sin(ang_hr) * 1.75), 0.08, 0.18, mat_idx=2)
-    # Minute hand at :30 -> 180 deg straight down (-Y)
-    add_beam_between_g(bm, (-0.25, 0.0, 0.0), (-0.25, -2.42, 0.0), 0.07, 0.13, mat_idx=2)
+    add_beam_between_g(bm, (-0.31, 0.0, 0.0), (-0.31, math.cos(ang_hr) * 1.75, math.sin(ang_hr) * 1.75), 0.08, 0.18, mat_idx=2)
+    add_beam_between_g(bm, (-0.35, 0.0, 0.0), (-0.35, -2.42, 0.0), 0.07, 0.13, mat_idx=2)
 
     return build_mesh_data("Tower_ClockFace_Shared", bm, mats, uv_scale=0.5)
 
@@ -599,6 +795,8 @@ def build_tier3_belfry_and_clocks(pal: dict):
         pal["sandstone"],   # 1: gallery deck, frieze & upper crown cornice
         pal["brick"],       # 2: clock-stage brick infill panels
         pal["iron"],        # 3: gallery wrought-iron balustrade
+        pal["copper"],      # 4: patinated verdigris copper
+        pal["brass"],       # 5: gilded brass finials
     ]
     bm = bmesh.new()
 
@@ -612,10 +810,7 @@ def build_tier3_belfry_and_clocks(pal: dict):
         for s in (-1, 1):
             add_beam_between_g(bm, (s * 9.1, 45.8 + dy_c, off), (s * 10.4, 47.3 + dy_c, off), cw, ct, mat_idx=0)
             add_beam_between_g(bm, (off, 45.8 + dy_c, s * 9.1), (off, 47.3 + dy_c, s * 10.4), cw, ct, mat_idx=0)
-    # Openwork gallery railing (Y = 48.4 .. 49.8m)
-    for s in (-1, 1):
-        add_box_g(bm, s * 10.2, s * 10.5, 49.55, 49.85, -10.4, 10.4, mat_idx=1)
-        add_box_g(bm, -10.4, 10.4, 49.55, 49.85, s * 10.2, s * 10.5, mat_idx=1)
+    add_openwork_tier_balustrade_g(bm, 0.0, 0.0, 48.4, 10.35, 2.3, False, 0, 1, 4, 5)
 
     # Main Clock Stage Masonry Core (Y = 48.4 .. 66.0m, ±8.3m)
     cw = 8.3
@@ -625,6 +820,7 @@ def build_tier3_belfry_and_clocks(pal: dict):
     add_box_g(bm, -(cw + 0.25), cw + 0.25, 61.8, 64.8, -(cw + 0.25), cw + 0.25, mat_idx=0)
     # Crown entablature cornice at Y = 64.8 .. 66.0m
     add_box_g(bm, -(cw + 0.95), cw + 0.95, 64.8, 66.0, -(cw + 0.95), cw + 0.95, mat_idx=1)
+    add_flying_eave_corners_g(bm, 0.0, 0.0, 65.2, 9.55, 0.40, 0.68, 4, 3, 5)
 
     body_obj = finalize_mesh("Tower_Tier3_BelfryStage", bm, mats, uv_scale=0.25)
     objs = [body_obj]
@@ -684,7 +880,7 @@ def build_tier4_rotunda_and_dome(pal: dict):
         cx, cz = math.cos(ang) * 6.35, math.sin(ang) * 6.35
         add_cylinder_y(bm, cx, cz, 67.2, 72.2, 0.36, 0.32, segments=8, mat_idx=0)
         add_cylinder_y(bm, cx, cz, 72.1, 72.5, 0.48, 0.48, segments=8, mat_idx=1)
-    add_ring_y(bm, 68.3, 6.45, 6.75, 0.16, segments=24, mat_idx=4)
+    add_openwork_circular_balustrade_y(bm, 67.2, 6.60, 1.25, 24, 0, 1, 2)
     # Rotunda upper entablature drum (Y = 72.4 .. 73.6m)
     add_cylinder_y(bm, 0.0, 0.0, 72.4, 73.6, 6.85, 6.65, segments=24, mat_idx=1)
 
@@ -766,6 +962,13 @@ def build_tier5_wireless_spire(pal: dict):
             # Riveted X-bracing diagonals
             add_beam_between_g(bm, p00, p11, 0.08, 0.08, mat_idx=0)
             add_beam_between_g(bm, p01, p10, 0.068, 0.068, mat_idx=0)
+            if k < 2:
+                a_opp = a0 + math.pi
+                p0_opp = (math.cos(a_opp) * r0, y0, math.sin(a_opp) * r0)
+                p1_opp = (math.cos(a_opp) * r1, y1, math.sin(a_opp) * r1)
+                add_beam_between_g(bm, p00, p1_opp, 0.045, 0.045, mat_idx=0)
+                add_beam_between_g(bm, p0_opp, p10, 0.045, 0.045, mat_idx=0)
+            add_box_g(bm, p10[0] - 0.12, p10[0] + 0.12, p10[1] - 0.08, p10[1] + 0.08, p10[2] - 0.12, p10[2] + 0.12, mat_idx=1)
 
     # Central wireless mast core tube
     add_cylinder_y(bm, 0.0, 0.0, 84.0, 98.4, 0.42, 0.16, segments=8, mat_idx=0)

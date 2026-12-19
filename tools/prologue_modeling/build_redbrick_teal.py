@@ -896,6 +896,27 @@ def build_redbrick_teal():
         brass.add_box(X1 + 0.05, X1 + 0.21, cy - 0.08, cy + 0.08, 13.74, 14.06)
         brass.add_box(X1 + 0.09, X1 + 0.17, cy - 0.04, cy + 0.04, 14.06, 14.22)
 
+    # R18b: Stepped 马头墙 (matouqiang) red-brick side-gable firewall returns at Y = +/-6.00m
+    # Strictly keeps X >= -4.20m (>= -4.45m clearance contract) and 0 new materials.
+    for sy_g in (-1.0, 1.0):
+        yg0 = sy_g * 5.96 if sy_g > 0 else sy_g * 6.18
+        yg1 = sy_g * 6.18 if sy_g > 0 else sy_g * 5.96
+        for (xa_m, xb_m, z_top_m) in (
+            (-4.12, -2.50, 13.78),
+            (-2.54, -0.85, 14.42),
+            (-0.89, +0.96, 15.04),
+            (+0.92, +2.56, 14.42),
+            (+2.52, +3.94, 13.78),
+        ):
+            brick.add_box(xa_m, xb_m, yg0, yg1, 12.86, z_top_m)
+            stone.add_box(xa_m - 0.06, xb_m + 0.06, yg0 - 0.06, yg1 + 0.06, z_top_m, z_top_m + 0.12)
+    # Cast-iron tie-rod rosette anchor plates along front red-brick spandrel bands (X0 = -3.96m)
+    for z_tie in (5.32, 9.25):
+        for y_tie in (-4.4, -2.2, 0.0, 2.2, 4.4):
+            iron.add_box(X0 - 0.09, X0 - 0.01, y_tie - 0.16, y_tie + 0.16, z_tie - 0.03, z_tie + 0.03)
+            iron.add_box(X0 - 0.09, X0 - 0.01, y_tie - 0.03, y_tie + 0.03, z_tie - 0.16, z_tie + 0.16)
+            brass.add_box(X0 - 0.11, X0 - 0.08, y_tie - 0.04, y_tie + 0.04, z_tie - 0.04, z_tie + 0.04)
+
     # =========================================================================
     # 10. EURASIAN-ECLECTIC ARCHITECTURAL DETAILS
     #     (A) 2F Curved Cast-Iron Balcony Railings + Stone Corbels

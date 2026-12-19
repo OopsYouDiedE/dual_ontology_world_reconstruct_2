@@ -654,6 +654,22 @@ def build_retaining_wall(pal: dict):
     add_ashlar_face_x(CORNER_Z1, +1.0, CORNER_X1, WEST_START_X, floor_y_west)   # West Leg South
     add_ashlar_face_z(CORNER_X0, -1.0, CORNER_Z0, TOP_Z0, floor_y_south)        # South Leg West
     add_ashlar_face_z(CORNER_X1, +1.0, CORNER_Z1, TOP_Z0, floor_y_south)        # South Leg East
+    # R16b: Dressed stone blind relieving arches (泄水盲券) along deep south & west retaining skirts
+    for ax in (-13.6, -9.2, -4.8):
+        fy = floor_y_west(ax)
+        if fy > -0.6:
+            z_out = CORNER_Z1 + 0.068
+            add_gbox(bm, ax - 0.72, ax - 0.56, -2.85, fy - 0.65, z_out - 0.02, z_out + 0.09, mat_idx=1)
+            add_gbox(bm, ax + 0.56, ax + 0.72, -2.85, fy - 0.65, z_out - 0.02, z_out + 0.09, mat_idx=1)
+            add_gbox(bm, ax - 0.76, ax + 0.76, fy - 0.68, fy - 0.48, z_out - 0.02, z_out + 0.11, mat_idx=1)
+            add_gbox(bm, ax - 0.56, ax + 0.56, -2.80, fy - 0.68, z_out - 0.02, z_out + 0.03, mat_idx=4)
+    for az in (4.5, 9.8, 14.8):
+        fy = floor_y_south(az)
+        x_out = CORNER_X0 - 0.068
+        add_gbox(bm, x_out - 0.09, x_out + 0.02, -2.85, fy - 0.72, az - 0.72, az - 0.56, mat_idx=1)
+        add_gbox(bm, x_out - 0.09, x_out + 0.02, -2.85, fy - 0.72, az + 0.56, az + 0.72, mat_idx=1)
+        add_gbox(bm, x_out - 0.11, x_out + 0.02, fy - 0.75, fy - 0.55, az - 0.76, az + 0.76, mat_idx=1)
+        add_gbox(bm, x_out - 0.03, x_out + 0.02, -2.80, fy - 0.75, az - 0.56, az + 0.56, mat_idx=4)
     add_ashlar_face_z(TOP_X0, -1.0, TOP_Z0, TOP_Z1, lambda _z: TOP_Y)           # Top Landing West
     add_ashlar_face_z(TOP_X1, +1.0, TOP_Z0, TOP_Z1, lambda _z: TOP_Y)           # Top Landing East (under S3)
     add_ashlar_face_x(TOP_Z1, +1.0, TOP_X0, TOP_X1, lambda _x: TOP_Y)           # Top Landing South
@@ -714,31 +730,38 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
 
     def add_single_slope_roof_west(x0: float, x1: float, z_low: float, y_low: float, z_high: float, y_high: float):
         """Single-slope slate-teal clay tile roof spanning X in [x0, x1], sloping from z_high to z_low."""
-        # Roof sheathing board (dark timber under-deck)
+        # R16b: 2-segment concave 举折 Sichuan clay tile roof
         deck_t = 0.06
-        p0 = Vector((x0, y_low - deck_t, z_low))
-        p1 = Vector((x0, y_high - deck_t, z_high))
-        p2 = Vector((x0, y_high, z_high))
-        p3 = Vector((x0, y_low, z_low))
-        add_gprism_quad(bm, p0, p1, p2, p3, Vector((x1 - x0, 0.0, 0.0)), mat_idx=0)
-        # Base slate-teal tile pan surface
-        t0 = Vector((x0, y_low, z_low))
-        t1 = Vector((x0, y_high, z_high))
-        t2 = Vector((x0, y_high + 0.035, z_high))
-        t3 = Vector((x0, y_low + 0.035, z_low))
-        add_gprism_quad(bm, t0, t1, t2, t3, Vector((x1 - x0, 0.0, 0.0)), mat_idx=3)
-        # Corrugated clay tile ridges (小青瓦瓦垄) every 0.28m along X
-        n_ribs = max(2, int(round((x1 - x0) / 0.48)))
+        z_mid = 0.5 * (z_low + z_high)
+        y_mid = 0.5 * (y_low + y_high) - 0.12
+        for (za, ya, zb, yb) in ((z_low, y_low, z_mid, y_mid), (z_mid, y_mid, z_high, y_high)):
+            add_gprism_quad(
+                bm,
+                Vector((x0, ya - deck_t, za)), Vector((x0, yb - deck_t, zb)),
+                Vector((x0, yb, zb)), Vector((x0, ya, za)),
+                Vector((x1 - x0, 0.0, 0.0)), mat_idx=0,
+            )
+            add_gprism_quad(
+                bm,
+                Vector((x0, ya, za)), Vector((x0, yb, zb)),
+                Vector((x0, yb + 0.035, zb)), Vector((x0, ya + 0.035, za)),
+                Vector((x1 - x0, 0.0, 0.0)), mat_idx=3,
+            )
+        # Corrugated clay tile ridges (小青瓦瓦垄) at 0.56m pitch along X
+        n_ribs = max(2, int(round((x1 - x0) / 0.56)))
         dx = (x1 - x0) / n_ribs
         for i in range(n_ribs + 1):
             rx = x0 + i * dx
             dy_r = 0.003 * (i % 6)
-            dz_r = 0.003 * (i % 5)
-            r0 = Vector((rx - 0.032, y_low + 0.037 + dy_r, z_low - 0.018 - dz_r))
-            r1 = Vector((rx - 0.032, y_high + 0.037 + dy_r, z_high - 0.002 + dz_r))
-            r2 = Vector((rx - 0.032, y_high + 0.087 + dy_r, z_high - 0.002 + dz_r))
-            r3 = Vector((rx - 0.032, y_low + 0.087 + dy_r, z_low - 0.018 - dz_r))
-            add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.064, 0.0, 0.0)), mat_idx=3)
+            for (za, ya, zb, yb) in ((z_low, y_low, z_mid, y_mid), (z_mid, y_mid, z_high, y_high)):
+                add_gprism_quad(
+                    bm,
+                    Vector((rx - 0.032, ya + 0.037 + dy_r, za)),
+                    Vector((rx - 0.032, yb + 0.037 + dy_r, zb)),
+                    Vector((rx - 0.032, yb + 0.087 + dy_r, zb)),
+                    Vector((rx - 0.032, ya + 0.087 + dy_r, za)),
+                    Vector((0.064, 0.0, 0.0)), mat_idx=3,
+                )
         # High crest ridge cap & lower eaves fascia/drip-edge
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_high + 0.02, y_high + 0.16, z_high - 0.12, z_high + 0.06, mat_idx=4)
         add_gbox(bm, x0 - 0.04, x1 + 0.04, y_low - 0.11, y_low + 0.03, z_low - 0.03, z_low + 0.06, mat_idx=4)
@@ -756,30 +779,38 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
 
     def add_single_slope_roof_south(z0: float, z1: float, x_low: float, y_low: float, x_high: float, y_high: float):
         """Single-slope slate-teal clay tile roof spanning Z in [z0, z1], sloping from x_high (East) to x_low (West)."""
+        # R16b: 2-segment concave 举折 Sichuan clay tile roof
         deck_t = 0.06
-        p0 = Vector((x_low, y_low - deck_t, z0))
-        p1 = Vector((x_high, y_high - deck_t, z0))
-        p2 = Vector((x_high, y_high, z0))
-        p3 = Vector((x_low, y_low, z0))
-        add_gprism_quad(bm, p0, p1, p2, p3, Vector((0.0, 0.0, z1 - z0)), mat_idx=0)
-        # Base tile pan
-        t0 = Vector((x_low, y_low, z0))
-        t1 = Vector((x_high, y_high, z0))
-        t2 = Vector((x_high, y_high + 0.035, z0))
-        t3 = Vector((x_low, y_low + 0.035, z0))
-        add_gprism_quad(bm, t0, t1, t2, t3, Vector((0.0, 0.0, z1 - z0)), mat_idx=3)
-        # Corrugated clay tile ridges every 0.28m along Z
-        n_ribs = max(2, int(round((z1 - z0) / 0.48)))
+        x_mid = 0.5 * (x_low + x_high)
+        y_mid = 0.5 * (y_low + y_high) - 0.12
+        for (xa, ya, xb, yb) in ((x_low, y_low, x_mid, y_mid), (x_mid, y_mid, x_high, y_high)):
+            add_gprism_quad(
+                bm,
+                Vector((xa, ya - deck_t, z0)), Vector((xb, yb - deck_t, z0)),
+                Vector((xb, yb, z0)), Vector((xa, ya, z0)),
+                Vector((0.0, 0.0, z1 - z0)), mat_idx=0,
+            )
+            add_gprism_quad(
+                bm,
+                Vector((xa, ya, z0)), Vector((xb, yb, z0)),
+                Vector((xb, yb + 0.035, z0)), Vector((xa, ya + 0.035, z0)),
+                Vector((0.0, 0.0, z1 - z0)), mat_idx=3,
+            )
+        # Corrugated clay tile ridges at 0.56m pitch along Z
+        n_ribs = max(2, int(round((z1 - z0) / 0.56)))
         dz = (z1 - z0) / n_ribs
         for i in range(n_ribs + 1):
             rz = z0 + i * dz
             dy_r = 0.003 * (i % 6)
-            dx_r = 0.003 * (i % 5)
-            r0 = Vector((x_low - 0.018 - dx_r, y_low + 0.037 + dy_r, rz - 0.032))
-            r1 = Vector((x_high - 0.002 + dx_r, y_high + 0.037 + dy_r, rz - 0.032))
-            r2 = Vector((x_high - 0.002 + dx_r, y_high + 0.087 + dy_r, rz - 0.032))
-            r3 = Vector((x_low - 0.018 - dx_r, y_low + 0.087 + dy_r, rz - 0.032))
-            add_gprism_quad(bm, r0, r1, r2, r3, Vector((0.0, 0.0, 0.064)), mat_idx=3)
+            for (xa, ya, xb, yb) in ((x_low, y_low, x_mid, y_mid), (x_mid, y_mid, x_high, y_high)):
+                add_gprism_quad(
+                    bm,
+                    Vector((xa, ya + 0.037 + dy_r, rz - 0.032)),
+                    Vector((xb, yb + 0.037 + dy_r, rz - 0.032)),
+                    Vector((xb, yb + 0.087 + dy_r, rz - 0.032)),
+                    Vector((xa, ya + 0.087 + dy_r, rz - 0.032)),
+                    Vector((0.0, 0.0, 0.064)), mat_idx=3,
+                )
         # High crest ridge & lower eaves fascia
         add_gbox(bm, x_high - 0.06, x_high + 0.12, y_high + 0.02, y_high + 0.16, z0 - 0.04, z1 + 0.04, mat_idx=4)
         add_gbox(bm, x_low - 0.06, x_low + 0.04, y_low - 0.11, y_low + 0.03, z0 - 0.04, z1 + 0.04, mat_idx=4)
@@ -907,6 +938,18 @@ def build_chuan_dou_gallery(pal: dict, audit: dict):
     add_gbox(bm, TOP_X0 + 0.07, TOP_X0 + 0.23, 6.94, 7.14, 15.85, 20.15, mat_idx=0)
     add_gbox(bm, TOP_X1 - 0.23, TOP_X1 - 0.07, 7.64, 7.84, 15.85, 20.15, mat_idx=0)
     add_single_slope_roof_south(15.70, 20.55, -16.65, 6.90, -11.35, 8.00)
+
+    # R16b: 3-step 马头墙 (matouqiang) tile-coped firewall gable transitions between South Roof Tiers
+    for (zg, y_low_g, y_high_g) in ((9.05, 5.55, 6.65), (16.00, 6.90, 7.95), (20.42, 7.05, 8.15)):
+        # 3 stepped masonry/timber-plaster crest tiers from West (-16.30) to East (-11.60)
+        steps_g = [
+            (-16.30, -14.70, y_low_g, y_low_g + 0.42),
+            (-14.75, -13.15, y_low_g + 0.22, y_low_g + 0.78),
+            (-13.20, -11.60, y_high_g - 0.35, y_high_g + 0.26),
+        ]
+        for (xa_g, xb_g, ya_g, yb_g) in steps_g:
+            add_gbox(bm, xa_g, xb_g, ya_g, yb_g, zg - 0.11, zg + 0.11, mat_idx=0)
+            add_gbox(bm, xa_g - 0.08, xb_g + 0.08, yb_g, yb_g + 0.09, zg - 0.17, zg + 0.17, mat_idx=4)
 
     # Store lantern mount beam heights for exact hanging & clearance verification
     audit["lantern_mounts"] = [

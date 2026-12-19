@@ -661,6 +661,19 @@ def build_double_eave_roofs(mb: GodotMeshBuilder) -> None:
         z0=-4.22, z1=+4.22, sag=0.06, corner_lift=0.20, tile_pitch=0.32, nu=4, nv=10,
     )
 
+    # R18c: Carved 斗拱/撑拱 (dougong / angled eave brackets) under main front & rear eaves
+    for z_br in (-3.60, -1.80, 0.00, +1.80, +3.60):
+        mb.add_bar((+2.85, Y_EAVE - 0.72, z_br), (+3.72, Y_EAVE - 0.18, z_br), width=0.09, thick=0.11, mat_key="timber_warm")
+        mb.add_box(+3.30, +3.74, Y_EAVE - 0.28, Y_EAVE - 0.16, z_br - 0.07, z_br + 0.07, "cedar")
+        mb.add_bar((-2.70, Y_EAVE - 0.72, z_br), (-3.52, Y_EAVE - 0.18, z_br), width=0.09, thick=0.11, mat_key="timber_warm")
+
+    # R18c: Twin vertical lacquered 1900s merchant shop signboards (竖匾) on front arcade posts
+    for z_sb in (-3.45, +3.45):
+        mb.add_box(+3.62, +3.88, 1.55, 3.05, z_sb - 0.04, z_sb + 0.04, "lacquer")
+        mb.add_box(+3.60, +3.90, 1.52, 1.58, z_sb - 0.055, z_sb + 0.055, "brass")
+        mb.add_box(+3.60, +3.90, 3.02, 3.08, z_sb - 0.055, z_sb + 0.055, "brass")
+        mb.add_box(+3.42, +3.76, 3.08, 3.14, z_sb - 0.025, z_sb + 0.025, "cedar")
+
 
 # ---------------------------------------------------------------------------
 # 4. Instanced Details: 冰裂纹 & 万字纹 Lattice Windows, 雀替 Brackets, Plaque & Lanterns

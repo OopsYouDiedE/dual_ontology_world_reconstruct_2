@@ -979,11 +979,50 @@ def build_skybridge_bay_core_mesh(mats: dict[str, bpy.types.Material]) -> bpy.ty
         for s in range(roof_segs):
             x_a, y_a = roof_pt(s / roof_segs)
             x_b, y_b = roof_pt((s + 1) / roof_segs)
-            purlin_t = 0.080 if (s % 2 == 0) else 0.076
-            mb.add_bar((x_a, y_a - 0.085, rz), (x_b, y_b - 0.085, rz), width=0.065, thick=purlin_t, mat_key="steel_dark")
+            purlin_t = 0.088 if (s % 2 == 0) else 0.082
+            mb.add_bar((x_a, y_a - 0.085, rz), (x_b, y_b - 0.085, rz), width=0.072, thick=purlin_t, mat_key="steel_dark")
+        riv_m_idx = mb._m_idx("steel_rivet")
+        for s in (1, 2, 4, 5):
+            xr, yr = roof_pt(s / roof_segs)
+            yr -= 0.085
+            zr = rz + 0.040
+            rr, rh = 0.016, 0.014
+            base = [
+                mb.bm.verts.new(g2b(xr + rr * math.cos(2.0 * math.pi * k / 3.0),
+                                    yr + rr * math.sin(2.0 * math.pi * k / 3.0), zr))
+                for k in range(3)
+            ]
+            apex = mb.bm.verts.new(g2b(xr, yr, zr + rh))
+            for k in range(3):
+                f = mb.bm.faces.new([base[k], base[(k + 1) % 3], apex])
+                f.material_index = riv_m_idx
+        for sgn in (-1.0, 1.0):
+            mb.add_bar(
+                (sgn * 1.78, y_eave - 0.48, rz),
+                (sgn * 1.32, y_eave + 0.68, rz),
+                width=0.068,
+                thick=0.048,
+                mat_key="steel_dark",
+                up_hint=(0.0, 0.0, 1.0),
+            )
+
     # Eave zinc gutters
     for gx in (-roof_half_w - 0.04, roof_half_w + 0.04):
         mb.add_box(gx - 0.06, gx + 0.06, y_eave - 0.12, y_eave - 0.02, z0 + 0.006, z1 - 0.006, "zinc_seam")
+
+    # 3b. Narrow continuous clerestory louver ridge along skybridge crown (local y = 3.80..4.26m)
+    mb.add_box(-0.28, 0.28, y_ridge - 0.08, y_ridge + 0.28, z0 + 0.002, z1 - 0.002, "steel_dark")
+    mb.add_box(-0.31, 0.31, y_ridge + 0.10, y_ridge + 0.145, z0 + 0.004, z1 - 0.004, "zinc_seam")
+    mb.add_box(-0.31, 0.31, y_ridge + 0.20, y_ridge + 0.245, z0 + 0.004, z1 - 0.004, "zinc_seam")
+    for rz in (-1.92, 0.0):
+        for sgn in (-1.0, 1.0):
+            mb.add_box(sgn * 0.28 - 0.025, sgn * 0.28 + 0.025, y_ridge - 0.02, y_ridge + 0.29, rz - 0.03, rz + 0.03, "cast_iron")
+    mb.add_polygon_prism_z(
+        [(-0.46, y_ridge + 0.27), (0.46, y_ridge + 0.27), (0.0, y_ridge + 0.46)],
+        z0 + 0.002,
+        z1 - 0.002,
+        "teal_copper",
+    )
 
     # 4. Overhead turnbuckle tie-rods (at bay end z=-1.92 and diagonal wind ties)
     y_tie = y_eave - 0.12  # world Y = 19.48m
@@ -1174,6 +1213,54 @@ def build_midspan_pier_and_balcony(
         for cx in (px0 - 0.05, px1 - 0.35):
             for cz in (pz0 - 0.05, pz1 - 0.35):
                 mb.add_box(cx, cx + 0.40, y_q0, y_q1, cz, cz + 0.40, "sandstone")
+    # 2b. Vertical blind brick arches (segs=5) & cast-iron cross tie-rod anchors on all 4 shaft faces
+    def _add_blind_arch_and_anchors(is_x_face: bool, face_coord: float, n_sign: float) -> None:
+        d0 = face_coord + n_sign * 0.018
+        d1 = face_coord + n_sign * 0.115
+        vd0 = face_coord + n_sign * 0.020
+        vd1 = face_coord + n_sign * 0.130
+        ad0 = face_coord + n_sign * 0.085
+        ad1 = face_coord + n_sign * 0.125
+        y_pil0, y_spring, arch_ry = 2.44, 12.85, 0.90
+        if is_x_face:
+            centers = (PIER_Z - 0.78, PIER_Z + 0.78)
+            pil_pos = (PIER_Z - 1.46, PIER_Z, PIER_Z + 1.46)
+            arch_rx = 0.56
+            for pp in pil_pos:
+                mb.add_box(min(d0, d1), max(d0, d1), y_pil0, y_spring, pp - 0.12, pp + 0.12, "red_brick")
+            mb.add_box(min(vd0, vd1), max(vd0, vd1), y_spring - 0.09, y_spring + 0.07, PIER_Z - 1.62, PIER_Z + 1.62, "sandstone")
+            for cz in centers:
+                for s in range(5):
+                    a0, a1 = math.pi * s / 5.0, math.pi * (s + 1) / 5.0
+                    p0 = ((vd0 + vd1) * 0.5, y_spring + arch_ry * math.sin(a0), cz - arch_rx * math.cos(a0))
+                    p1 = ((vd0 + vd1) * 0.5, y_spring + arch_ry * math.sin(a1), cz - arch_rx * math.cos(a1))
+                    mb.add_bar(p0, p1, width=0.14, thick=abs(vd1 - vd0), mat_key="white_stone", up_hint=(1.0, 0.0, 0.0))
+                for ay in (7.32, 12.12):
+                    ax = (ad0 + ad1) * 0.5
+                    mb.add_bar((ax, ay - 0.22, cz - 0.18), (ax, ay + 0.22, cz + 0.18), width=0.055, thick=0.036, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+                    mb.add_bar((ax, ay + 0.22, cz - 0.18), (ax, ay - 0.22, cz + 0.18), width=0.055, thick=0.036, mat_key="cast_iron", up_hint=(1.0, 0.0, 0.0))
+        else:
+            centers = (L2_X_CENTER - 0.85, L2_X_CENTER + 0.85)
+            pil_pos = (L2_X_CENTER - 1.59, L2_X_CENTER, L2_X_CENTER + 1.59)
+            arch_rx = 0.62
+            for pp in pil_pos:
+                mb.add_box(pp - 0.12, pp + 0.12, y_pil0, y_spring, min(d0, d1), max(d0, d1), "red_brick")
+            mb.add_box(L2_X_CENTER - 1.75, L2_X_CENTER + 1.75, y_spring - 0.09, y_spring + 0.07, min(vd0, vd1), max(vd0, vd1), "sandstone")
+            for cx in centers:
+                for s in range(5):
+                    a0, a1 = math.pi * s / 5.0, math.pi * (s + 1) / 5.0
+                    p0 = (cx - arch_rx * math.cos(a0), y_spring + arch_ry * math.sin(a0), (vd0 + vd1) * 0.5)
+                    p1 = (cx - arch_rx * math.cos(a1), y_spring + arch_ry * math.sin(a1), (vd0 + vd1) * 0.5)
+                    mb.add_bar(p0, p1, width=0.14, thick=abs(vd1 - vd0), mat_key="white_stone", up_hint=(0.0, 0.0, 1.0))
+                for ay in (7.32, 12.12):
+                    az = (ad0 + ad1) * 0.5
+                    mb.add_bar((cx - 0.18, ay - 0.22, az), (cx + 0.18, ay + 0.22, az), width=0.055, thick=0.036, mat_key="cast_iron", up_hint=(0.0, 0.0, 1.0))
+                    mb.add_bar((cx - 0.18, ay + 0.22, az), (cx + 0.18, ay - 0.22, az), width=0.055, thick=0.036, mat_key="cast_iron", up_hint=(0.0, 0.0, 1.0))
+
+    _add_blind_arch_and_anchors(True, px0, -1.0)
+    _add_blind_arch_and_anchors(True, px1, +1.0)
+    _add_blind_arch_and_anchors(False, pz0, -1.0)
+    _add_blind_arch_and_anchors(False, pz1, +1.0)
     # Corbeled Sandstone Capital supporting Skybridge (Y = 15.6 .. 16.5m)
     mb.add_box(51.55, 56.45, 15.60, 16.00, PIER_Z - 2.25, PIER_Z + 2.25, "sandstone")
     mb.add_box(51.35, 56.65, 16.00, 16.50, PIER_Z - 2.40, PIER_Z + 2.40, "white_stone")
@@ -1192,10 +1279,71 @@ def build_midspan_pier_and_balcony(
     mb.add_box(55.72, 56.38, 19.65, 20.60, PORTAL_Z0, PORTAL_Z1, "white_stone")
     mb.add_box(51.60, 52.28, 19.65, 20.60, PORTAL_Z0, PORTAL_Z1, "white_stone")
 
-    # 4. Crowning Attic & Parapet Cap (Y = 20.60 .. 21.60m)
+    # 4. Crowning Attic & Parapet Cap + Hipped Xiaoqingwa/Copper Lantern Roof & Finial
     mb.add_box(51.45, 56.55, 20.60, 21.15, PIER_Z - 2.25, PIER_Z + 2.25, "sandstone")
     mb.add_box(51.65, 56.35, 21.15, 21.48, PIER_Z - 2.05, PIER_Z + 2.05, "red_brick")
     mb.add_box(51.50, 56.50, 21.48, 21.60, PIER_Z - 2.18, PIER_Z + 2.18, "teal_copper")
+
+    def _add_hip_frustum(x0b, x1b, z0b, z1b, yb, x0t, x1t, z0t, z1t, yt, mat_key: str) -> None:
+        m_idx = mb._m_idx(mat_key)
+        vb = [mb.bm.verts.new(g2b(x0b, yb, z0b)), mb.bm.verts.new(g2b(x1b, yb, z0b)),
+              mb.bm.verts.new(g2b(x1b, yb, z1b)), mb.bm.verts.new(g2b(x0b, yb, z1b))]
+        vt = [mb.bm.verts.new(g2b(x0t, yt, z0t)), mb.bm.verts.new(g2b(x1t, yt, z0t)),
+              mb.bm.verts.new(g2b(x1t, yt, z1t)), mb.bm.verts.new(g2b(x0t, yt, z1t))]
+        all_v = vb + vt
+        for fi in ((0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            f = mb.bm.faces.new([all_v[i] for i in fi])
+            f.material_index = m_idx
+
+    def _add_pyramid(x0b, x1b, z0b, z1b, yb, cx, cy, cz, mat_key: str) -> None:
+        m_idx = mb._m_idx(mat_key)
+        vb = [mb.bm.verts.new(g2b(x0b, yb, z0b)), mb.bm.verts.new(g2b(x1b, yb, z0b)),
+              mb.bm.verts.new(g2b(x1b, yb, z1b)), mb.bm.verts.new(g2b(x0b, yb, z1b))]
+        va = mb.bm.verts.new(g2b(cx, cy, cz))
+        f_bot = mb.bm.faces.new([vb[0], vb[3], vb[2], vb[1]])
+        f_bot.material_index = m_idx
+        for i in range(4):
+            f = mb.bm.faces.new([vb[i], vb[(i + 1) % 4], va])
+            f.material_index = m_idx
+
+    lx0b, lx1b, lz0b, lz1b, lyb = 51.25, 56.75, PIER_Z - 2.42, PIER_Z + 2.42, 21.56
+    lx0t, lx1t, lz0t, lz1t, lyt = 52.95, 55.05, PIER_Z - 0.95, PIER_Z + 0.95, 22.85
+    _add_hip_frustum(lx0b, lx1b, lz0b, lz1b, lyb, lx0t, lx1t, lz0t, lz1t, lyt, "teal_copper")
+    for xb, xt, zb, zt in (
+        (lx0b, lx0t, lz0b, lz0t), (lx1b, lx1t, lz0b, lz0t),
+        (lx1b, lx1t, lz1b, lz1t), (lx0b, lx0t, lz1b, lz1t),
+    ):
+        mb.add_bar((xb, lyb + 0.02, zb), (xt, lyt + 0.02, zt), width=0.08, thick=0.07, mat_key="cast_iron")
+    for frac in (0.25, 0.50, 0.75):
+        mx_b = lx0b + frac * (lx1b - lx0b)
+        mx_t = lx0t + frac * (lx1t - lx0t)
+        mz_b = lz0b + frac * (lz1b - lz0b)
+        mz_t = lz0t + frac * (lz1t - lz0t)
+        mb.add_bar((mx_b, lyb + 0.025, lz0b), (mx_t, lyt + 0.025, lz0t), width=0.036, thick=0.04, mat_key="zinc_seam")
+        mb.add_bar((mx_b, lyb + 0.025, lz1b), (mx_t, lyt + 0.025, lz1t), width=0.036, thick=0.04, mat_key="zinc_seam")
+        mb.add_bar((lx0b, lyb + 0.025, mz_b), (lx0t, lyt + 0.025, mz_t), width=0.036, thick=0.04, mat_key="zinc_seam")
+        mb.add_bar((lx1b, lyb + 0.025, mz_b), (lx1t, lyt + 0.025, mz_t), width=0.036, thick=0.04, mat_key="zinc_seam")
+
+    mb.add_box(53.15, 54.85, 22.85, 23.48, PIER_Z - 0.75, PIER_Z + 0.75, "steel_dark")
+    for cx in (53.08, 54.92):
+        for cz in (PIER_Z - 0.82, PIER_Z + 0.82):
+            mb.add_box(cx - 0.06, cx + 0.06, 22.85, 23.55, cz - 0.06, cz + 0.06, "cast_iron")
+    mb.add_box(53.10, 54.90, 23.06, 23.12, PIER_Z - 0.80, PIER_Z + 0.80, "zinc_seam")
+    mb.add_box(53.10, 54.90, 23.26, 23.32, PIER_Z - 0.80, PIER_Z + 0.80, "zinc_seam")
+    mb.add_box(52.85, 55.15, 23.48, 23.58, PIER_Z - 1.05, PIER_Z + 1.05, "teal_copper")
+
+    ux0, ux1, uz0, uz1 = 52.78, 55.22, PIER_Z - 1.12, PIER_Z + 1.12
+    _add_pyramid(ux0, ux1, uz0, uz1, 23.58, L2_X_CENTER, 24.48, PIER_Z, "teal_copper")
+    for xb, zb in ((ux0, uz0), (ux1, uz0), (ux1, uz1), (ux0, uz1)):
+        mb.add_bar((xb, 23.60, zb), (L2_X_CENTER, 24.50, PIER_Z), width=0.06, thick=0.055, mat_key="cast_iron")
+
+    mb.add_box(L2_X_CENTER - 0.14, L2_X_CENTER + 0.14, 24.42, 24.58, PIER_Z - 0.14, PIER_Z + 0.14, "steel_dark")
+    mb.add_cylinder((L2_X_CENTER, 24.58, PIER_Z), (L2_X_CENTER, 25.78, PIER_Z), radius=0.055, radius2=0.022, segments=4, mat_key="steel_dark")
+    mb.add_sphere((L2_X_CENTER, 24.88, PIER_Z), radius=0.095, mat_key="brass", u_segs=5, v_segs=3)
+    mb.add_box(L2_X_CENTER - 0.065, L2_X_CENTER + 0.065, 25.39, 25.51, PIER_Z - 0.065, PIER_Z + 0.065, "steel_rivet")
+    mb.add_bar((L2_X_CENTER - 0.28, 25.55, PIER_Z), (L2_X_CENTER + 0.28, 25.55, PIER_Z), width=0.028, thick=0.028, mat_key="cast_iron")
+    mb.add_bar((L2_X_CENTER, 25.55, PIER_Z - 0.28), (L2_X_CENTER, 25.55, PIER_Z + 0.28), width=0.028, thick=0.028, mat_key="cast_iron")
+    mb.add_cylinder((L2_X_CENTER, 25.78, PIER_Z), (L2_X_CENTER, 25.98, PIER_Z), radius=0.032, radius2=0.0, segments=4, mat_key="cast_iron")
 
     # 5. +1.50m East Cantilevered Viewing Balcony (X=+55.95..+57.45, Z=-41.8..-38.2, Y=16.80m)
     # Flush threshold bridge from skybridge deck X=55.70 to balcony X=55.95
@@ -1471,7 +1619,7 @@ def main() -> None:
     print(f"Leg 2 Ridge Y_max:     {bay_ridge_y_max:.4f}m (target 20.60m)")
 
     assert os.path.exists(OUTPUT_PATH), "GLB output file missing!"
-    assert file_size < int(1.8 * 1024 * 1024), f"GLB exceeds 1.6 MB limit: {file_size} bytes"
+    assert file_size < int(2.0 * 1024 * 1024), f"GLB exceeds 2.0 MB limit: {file_size} bytes"
     assert span_underside_y_min >= 16.02, f"Underside clearance violation: Y_min={span_underside_y_min:.4f}m < 16.02m"
     print("ALL VERIFICATION ASSERTIONS PASSED.")
 

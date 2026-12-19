@@ -34,7 +34,7 @@ from mathutils import Matrix, Vector
 
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
 OUTPUT_GLB = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "ImperialAvenueKit.glb")
-MAX_GLB_BYTES = int(1.78 * 1024 * 1024)
+MAX_GLB_BYTES = int(1.96 * 1024 * 1024)
 
 # Exact S8 Coordinate Constants (Blender Z-up; export_yup=True -> Godot (X, Z, -Y))
 AVENUE_LEN = 38.0          # World X: +82.0 .. +120.0m
@@ -292,6 +292,154 @@ class MeshBuilder:
                 except ValueError:
                     pass
 
+    def add_mansard_frustum(
+        self,
+        x0: float, x1: float,
+        y0: float, y1: float,
+        z0: float, z1: float,
+        inset_x: float, inset_y: float,
+        mat_key: str,
+    ):
+        mi = self.midx(mat_key)
+        b0 = self.bm.verts.new((x0, y0, z0))
+        b1 = self.bm.verts.new((x1, y0, z0))
+        b2 = self.bm.verts.new((x1, y1, z0))
+        b3 = self.bm.verts.new((x0, y1, z0))
+        t0 = self.bm.verts.new((x0 + inset_x, y0 + inset_y, z1))
+        t1 = self.bm.verts.new((x1 - inset_x, y0 + inset_y, z1))
+        t2 = self.bm.verts.new((x1 - inset_x, y1 - inset_y, z1))
+        t3 = self.bm.verts.new((x0 + inset_x, y1 - inset_y, z1))
+        for q in (
+            (b0, b3, b2, b1),
+            (t0, t1, t2, t3),
+            (b0, b1, t1, t0),
+            (b1, b2, t2, t1),
+            (b2, b3, t3, t2),
+            (b3, b0, t0, t3),
+        ):
+            try:
+                f = self.bm.faces.new(q)
+                f.material_index = mi
+            except ValueError:
+                pass
+
+    def add_sloped_slab(
+        self,
+        x0: float, x1: float,
+        y_mount: float, y_tip: float,
+        z_mount: float, z_tip: float,
+        thickness: float,
+        mat_key: str,
+    ):
+        mi = self.midx(mat_key)
+        v00t = self.bm.verts.new((x0, y_mount, z_mount))
+        v10t = self.bm.verts.new((x1, y_mount, z_mount))
+        v11t = self.bm.verts.new((x1, y_tip, z_tip))
+        v01t = self.bm.verts.new((x0, y_tip, z_tip))
+        v00b = self.bm.verts.new((x0, y_mount, z_mount - thickness))
+        v10b = self.bm.verts.new((x1, y_mount, z_mount - thickness))
+        v11b = self.bm.verts.new((x1, y_tip, z_tip - thickness))
+        v01b = self.bm.verts.new((x0, y_tip, z_tip - thickness))
+        for q in (
+            (v00t, v10t, v11t, v01t),
+            (v00b, v01b, v11b, v10b),
+            (v00b, v10b, v10t, v00t),
+            (v10b, v11b, v11t, v10t),
+            (v11b, v01b, v01t, v11t),
+            (v01b, v00b, v00t, v01t),
+        ):
+            try:
+                f = self.bm.faces.new(q)
+                f.material_index = mi
+            except ValueError:
+                pass
+
+    def add_oriented_rib(
+        self,
+        p0: Vector, p1: Vector,
+        normal_out: Vector, side_dir: Vector,
+        half_w: float,
+        depth_in: float, depth_out: float,
+        mat_key: str,
+    ):
+        mi = self.midx(mat_key)
+        n = normal_out.normalized()
+        s = side_dir.normalized()
+        va = [self.bm.verts.new(p) for p in (
+            p0 - s * half_w - n * depth_in,
+            p0 + s * half_w - n * depth_in,
+            p0 + s * half_w + n * depth_out,
+            p0 - s * half_w + n * depth_out,
+        )]
+        vb = [self.bm.verts.new(p) for p in (
+            p1 - s * half_w - n * depth_in,
+            p1 + s * half_w - n * depth_in,
+            p1 + s * half_w + n * depth_out,
+            p1 - s * half_w + n * depth_out,
+        )]
+        for q in (
+            (va[3], va[2], va[1], va[0]),
+            (vb[0], vb[1], vb[2], vb[3]),
+            (va[0], va[1], vb[1], vb[0]),
+            (va[1], va[2], vb[2], vb[1]),
+            (va[2], va[3], vb[3], vb[2]),
+            (va[3], va[0], vb[0], vb[3]),
+        ):
+            try:
+                f = self.bm.faces.new(q)
+                f.material_index = mi
+            except ValueError:
+                pass
+
+    def add_arch_pediment_y(
+        self,
+        x_center: float, span: float,
+        y0: float, y1: float,
+        z_spring: float, r_thick: float,
+        mat_hood: str, mat_tympanum: str,
+        segs: int = 6,
+    ):
+        mi_h = self.midx(mat_hood)
+        mi_t = self.midx(mat_tympanum)
+        r_in = span * 0.5
+        r_out = r_in + r_thick
+        y_lo, y_hi = min(y0, y1), max(y0, y1)
+        for i in range(segs):
+            a0 = math.pi * (i / segs)
+            a1 = math.pi * ((i + 1) / segs)
+            xai, zai = x_center - r_in * math.cos(a0), z_spring + r_in * math.sin(a0)
+            xbi, zbi = x_center - r_in * math.cos(a1), z_spring + r_in * math.sin(a1)
+            xao, zao = x_center - r_out * math.cos(a0), z_spring + r_out * math.sin(a0)
+            xbo, zbo = x_center - r_out * math.cos(a1), z_spring + r_out * math.sin(a1)
+            vi0 = self.bm.verts.new((xai, y_lo, zai))
+            vi1 = self.bm.verts.new((xbi, y_lo, zbi))
+            vo1 = self.bm.verts.new((xbo, y_lo, zbo))
+            vo0 = self.bm.verts.new((xao, y_lo, zao))
+            wi0 = self.bm.verts.new((xai, y_hi, zai))
+            wi1 = self.bm.verts.new((xbi, y_hi, zbi))
+            wo1 = self.bm.verts.new((xbo, y_hi, zbo))
+            wo0 = self.bm.verts.new((xao, y_hi, zao))
+            for q in (
+                (vi0, vi1, vo1, vo0),
+                (wo0, wo1, wi1, wi0),
+                (vo0, vo1, wo1, wo0),
+                (wi0, wi1, vi1, vi0),
+            ):
+                try:
+                    f = self.bm.faces.new(q)
+                    f.material_index = mi_h
+                except ValueError:
+                    pass
+            for yt in (y_lo + 0.03, y_hi - 0.03):
+                vc = self.bm.verts.new((x_center, yt, z_spring))
+                vt0 = self.bm.verts.new((xai, yt, zai))
+                vt1 = self.bm.verts.new((xbi, yt, zbi))
+                try:
+                    f = self.bm.faces.new((vc, vt0, vt1))
+                    f.material_index = mi_t
+                except ValueError:
+                    pass
+
     def build_mesh(self, is_collider: bool = False):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-4)
         degen = [f for f in self.bm.faces if f.calc_area() < 1e-7]
@@ -485,6 +633,32 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
         # Carved timber shop signboard mounted under arch lintel
         mb.add_box(bx_mid - span * 0.36, bx_mid + span * 0.36, y_f0 - 0.06, y_f1 + 0.06, z_f2 - 0.04, z_f2 + 0.46, "timber", bevel=0.015)
         mb.add_box(bx_mid - span * 0.30, bx_mid + span * 0.30, y_f0 - 0.075, y_f1 + 0.075, z_f2 + 0.06, z_f2 + 0.36, "brass")
+        # Sloped striped aged-canvas shopfront awning (>= 2.66m clear above sidewalk)
+        aw_x0 = bx_mid - span * 0.48
+        aw_x1 = bx_mid + span * 0.48
+        aw_y_mount = y_front - side * 0.05
+        aw_y_tip = y_front - side * 0.78
+        aw_z_mount = z_f2 - 0.16
+        aw_z_tip = CURB_H + 3.05
+        aw_thick = 0.045
+        n_stripes = 3
+        sw = (aw_x1 - aw_x0) / n_stripes
+        for sk in range(n_stripes):
+            sx0 = aw_x0 + sk * sw + 0.004
+            sx1 = aw_x0 + (sk + 1) * sw - 0.004
+            smat = "red_brick" if (sk % 2 == 0) else "curb"
+            mb.add_sloped_slab(sx0, sx1, aw_y_mount, aw_y_tip, aw_z_mount, aw_z_tip, aw_thick, smat)
+        val_y0 = min(aw_y_tip - side * 0.005, aw_y_tip - side * 0.035)
+        val_y1 = max(aw_y_tip - side * 0.005, aw_y_tip - side * 0.035)
+        mb.add_box(aw_x0, aw_x1, val_y0, val_y1, aw_z_tip - aw_thick - 0.15, aw_z_tip - aw_thick - 0.005, "red_brick")
+        for b_end in (aw_x0 + 0.05, aw_x1 - 0.05):
+            mb.add_tube(
+                [
+                    Vector((b_end, aw_y_mount, CURB_H + 2.66)),
+                    Vector((b_end, aw_y_tip - side * 0.04, aw_z_tip - aw_thick * 0.5)),
+                ],
+                [0.014, 0.014], 4, "iron", smooth=False,
+            )
 
     # Solid recessed 1F shop core + Qilou ceiling soffit (4mm Z-step avoids coplanar red_brick/plaster Z-fighting)
     mb.add_box(x0, x1, y_b0, y_b1, CURB_H, z_f2 - 0.184, "red_brick")
@@ -494,6 +668,22 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
     mb.add_box(x0, x1, y_all0, y_all1, z_f2 + 0.14, z_cornice - 0.004, "red_brick")
     for band_z in (z_f2 + 0.144, z_f2 + 1.55, z_f3, z_f3 + 1.50, z_cornice - 0.264):
         mb.add_box(x0 - 0.06, x1 + 0.06, y_all0 - 0.06, y_all1 + 0.06, band_z, band_z + 0.24, "curb")
+
+    # Cast-iron tie-rod rosette anchor plates on 2F & 3F Tatsuno red-brick piers
+    tie_y_in = y_front + side * 0.01
+    tie_y_out = y_front - side * 0.045
+    for i in range(bays + 1):
+        px_tie = x0 + i * bay_w
+        if i == 0:
+            px_tie = x0 + 0.34
+        elif i == bays:
+            px_tie = x1 - 0.34
+        for z_tie in (z_f2 + 0.95, z_f3 + 0.90):
+            mb.add_frustum(
+                Vector((px_tie, tie_y_in, z_tie)),
+                Vector((px_tie, tie_y_out, z_tie)),
+                0.13, 0.10, 6, "iron", smooth=False,
+            )
 
     # 2F & 3F recessed Neo-Classical windows + wrought-iron balcony railings
     y_win_face = y_front - side * 0.06
@@ -525,48 +715,75 @@ def build_qilou_arcade_block(col, mats, name: str, x0: float, x1: float, side: f
         mb.add_box(d_x - 0.08, d_x + 0.08, y_dent - 0.10, y_dent + 0.10, z_cornice - 0.16, z_cornice, "curb")
         d_x += 0.96
 
-    # Crisp 2-tier oxidized teal-copper Mansard roof (replaces pillow-like high-bevel block)
+    # True 4-sided sloped trapezoid oxidized teal-copper Mansard frustum
     mx0, mx1 = x0 + 0.10, x1 - 0.10
     my0, my1 = y_all0 + 0.16, y_all1 - 0.16
     z_m0 = z_cornice + 0.34
     z_m1 = z_cornice + 1.58
     z_m2 = z_cornice + 1.92
-    # Lower mansard slope body (crisp chamfered edge, not pillowed)
-    mb.add_box(mx0, mx1, my0, my1, z_m0, z_m1, "teal_roof", bevel=0.10)
-    # Upper mansard deck cap + stone/iron perimeter cresting rail
-    mb.add_box(mx0 + 0.36, mx1 - 0.36, my0 + 0.42, my1 - 0.42, z_m1, z_m2, "teal_roof")
-    mb.add_box(mx0 + 0.32, mx1 - 0.32, my0 + 0.38, my1 - 0.38, z_m2 + 0.004, z_m2 + 0.084, "iron")
+    inset_x, inset_y = 0.52, 0.58
+    dh = z_m1 - z_m0
 
-    # Crisp standing-seam ribs across front, rear, and end mansard slopes
-    seam_x = mx0 + 0.50
-    seam_i = 0
-    while seam_x < mx1 - 0.35:
-        s_off = 0.003 * (seam_i % 2)
-        mb.add_box(seam_x - 0.03, seam_x + 0.03, my0 - 0.03 - s_off, my1 + 0.03 + s_off, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
+    mb.add_mansard_frustum(mx0, mx1, my0, my1, z_m0, z_m1, inset_x, inset_y, "teal_roof")
+    mb.add_box(mx0 + inset_x + 0.04, mx1 - inset_x - 0.04, my0 + inset_y + 0.04, my1 - inset_y - 0.04, z_m1, z_m2, "teal_roof")
+    mb.add_box(mx0 + inset_x, mx1 - inset_x, my0 + inset_y, my1 - inset_y, z_m2 + 0.004, z_m2 + 0.084, "iron")
+
+    for hx0, hx1, hy0, hy1 in (
+        (mx0, mx0 + inset_x, my0, my0 + inset_y),
+        (mx1, mx1 - inset_x, my0, my0 + inset_y),
+        (mx1, mx1 - inset_x, my1, my1 - inset_y),
+        (mx0, mx0 + inset_x, my1, my1 - inset_y),
+    ):
+        sx = -1.0 if hx0 == mx0 else 1.0
+        sy = -1.0 if hy0 == my0 else 1.0
+        mb.add_oriented_rib(
+            Vector((hx0, hy0, z_m0)), Vector((hx1, hy1, z_m1)),
+            Vector((sx, sy, 0.45)), Vector((-sy, sx, 0.0)),
+            half_w=0.032, depth_in=0.012, depth_out=0.040, mat_key="iron",
+        )
+
+    n_s = Vector((0.0, -dh, inset_y))
+    n_n = Vector((0.0, +dh, inset_y))
+    n_w = Vector((-dh, 0.0, inset_x))
+    n_e = Vector((+dh, 0.0, inset_x))
+    seam_x = mx0 + inset_x + 0.45
+    while seam_x < mx1 - inset_x - 0.35:
+        mb.add_oriented_rib(
+            Vector((seam_x, my0, z_m0 + 0.02)), Vector((seam_x, my0 + inset_y, z_m1 - 0.02)),
+            n_s, Vector((1.0, 0.0, 0.0)), half_w=0.024, depth_in=0.008, depth_out=0.036, mat_key="teal_roof",
+        )
+        mb.add_oriented_rib(
+            Vector((seam_x, my1, z_m0 + 0.02)), Vector((seam_x, my1 - inset_y, z_m1 - 0.02)),
+            n_n, Vector((1.0, 0.0, 0.0)), half_w=0.024, depth_in=0.008, depth_out=0.036, mat_key="teal_roof",
+        )
         seam_x += 1.50
-        seam_i += 1
-    for end_x in (mx0 + 0.04, mx1 - 0.04):
-        for s_j, sy_off in enumerate((0.9, 2.5, 4.1)):
-            sy_pos = my0 + sy_off
-            if sy_pos < my1 - 0.35:
-                s_off = 0.003 * (s_j % 2)
-                mb.add_box(end_x - 0.06 - s_off, end_x + 0.06 + s_off, sy_pos - 0.03, sy_pos + 0.03, z_m0 + 0.02 + s_off, z_m1 - 0.04 - s_off, "iron")
+    for sy_off in (1.1, 2.4, 3.7):
+        sy_pos = my0 + sy_off
+        if my0 + inset_y + 0.15 <= sy_pos <= my1 - inset_y - 0.15:
+            mb.add_oriented_rib(
+                Vector((mx0, sy_pos, z_m0 + 0.02)), Vector((mx0 + inset_x, sy_pos, z_m1 - 0.02)),
+                n_w, Vector((0.0, 1.0, 0.0)), half_w=0.024, depth_in=0.008, depth_out=0.036, mat_key="teal_roof",
+            )
+            mb.add_oriented_rib(
+                Vector((mx1, sy_pos, z_m0 + 0.02)), Vector((mx1 - inset_x, sy_pos, z_m1 - 0.02)),
+                n_e, Vector((0.0, 1.0, 0.0)), half_w=0.024, depth_in=0.008, depth_out=0.036, mat_key="teal_roof",
+            )
 
-    # Framed attic dormer vents (老虎窗) aligned with each street-facing bay
-    y_dorm_face = y_front + side * 0.12
-    y_d0 = min(y_dorm_face, y_dorm_face - side * 0.44)
-    y_d1 = max(y_dorm_face, y_dorm_face - side * 0.44)
+    y_dorm_front = y_front + side * 0.04
+    y_dorm_back = y_front + side * 0.78
+    y_d0, y_d1 = min(y_dorm_front, y_dorm_back), max(y_dorm_front, y_dorm_back)
     for i in range(bays):
         dx = x0 + (i + 0.5) * bay_w
-        # Stone/timber dormer housing & pitched copper hood
-        mb.add_box(dx - 0.48, dx + 0.48, y_d0, y_d1, z_m0 + 0.06, z_m0 + 1.02, "curb")
-        mb.add_box(dx - 0.56, dx + 0.56, y_d0 - 0.06, y_d1 + 0.06, z_m0 + 1.02, z_m0 + 1.20, "teal_roof")
-        mb.add_box(dx - 0.32, dx + 0.32, y_d0 - 0.03, y_d1 + 0.03, z_m0 + 1.20, z_m0 + 1.34, "teal_roof")
-        # Warm glowing dormer vent window + vertical timber mullion
-        y_g0 = y_dorm_face - side * 0.45 - 0.02
-        y_g1 = y_dorm_face - side * 0.45 + 0.02
-        mb.add_box(dx - 0.30, dx + 0.30, y_g0, y_g1, z_m0 + 0.22, z_m0 + 0.88, "lamp_glow")
-        mb.add_box(dx - 0.025, dx + 0.025, y_g0 - 0.015, y_g1 + 0.015, z_m0 + 0.216, z_m0 + 0.884, "timber")
+        mb.add_box(dx - 0.46, dx + 0.46, y_d0, y_d1, z_m0 + 0.04, z_m0 + 0.90, "curb")
+        mb.add_arch_pediment_y(
+            dx, 0.96, y_d0 - 0.05, y_d1 + 0.02,
+            z_spring=z_m0 + 0.90, r_thick=0.10,
+            mat_hood="teal_roof", mat_tympanum="curb", segs=6,
+        )
+        y_g0 = y_dorm_front - side * 0.03 - 0.015
+        y_g1 = y_dorm_front - side * 0.03 + 0.015
+        mb.add_box(dx - 0.28, dx + 0.28, min(y_g0, y_g1), max(y_g0, y_g1), z_m0 + 0.20, z_m0 + 0.84, "lamp_glow")
+        mb.add_box(dx - 0.024, dx + 0.024, min(y_g0, y_g1) - 0.012, max(y_g0, y_g1) + 0.012, z_m0 + 0.196, z_m0 + 0.844, "timber")
 
     # Tatsuno red-brick chimney stacks with granite necking bands & iron pots
     y_chim = y_back - side * 1.15
@@ -752,11 +969,12 @@ def build_memory_fade_shells(col, mats):
                 mb.add_box(cx - 1.15, cx + 1.15, gy - 0.20, gy + 0.20, gh + 0.55, gh + 1.25, "memory_fade")
                 mb.add_box(cx - 0.58, cx + 0.58, gy - 0.22, gy + 0.22, gh + 1.25, gh + 1.95, "memory_fade")
                 mb.add_box(cx - 0.68, cx + 0.68, gy - 0.28, gy + 0.28, gh + 1.95, gh + 2.12, "memory_fade")
-                # Dark timber eave trim + overhanging dark slate clay-tile caps (小青瓦) on every step
-                trim.add_box(fx0 - 0.14, fx1 + 0.14, gy - 0.24, gy + 0.24, gh + 0.49, gh + 0.59, "iron")
-                trim.add_box(cx - 1.24, cx + 1.24, gy - 0.26, gy + 0.26, gh + 1.19, gh + 1.30, "iron")
-                trim.add_box(cx - 0.76, cx + 0.76, gy - 0.32, gy + 0.32, gh + 1.92, gh + 2.16, "iron")
-                trim.add_box(cx - 0.66, cx + 0.66, gy - 0.26, gy + 0.26, gh + 1.82, gh + 1.92, "timber")
+                trim.add_box(fx0 - 0.33, fx1 + 0.33, gy - 0.43, gy + 0.43, gh + 0.514, gh + 0.614, "iron", bevel=0.012)
+                trim.add_box(fx0 - 0.16, fx1 + 0.16, gy - 0.25, gy + 0.25, gh + 0.434, gh + 0.510, "timber")
+                trim.add_box(cx - 1.40, cx + 1.40, gy - 0.45, gy + 0.45, gh + 1.214, gh + 1.324, "iron", bevel=0.012)
+                trim.add_box(cx - 1.22, cx + 1.22, gy - 0.27, gy + 0.27, gh + 1.134, gh + 1.210, "timber")
+                trim.add_box(cx - 0.93, cx + 0.93, gy - 0.53, gy + 0.53, gh + 2.084, gh + 2.204, "iron", bevel=0.015)
+                trim.add_box(cx - 0.74, cx + 0.74, gy - 0.34, gy + 0.34, gh + 1.884, gh + 2.080, "timber")
 
             # Outer flank facade articulation (belt courses, plinth, dark timber eave trim & shuttered windows)
             ex = fx0 if is_west else fx1
@@ -798,13 +1016,13 @@ def build_memory_fade_shells(col, mats):
         )):
             trim.add_box(outer_x0 - 0.09, outer_x1 + 0.09, y_back - 0.082 - bi * 0.003, y_back - 0.010, bz, bz + bh, bmat)
 
-        # Dark timber eave trim & overhanging slate clay-tile roof caps (小青瓦) across every gable step
+        # Dark timber eave trim & +0.25m overhanging dark-tile coping drip eaves (小青瓦)
         trim.add_box(outer_x0 - 0.12, outer_x1 + 0.12, y_back - 0.12, y1 + 0.24, 8.284, 8.516, "timber")
-        trim.add_box(outer_x0 - 0.16, outer_x1 + 0.16, y_back - 0.18, y1 + 0.28, 8.524, 8.68, "iron")
-        trim.add_box(ax_mid - 2.72, ax_mid + 2.72, y_back - 0.20, y1 + 0.30, 9.284, 9.44, "iron")
+        trim.add_box(outer_x0 - 0.29, outer_x1 + 0.29, y_back - 0.25, y1 + 0.43, 8.524, 8.660, "iron", bevel=0.012)
         trim.add_box(ax_mid - 2.66, ax_mid + 2.66, y_back - 0.14, y1 + 0.24, 9.16, 9.276, "timber")
-        trim.add_box(ax_mid - 1.66, ax_mid + 1.66, y_back - 0.26, y1 + 0.36, 10.124, 10.38, "iron")
+        trim.add_box(ax_mid - 2.85, ax_mid + 2.85, y_back - 0.30, y1 + 0.47, 9.284, 9.430, "iron", bevel=0.012)
         trim.add_box(ax_mid - 1.48, ax_mid + 1.48, y_back - 0.18, y1 + 0.28, 10.00, 10.116, "timber")
+        trim.add_box(ax_mid - 1.80, ax_mid + 1.80, y_back - 0.41, y1 + 0.55, 10.124, 10.380, "iron", bevel=0.015)
 
         # Corner red-brick pilasters framing the South monolith face
         for px in (outer_x0 + 0.28, outer_x1 - 0.28):

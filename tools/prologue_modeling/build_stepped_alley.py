@@ -648,6 +648,11 @@ def build_flanking_walls_and_thresholds(pal: dict):
                 # Open oxidized teal shutters flanking the window
                 add_box_g(bm, x_face + 0.04, x_face - 0.04, sill_y + 0.06, win_top - 0.04, z_win0 + 0.42, z_win0 + 0.02, mat_idx=6)
                 add_box_g(bm, x_face + 0.04, x_face - 0.04, sill_y + 0.06, win_top - 0.04, z_win1 - 0.02, z_win1 - 0.42, mat_idx=6)
+                # R18a: Carved stone window sill corbels + timber lintel cornice + sill ceramic vessel
+                for z_cor in (z_win0 - 0.18, z_win1 + 0.18):
+                    add_box_g(bm, x_face - 0.14, x_face + 0.04, sill_y - 0.18, sill_y, z_cor - 0.06, z_cor + 0.06, mat_idx=1)
+                add_box_g(bm, x_face - 0.12, x_face + 0.05, sill_y, sill_y + 0.07, z_win0 + 0.10, z_win1 - 0.10, mat_idx=1)
+                add_box_g(bm, x_face - 0.14, x_face - 0.02, sill_y + 0.07, sill_y + 0.24, bz_mid - 0.07, bz_mid + 0.07, mat_idx=4)
 
             else:
                 # Standard stepped ashlar plinth wall (lower stone plinth + upper aged plaster + coping)
@@ -703,7 +708,8 @@ def build_wall_lanterns(pal: dict):
     ]
     objs = []
     for idx, (side, lz) in enumerate(placements):
-        ly = alley_y(lz) + 2.30
+        # R18a: Clamp lamp mount height <= 3.68m so lantern finial stays strictly < 4.20m (S1 26.6 deg sky LOS)
+        ly = min(alley_y(lz) + 1.85, 3.68)
         obj = bpy.data.objects.new(f"AlleyWallLantern_{idx+1:02d}", lantern_mesh)
         bpy.context.collection.objects.link(obj)
         obj.location = to_bl(side * CURB_OUTER_X, ly, lz)
@@ -747,6 +753,24 @@ def build_mooring_rings(pal: dict):
         obj.scale = (1.0, 1.0, 1.0)
         objs.append(obj)
     return objs
+
+
+def build_alley_ironwork(pal: dict):
+    """R18a: Forged-iron wall-mounted stair handrails at |X| = 2.08m (zero walkway encroachment)."""
+    mats = [pal["iron"], pal["brass"]]
+    bm = bmesh.new()
+    for side in (-1, 1):
+        xr = side * 2.08
+        xw = side * CURB_OUTER_X
+        for z0, z1 in ((-4.2, -11.0), (-12.4, -19.2), (-20.4, -24.8)):
+            y0 = alley_y(z0) + 0.96
+            y1 = alley_y(z1) + 0.96
+            add_beam_between_g(bm, (xr, y0, z0), (xr, y1, z1), 0.032, 0.032, mat_idx=0)
+            for zb in (z0 - 0.4, 0.5 * (z0 + z1), z1 + 0.4):
+                yb = alley_y(zb) + 0.96
+                add_beam_between_g(bm, (xw - side * 0.02, yb - 0.06, zb), (xr, yb, zb), 0.024, 0.024, mat_idx=0)
+                add_box_g(bm, xw - side * 0.035, xw - side * 0.005, yb - 0.11, yb - 0.01, zb - 0.04, zb + 0.04, mat_idx=1)
+    return finalize_mesh("Alley_ForgedIronHandrails", bm, mats, uv_scale=1.5)
 
 
 # ---------------------------------------------------------------------------
@@ -845,6 +869,7 @@ def main():
     visual_objs.append(build_flanking_walls_and_thresholds(pal))
     visual_objs.extend(build_wall_lanterns(pal))
     visual_objs.extend(build_mooring_rings(pal))
+    visual_objs.append(build_alley_ironwork(pal))
     col_objs = build_smooth_colliders(pal)
 
     # Round 5 Draw-Call Batching: merge all visual meshes into a single static

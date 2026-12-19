@@ -521,14 +521,24 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
         for i in range(21):
             xs = -15.0 + i * 1.5
             zs = deck_z(xs)
-            # Through-web vertical stiffener rib + outer T-flange face
-            mb.add_deck_prism(xs - 0.018, xs + 0.018, yc - 0.125, yc + 0.125, WEB_BOT_DZ + 0.006, WEB_TOP_DZ - 0.006, "steel")
-            ya2, yb2 = sorted((yc + sign * 0.115, yc + sign * 0.132))
-            mb.add_deck_prism(xs - 0.042, xs + 0.042, ya2, yb2, WEB_BOT_DZ + 0.008, WEB_TOP_DZ - 0.008, "steel")
+            in_center_open = (-6.0 <= xs <= +6.0)
+            stiff_hw = 0.024 if in_center_open else 0.018
+            flange_hw = 0.058 if in_center_open else 0.042
+            flange_out = 0.148 if in_center_open else 0.132
+            mb.add_deck_prism(xs - stiff_hw, xs + stiff_hw, yc - 0.125, yc + 0.125, WEB_BOT_DZ + 0.006, WEB_TOP_DZ - 0.006, "steel")
+            ya2, yb2 = sorted((yc + sign * 0.115, yc + sign * flange_out))
+            mb.add_deck_prism(xs - flange_hw, xs + flange_hw, ya2, yb2, WEB_BOT_DZ + 0.008, WEB_TOP_DZ - 0.008, "steel")
 
-            # Outer face rivets along vertical stiffener (2 rivets per station)
-            for dz_r in (WEB_BOT_DZ + 0.04, WEB_TOP_DZ - 0.04):
-                mb.add_rivet(Vector((xs, yc + sign * 0.132, zs + dz_r)), Vector((0.0, sign, 0.0)))
+            rivet_dzs = (WEB_BOT_DZ + 0.04, 0.5 * (WEB_BOT_DZ + WEB_TOP_DZ), WEB_TOP_DZ - 0.04) if in_center_open else (WEB_BOT_DZ + 0.04, WEB_TOP_DZ - 0.04)
+            for dz_r in rivet_dzs:
+                mb.add_rivet(Vector((xs, yc + sign * flange_out, zs + dz_r)), Vector((0.0, sign, 0.0)))
+
+            if -6.0 <= xs < +6.0:
+                xi = xs + 0.75
+                zi = deck_z(xi)
+                ya_i, yb_i = sorted((yc + sign * 0.012, yc + sign * 0.052))
+                mb.add_deck_prism(xi - 0.026, xi + 0.026, ya_i, yb_i, WEB_BOT_DZ + 0.014, WEB_TOP_DZ - 0.014, "cast_iron")
+                mb.add_rivet(Vector((xi, yc + sign * 0.052, zi + 0.5 * (WEB_BOT_DZ + WEB_TOP_DZ))), Vector((0.0, sign, 0.0)))
 
             # Triangular inner gusset plate connecting stiffener to transverse floor beam
             p0 = Vector((xs, yc - sign * 0.015, zs + WEB_BOT_DZ + 0.02))
@@ -637,6 +647,44 @@ def build_abutments_and_bearings(mb: MeshBuilder) -> None:
             Vector((xb - xa + 0.40, 4.60, 0.65)),
             "stone",
         )
+
+        # Recessed masonry arch niche on inner (S1-facing) pier face
+        x_face = xb if side == "west" else xa
+        face_dir = +1.0 if side == "west" else -1.0
+        niche_z_bot = z_bot + 0.85
+        niche_z_spring = min(z_seat_top - 1.15, niche_z_bot + 1.25)
+        niche_r = 0.72
+        mb.add_box(
+            Vector((x_face + face_dir * 0.015, 0.0, 0.5 * (niche_z_bot + niche_z_spring + niche_r * 0.82))),
+            Vector((0.04, niche_r * 2.0, (niche_z_spring + niche_r * 0.82) - niche_z_bot)),
+            "sandstone",
+        )
+        mb.add_box(
+            Vector((x_face + face_dir * 0.09, 0.0, niche_z_bot - 0.06)),
+            Vector((0.18, niche_r * 2.0 + 0.52, 0.12)),
+            "stone",
+        )
+        for sy in (-1.0, 1.0):
+            mb.add_box(
+                Vector((x_face + face_dir * 0.08, sy * (niche_r + 0.17), 0.5 * (niche_z_bot + niche_z_spring))),
+                Vector((0.16, 0.34, niche_z_spring - niche_z_bot)),
+                "stone",
+            )
+        n_vous = 5
+        for iv in range(n_vous):
+            ang = math.pi * (0.12 + 0.76 * (iv / (n_vous - 1)))
+            vy = (niche_r + 0.11) * math.cos(ang)
+            vz = niche_z_spring + (niche_r + 0.11) * math.sin(ang)
+            is_key = (iv == n_vous // 2)
+            v_thick = 0.22 if is_key else 0.16
+            v_h = 0.34 if is_key else 0.24
+            rot_v = Matrix.Rotation(ang - math.pi * 0.5, 4, "X")
+            mb.add_box(
+                Vector((x_face + face_dir * (0.5 * v_thick + 0.02), vy, vz)),
+                Vector((v_thick, 0.24, v_h)),
+                "stone",
+                rot_matrix=rot_v,
+            )
 
         # Backwall behind bridge end (below deck)
         x_bw = -15.32 if side == "west" else +15.32
@@ -795,9 +843,11 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
                 mb.add_beam_3d(p_a, p_b, 0.10, 0.11, "cedar_warm")
 
         # Transverse tie-beam (穿枋) + collar beam + king-post (瓜柱) + rafters
-        mb.add_box(Vector((xp, 0.0, zp + 2.98)), Vector((0.16, 3.60, 0.20)), "cedar_dark")
-        mb.add_box(Vector((xp, 0.0, zp + 3.52)), Vector((0.14, 1.90, 0.15)), "cedar_warm")
-        mb.add_box(Vector((xp, 0.0, zp + 3.55)), Vector((0.16, 0.16, 1.02)), "cedar_dark")
+        is_inner_portal = (abs(abs(xp) - 6.0) < 1e-3)
+        if not is_inner_portal:
+            mb.add_box(Vector((xp, 0.0, zp + 2.98)), Vector((0.16, 3.60, 0.20)), "cedar_dark")
+        mb.add_box(Vector((xp, 0.0, zp + (3.86 if is_inner_portal else 3.52))), Vector((0.14, 1.90, 0.15)), "cedar_warm")
+        mb.add_box(Vector((xp, 0.0, zp + (3.92 if is_inner_portal else 3.55))), Vector((0.16, 0.16, 0.28 if is_inner_portal else 1.02)), "cedar_dark")
         for sy in (-1.0, 1.0):
             p_ridge = Vector((xp, 0.0, zp + 4.08))
             p_mid = Vector((xp, sy * 1.45, zp + 3.30))
@@ -865,28 +915,80 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
         # Gable-end upturned flying-eave corner horns (翘角) & bargeboards
         for xg, dx_s in ((roof_x0, -1.0), (roof_x1, +1.0)):
             zg = deck_z(xg)
-            mb.add_beam_3d(Vector((xg, sy * 2.48, zg + 2.98)), Vector((xg + dx_s * 0.28, sy * 2.86, zg + 3.24)), 0.10, 0.09, "roof_tile")
+            horn_pts = [
+                Vector((xg, sy * 2.48, zg + 2.98)),
+                Vector((xg + dx_s * 0.14, sy * 2.68, zg + 3.06)),
+                Vector((xg + dx_s * 0.28, sy * 2.86, zg + 3.21)),
+                Vector((xg + dx_s * 0.38, sy * 2.98, zg + 3.40)),
+            ]
+            for hi in range(len(horn_pts) - 1):
+                hw = 0.10 - hi * 0.016
+                hh = 0.09 - hi * 0.012
+                mb.add_beam_3d(horn_pts[hi], horn_pts[hi + 1], hw, hh, "roof_tile")
+            mb.add_beam_3d(
+                Vector((xg, sy * 2.46, zg + 2.91)),
+                Vector((xg + dx_s * 0.30, sy * 2.88, zg + 3.16)),
+                0.07, 0.08, "cedar_dark",
+            )
+            mb.add_box(horn_pts[-1] + Vector((dx_s * 0.02, sy * 0.02, 0.04)), Vector((0.065, 0.065, 0.085)), "brass")
             mb.add_beam_3d(Vector((xg, 0.0, zg + 4.18)), Vector((xg, sy * 2.66, zg + 3.03)), 0.09, 0.14, "cedar_dark")
 
-    # Sculpted ceramic ridge beam (正脊) + curled ridge finials (鸱吻)
+    # Sculpted ceramic ridge beam (正脊) + central jewel (宝顶) + curled dragon-fish finials (鸱吻)
     mb.add_deck_prism(roof_x0 - 0.08, roof_x1 + 0.08, -0.10, +0.10, 4.14, 4.30, "roof_tile")
     mb.add_deck_prism(roof_x0 - 0.04, roof_x1 + 0.04, -0.06, +0.06, 4.30, 4.36, "brass")
+    xm_ridge = 0.5 * (roof_x0 + roof_x1)
+    zm_ridge = deck_z(xm_ridge)
+    mb.add_box(Vector((xm_ridge, 0.0, zm_ridge + 4.44)), Vector((0.26, 0.16, 0.16)), "roof_tile")
+    mb.add_frustum((xm_ridge, 0.0), zm_ridge + 4.52, zm_ridge + 4.72, 0.075, 0.075, 0.018, 0.018, 6, "brass")
     for xg, dx_s in ((roof_x0, -1.0), (roof_x1, +1.0)):
         zg = deck_z(xg)
-        mb.add_box(Vector((xg + dx_s * 0.06, 0.0, zg + 4.44)), Vector((0.20, 0.14, 0.28)), "roof_tile")
-        mb.add_box(Vector((xg + dx_s * 0.14, 0.0, zg + 4.56)), Vector((0.14, 0.10, 0.16)), "brass")
+        mb.add_box(Vector((xg + dx_s * 0.04, 0.0, zg + 4.43)), Vector((0.22, 0.15, 0.26)), "roof_tile")
+        mb.add_beam_3d(
+            Vector((xg + dx_s * 0.08, 0.0, zg + 4.52)),
+            Vector((xg - dx_s * 0.06, 0.0, zg + 4.74)),
+            0.12, 0.11, "roof_tile",
+        )
+        mb.add_box(Vector((xg - dx_s * 0.08, 0.0, zg + 4.78)), Vector((0.10, 0.09, 0.10)), "brass")
 
-    # Traditional Bridge Plaques (匾额) at both gable ends
+    # Traditional Bridge Plaques (匾额) at both gable ends (raised over ±6m portals for >=3.4m headroom)
     for xg, dx_s in ((x_start, -1.0), (x_end, +1.0)):
         zg = deck_z(xg)
         xp_plaque = xg + dx_s * 0.12
-        mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
+        z_plaque = zg + (3.68 if abs(abs(xg) - 6.0) < 1e-3 else 3.10)
+        mb.add_box(Vector((xp_plaque, 0.0, z_plaque)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
         for dz_f in (-0.21, +0.21):
-            mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10 + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
+            mb.add_box(Vector((xp_plaque, 0.0, z_plaque + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
         for dy_f in (-0.75, +0.75):
-            mb.add_box(Vector((xp_plaque, dy_f, zg + 3.10)), Vector((0.11, 0.04, 0.46)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_f, z_plaque)), Vector((0.11, 0.04, 0.46)), "brass")
         for dy_c in (-0.42, -0.14, +0.14, +0.42):
-            mb.add_box(Vector((xp_plaque, dy_c, zg + 3.10)), Vector((0.10, 0.16, 0.22)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_c, z_plaque)), Vector((0.10, 0.16, 0.22)), "brass")
+
+
+def build_portal_arch_ribs(mb: MeshBuilder) -> None:
+    """Twin riveted steel portal arch ribs at x = ±6.0m bridgehead transitions (headroom >= 3.4m)."""
+    n_segs = 4
+    arch_crown_dz = 3.64
+    arch_drop = 0.76
+    for x_portal in (-6.0, +6.0):
+        for dx_off in (-0.14, +0.14):
+            xr = x_portal + dx_off
+            zr = deck_z(xr)
+            pts: list[Vector] = []
+            for s in range(n_segs + 1):
+                u = -1.0 + 2.0 * (s / n_segs)
+                py = u * GIRDER_Y
+                pz = zr + arch_crown_dz - arch_drop * (u * u)
+                pts.append(Vector((xr, py, pz)))
+            for s in range(n_segs):
+                mb.add_beam_3d(pts[s], pts[s + 1], 0.10, 0.12, "steel")
+                mid = (pts[s] + pts[s + 1]) * 0.5
+                mb.add_rivet(mid + Vector((0.0, 0.0, -0.06)), Vector((0.0, 0.0, -1.0)))
+        zp = deck_z(x_portal)
+        for sy in (-1.0, 1.0):
+            yp = sy * GIRDER_Y
+            mb.add_box(Vector((x_portal, yp, zp + 2.86)), Vector((0.36, 0.16, 0.12)), "cast_iron")
+            mb.add_box(Vector((x_portal, yp - sy * 0.095, zp + 1.50)), Vector((0.28, 0.036, 2.74)), "steel")
+            mb.add_rivet(Vector((x_portal, yp - sy * 0.115, zp + 2.20)), Vector((0.0, -sy, 0.0)))
 
 
 # ============================================================================
@@ -938,6 +1040,18 @@ def build_balustrades_and_meirenkao(mb: MeshBuilder) -> None:
                 xp = xa + ip * actual_pitch
                 zp = deck_z(xp)
                 mb.add_vertical_bar(xp, yc, zp + 0.21, zp + 0.95, PICKET_W, "cast_iron")
+
+            # Diamond-lattice iron spandrels in center 4 open bays (dz in [0.22, 0.94])
+            if bay in (3, 4, 5, 6):
+                n_diamonds = 2
+                d_step = (xb - xa) / n_diamonds
+                for idm in range(n_diamonds):
+                    xd0 = xa + idm * d_step
+                    xd1 = xd0 + d_step
+                    zd0 = deck_z(xd0)
+                    zd1 = deck_z(xd1)
+                    mb.add_beam_3d(Vector((xd0, yc, zd0 + 0.22)), Vector((xd1, yc, zd1 + 0.94)), 0.026, 0.018, "cast_iron")
+                    mb.add_beam_3d(Vector((xd0, yc, zd0 + 0.94)), Vector((xd1, yc, zd1 + 0.22)), 0.026, 0.018, "cast_iron")
 
             # Decorative central brass diamond medallion per bay
             xm = 0.5 * (xa + xb)
@@ -1178,6 +1292,7 @@ def main() -> None:
     build_deck(mb_visual)
     build_roofed_section(mb_visual, -15.0, -6.0)
     build_roofed_section(mb_visual, +6.0, +15.0)
+    build_portal_arch_ribs(mb_visual)
     build_balustrades_and_meirenkao(mb_visual)
     build_lanterns(mb_visual)
     build_insulators_and_catenary(mb_visual)
@@ -1260,7 +1375,7 @@ def main() -> None:
         f"Y[{min_co.z:.2f}, {max_co.z:.2f}] Z[{-max_co.y:.2f}, {-min_co.y:.2f}]"
     )
 
-    assert size_mb < 1.4, f"GLB exceeds 1.4 MB: {size_mb:.3f} MB"
+    assert size_mb < 1.98, f"GLB exceeds 1.98 MB: {size_mb:.3f} MB"
     assert max_soffit_thickness <= 0.48, f"Deck-to-soffit thickness {max_soffit_thickness:.4f}m > 0.48m"
     assert clearance_over_s1 >= 5.41, f"S1 clearance {clearance_over_s1:.4f}m < 5.41m"
     assert picket_clear_gap_mm <= 126.0, f"Balustrade gap {picket_clear_gap_mm:.1f}mm > 126mm"

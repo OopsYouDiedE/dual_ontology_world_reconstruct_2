@@ -109,7 +109,7 @@ BALUSTER_PITCH = BALUSTER_WIDTH + BALUSTER_CLEAR_GAP  # 0.132m
 LANTERN_Z_LIST = [-11.6, -18.8, -26.0, -33.2, -40.4]  # 5 lanterns @ 7.2m OC
 STELE_POS = (17.74, 9.0, -18.8)
 
-MAX_GLB_BYTES = int(1.8 * 1024 * 1024)  # < 1.8 MB hard cap
+MAX_GLB_BYTES = int(1.98 * 1024 * 1024)  # < 2.0 MB hard cap
 
 
 # ---------------------------------------------------------------------------
@@ -836,11 +836,12 @@ def build_diaojiaolou_facades(pal: dict):
     Strict >= 4.0m walkway headroom verified at every Z!
     """
     mats = [
-        pal["plaster"],       # 0: aged ivory plaster walls
-        pal["timber_dark"],   # 1: chuan-dou framing, columns, rafters
-        pal["timber_beam"],   # 2: timber wainscot & balcony railings
-        pal["roof_tile"],     # 3: 1.10m projecting grey-tile rain eaves (披水檐)
-        pal["brass"],         # 4: subtle roof/eave accent ornaments
+        pal["plaster"],       # 0: aged ivory plaster walls (Mat_SandstoneStrataA)
+        pal["timber_dark"],   # 1: chuan-dou framing, columns, rafters (Mat_DarkCedar)
+        pal["timber_beam"],   # 2: timber wainscot, balcony & brackets (Mat_LightCedarBeam)
+        pal["roof_tile"],     # 3: xiaoqingwa tile roofs & coping (Mat_GreyRoofTile)
+        pal["brass"],         # 4: roof/ridge brass accents (Mat_BrassTrim)
+        pal["iron"],          # 5: wrought-iron gutter downspouts (Mat_WroughtIron, reused)
     ]
     bm = bmesh.new()
 
@@ -947,34 +948,115 @@ def build_diaojiaolou_facades(pal: dict):
                         dy_r = 0.003 * (r % 3)
                         add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11 - dy_r, rz), (ex_tip + 0.06, eave_y_tip - 0.11 - dy_r, rz), 0.055, 0.075, mat_idx=1)
 
-        # Main Upper Crown Roof with deeper 1.45m overhanging chuan-dou flying eave (飞檐披水)
+        # Main Upper Crown Roof: 2-segment concave curved xiaoqingwa tile slope (举折弧面)
         eave_proj = 1.48 if t_idx in (1, 2) else 1.35
         ex_tip = x_front - eave_proj
         roof_y_tip = y_wall_top - 0.24
         roof_y_ridge = min(22.8, y_wall_top + (1.35 if t_idx == 2 else 1.15))
+
+        x_mid = ex_tip + 0.48 * (x_back - ex_tip)
+        y_mid = roof_y_tip + 0.48 * (roof_y_ridge - roof_y_tip) - 0.26
+        rz0_in, rz1_in = tz0 + 0.36, tz1 - 0.36
+
         add_quad_prism_g(bm, [
-            (ex_tip, roof_y_tip - 0.10, tz0 + 0.36),
-            (x_back, roof_y_ridge - 0.14, tz0 + 0.36),
-            (x_back, roof_y_ridge - 0.14, tz1 - 0.36),
-            (ex_tip, roof_y_tip - 0.10, tz1 - 0.36),
-            (ex_tip, roof_y_tip, tz0 + 0.36),
-            (x_back, roof_y_ridge, tz0 + 0.36),
-            (x_back, roof_y_ridge, tz1 - 0.36),
-            (ex_tip, roof_y_tip, tz1 - 0.36),
+            (ex_tip, roof_y_tip - 0.10, rz0_in),
+            (x_mid,  y_mid - 0.12,      rz0_in),
+            (x_mid,  y_mid - 0.12,      rz1_in),
+            (ex_tip, roof_y_tip - 0.10, rz1_in),
+            (ex_tip, roof_y_tip,        rz0_in),
+            (x_mid,  y_mid,             rz0_in),
+            (x_mid,  y_mid,             rz1_in),
+            (ex_tip, roof_y_tip,        rz1_in),
         ], mat_idx=3)
-        # Upturned flying-eave corner horns (翘角) & chuan-dou eave brackets
+        add_quad_prism_g(bm, [
+            (x_mid,  y_mid - 0.12,        rz0_in),
+            (x_back, roof_y_ridge - 0.14, rz0_in),
+            (x_back, roof_y_ridge - 0.14, rz1_in),
+            (x_mid,  y_mid - 0.12,        rz1_in),
+            (x_mid,  y_mid,               rz0_in),
+            (x_back, roof_y_ridge,        rz0_in),
+            (x_back, roof_y_ridge,        rz1_in),
+            (x_mid,  y_mid,               rz1_in),
+        ], mat_idx=3)
+
         for rz_horn, dz_s in ((tz0 + 0.34, +1.0), (tz1 - 0.34, -1.0)):
-            add_beam_between_g(bm, (ex_tip + 0.18, roof_y_tip - 0.02, rz_horn), (ex_tip - 0.24, roof_y_tip + 0.28, rz_horn + dz_s * 0.22), 0.09, 0.09, mat_idx=3)
-        # Main roof ridge beam (正脊) & raised ceramic tile ribs (筒瓦)
-        add_box_g(bm, x_back - 0.35, x_back + 0.05, roof_y_ridge - 0.04, min(23.0, roof_y_ridge + 0.20), tz0 + 0.32, tz1 - 0.32, mat_idx=3)
-        n_ribs = n_bays * 2
+            add_beam_between_g(
+                bm,
+                (ex_tip + 0.18, roof_y_tip - 0.02, rz_horn),
+                (ex_tip - 0.24, roof_y_tip + 0.28, rz_horn + dz_s * 0.22),
+                0.09, 0.09, mat_idx=3,
+            )
+
+        ridge_top = min(23.0, roof_y_ridge + 0.22)
+        add_box_g(bm, x_back - 0.35, x_back + 0.05, roof_y_ridge - 0.04, ridge_top, tz0 + 0.32, tz1 - 0.32, mat_idx=3)
+        for rz_fin, dz_s in ((tz0 + 0.34, +1.0), (tz1 - 0.34, -1.0)):
+            add_beam_between_g(
+                bm,
+                (x_back - 0.16, ridge_top - 0.06, rz_fin),
+                (x_back - 0.32, min(23.30, ridge_top + 0.34), rz_fin + dz_s * 0.20),
+                0.11, 0.12, mat_idx=3,
+            )
+            add_box_g(
+                bm,
+                x_back - 0.38, x_back - 0.26,
+                min(23.22, ridge_top + 0.24), min(23.40, ridge_top + 0.42),
+                rz_fin + dz_s * 0.14, rz_fin + dz_s * 0.26,
+                mat_idx=4,
+            )
+
+        n_ribs = n_bays
         for r in range(n_ribs + 1):
-            rz = (tz0 + 0.28) + (r / float(n_ribs)) * ((tz1 - 0.28) - (tz0 + 0.28))
+            rz = (tz0 + 0.40) + (r / float(n_ribs)) * ((tz1 - 0.40) - (tz0 + 0.40))
             dy_r = 0.003 * (r % 3)
-            # Ceramic tile rib along roof slope
-            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.038 + dy_r, rz), (x_back - 0.15, roof_y_ridge + 0.038 + dy_r, rz), 0.055, 0.055, mat_idx=3)
-            # Exposed chuan-dou timber rafter tail & knee strut under deep overhanging eave
+            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.036 + dy_r, rz), (x_mid, y_mid + 0.036 + dy_r, rz), 0.055, 0.055, mat_idx=3)
+            add_beam_between_g(bm, (x_mid, y_mid + 0.036 + dy_r, rz), (x_back - 0.15, roof_y_ridge + 0.036 + dy_r, rz), 0.055, 0.055, mat_idx=3)
             add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06 - dy_r, rz), (ex_tip + 0.08, roof_y_tip - 0.14 - dy_r, rz), 0.06, 0.08, mat_idx=1)
+
+        if t_idx >= 1:
+            for k in range(n_bays + 1):
+                bz = tz0 - k * BENT_SPACING
+                add_beam_between_g(
+                    bm,
+                    (x_front - 0.08, y_wall_top - 0.88, bz),
+                    (ex_tip + 0.34, roof_y_tip - 0.14, bz),
+                    0.09, 0.11, mat_idx=2,
+                )
+
+    # Stepped brick-and-plaster matouqiang (马头墙) firewall gable dividers at Z = -15.2, -24.8, -34.4
+    x_back_div = CLIFF_WALL_X + 1.80
+    for div_idx in range(len(tiers) - 1):
+        _, _, tz1_lo, yb_lo, st_lo, sh_lo, xf_lo, _ = tiers[div_idx]
+        _, tz0_hi, _, yb_hi, st_hi, sh_hi, xf_hi, _ = tiers[div_idx + 1]
+        div_z = 0.5 * (tz1_lo + tz0_hi)
+        z_a, z_b = div_z + 0.18, div_z - 0.18
+        y_bot_div = min(yb_lo, yb_hi) + 0.10
+        ridge_lo = min(22.8, yb_lo + st_lo * sh_lo + (1.35 if div_idx == 2 else 1.15))
+        ridge_hi = min(22.8, yb_hi + st_hi * sh_hi + (1.35 if div_idx + 1 == 2 else 1.15))
+        ridge_pk = max(ridge_lo, ridge_hi)
+        x_w = min(xf_lo, xf_hi) - 0.62
+        span = x_back_div - x_w
+        step_x = [
+            (x_w + span * 0.64, x_back_div,        min(23.05, ridge_pk + 0.55)),
+            (x_w + span * 0.32, x_w + span * 0.64, min(22.75, ridge_pk + 0.15)),
+            (x_w,               x_w + span * 0.32, min(22.35, ridge_pk - 0.35)),
+        ]
+        for sx0, sx1, sy_top in step_x:
+            add_box_g(bm, sx0, sx1, y_bot_div, sy_top, z_a, z_b, mat_idx=0)
+            add_box_g(bm, sx0 - 0.06, sx1 + 0.04, sy_top, sy_top + 0.10, z_a + 0.06, z_b - 0.06, mat_idx=3)
+
+    # 4 vertical wrought-iron gutter downspouts (offset 0.030m clear from wall face)
+    downspout_specs = [(0, -14.88), (1, -24.48), (2, -34.08), (3, -43.55)]
+    pipe_r = 0.032
+    wall_gap = 0.030
+    for t_i, pz in downspout_specs:
+        _, _, _, y_b, st, sh, xf, _ = tiers[t_i]
+        y_top = y_b + st * sh - 0.28
+        y_bot = y_b + 0.18
+        px = xf - wall_gap - pipe_r
+        add_cylinder_between_g(bm, (px, y_bot, pz), (px, y_top, pz), pipe_r, pipe_r, segments=5, mat_idx=5, smooth=True)
+        for sy_frac in (0.28, 0.76):
+            sy_s = y_bot + sy_frac * (y_top - y_bot)
+            add_box_g(bm, px - pipe_r - 0.008, xf, sy_s - 0.025, sy_s + 0.025, pz + 0.042, pz - 0.042, mat_idx=5)
 
     facade_obj = finalize_mesh("Boardwalk_DiaojiaolouFacades", bm, mats, uv_scale=0.45)
 

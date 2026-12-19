@@ -404,8 +404,14 @@ class MeshBuilder:
                         for sy in (-1.0, 1.0):
                             ya, yb = sorted((sy * (y_half - 0.90), sy * (y_half - 0.32)))
                             self._add_quad_prism(xa, xb, ya, yb, z_a0, za_top, z_b0, zb_top, "dark_stone")
-                        # Top spandrel header band across outer face
+                        # Top spandrel header band + R17b molded white-stone relief archivolt trim
                         self._add_quad_prism(xa, xb, -(y_half - 0.008), +(y_half - 0.008), za_top - 0.45, za_top, zb_top - 0.45, zb_top, mat_spandrel)
+                        for sy in (-1.0, 1.0):
+                            self.add_box(
+                                Vector((0.5 * (xa + xb), sy * (y_half + 0.05), 0.5 * (za_top + zb_top) - 0.48)),
+                                Vector((abs(xb - xa) + 0.16, 0.14, 0.16)),
+                                "white_stone",
+                            )
                     else:
                         self._add_quad_prism(xa, xb, -(y_half - 0.008), +(y_half - 0.008), z_a0, za_top, z_b0, zb_top, mat_spandrel)
 
@@ -422,6 +428,8 @@ class MeshBuilder:
                     if prev_pt is not None:
                         rib_w = 0.140 if (i % 2 == 0) else 0.132
                         self.add_beam_3d(prev_pt, pt, rib_w, 0.24, "steel")
+                        # R17b: Secondary riveted lower chord rib projecting 0.14m below primary intrados
+                        self.add_beam_3d(prev_pt - Vector((0, 0, 0.22)), pt - Vector((0, 0, 0.22)), 0.10, 0.10, "iron")
                     prev_pt = pt
                     # Vertical riveted steel spandrel strut from steel arch rib up to deck cornice
                     if i in (1, 2, 3, segs - 3, segs - 2, segs - 1):
@@ -741,9 +749,10 @@ def add_twin_globe_lamp(mb: MeshBuilder, x: float, y: float, z_base: float) -> N
     # Cast-iron urn base & fluted column
     mb.add_frustum((x, y), z_base + 1.256, z_base + 1.624, 0.24, 0.24, 0.14, 0.14, 6, "iron")
     mb.add_frustum((x, y), z_base + 1.620, z_base + 3.45, 0.11, 0.11, 0.075, 0.075, 6, "iron")
-    # Brass collar + central finial spire
-    mb.add_frustum((x, y), z_base + 3.38, z_base + 3.56, 0.12, 0.12, 0.05, 0.05, 6, "brass")
-    mb.add_frustum((x, y), z_base + 3.556, z_base + 3.88, 0.04, 0.04, 0.008, 0.008, 6, "brass")
+    # R17b: 3-globe Meiji candelabra central elevated globe + brass crown spire
+    mb.add_frustum((x, y), z_base + 3.38, z_base + 3.52, 0.11, 0.11, 0.12, 0.12, 6, "brass")
+    mb.add_sphere(Vector((x, y, z_base + 3.74)), 0.22, "lantern", u_segs=8, v_segs=5)
+    mb.add_frustum((x, y), z_base + 3.94, z_base + 4.18, 0.09, 0.09, 0.012, 0.012, 6, "brass")
     # Crossarm parallel to bridge X holding twin glowing globes (#FFDA93)
     mb.add_box(Vector((x, y, z_base + 3.28)), Vector((1.06, 0.065, 0.065)), "iron")
     for dx in (-0.48, +0.48):
@@ -775,11 +784,20 @@ def build_balustrades_and_pylons(mb: MeshBuilder) -> None:
             mb.add_frustum((xp, yp), zp + 3.676, zp + 4.484, 0.88, 0.88, 0.12, 0.12, 4, "iron", angle_offset=math.pi / 4.0)
             mb.add_frustum((xp, yp), zp + 4.480, zp + 4.92, 0.09, 0.09, 0.015, 0.015, 4, "brass", angle_offset=math.pi / 4.0)
 
-    # 2. 5 pairs of twin-globe cast-iron lamp piers (10 total)
+    # 2. 5 pairs of 3-globe Meiji cast-iron candelabra lamp piers (10 total)
     for xl in lamp_xs:
         zl = deck_z(xl) + SIDEWALK_DZ
         for sy in (-1.0, 1.0):
             add_twin_globe_lamp(mb, xl, sy * BALUSTRADE_Y, zl)
+
+    # R17b: Cast-iron roadway curb bollards along bridgehead approaches at |y| = 3.55m
+    for xb_bol in (2.2, 6.4, 45.6, 49.8):
+        zb_bol = deck_z(xb_bol) + SIDEWALK_DZ
+        for sy in (-1.0, 1.0):
+            yb_bol = sy * 3.55
+            mb.add_frustum((xb_bol, yb_bol), zb_bol, zb_bol + 0.16, 0.13, 0.13, 0.11, 0.11, 6, "iron")
+            mb.add_frustum((xb_bol, yb_bol), zb_bol + 0.16, zb_bol + 0.72, 0.095, 0.095, 0.070, 0.070, 6, "iron")
+            mb.add_frustum((xb_bol, yb_bol), zb_bol + 0.72, zb_bol + 0.80, 0.085, 0.085, 0.030, 0.030, 6, "brass")
 
     # 3. Continuous classical stone balustrades between stations (spacing 0.34m, clear gap <= 0.16m)
     stations = [pylon_xs[0] + 0.68] + lamp_xs + [pylon_xs[1] - 0.68]

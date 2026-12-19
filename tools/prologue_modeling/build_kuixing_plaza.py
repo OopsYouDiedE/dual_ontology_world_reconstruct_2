@@ -646,7 +646,9 @@ def build_leg1_walls_and_bays(mb: GodotMeshBuilder) -> None:
 
 
 def build_leg1_vault_beams_and_tierods(mb: GodotMeshBuilder) -> None:
-    """I-240 steel beams + 8 shallow brick jack-arches (crown Y=17.20m) + twin wrought-iron tie-rods with turnbuckles."""
+    """I-240 steel beams + 8 shallow brick jack-arches + sloped hipped teal-copper monitor
+    with riveted iron ridge vents + stepped matouqiang corner parapet piers + twin tie-rods.
+    """
     z_n, z_s = -46.70, -41.30
 
     # 9 transverse I-240 steel beams every 2.0m (X = 16..32)
@@ -683,30 +685,96 @@ def build_leg1_vault_beams_and_tierods(mb: GodotMeshBuilder) -> None:
             mat_k = "RedBrickDark" if (s % 2 == 0) else "RedBrick"
             mb.add_prism_extrude_z(quad, z_n, z_s, mat_k)
 
-    # Solid roof deck above jack-arches + standing-seam teal copper ribs + raised skylight monitor
+    # Solid roof deck above jack-arches + standing-seam teal copper ribs
     mb.add_box(16.0, 32.0, 17.36, 17.65, -47.30, -40.70, "DarkGranite")
-    # Standing-seam roof ribs across the main flat deck (breaking up the TOP-view roof plane)
     for rx_i in range(13):
         rx = 16.5 + rx_i * 1.25
         mb.add_box(rx - 0.045, rx + 0.045, 17.65, 17.76, -46.95, -41.05, "TealCopper")
+
     # Stepped parapet coping blocks along north & south hall roof edges
     for cx_i in range(8):
         cx0 = 16.2 + cx_i * 1.95
         mb.add_box(cx0, cx0 + 1.85, 18.26, 18.36, -47.42, -46.58, "WhiteGranite")
         mb.add_box(cx0, cx0 + 1.85, 18.26, 18.36, -41.42, -40.58, "WhiteGranite")
+
+    # Stepped brick-and-stone matouqiang (马头墙) corner parapet piers (strictly X <= 32.00)
+    for cx, x_dir in ((16.0, +1), (32.0, -1)):
+        for cz, z_dir in ((-47.30, +1), (-40.70, -1)):
+            px0 = cx - 0.14 if x_dir > 0 else cx - 1.46
+            px1 = cx + 1.38 if x_dir > 0 else cx - 0.08
+            pz0 = cz - 0.14 if z_dir > 0 else cz - 0.90
+            pz1 = cz + 0.90 if z_dir > 0 else cz + 0.14
+            mb.add_box(px0, px1, 18.28, 18.78, pz0, pz1, "RedBrick")
+            mb.add_box(px0 - 0.06, px1 + 0.06, 18.78, 18.88, pz0 - 0.06, pz1 + 0.06, "WhiteGranite")
+            tx0 = px0 + (0.0 if x_dir > 0 else 0.42)
+            tx1 = px1 - (0.42 if x_dir > 0 else 0.0)
+            mb.add_box(tx0, tx1, 18.88, 19.26, pz0 + 0.05, pz1 - 0.05, "RedBrick")
+            mb.add_box(tx0 - 0.05, tx1 + 0.05, 19.26, 19.35, pz0 - 0.02, pz1 + 0.02, "WhiteGranite")
+            hx0 = tx0 + (0.0 if x_dir > 0 else 0.34)
+            hx1 = tx1 - (0.34 if x_dir > 0 else 0.0)
+            mb.add_box(hx0, hx1, 19.35, 19.56, pz0 + 0.10, pz1 - 0.10, "RedBrick")
+            mb.add_box(hx0 - 0.05, hx1 + 0.05, 19.56, 19.64, pz0 + 0.04, pz1 - 0.04, "TealCopper")
+
     # Raised clerestory skylight monitor lantern (X in [18.4, 29.6], Z in [-45.5, -42.5])
     mx0, mx1, mz0, mz1 = 18.4, 29.6, -45.5, -42.5
+    mzc = 0.5 * (mz0 + mz1)
     mb.add_box(mx0, mx1, 17.65, 17.92, mz0, mz1, "WhiteGranite")
     mb.add_box(mx0 + 0.14, mx1 - 0.14, 17.92, 18.42, mz0 + 0.14, mz1 - 0.14, "WarmWindowGlow")
     for sx_i in range(7):
         sx = mx0 + 0.12 + sx_i * ((mx1 - mx0 - 0.24) / 6.0)
         mb.add_box(sx - 0.06, sx + 0.06, 17.90, 18.46, mz0 + 0.08, mz1 - 0.08, "WroughtIron")
-    # Pitched teal-copper standing-seam skylight cap
-    mzc = 0.5 * (mz0 + mz1)
-    mb.add_box(mx0 - 0.16, mx1 + 0.16, 18.42, 18.56, mz0 - 0.18, mz1 + 0.18, "TealCopper")
-    mb.add_box(mx0 + 0.10, mx1 - 0.10, 18.56, 18.78, mz0 + 0.28, mz1 - 0.28, "TealCopper")
-    mb.add_box(mx0 + 0.35, mx1 - 0.35, 18.78, 18.96, mz0 + 0.78, mz1 - 0.78, "TealCopper")
-    mb.add_box(mx0 + 0.30, mx1 - 0.30, 18.96, 19.06, mzc - 0.10, mzc + 0.10, "BrassTrim")
+
+    # True sloped hipped teal-copper monitor roof
+    ex0, ex1 = mx0 - 0.22, mx1 + 0.22
+    ez0, ez1 = mz0 - 0.24, mz1 + 0.24
+    rx0, rx1 = mx0 + 1.45, mx1 - 1.45
+    y_eave_b, y_eave_t = 18.40, 18.48
+    y_ridge = 19.22
+    mb.add_box(ex0, ex1, y_eave_b, y_eave_t, ez0, ez1, "WroughtIron")
+
+    m_cu = mb._m_idx("TealCopper")
+    v_nw = mb.bm.verts.new(g2b(ex0, y_eave_t, ez0))
+    v_ne = mb.bm.verts.new(g2b(ex1, y_eave_t, ez0))
+    v_se = mb.bm.verts.new(g2b(ex1, y_eave_t, ez1))
+    v_sw = mb.bm.verts.new(g2b(ex0, y_eave_t, ez1))
+    v_rw = mb.bm.verts.new(g2b(rx0, y_ridge, mzc))
+    v_re = mb.bm.verts.new(g2b(rx1, y_ridge, mzc))
+    for f_verts in [
+        (v_nw, v_ne, v_re, v_rw),
+        (v_se, v_sw, v_rw, v_re),
+        (v_sw, v_nw, v_rw),
+        (v_ne, v_se, v_re),
+        (v_sw, v_se, v_ne, v_nw),
+    ]:
+        try:
+            f = mb.bm.faces.new(f_verts)
+            f.material_index = m_cu
+        except ValueError:
+            pass
+
+    for s_i in range(9):
+        sx = rx0 + s_i * ((rx1 - rx0) / 8.0)
+        mb.add_bar((sx, y_eave_t + 0.02, ez0 + 0.04), (sx, y_ridge + 0.02, mzc), 0.036, "WroughtIron")
+        mb.add_bar((sx, y_eave_t + 0.02, ez1 - 0.04), (sx, y_ridge + 0.02, mzc), 0.036, "WroughtIron")
+    for p_e, p_r in (
+        ((ex0, y_eave_t + 0.02, ez0), (rx0, y_ridge + 0.025, mzc)),
+        ((ex0, y_eave_t + 0.02, ez1), (rx0, y_ridge + 0.025, mzc)),
+        ((ex1, y_eave_t + 0.02, ez0), (rx1, y_ridge + 0.025, mzc)),
+        ((ex1, y_eave_t + 0.02, ez1), (rx1, y_ridge + 0.025, mzc)),
+    ):
+        mb.add_bar(p_e, p_r, 0.048, "BrassTrim")
+
+    mb.add_box(rx0 - 0.06, rx1 + 0.06, y_ridge - 0.01, y_ridge + 0.09, mzc - 0.08, mzc + 0.08, "BrassTrim")
+
+    # 4 riveted wrought-iron ridge louver vents
+    for v_i in range(4):
+        vx = rx0 + 0.90 + v_i * ((rx1 - rx0 - 1.80) / 3.0)
+        mb.add_box(vx - 0.34, vx + 0.34, y_ridge - 0.02, y_ridge + 0.14, mzc - 0.28, mzc + 0.28, "WroughtIron")
+        mb.add_box(vx - 0.26, vx + 0.26, y_ridge + 0.14, y_ridge + 0.36, mzc - 0.20, mzc + 0.20, "WroughtIron")
+        mb.add_box(vx - 0.36, vx + 0.36, y_ridge + 0.36, y_ridge + 0.43, mzc - 0.28, mzc + 0.28, "TealCopper")
+        mb.add_box(vx - 0.28, vx + 0.28, y_ridge + 0.43, y_ridge + 0.49, mzc - 0.18, mzc + 0.18, "WroughtIron")
+        for dz_r in (-0.21, 0.21):
+            mb.add_box(vx - 0.22, vx + 0.22, y_ridge + 0.22, y_ridge + 0.26, mzc + dz_r - 0.015, mzc + dz_r + 0.015, "BrassTrim")
 
     # Twin wrought-iron tie-rods with brass turnbuckles at interior bay piers (X = 20, 24, 28)
     y_rod = 16.46
@@ -778,79 +846,129 @@ def build_lower_story_facade_face(
     y_top: float = 11.45,
     n_bays: int = 4,
 ) -> None:
-    """Reusable 4-story Tatsuno red-brick & granite-band facade with recessed windows."""
-    for y_band in (0.0, 2.88, 5.88, 8.88, 11.15):
-        h = 0.40 if y_band == 0.0 else 0.22
-        proj = 0.08
+    """4-story Tatsuno red-brick & granite-band facade with stepped brick pilasters,
+    blind brick relief arches (projected >= 0.015m, zero coplanar overlap),
+    and a corbelled cornice frieze strictly below Y=11.45m.
+    """
+    def _box_norm(s0: float, s1: float, y0: float, y1: float, d_in: float, d_out: float, mk: str) -> None:
         if axis == "Z":
-            z0 = coord - 0.004 if out_dir > 0 else coord - proj
-            z1 = coord + proj if out_dir > 0 else coord + 0.004
-            mb.add_box(span_0, span_1, y_band, y_band + h, z0, z1, "WhiteGranite")
+            z0 = coord + d_in if out_dir > 0 else coord - d_out
+            z1 = coord + d_out if out_dir > 0 else coord - d_in
+            mb.add_box(s0, s1, y0, y1, z0, z1, mk)
         else:
-            x0 = coord - 0.004 if out_dir > 0 else coord - proj
-            x1 = coord + proj if out_dir > 0 else coord + 0.004
-            mb.add_box(x0, x1, y_band, y_band + h, span_0, span_1, "WhiteGranite")
+            x0 = coord + d_in if out_dir > 0 else coord - d_out
+            x1 = coord + d_out if out_dir > 0 else coord - d_in
+            mb.add_box(x0, x1, y0, y1, s0, s1, mk)
+
+    def _add_relief_arch(sc: float, y_spring: float, hw: float, rise: float, band_h: float, d_out: float) -> None:
+        segs = 3
+        d_in = -0.020
+        for s_i in range(segs):
+            a0 = math.pi * (1.0 - s_i / segs)
+            a1 = math.pi * (1.0 - (s_i + 1) / segs)
+            s_i0, y_i0 = sc + hw * math.cos(a0), y_spring + rise * math.sin(a0)
+            s_i1, y_i1 = sc + hw * math.cos(a1), y_spring + rise * math.sin(a1)
+            s_o0, y_o0 = sc + (hw + 0.12) * math.cos(a0), y_spring + (rise + band_h) * math.sin(a0)
+            s_o1, y_o1 = sc + (hw + 0.12) * math.cos(a1), y_spring + (rise + band_h) * math.sin(a1)
+            mk = "RedBrick" if (s_i % 2 == 0) else "WhiteGranite"
+            m_idx = mb._m_idx(mk)
+            if axis == "Z":
+                z0 = coord + d_in if out_dir > 0 else coord - d_out
+                z1 = coord + d_out if out_dir > 0 else coord - d_in
+                pts = [(s_i0, y_i0), (s_i1, y_i1), (s_o1, y_o1), (s_o0, y_o0)]
+                mb.add_prism_extrude_z(pts, z0, z1, mk)
+            else:
+                x0 = coord + d_in if out_dir > 0 else coord - d_out
+                x1 = coord + d_out if out_dir > 0 else coord - d_in
+                v_a = [
+                    mb.bm.verts.new(g2b(x0, y_i0, s_i0)),
+                    mb.bm.verts.new(g2b(x0, y_i1, s_i1)),
+                    mb.bm.verts.new(g2b(x0, y_o1, s_o1)),
+                    mb.bm.verts.new(g2b(x0, y_o0, s_o0)),
+                ]
+                v_b = [
+                    mb.bm.verts.new(g2b(x1, y_i0, s_i0)),
+                    mb.bm.verts.new(g2b(x1, y_i1, s_i1)),
+                    mb.bm.verts.new(g2b(x1, y_o1, s_o1)),
+                    mb.bm.verts.new(g2b(x1, y_o0, s_o0)),
+                ]
+                try:
+                    faces = [mb.bm.faces.new(v_a), mb.bm.faces.new(list(reversed(v_b)))]
+                    for k in range(4):
+                        kn = (k + 1) % 4
+                        faces.append(mb.bm.faces.new((v_a[k], v_a[kn], v_b[kn], v_b[k])))
+                    for f in faces:
+                        f.material_index = m_idx
+                except ValueError:
+                    pass
+        _box_norm(sc - 0.10, sc + 0.10, y_spring + rise - 0.02, y_spring + rise + band_h + 0.05, d_in, d_out + 0.025, "WhiteGranite")
+
+    for y_band in (0.0, 2.88, 5.88, 8.88):
+        h = 0.40 if y_band == 0.0 else 0.22
+        _box_norm(span_0, span_1, y_band, y_band + h, -0.008, 0.085, "WhiteGranite")
+
+    # Corbelled brick cornice frieze strictly in Y = 11.12..11.445m (< 11.45m)
+    _box_norm(span_0, span_1, 11.12, 11.20, -0.010, 0.075, "RedBrick")
+    n_dentils = max(3, int((span_1 - span_0) / 1.25))
+    d_step = (span_1 - span_0) / n_dentils
+    for d_i in range(n_dentils):
+        dc = span_0 + (d_i + 0.5) * d_step
+        _box_norm(dc - 0.09, dc + 0.09, 11.20, 11.34, -0.010, 0.135, "RedBrick")
+    _box_norm(span_0, span_1, 11.34, 11.445, -0.010, 0.180, "WhiteGranite")
 
     bay_w = (span_1 - span_0) / n_bays
     for i in range(n_bays + 1):
         c = span_0 + i * bay_w
-        p0 = max(span_0, c - 0.26)
-        p1 = min(span_1, c + 0.26)
-        proj = 0.06
-        if axis == "Z":
-            z0 = coord - 0.008 if out_dir > 0 else coord - proj
-            z1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(p0, p1, y_bot + 0.396, y_top - 0.008, z0, z1, "WhiteGranite")
-        else:
-            x0 = coord - 0.008 if out_dir > 0 else coord - proj
-            x1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(x0, x1, y_bot + 0.396, y_top - 0.008, p0, p1, "WhiteGranite")
+        _box_norm(max(span_0, c - 0.34), min(span_1, c + 0.34), y_bot + 0.396, 1.35, -0.010, 0.105, "RedBrick")
+        _box_norm(max(span_0, c - 0.24), min(span_1, c + 0.24), 1.35, 10.95, -0.010, 0.105, "RedBrickDark")
+        for yb0, yb1 in ((2.86, 3.12), (5.86, 6.12), (8.86, 9.12), (10.92, 11.12)):
+            _box_norm(max(span_0, c - 0.31), min(span_1, c + 0.31), yb0, yb1, -0.012, 0.135, "WhiteGranite")
 
     win_stories = [(0.95, 2.40), (3.85, 5.35), (6.85, 8.35), (9.55, 10.85)]
+    arch_rises = (0.28, 0.32, 0.32, 0.17)
     for story_idx, (wy0, wy1) in enumerate(win_stories):
         for b in range(n_bays):
             bc = span_0 + (b + 0.5) * bay_w
             hw = min(0.68, 0.30 * bay_w)
             win_mat = "WarmWindowGlow" if ((story_idx + b) % 2 == 0) else "DarkGlass"
             wy_mid = wy0 + 0.56 * (wy1 - wy0)
-            if axis == "Z":
-                z_w0 = coord - 0.012 if out_dir > 0 else coord - 0.03
-                z_w1 = coord + 0.03 if out_dir > 0 else coord + 0.012
-                z_m0 = coord - 0.016 if out_dir > 0 else coord - 0.075
-                z_m1 = coord + 0.075 if out_dir > 0 else coord + 0.016
-                z_s0 = coord - 0.020 if out_dir > 0 else coord - 0.13
-                z_s1 = coord + 0.13 if out_dir > 0 else coord + 0.020
-                mb.add_box(bc - hw, bc + hw, wy0, wy1, z_w0, z_w1, win_mat)
-                # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
-                mb.add_box(bc - 0.038, bc + 0.038, wy0 - 0.004, wy1 + 0.004, z_m0, z_m1, "WroughtIron")
-                mb.add_box(bc - hw - 0.004, bc + hw + 0.004, wy_mid - 0.038, wy_mid + 0.038, z_m0 + 0.003, z_m1 - 0.003, "WroughtIron")
-                # Recessed stone sill + molded lintel
-                mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy0 - 0.13, wy0, z_s0, z_s1, "WhiteGranite")
-                mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy1, wy1 + 0.15, z_s0, z_s1, "WhiteGranite")
-            else:
-                x_w0 = coord - 0.012 if out_dir > 0 else coord - 0.03
-                x_w1 = coord + 0.03 if out_dir > 0 else coord + 0.012
-                x_m0 = coord - 0.016 if out_dir > 0 else coord - 0.075
-                x_m1 = coord + 0.075 if out_dir > 0 else coord + 0.016
-                x_s0 = coord - 0.020 if out_dir > 0 else coord - 0.13
-                x_s1 = coord + 0.13 if out_dir > 0 else coord + 0.020
-                mb.add_box(x_w0, x_w1, wy0, wy1, bc - hw, bc + hw, win_mat)
-                # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
-                mb.add_box(x_m0, x_m1, wy0 - 0.004, wy1 + 0.004, bc - 0.038, bc + 0.038, "WroughtIron")
-                mb.add_box(x_m0 + 0.003, x_m1 - 0.003, wy_mid - 0.038, wy_mid + 0.038, bc - hw - 0.004, bc + hw + 0.004, "WroughtIron")
-                # Recessed stone sill + molded lintel
-                mb.add_box(x_s0, x_s1, wy0 - 0.13, wy0, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")
-                mb.add_box(x_s0, x_s1, wy1, wy1 + 0.15, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")
+
+            _box_norm(bc - hw, bc + hw, wy0, wy1, -0.012, 0.030, win_mat)
+            _box_norm(bc - 0.038, bc + 0.038, wy0 - 0.004, wy1 + 0.004, -0.016, 0.075, "WroughtIron")
+            _box_norm(bc - hw - 0.004, bc + hw + 0.004, wy_mid - 0.038, wy_mid + 0.038, -0.013, 0.072, "WroughtIron")
+            _box_norm(bc - hw - 0.12, bc + hw + 0.12, wy0 - 0.13, wy0, -0.020, 0.130, "WhiteGranite")
+            _box_norm(bc - hw - 0.12, bc + hw + 0.12, wy1, wy1 + 0.10, -0.020, 0.130, "WhiteGranite")
+            if story_idx == 2:
+                _add_relief_arch(bc, wy1 + 0.06, hw, arch_rises[story_idx], 0.11, 0.095)
+
+
+def build_boiler_smokestack(mb: GodotMeshBuilder) -> None:
+    """Tapered brick boiler smokestack on north cliff flank (base Ø1.6m -> top Ø0.9m, corbeled crown)."""
+    sx, sz = 20.5, -48.95
+    mb.add_box(sx - 1.04, sx + 1.04, 0.0, 0.65, sz - 1.04, sz + 1.04, "DarkGranite")
+    mb.add_box(sx - 0.96, sx + 0.96, 0.65, 3.05, sz - 0.96, sz + 0.96, "RedBrick")
+    mb.add_box(sx - 1.02, sx + 1.02, 3.05, 3.22, sz - 1.02, sz + 1.02, "WhiteGranite")
+    mb.add_box(sx - 0.62, sx + 0.62, 0.0, 2.75, sz + 0.80, -47.24, "RedBrick")
+    mb.add_cylinder_y(sx, sz, 3.22, 21.20, 0.80, 0.45, segs=10, mat_key="RedBrick", smooth=False)
+    for y_band in (7.50, 12.00, 16.50):
+        t = (y_band - 3.22) / (21.20 - 3.22)
+        r_b = 0.80 + t * (0.45 - 0.80) + 0.025
+        mb.add_cylinder_y(sx, sz, y_band, y_band + 0.14, r_b, r_b, segs=10, mat_key="WroughtIron", smooth=False)
+    mb.add_cylinder_y(sx, sz, 21.20, 21.52, 0.47, 0.54, segs=10, mat_key="RedBrickDark", smooth=False)
+    mb.add_cylinder_y(sx, sz, 21.52, 21.84, 0.54, 0.62, segs=10, mat_key="WhiteGranite", smooth=False)
+    mb.add_cylinder_y(sx, sz, 21.84, 22.18, 0.62, 0.66, segs=10, mat_key="RedBrick", smooth=False)
+    mb.add_cylinder_y(sx, sz, 22.18, 22.40, 0.68, 0.68, segs=10, mat_key="WroughtIron", smooth=False)
 
 
 def build_leg1_lower_stories(mb: GodotMeshBuilder) -> None:
-    """4 lower stories (Y = 0..12m) supporting Leg 1 Through-Building Hall."""
+    """4 lower stories (Y = 0..12m) supporting Leg 1 Through-Building Hall + north cliff smokestack."""
     mb.add_box(16.0, 32.55, 0.0, 3.0, -47.30, -40.70, "DarkGranite")
     mb.add_box(16.0, 32.55, 3.0, 11.446, -47.30, -40.70, "RedBrick")
 
     build_lower_story_facade_face(mb, "Z", -47.30, -1, 16.0, 32.0, n_bays=4)
     build_lower_story_facade_face(mb, "Z", -40.70, +1, 16.0, 32.0, n_bays=4)
     build_lower_story_facade_face(mb, "X", 16.0, -1, -47.30, -40.70, n_bays=2)
+    build_boiler_smokestack(mb)
 
 
 # =============================================================================
@@ -1051,19 +1169,21 @@ def build_leg2_parapet_and_lamps(mb: GodotMeshBuilder) -> None:
 
 
 def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
-    """Nested lower grey-tile pitched roof with ridge strictly at Y=9.50m immediately outside west parapet.
+    """Nested lower house with 2-segment concave xiaoqingwa (小青瓦) roof & upturned corner eaves (翘角).
 
-    Footprint: X in [+25.10, +31.42], Z in [-40.20, -23.20].
+    Footprint: X in [+25.10, +31.42], Z in [-40.20, -23.20], ridge strictly at Y=9.50m.
     """
     x0, x1 = 25.10, 31.42
     z0, z1 = -40.20, -23.20
-    xc = 0.5 * (x0 + x1)  # 28.26
+    xc = 0.5 * (x0 + x1)
     y_eave = 7.55
-    y_ridge = 9.36  # Ceramic ridge beam caps strictly at Y = 9.50m
+    y_mid = 8.20
+    y_ridge = 9.36
+    x_mid_w = 0.5 * (x0 + xc)
+    x_mid_e = 0.5 * (xc + x1)
 
     bx0, bx1 = x0 + 0.36, x1 - 0.36
     bz0, bz1 = z0 + 0.36, z1 - 0.36
-    # Dressed stepped stone plinth with ashlar water-table coping
     mb.add_box(bx0 - 0.12, bx1 + 0.12, 0.0, 1.15, bz0 - 0.12, bz1 + 0.12, "DarkGranite")
     mb.add_box(bx0 - 0.06, bx1 + 0.06, 1.15, 2.12, bz0 - 0.06, bz1 + 0.06, "AshlarGranite")
     mb.add_box(bx0 - 0.10, bx1 + 0.10, 2.12, 2.28, bz0 - 0.10, bz1 + 0.10, "WhiteGranite")
@@ -1074,11 +1194,9 @@ def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
     for ty in (2.28, 4.85, 7.35):
         mb.add_box(bx0 - 0.08, bx1 + 0.08, ty - 0.10, ty + 0.10, bz0 - 0.08, bz1 + 0.08, "DarkTimber")
 
-    # Framed casement windows with mullions, stone sills, and hinged teal shutters on visible west face
     for wz in (-38.15, -34.85, -31.55, -28.25, -25.05):
         for wy0, wy1 in ((3.10, 4.45), (5.55, 6.90)):
             wym = 0.5 * (wy0 + wy1)
-            # West face (bx0, hero view): full casement mullions, stone sill, lintel, and flanking teal shutters
             mb.add_box(bx0 - 0.040, bx0 + 0.004, wy0, wy1, wz - 0.54, wz + 0.54, "WarmWindowGlow")
             mb.add_box(bx0 - 0.098, bx0 + 0.008, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
             mb.add_box(bx0 - 0.095, bx0 + 0.012, wy1 - 0.04, wy1 + 0.06, wz - 0.60, wz + 0.60, "DarkTimber")
@@ -1086,47 +1204,95 @@ def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
             mb.add_box(bx0 - 0.085, bx0 + 0.020, wym - 0.032, wym + 0.032, wz - 0.54, wz + 0.54, "DarkTimber")
             mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz - 0.88, wz - 0.56, "TealCopper")
             mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz + 0.56, wz + 0.88, "TealCopper")
-            # East face (bx1, recessed gap): glazed casement + sill
             mb.add_box(bx1, bx1 + 0.04, wy0, wy1, wz - 0.54, wz + 0.54, "DarkGlass")
             mb.add_box(bx1, bx1 + 0.08, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
 
-    gable_pts = [(bx0, y_eave), (bx1, y_eave), (xc, y_ridge - 0.04)]
+    gable_pts = [
+        (bx0, y_eave),
+        (bx1, y_eave),
+        (x_mid_e, y_mid - 0.14),
+        (xc, y_ridge - 0.14),
+        (x_mid_w, y_mid - 0.14),
+    ]
     mb.add_prism_extrude_z(gable_pts, bz0, bz0 + 0.28, "AgedPlaster")
     mb.add_prism_extrude_z(gable_pts, bz1 - 0.28, bz1, "AgedPlaster")
 
+    z_samples = [z0, z0 + 0.70, z0 + 1.80, z1 - 1.80, z1 - 0.70, z1]
     roof_thick = 0.14
-    west_slope = [
-        (x0, y_eave - 0.06),
-        (xc, y_ridge - roof_thick),
-        (xc, y_ridge),
-        (x0, y_eave + roof_thick - 0.06),
-    ]
-    east_slope = [
-        (xc, y_ridge - roof_thick),
-        (x1, y_eave - 0.06),
-        (x1, y_eave + roof_thick - 0.06),
-        (xc, y_ridge),
-    ]
-    mb.add_prism_extrude_z(west_slope, z0, z1, "RoofTileGrey")
-    mb.add_prism_extrude_z(east_slope, z0, z1, "RoofTileGrey")
+    m_tile = mb._m_idx("RoofTileGrey")
 
-    # Overhanging timber eaves fascia + exposed rafter tails (椽子) along both eaves
-    mb.add_box(x0 - 0.10, x0 + 0.10, y_eave - 0.18, y_eave + 0.04, z0 - 0.08, z1 + 0.08, "DarkTimber")
-    mb.add_box(x1 - 0.10, x1 + 0.10, y_eave - 0.18, y_eave + 0.04, z0 - 0.08, z1 + 0.08, "DarkTimber")
+    def _eave_upturn(zv: float) -> tuple[float, float]:
+        d_end = min(zv - z0, z1 - zv)
+        u = max(0.0, (1.80 - d_end) / 1.80)
+        return (0.34 * u * u, 0.16 * u * u)
+
+    def _build_slope_loft(side: int) -> None:
+        x_eave_base = x0 if side < 0 else x1
+        x_mid_base = x_mid_w if side < 0 else x_mid_e
+        rings_top = []
+        rings_bot = []
+        for zv in z_samples:
+            dy_up, dx_fl = _eave_upturn(zv)
+            xe = x_eave_base + side * dx_fl
+            ye = y_eave + dy_up
+            xm = x_mid_base + side * (0.35 * dx_fl)
+            ym = y_mid + 0.28 * dy_up
+            xr = xc
+            yr = y_ridge
+            rings_top.append([
+                mb.bm.verts.new(g2b(xe, ye + 0.06, zv)),
+                mb.bm.verts.new(g2b(xm, ym, zv)),
+                mb.bm.verts.new(g2b(xr, yr, zv)),
+            ])
+            rings_bot.append([
+                mb.bm.verts.new(g2b(xe, ye - roof_thick + 0.06, zv)),
+                mb.bm.verts.new(g2b(xm, ym - roof_thick, zv)),
+                mb.bm.verts.new(g2b(xr, yr - roof_thick, zv)),
+            ])
+        for i in range(len(z_samples) - 1):
+            for s in range(2):
+                try:
+                    ft = mb.bm.faces.new((rings_top[i][s], rings_top[i][s + 1], rings_top[i + 1][s + 1], rings_top[i + 1][s]))
+                    fb = mb.bm.faces.new((rings_bot[i][s], rings_bot[i + 1][s], rings_bot[i + 1][s + 1], rings_bot[i][s + 1]))
+                    ft.material_index = m_tile
+                    fb.material_index = m_tile
+                except ValueError:
+                    pass
+            try:
+                fe = mb.bm.faces.new((rings_bot[i][0], rings_top[i][0], rings_top[i + 1][0], rings_bot[i + 1][0]))
+                fe.material_index = m_tile
+            except ValueError:
+                pass
+        for idx_end in (0, -1):
+            for s in range(2):
+                try:
+                    fc = mb.bm.faces.new((rings_bot[idx_end][s], rings_bot[idx_end][s + 1], rings_top[idx_end][s + 1], rings_top[idx_end][s]))
+                    fc.material_index = m_tile
+                except ValueError:
+                    pass
+
+    _build_slope_loft(-1)
+    _build_slope_loft(+1)
+
+    mb.add_box(x0 - 0.10, x0 + 0.10, y_eave - 0.18, y_eave + 0.04, z0 + 1.60, z1 - 1.60, "DarkTimber")
+    mb.add_box(x1 - 0.10, x1 + 0.10, y_eave - 0.18, y_eave + 0.04, z0 + 1.60, z1 - 1.60, "DarkTimber")
     for rf_i in range(11):
         rfz = z0 + 0.25 + rf_i * ((z1 - z0 - 0.50) / 10.0)
-        mb.add_box(x0 - 0.14, bx0 + 0.05, y_eave - 0.24, y_eave - 0.12, rfz - 0.055, rfz + 0.055, "DarkTimber")
-        mb.add_box(bx1 - 0.05, x1 + 0.14, y_eave - 0.24, y_eave - 0.12, rfz - 0.055, rfz + 0.055, "DarkTimber")
+        dy_up, dx_fl = _eave_upturn(rfz)
+        mb.add_box(x0 - 0.14 - dx_fl, bx0 + 0.05, y_eave - 0.24 + dy_up, y_eave - 0.12 + dy_up, rfz - 0.055, rfz + 0.055, "DarkTimber")
+        mb.add_box(bx1 - 0.05, x1 + 0.14 + dx_fl, y_eave - 0.24 + dy_up, y_eave - 0.12 + dy_up, rfz - 0.055, rfz + 0.055, "DarkTimber")
 
-    # Corrugated slate-teal clay tile ribs (小青瓦) down both slopes
-    n_ribs = 16
+    n_ribs = 8
     for i in range(n_ribs + 1):
         rz = z0 + 0.12 + i * ((z1 - z0 - 0.24) / n_ribs)
+        dy_up, dx_fl = _eave_upturn(rz)
         rib_mat = "TealCopper" if (i % 2 == 0) else "RoofTileGrey"
         dy_r = 0.004 * (i % 4)
-        th_r = 0.052 if (i % 2 == 0) else 0.046
-        mb.add_bar((x0 + 0.02, y_eave + 0.08 + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
-        mb.add_bar((x1 - 0.02, y_eave + 0.08 + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
+        th_r = 0.050 if (i % 2 == 0) else 0.044
+        mb.add_bar((x0 + 0.02 - dx_fl, y_eave + 0.08 + dy_up + dy_r, rz), (x_mid_w - 0.35 * dx_fl, y_mid + 0.02 + 0.28 * dy_up + dy_r, rz), th_r, rib_mat)
+        mb.add_bar((x_mid_w - 0.35 * dx_fl, y_mid + 0.02 + 0.28 * dy_up + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
+        mb.add_bar((x1 - 0.02 + dx_fl, y_eave + 0.08 + dy_up + dy_r, rz), (x_mid_e + 0.35 * dx_fl, y_mid + 0.02 + 0.28 * dy_up + dy_r, rz), th_r, rib_mat)
+        mb.add_bar((x_mid_e + 0.35 * dx_fl, y_mid + 0.02 + 0.28 * dy_up + dy_r, rz), (xc, y_ridge + 0.01 + dy_r, rz), th_r, rib_mat)
 
     # Carved ceramic ridge beam strictly peaking at Y = 9.50m
     mb.add_box(xc - 0.11, xc + 0.11, y_ridge - 0.02, 9.50, z0 - 0.04, z1 + 0.04, "RoofTileDark")
@@ -1410,8 +1576,8 @@ def main() -> None:
         raise RuntimeError(f"S6 clearance lock violated ({s6_violations} triangles)")
     if leg2_max_y > 15.70:
         raise RuntimeError(f"Leg 2 max Y {leg2_max_y:.3f}m exceeds 15.70m limit")
-    if size_mb >= 1.7:
-        raise RuntimeError(f"GLB size {size_mb:.3f} MB exceeds 1.7 MB limit")
+    if size_mb >= 2.0:
+        raise RuntimeError(f"GLB size {size_mb:.3f} MB exceeds 2.0 MB limit")
 
 
 if __name__ == "__main__":

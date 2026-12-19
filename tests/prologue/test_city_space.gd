@@ -125,8 +125,22 @@ func _editable_layout() -> void:
 	var layout := arch.get_node("Junctions")
 	var rail := layout.get_node("S1_Entry/Rail_02") as Node3D
 	check(rail.owner == layout and rail.scene_file_path.ends_with("StreetSpan.tscn"), "nested editable rail")
+	var tables := arch.get_node("UrbanBotanicalProps/BambooTeaStool_Table")
+	var lantern := tables.get_child(0).get_node("Lantern") as Node3D
+	var forms := preload("res://world/structure/TeaForms.gd")
+	check(tables.get_child_count() == 6, "tea stall count")
+	for table in tables.get_children():
+		var occupied: Array[AABB] = []
+		for key in ["Lantern", "Sprig", "FruitDish"]:
+			var item := table.get_node(key) as Node3D
+			var bounds: AABB = item.transform * forms.prototype(item.design).get_aabb()
+			check(is_equal_approx(bounds.position.y, .76), "table contact: " + key)
+			check(AABB(Vector3(-.41,.75,-.41), Vector3(.82,.6,.82)).encloses(bounds), "tea tray bounds %s/%s: %s" % [table.name, key, bounds])
+			for other in occupied:
+				check(not other.intersects(bounds), "overlapping tea pieces")
+			occupied.append(bounds)
 	var ops := preload("res://addons/archbuilder/structure_ops.gd")
-	for piece in [rail, arch.get_node("ImperialTower"), arch.get_node("BasinDistrict"),
+	for piece in [lantern, rail, arch.get_node("ImperialTower"), arch.get_node("BasinDistrict"),
 			arch.get_node("UrbanBotanicalProps/CastIronGasLamp_1900/CastIronGasLamp_1900_00"),
 			arch.get_node("AuditCameras/Cam1AlleyAirship"), arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow")]:
 		check(piece is StructurePiece3D and piece.scope() == arch, "ArchBuilder gizmo scope: " + str(piece.name))
@@ -152,6 +166,8 @@ func _editable_layout() -> void:
 	var lamp := lamps.get_child(0) as Node3D
 	lamp.position.z += 0.25
 	var expected := lamps.transform * lamp.transform
+	lantern.position.x += .025
+	tables.position.z += .1
 	var camera := arch.get_node("AuditCameras/Cam1AlleyAirship/Device") as Camera3D
 	camera.fov = 55
 	var pool := arch.get_node("WarmLightPools/WarmPool_S1_QueerWindow/Device") as OmniLight3D
@@ -162,6 +178,16 @@ func _editable_layout() -> void:
 	check(expected.is_equal_approx(batch.multimesh.get_meta(&"placements")[0]), "nested prop batch transform")
 	var core := props.get_node("StreetFurniture/CastIronGasLamp_1900_0") as CollisionShape3D
 	check(core.position.is_equal_approx(expected * (Vector3.UP * 1.8)), "prop collision follows edit")
+	var street: Mesh = arch.get_node("StreetClosures").mesh
+	var vertices: PackedVector3Array = street.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var sample: Vector3 = forms.prototype("Lantern").surface_get_arrays(0)[Mesh.ARRAY_VERTEX][0]
+	var point: Vector3 = arch.global_transform.affine_inverse() * lantern.global_transform * sample
+	var matched := false
+	for v in vertices:
+		if v.distance_to(point) < .0001:
+			matched = true
+			break
+	check(matched and street.get_surface_count() == 1, "edited lantern in single street batch")
 	var found := false
 	for shape: CollisionShape3D in arch.get_node("StreetClosures/WalkAndGuard").get_children():
 		if shape.position.is_equal_approx(Vector3(7.87, 0.63, 1.5)):

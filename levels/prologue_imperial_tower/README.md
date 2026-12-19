@@ -81,3 +81,42 @@ python3 tools/qa/prologue_contact_sheet.py --night
 - `UrbanBotanicalProps` 按类别分组，单件 `part` 下拉换型。`BasinDistrict` 按整片编辑，`city_seed` 改排布，框线内部留给街景点选。`S10_CeremonialForecourt` 整体移动，细节及配套碰撞在 `Forecourt.tscn` 编辑。
 - `AuditCameras` 和 `WarmLightPools` 拖有名称的父构件；子节点 `Device` 调镜头、灯色和能量。夜间测试按原方案对暖光乘 1.55。
 - 用 `ProloguePlayerPreview.tscn` F6 试玩。街具和接缝在运行时合批，镜头与灯光恢复兼容路径。主建筑挂点仍有独立 QA 基准；移动后要复查连接处、净空、剧情航点和构景，不会自动移动相邻路段。角色、飞艇动画、雾和剧情触发仍由序章脚本管理。
+
+## W22 通用陈设迁移与模型分析
+
+分析基线：Chaotic-Pendulum/Gensokyo-3D `0f4b4c13c4bd850d8136ff0e98b4234c78c7b6a1`，以本地生成器和引擎源码为准，并非对全部分包逐件解包。仅移植通用生成方法，按重庆茶摊重新设计，不依赖外部仓库、Blender、原版 PAK、角色或第三方贴图。
+
+| 上游实现 | 模型与算法 | 本项目取舍 |
+|---|---|---|
+| `Generators/torifune/w22_mesh.py`、`w22_shrine.py` | 米制 Z 向上，环带连面、柱体、椭球及分件材质；灯框、灯罩、铜檐分层，器皿上配置枝叶 | `world/structure/TeaForms.gd` 以 Y 向上、落点为原点，统一断面环生成四棱灯檐、瓶身和盘沿；省掉贴桌底盖，避免叠面。果碟换为三枚柑橘。 |
+| `w22_grove.py` | 原型复用，枝干路径插值后扫管；叶脉抛物线、正弦叶宽和边缘卷曲 | 移植叶片公式，改用封闭菱形截面，背面也可见；缓存三类本地原型，未引入整片森林。 |
+| `Generators/terrain/terrain.py`、`torifune/w22_plan.py` | 控制点距离加权叠加分区细节，场地压平；路径按平面距离加密后求高 | 同一平面坐标可能有桥上、桥下两个标高，保留序章现有分层碰撞和 A*，不拿单值高度场代替通行测试。 |
+| `Engine/src/regions.cpp`、`renderer.cpp` | 多区预取、粗层页面常驻，超预算按访问年龄回收；网格预算按显存比例再限幅 | 小物件不另建流式系统。编辑时独立实例，运行时写入现有 `StreetClosures` 静态表面，UV2 存金属度与粗糙度，顶点 alpha 为 0 的灯纸在夜间自发光，不增真实光源。 |
+
+从 `CityStructure.tscn` 展开 `UrbanBotanicalProps/BambooTeaStool_Table/BambooTeaStool_Table_00` 至 `_05`。每桌 `Lantern`、`Sprig`、`FruitDish` 各一，均为独立 `TeaPiece.tscn`，在 ArchBuilder 局部放大后移动，或改 `design`。第一桌高度切片可用 12.9 m。桌面局部 Y=0.76 m，半宽 0.42 m，留出原盖碗和壶的位置。整体挪桌移动父节点；换成非桌街具时应移除桌饰。仅为静态陈设，沿用桌体碰撞，不是拾取道具。运行时合批只收集 `UrbanBotanicalProps` 内的可见陈设。
+
+上游生成算法许可（仅适用于上述来源部分）：
+
+```text
+MIT License
+
+Copyright (c) 2026 Chaotic Pendulum
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

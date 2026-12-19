@@ -349,11 +349,6 @@ static func _interactables(root: Node, structure: Node3D) -> Array:
 		if commands.is_empty():
 			commands.append({"id": gid, "part": "", "verb_en": n.verb_en, "verb_zh": n.verb_zh,
 				"action_id": n.action_id, "dialogue_id": n.dialogue_id, "unlock_flag": n.unlock_flag, "enabled": n.enabled})
-		if false:
-			for o in n.orders():
-				commands.append({"id": str(o.get("id", "")), "part": str(o.get("part", "")),
-					"verb_en": str(o.get("verb_en", "")), "verb_zh": str(o.get("verb_zh", "")),
-					"urgent": bool(o.get("urgent", false)), "needs_point": bool(o.get("needs_point", false))})
 		var world: Vector3 = n.anchor_world()
 		var rel := structure.global_transform.affine_inverse() * world if absf(structure.global_transform.basis.determinant()) >= 1e-6 else world - structure.global_transform.origin
 		out.append({
@@ -478,7 +473,7 @@ static func summary(data: Dictionary) -> String:
 # ── SVG ───────────────────────────────────────────────────────────────────────
 
 static func to_svg(data: Dictionary) -> String:
-	if data.is_empty():
+	if data.is_empty() or not data.has("structure") or not data.structure.has("bounds"):
 		return ""
 	var lo := Vector2(data.structure.bounds.min[0], data.structure.bounds.min[1])
 	var size := Vector2(data.structure.bounds.size[0], data.structure.bounds.size[1])

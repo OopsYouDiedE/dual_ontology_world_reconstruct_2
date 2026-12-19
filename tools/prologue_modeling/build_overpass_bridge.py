@@ -877,15 +877,16 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
         mb.add_box(Vector((xg + dx_s * 0.14, 0.0, zg + 4.56)), Vector((0.14, 0.10, 0.16)), "brass")
 
     # Traditional Bridge Plaques (匾额) at both gable ends
-    for xg in (x_start, x_end):
+    for xg, dx_s in ((x_start, -1.0), (x_end, +1.0)):
         zg = deck_z(xg)
-        mb.add_box(Vector((xg, 0.0, zg + 2.90)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
+        xp_plaque = xg + dx_s * 0.12
+        mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10)), Vector((0.08, 1.48, 0.44)), "cedar_dark")
         for dz_f in (-0.21, +0.21):
-            mb.add_box(Vector((xg, 0.0, zg + 2.90 + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
+            mb.add_box(Vector((xp_plaque, 0.0, zg + 3.10 + dz_f)), Vector((0.11, 1.54, 0.04)), "brass")
         for dy_f in (-0.75, +0.75):
-            mb.add_box(Vector((xg, dy_f, zg + 2.90)), Vector((0.11, 0.04, 0.46)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_f, zg + 3.10)), Vector((0.11, 0.04, 0.46)), "brass")
         for dy_c in (-0.42, -0.14, +0.14, +0.42):
-            mb.add_box(Vector((xg, dy_c, zg + 2.90)), Vector((0.10, 0.16, 0.22)), "brass")
+            mb.add_box(Vector((xp_plaque, dy_c, zg + 3.10)), Vector((0.10, 0.16, 0.22)), "brass")
 
 
 # ============================================================================

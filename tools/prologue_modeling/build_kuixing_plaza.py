@@ -800,11 +800,11 @@ def build_lower_story_facade_face(
         if axis == "Z":
             z0 = coord - 0.008 if out_dir > 0 else coord - proj
             z1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(p0, p1, y_bot + 0.396, y_top, z0, z1, "WhiteGranite")
+            mb.add_box(p0, p1, y_bot + 0.396, y_top - 0.008, z0, z1, "WhiteGranite")
         else:
             x0 = coord - 0.008 if out_dir > 0 else coord - proj
             x1 = coord + proj if out_dir > 0 else coord + 0.008
-            mb.add_box(x0, x1, y_bot + 0.396, y_top, p0, p1, "WhiteGranite")
+            mb.add_box(x0, x1, y_bot + 0.396, y_top - 0.008, p0, p1, "WhiteGranite")
 
     win_stories = [(0.95, 2.40), (3.85, 5.35), (6.85, 8.35), (9.55, 10.85)]
     for story_idx, (wy0, wy1) in enumerate(win_stories):
@@ -846,7 +846,7 @@ def build_lower_story_facade_face(
 def build_leg1_lower_stories(mb: GodotMeshBuilder) -> None:
     """4 lower stories (Y = 0..12m) supporting Leg 1 Through-Building Hall."""
     mb.add_box(16.0, 32.55, 0.0, 3.0, -47.30, -40.70, "DarkGranite")
-    mb.add_box(16.0, 32.55, 3.0, 11.45, -47.30, -40.70, "RedBrick")
+    mb.add_box(16.0, 32.55, 3.0, 11.446, -47.30, -40.70, "RedBrick")
 
     build_lower_story_facade_face(mb, "Z", -47.30, -1, 16.0, 32.0, n_bays=4)
     build_lower_story_facade_face(mb, "Z", -40.70, +1, 16.0, 32.0, n_bays=4)
@@ -916,7 +916,7 @@ def build_leg2_deck_and_paving(mb: GodotMeshBuilder) -> None:
 def build_leg2_corbels_and_lower_facade(mb: GodotMeshBuilder) -> None:
     """4-story masonry facade dropping Y=0..12m inset 550mm under cantilevered slab + 44 granite corbels."""
     mb.add_box(32.55, 43.45, 0.0, 3.0, -46.75, -22.55, "DarkGranite")
-    mb.add_box(32.55, 43.45, 3.0, 11.45, -46.75, -22.55, "RedBrick")
+    mb.add_box(32.55, 43.45, 3.0, 11.446, -46.75, -22.55, "RedBrick")
 
     build_lower_story_facade_face(mb, "X", 43.45, +1, -46.75, -22.55, n_bays=6)
     build_lower_story_facade_face(mb, "Z", -46.75, -1, 32.55, 43.45, n_bays=3)
@@ -1079,13 +1079,13 @@ def build_nested_lower_roof(mb: GodotMeshBuilder) -> None:
         for wy0, wy1 in ((3.10, 4.45), (5.55, 6.90)):
             wym = 0.5 * (wy0 + wy1)
             # West face (bx0, hero view): full casement mullions, stone sill, lintel, and flanking teal shutters
-            mb.add_box(bx0 - 0.04, bx0, wy0, wy1, wz - 0.54, wz + 0.54, "WarmWindowGlow")
-            mb.add_box(bx0 - 0.09, bx0, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
-            mb.add_box(bx0 - 0.09, bx0, wy1 - 0.04, wy1 + 0.06, wz - 0.60, wz + 0.60, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wy0, wy1, wz - 0.032, wz + 0.032, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wym - 0.032, wym + 0.032, wz - 0.54, wz + 0.54, "DarkTimber")
-            mb.add_box(bx0 - 0.09, bx0, wy0 + 0.02, wy1 - 0.02, wz - 0.88, wz - 0.56, "TealCopper")
-            mb.add_box(bx0 - 0.09, bx0, wy0 + 0.02, wy1 - 0.02, wz + 0.56, wz + 0.88, "TealCopper")
+            mb.add_box(bx0 - 0.040, bx0 + 0.004, wy0, wy1, wz - 0.54, wz + 0.54, "WarmWindowGlow")
+            mb.add_box(bx0 - 0.098, bx0 + 0.008, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")
+            mb.add_box(bx0 - 0.095, bx0 + 0.012, wy1 - 0.04, wy1 + 0.06, wz - 0.60, wz + 0.60, "DarkTimber")
+            mb.add_box(bx0 - 0.088, bx0 + 0.016, wy0, wy1, wz - 0.032, wz + 0.032, "DarkTimber")
+            mb.add_box(bx0 - 0.085, bx0 + 0.020, wym - 0.032, wym + 0.032, wz - 0.54, wz + 0.54, "DarkTimber")
+            mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz - 0.88, wz - 0.56, "TealCopper")
+            mb.add_box(bx0 - 0.082, bx0 + 0.024, wy0 + 0.02, wy1 - 0.02, wz + 0.56, wz + 0.88, "TealCopper")
             # East face (bx1, recessed gap): glazed casement + sill
             mb.add_box(bx1, bx1 + 0.04, wy0, wy1, wz - 0.54, wz + 0.54, "DarkGlass")
             mb.add_box(bx1, bx1 + 0.08, wy0 - 0.06, wy0 + 0.04, wz - 0.60, wz + 0.60, "WhiteGranite")

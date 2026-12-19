@@ -162,10 +162,10 @@ def create_palette():
         "bluestone":   make_material("Mat_BluestoneTread", "#8B9194", roughness=0.72),
         "ashlar":      make_material("Mat_AshlarStone", "#B4ABA0", roughness=0.90),
         "stone_dark":  make_material("Mat_DarkStoneCurb", "#777067", roughness=0.90),
-        "plaster":     make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86),
+        # consolidated plaster -> ashlar (-1 DC)
         "timber_dark": make_material("Mat_DarkCedar", "#4A2E1E", roughness=0.74),
         "timber_beam": make_material("Mat_LightTimber", "#6B442A", roughness=0.68),
-        "teal_wood":   make_material("Mat_TealShutter", "#4C7A72", roughness=0.52, metallic=0.16),
+        # consolidated teal_wood -> timber_dark (-1 DC)
         "iron":        make_material("Mat_WroughtIron", "#2B2E33", roughness=0.45, metallic=0.75),
         "brass":       make_material("Mat_BrassTrim", "#CBA45C", roughness=0.32, metallic=0.85),
         "drain_void":  make_material("Mat_DrainVoid", "#181A1C", roughness=0.95),
@@ -174,6 +174,8 @@ def create_palette():
             emission_hex="#FFDA93", emission_strength=3.0,
         ),
     }
+    pal["plaster"] = pal["ashlar"]
+    pal["teal_wood"] = pal["timber_dark"]
     assert len(pal) <= MAX_MATERIALS
     return pal
 
@@ -496,8 +498,8 @@ def build_bluestone_steps_and_gutters(pal: dict):
             # Inner & outer stone gutter cheek lips
             lip_a = gx_in + side * 0.028
             lip_b = gx_out - side * 0.028
-            add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
-            add_sloped_slab_g(bm, min(lip_b, gx_out - side * 0.004), max(lip_b, gx_out - side * 0.004), z0, z1, y0 + 0.004, y1 + 0.004, 0.16, mat_idx=2)
+            add_sloped_slab_g(bm, min(gx_in, lip_a), max(gx_in, lip_a), z0, z1, y0 + 0.004, y1 + 0.004, 0.156, mat_idx=2)
+            add_sloped_slab_g(bm, min(lip_b, gx_out - side * 0.004), max(lip_b, gx_out - side * 0.004), z0, z1, y0 + 0.004, y1 + 0.004, 0.156, mat_idx=2)
 
             # Low stepped retaining curb (石坎) outside gutter (height +0.24m);
             # open cleanly on West side for Z < WEST_EXIT_Z_START (S1->S2 west exit)

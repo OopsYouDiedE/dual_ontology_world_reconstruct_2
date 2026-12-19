@@ -353,8 +353,8 @@ func _make_stilt_bent() -> void:
 	var fz: float = 0.30
 	var dark_w: Color = WOOD.darkened(0.24)
 	var warm_w: Color = WOOD.lerp(tint, 0.25)
-	_box(0.0, 0.95, fz, 1.0, 0.10, 0.16, WOOD)
-	_box(0.0, 0.95, -fz, 1.0, 0.10, 0.16, WOOD)
+	_box(0.0, 0.95, fz, 0.996, 0.10, 0.16, WOOD)
+	_box(0.0, 0.95, -fz, 0.996, 0.10, 0.16, WOOD)
 	_box(0.0, 0.945, 0.0, 0.94, 0.07, 0.13, dark_w)
 	for s in 8:
 		var x0: float = -0.48 + 0.12 * float(s)
@@ -385,7 +385,7 @@ func _make_stilt_bent() -> void:
 			for si in 2:
 				var ps_off: float = float((i * 2 + si) % 6) * 0.0012
 				_box(px + (-1.0 if si == 0 else 1.0) * pw * 0.29, (0.19 + ay) * 0.5, zc, pw * 0.34, ay - 0.19 - ps_off * 2.0, 0.135 - float(si) * 0.004, WOOD)
-		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.92, 0.928 - ay, 0.80, dark_w)
+		_box(px, (ay - 0.02 + 0.908) * 0.5, 0.0, pw * 0.94, 0.928 - ay, 0.80, dark_w)
 	_cut()
 	for fi in 2: _rod(Vector3(-span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), Vector3(span * 0.5, 0.24, (-1.0 if fi == 0 else 1.0) * fz), 0.007, IRON, 0.007, 6)
 	for i in nb + 1:

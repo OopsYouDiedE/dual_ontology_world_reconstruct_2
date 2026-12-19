@@ -1223,13 +1223,19 @@ func _save_assembly() -> void:
 	if packed == null:
 		notify("已保存 %s，但重新加载失败，没有替换成实例：在文件系统面板里确认它能打开后再试。" % path, true)
 		return
-	var instance: Node3D = packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	var instance := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	if instance == null:
+		notify("已保存 %s，但实例不是 Node3D，没有替换。" % path, true)
+		return
+	var undo := get_undo_redo()
+	if undo == null:
+		instance.queue_free()
+		return
 	instance.name = a.name
 	instance.transform = a.transform
 	var parent := a.get_parent()
 	var index := a.get_index()
 	var owned: Array = [a] + a.find_children("*", "", true, false).filter(func(n): return n.owner == root)
-	var undo := get_undo_redo()
 	undo.create_action("把%s存为组件场景「%s」" % [Ops.describe([a]), path.get_file()], UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(parent, "remove_child", a)
 	undo.add_do_method(parent, "add_child", instance, true)
@@ -1566,7 +1572,7 @@ func _pick_2d_test(piece_name: String) -> String:
 		if it.node.name == piece_name:
 			target = it
 	var vp2 := EditorInterface.get_editor_viewport_2d()
-	if target.is_empty() or vp2 == null:
+	if target.is_empty() or target.outline.is_empty() or vp2 == null:
 		return "pick2d=no-target"
 	plan._sync_view()
 	var centre := Vector2.ZERO

@@ -103,7 +103,7 @@ static func sample_spine_at_distance(distance_m: float) -> Vector3:
 	## Smooth monotonic arc-length & elevation interpolation along the 19-waypoint spine.
 	if _SPINE_WAYPOINTS.is_empty():
 		return Vector3.ZERO
-	if distance_m <= 0.0:
+	if not is_finite(distance_m) or distance_m <= 0.0:
 		return _SPINE_WAYPOINTS[0]
 
 	var traversed := 0.0

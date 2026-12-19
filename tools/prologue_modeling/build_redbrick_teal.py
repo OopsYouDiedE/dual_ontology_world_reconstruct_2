@@ -458,7 +458,7 @@ def build_redbrick_teal():
                 x_sf_back, X0 + 0.74, by - g_open_r + 0.04, by + g_open_r - 0.04,
                 z_sf_bot + 0.72, z_g_spring + g_open_r - 0.04,
             )
-            iron.add_box(x_sf_front + 0.04, x_sf_back, by - g_open_r + 0.06, by + g_open_r - 0.06, z_sf_bot, z_sf_bot + 0.72)
+            iron.add_box(x_sf_front + 0.04, x_sf_back - 0.004, by - g_open_r + 0.06, by + g_open_r - 0.06, z_sf_bot, z_sf_bot + 0.72)
             # Brass kickplates & push-bars
             brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by - g_open_r + 0.08, by - 0.04, z_sf_bot + 0.02, z_sf_bot + 0.28)
             brass.add_box(x_sf_front - 0.015, x_sf_front + 0.05, by + 0.04, by + g_open_r - 0.08, z_sf_bot + 0.02, z_sf_bot + 0.28)
@@ -487,9 +487,9 @@ def build_redbrick_teal():
         brass.add_arch_ring_x(x_sf_front, x_sf_back, by, z_g_spring, g_open_r - 0.08, g_open_r, segs=8)
         # Inner wrought-iron sash mullions + radial fanlight spokes
         for my in (-0.38, 0.0 if is_door_bay else 0.38, 0.38):
-            iron.add_box(x_sf_front + 0.06, x_sf_back, by + my - 0.03, by + my + 0.03, z_sf_bot, z_g_spring)
-        iron.add_box(x_sf_front + 0.06, x_sf_back, by - g_open_r + 0.08, by + g_open_r - 0.08, 2.55, 2.61)
-        iron.add_fanlight_spokes_x(x_sf_front + 0.06, x_sf_back, by, z_g_spring, g_open_r - 0.08, count=6)
+            iron.add_box(x_sf_front + 0.06, x_sf_back - 0.008, by + my - 0.03, by + my + 0.03, z_sf_bot, z_g_spring)
+        iron.add_box(x_sf_front + 0.06, x_sf_back - 0.011, by - g_open_r + 0.08, by + g_open_r - 0.08, 2.55, 2.61)
+        iron.add_fanlight_spokes_x(x_sf_front + 0.06, x_sf_back - 0.014, by, z_g_spring, g_open_r - 0.08, count=6)
 
     # Wall-Mounted Brass & Iron Sconce Lamps on Front Piers (4 lamps, X >= -4.38m)
     z_lamp = 2.86
@@ -699,7 +699,7 @@ def build_redbrick_teal():
     # =========================================================================
     dark_stone.add_box(X0 - 0.08, X1 + 0.04, Y0 - 0.08, Y1 + 0.08, 10.04, 10.10)
     ashlar.add_box(X0 - 0.14, X1 + 0.08, Y0 - 0.14, Y1 + 0.14, 10.10, 10.28)
-    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.496)
+    dark_stone.add_box(X0 - 0.22, X1 + 0.09, Y0 - 0.22, Y1 + 0.22, 10.45, 10.490)
     dentil_w = 0.15
     dentil_step = 0.32
     y_cur = Y0 - 0.10
@@ -869,8 +869,8 @@ def build_redbrick_teal():
             if k < n_pickets:
                 py_next = y_cr0 + (y_cr1 - y_cr0) * ((k + 1) / n_pickets)
                 # Decorative X-scroll lattice between pickets
-                iron.add_seg_bar((rx, py, z_cr0 + 0.04), (rx, py_next, z_cr_mid), 0.010, 0.010)
-                iron.add_seg_bar((rx + 0.006, py, z_cr_mid), (rx + 0.006, py_next, z_cr0 + 0.04), 0.008, 0.008)
+                iron.add_seg_bar((rx - 0.003, py, z_cr0 + 0.04), (rx - 0.003, py_next, z_cr_mid), 0.009, 0.009)
+                iron.add_seg_bar((rx + 0.003, py, z_cr_mid), (rx + 0.003, py_next, z_cr0 + 0.04), 0.008, 0.008)
 
     # End cresting rails along +/-Y ridge caps
     for ry in (y_cr0, y_cr1):

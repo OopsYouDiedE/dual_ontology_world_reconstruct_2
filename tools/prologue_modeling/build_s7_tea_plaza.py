@@ -110,7 +110,6 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
         ("timber_dark",   "Mat_TimberDarkCedar",  "#523522", 0.70, 0.00, None, 0.0),
         # Porcelain (2 tiers: white & cobalt blue 盖碗)
         ("porcelain_wht", "Mat_PorcelainGaiwan",  "#EFECE4", 0.20, 0.00, None, 0.0),
-        ("porcelain_blu", "Mat_PorcelainCobalt",  "#2B5086", 0.22, 0.00, None, 0.0),
     ]
     assert len(base_specs) <= 12
     mats = []
@@ -121,6 +120,7 @@ def create_palette() -> tuple[list[bpy.types.Material], dict[str, int]]:
 
     # Alias semantic keys cleanly onto the 12 shared materials (zero geometry removed)
     aliases = {
+        "porcelain_blu": "porcelain_wht",
         "granite_main": "granite_warm",
         "granite_kerb": "granite_warm",
         "granite_rib":  "granite_cool",
@@ -383,8 +383,8 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
     add_sloped_slab_x(bm, 0.0, 24.0, 1.98, 2.20, ramp_y(0.0) - 0.028, ramp_y(24.0) - 0.028, 0.45, m["granite_cool"])
 
     # Longitudinal dressed-granite curb border strips + staggered running-bond ashlar flagstones
-    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0), ramp_y(24.0), 0.014, m["granite_kerb"])
-    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0), ramp_y(24.0), 0.014, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, -2.19, -1.78, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.014, m["granite_kerb"])
+    add_sloped_slab_x(bm, 0.0, 24.0, 1.58, 1.97, ramp_y(0.0) + 0.002, ramp_y(24.0) + 0.002, 0.014, m["granite_kerb"])
     lane_zs = [(-1.76, -0.60), (-0.58, 0.52), (0.54, 1.56)]
     for lane_idx, (zl, zh) in enumerate(lane_zs):
         offset_x = 0.70 if (lane_idx % 2 == 1) else 0.0
@@ -395,13 +395,15 @@ def build_s7a_ramp(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             xb = min(28.0, x_cur + 1.40) - 0.010
             if xb - xa > 0.12:
                 # Warm granite dominant with subtle staggered bluestone flagstones (no crosswalk stripes)
-                mat_stone = m["granite_cool"] if ((tile_idx + lane_idx * 2) % 4 == 0) else m["granite_warm"]
-                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa), ramp_y(xb), 0.014, mat_stone)
+                is_cool = ((tile_idx + lane_idx * 2) % 4 == 0)
+                mat_stone = m["granite_cool"] if is_cool else m["granite_warm"]
+                dy_t = -0.0015 if is_cool else 0.0005
+                add_sloped_slab_x(bm, xa, xb, zl, zh, ramp_y(xa) + dy_t, ramp_y(xb) + dy_t, 0.014, mat_stone)
             x_cur += 1.40
             tile_idx += 1
     # Transition edge strips for gx=24..28
-    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0), ramp_y(28.0), 0.014, m["granite_warm"])
-    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0), ramp_y(28.0), 0.014, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, -2.24, -1.76, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.014, m["granite_warm"])
+    add_sloped_slab_x(bm, 24.0, 28.0, 1.58, 2.24, ramp_y(24.0) + 0.002, ramp_y(28.0) + 0.002, 0.014, m["granite_warm"])
 
     # 2. Transverse anti-slip stone ribs (防滑石楞, 18mm high @ 1.2m pitch, visual only)
     x_rib = 0.60
@@ -544,8 +546,10 @@ def build_s7b_plaza_base(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
             fx1 = fx0 + 1.94
             fz0 = -4.96 + iz * 1.98
             fz1 = fz0 + 1.94
-            mat_p = m["granite_warm"] if (ix + iz) % 2 == 0 else m["granite_cool"]
-            add_box_g(bm, ((fx0 + fx1) * 0.5, PLAZA_Y - 0.007, (fz0 + fz1) * 0.5),
+            is_warm = ((ix + iz) % 2 == 0)
+            mat_p = m["granite_warm"] if is_warm else m["granite_cool"]
+            dy_p = 0.0005 if is_warm else -0.0015
+            add_box_g(bm, ((fx0 + fx1) * 0.5, PLAZA_Y - 0.007 + dy_p, (fz0 + fz1) * 0.5),
                       (fx1 - fx0, 0.014, fz1 - fz0), mat_p)
 
     # Perimeter granite coping stones along north & east cliff edges (+0.08m proud)

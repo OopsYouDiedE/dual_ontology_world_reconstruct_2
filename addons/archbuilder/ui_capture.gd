@@ -6,11 +6,22 @@ extends RefCounted
 
 ## Save what `control` shows right now (its visible rectangle, plus `margin` px around it).
 static func shot(control: Control, path: String, margin := 0) -> Error:
+	if not is_instance_valid(control):
+		return ERR_INVALID_PARAMETER
 	var tree := control.get_tree()
+	if tree == null:
+		return ERR_UNAVAILABLE
 	for i in 4:
 		await tree.process_frame
 	await RenderingServer.frame_post_draw
-	var img := EditorInterface.get_base_control().get_viewport().get_texture().get_image()
+	if not is_instance_valid(control):
+		return ERR_INVALID_PARAMETER
+	var tex := EditorInterface.get_base_control().get_viewport().get_texture()
+	if tex == null:
+		return ERR_UNAVAILABLE
+	var img := tex.get_image()
+	if img == null:
+		return ERR_UNAVAILABLE
 	var rect := Rect2i(control.get_global_rect()).grow(margin).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 	if rect.size.x <= 0 or rect.size.y <= 0:
 		return ERR_INVALID_PARAMETER

@@ -200,7 +200,7 @@ def create_palette():
         emission_hex="#FFDA93", emission_strength=3.0,
     )
     return {
-        "stone_ashlar":    m_ashlar,
+        "stone_ashlar":    m_sand_a,  # consolidated ashlar -> Mat_SandstoneStrataA (-1 DC)
         "stone_dark":      m_darkstone,
         "stone_bluestone": m_bluestone,
         "stone_stele":     m_bluestone,   # consolidated with bluestone
@@ -944,7 +944,8 @@ def build_diaojiaolou_facades(pal: dict):
                     # Exposed rafters under mid eave
                     for r in range(n_bays * 2 + 1):
                         rz = (tz0 - 0.06) + (r / float(n_bays * 2)) * ((tz1 + 0.06) - (tz0 - 0.06))
-                        add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11, rz), (ex_tip + 0.06, eave_y_tip - 0.11, rz), 0.055, 0.075, mat_idx=1)
+                        dy_r = 0.003 * (r % 3)
+                        add_beam_between_g(bm, (x_front + 0.05, eave_y_wall - 0.11 - dy_r, rz), (ex_tip + 0.06, eave_y_tip - 0.11 - dy_r, rz), 0.055, 0.075, mat_idx=1)
 
         # Main Upper Crown Roof with deeper 1.45m overhanging chuan-dou flying eave (飞檐披水)
         eave_proj = 1.48 if t_idx in (1, 2) else 1.35
@@ -969,10 +970,11 @@ def build_diaojiaolou_facades(pal: dict):
         n_ribs = n_bays * 2
         for r in range(n_ribs + 1):
             rz = (tz0 + 0.28) + (r / float(n_ribs)) * ((tz1 - 0.28) - (tz0 + 0.28))
+            dy_r = 0.003 * (r % 3)
             # Ceramic tile rib along roof slope
-            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.032, rz), (x_back - 0.15, roof_y_ridge + 0.032, rz), 0.055, 0.055, mat_idx=3)
+            add_beam_between_g(bm, (ex_tip + 0.02, roof_y_tip + 0.038 + dy_r, rz), (x_back - 0.15, roof_y_ridge + 0.038 + dy_r, rz), 0.055, 0.055, mat_idx=3)
             # Exposed chuan-dou timber rafter tail & knee strut under deep overhanging eave
-            add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06, rz), (ex_tip + 0.08, roof_y_tip - 0.14, rz), 0.06, 0.08, mat_idx=1)
+            add_beam_between_g(bm, (x_front + 0.05, y_wall_top + 0.06 - dy_r, rz), (ex_tip + 0.08, roof_y_tip - 0.14 - dy_r, rz), 0.06, 0.08, mat_idx=1)
 
     facade_obj = finalize_mesh("Boardwalk_DiaojiaolouFacades", bm, mats, uv_scale=0.45)
 

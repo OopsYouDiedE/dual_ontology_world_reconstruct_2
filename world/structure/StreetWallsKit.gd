@@ -382,11 +382,11 @@ func _make_fire_wall() -> void:
 		var x0: float = bx - bw * 0.5 - (0.022 if bx <= 0.0 else 0.0)
 		var x1: float = bx + bw * 0.5 + (0.022 if bx >= 0.0 else 0.0)
 		var bay_d: float = 0.44 - float(i % 5) * 0.0016
-		var by_j: float = float(i % 5) * 0.0010
-		_box(bx, (0.127 + wb) * 0.5, 0.0, bw, wb - 0.127 - by_j, bay_d, lime)
-		_box(bx, (wt + bh) * 0.5, 0.0, bw, bh - wt - by_j, bay_d - 0.0008, lime)
-		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb - by_j, bay_d - 0.004, lime)
-		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5, wt - wb - by_j, bay_d - 0.005, lime)
+		var by_j: float = 0.002 + float(i % 5) * 0.0015
+		_box(bx, (0.127 + wb) * 0.5, 0.0, bw - 0.002, wb - 0.127 - by_j, bay_d, lime)
+		_box(bx, (wt + bh) * 0.5, 0.0, bw - 0.002, bh - wt - by_j, bay_d - 0.0008, lime)
+		_box(bx - (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.002, wt - wb - by_j, bay_d - 0.004, lime)
+		_box(bx + (bw + ww) * 0.25, (wb + wt) * 0.5, 0.0, (bw - ww) * 0.5 - 0.002, wt - wb - by_j, bay_d - 0.005, lime)
 		_rod(Vector3(x0, yr + 0.012, 0.0), Vector3(x1, yr + 0.012, 0.0), 0.016, TILE.lightened(0.08), -1.0, 6)
 		_tri(Vector3(x1, yr, 0.0), Vector3(x1, bh - 0.032, 0.43), Vector3(x1, bh - 0.032, -0.43), slate)
 		_tri(Vector3(x0, yr, 0.0), Vector3(x0, bh - 0.032, -0.43), Vector3(x0, bh - 0.032, 0.43), slate)
@@ -431,7 +431,7 @@ func _make_fire_wall() -> void:
 	_rod(Vector3(0.0, 0.958, 0.0), Vector3(0.0, 0.992, 0.0), 0.009, BRASS, 0.002, 8)
 	var lz: float = 0.28 if bays % 2 == 0 else 0.22
 	var ly: float = 0.45 if bays % 2 == 0 else 0.25
-	_box(0.0, ly, lz + 0.012, 0.026, 0.068, 0.024, IRON)
+	_box(0.0, ly, lz + 0.016, 0.026, 0.068, 0.024, IRON)
 	_rod(Vector3(0.0, ly + 0.018, lz), Vector3(0.0, ly + 0.018, lz + 0.13), 0.008, IRON, -1.0, 6)
 	_rod(Vector3(0.0, ly - 0.024, lz), Vector3(0.0, ly + 0.018, lz + 0.095), 0.006, IRON, -1.0, 6)
 	_rod(Vector3(0.0, ly + 0.020, lz + 0.125), Vector3(0.0, ly + 0.006, lz + 0.125), 0.010, IRON, 0.026, 8)
@@ -549,7 +549,7 @@ func _make_brick_arch() -> void:
 	var stn: Color = CREAM.lerp(tint, 0.06)
 	var slt: Color = TILE.lerp(tint, 0.08)
 	var hz: Vector3 = Vector3(0.0, 0.0, 0.40)
-	_box(0.0, 0.008, 0.0, 0.52, 0.016, 0.82, stn.darkened(0.08))
+	_box(0.0, 0.008, 0.0, 0.486, 0.016, 0.82, stn.darkened(0.08))
 	_box(0.0, 0.9175, 0.0, 0.97, 0.035, 0.87, stn)
 	_box(0.0, 0.955, 0.0, 1.00, 0.040, 0.96, slt)
 	_box(0.0, 0.9875, 0.0, 0.96, 0.025, 0.86, brk_d)
@@ -585,7 +585,7 @@ func _make_brick_arch() -> void:
 	for si in 2:
 		var s: float = -1.0 if si == 0 else 1.0
 		_box(s * 0.448, 0.50, 0.0, 0.068, 0.794, 0.848, brk_d)
-		_box(s * 0.273, 0.251, 0.0, 0.056, 0.296, 0.838, slt)
+		_box(s * 0.275, 0.251, 0.0, 0.052, 0.296, 0.838, slt)
 		_box(s * 0.365, 0.412, 0.0, 0.250, 0.042, 0.878, stn)
 		for k in nr:
 			_box(s * 0.368, lerpf(0.16, 0.35, 0.5 if nr == 1 else float(k) / float(nr - 1)), 0.0, 0.240, 0.018, 0.862, stn if k % 2 == 0 else slt)
@@ -636,7 +636,7 @@ func _make_brick_arch() -> void:
 		for fi in 2:
 			var f: float = -1.0 if fi == 0 else 1.0
 			var tz: float = f * 0.404
-			_box(s * 0.267, 0.055, f * 0.425, 0.044, 0.11, 0.055, stn.lightened(0.05))
+			_box(s * 0.267, 0.056, f * 0.425, 0.044, 0.108, 0.055, stn.lightened(0.05))
 			_rod(Vector3(px - 0.030, 0.626, tz), Vector3(px + 0.030, 0.694, tz), 0.0055, IRON, -1.0, 6)
 			_rod(Vector3(px + 0.030, 0.626, tz), Vector3(px - 0.030, 0.694, tz), 0.0055, IRON, -1.0, 6)
 			_rod(Vector3(px, 0.66, f * 0.408), Vector3(px, 0.66, f * 0.422), 0.010, BRASS, -1.0, 6)

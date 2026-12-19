@@ -29,9 +29,11 @@ func rebuild() -> void:
 	builder.begin()
 	if builder.add_span(self, Transform3D.IDENTITY):
 		builder.finish()
-	show_mesh(builder.root.mesh)
+	if builder.root != null:
+		show_mesh(builder.root.mesh)
 	super()
-	builder.root.free()
+	if builder.root != null:
+		builder.root.free()
 	update_configuration_warnings()
 
 func _get_configuration_warnings() -> PackedStringArray:

@@ -470,7 +470,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
                 mz = zb0 + 0.15 + k * ((zb1 - zb0 - 0.30) / 3.0)
                 mb.add_box(X_SHOP_WALL - 0.054, X_SHOP_WALL + 0.006, Y_GROUND + 0.144, Y_F2 - 0.584, mz - 0.02, mz + 0.02, "cedar")
             for by in (0.95, 1.75):
-                mb.add_box(X_SHOP_WALL - 0.046, X_SHOP_WALL + 0.014, by - 0.02, by + 0.02, zb0, zb1, "cedar")
+                mb.add_box(X_SHOP_WALL - 0.046, X_SHOP_WALL + 0.014, by - 0.02, by + 0.02, zb0 + 0.004, zb1 - 0.004, "cedar")
             # Tea-house wooden counter bar in bay 1
             if bay_i == 1:
                 mb.add_box(X_SHOP_WALL + 0.02, X_SHOP_WALL + 0.52, Y_GROUND + 0.14, Y_GROUND + 1.02, zb0 + 0.08, zb1 - 0.08, "cedar")
@@ -507,7 +507,7 @@ def build_chuandou_frame_and_walls(mb: GodotMeshBuilder) -> None:
             # Carved vertical balusters (6 per bay)
             for k in range(6):
                 bz = zb0 + 0.14 + k * ((zb1 - zb0 - 0.28) / 5.0)
-                mb.add_bar((gal_x - 0.05, floor_y + 0.04, bz), (gal_x - 0.05, y_seat - 0.004, bz), width=0.032, thick=0.032, mat_key="timber_warm")
+                mb.add_bar((gal_x - 0.05, floor_y + 0.044, bz), (gal_x - 0.05, y_seat - 0.004, bz), width=0.032, thick=0.032, mat_key="timber_warm")
                 mb.add_bar((gal_x - 0.04, y_seat + 0.004, bz), (gal_x + 0.12, y_rail - 0.04, bz), width=0.030, thick=0.030, mat_key="timber_warm")
 
         # Return end railings on -Z and +Z gallery ends
@@ -591,7 +591,7 @@ def _build_curved_tile_slope(
         for seg in range(4):
             p0 = surf_pt(seg / 4.0, v)
             p1 = surf_pt((seg + 1) / 4.0, v)
-            dy = 0.025 + (0.004 if seg % 2 == 1 else 0.0)
+            dy = 0.025 + 0.005 * seg
             w_seg = 0.055 + (0.004 if seg % 2 == 1 else 0.0)
             mb.add_bar(
                 (p0[0], p0[1] + dy, p0[2]),

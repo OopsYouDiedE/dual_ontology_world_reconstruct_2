@@ -571,7 +571,7 @@ func _make_floor_joist() -> void:
 		for j: int in range(nr):
 			var zg: float = -0.28 + (float(j) + 0.06) * rd
 			_rod(Vector3(ax, 0.60, zg), Vector3(bx, 0.84, zg), 0.007, IRON, -1.0, 6)
-			_rod(Vector3(ax, 0.84, zg), Vector3(bx, 0.60, zg), 0.007, IRON, -1.0, 6)
+			_rod(Vector3(ax, 0.84, zg + 0.0025), Vector3(bx, 0.60, zg + 0.0025), 0.007, IRON, -1.0, 6)
 	_cut()
 	_box(0.0, 0.845, 0.456, 0.985, 0.032, 0.026, CREAM)
 	_box(0.0, 0.985, 0.488, 0.99, 0.020, 0.016, BRASS)

@@ -670,7 +670,7 @@ func _detail_cabinet() -> void:
 		_rod(Vector3(sx * 0.490, 0.560, -0.095), Vector3(sx * 0.490, 0.560, 0.095), 0.010, BRASS, 0.010, 8)
 		for lz: float in leg_z:
 			var lx: float = sx * 0.435
-			_rod(Vector3(lx, 0.0, lz), Vector3(lx, 0.036, lz), 0.046, BRASS, 0.0472, 8)
+			_rod(Vector3(lx, 0.002, lz), Vector3(lx, 0.036, lz), 0.046, BRASS, 0.0472, 8)
 
 func _detail_chest() -> void:
 	var signs: Array[float] = [-1.0, 1.0]
@@ -719,7 +719,7 @@ func _detail_desk() -> void:
 		var lx: float = 0.435 * s
 		for j: int in 2:
 			var lz: float = -0.40 if j == 0 else 0.40
-			_rod(Vector3(lx, 0.0, lz), Vector3(lx, 0.08, lz), 0.049, BRASS, 0.052)
+			_rod(Vector3(lx, 0.002, lz), Vector3(lx, 0.08, lz), 0.049, BRASS, 0.052)
 		_rod(Vector3(lx, 0.22, -0.40), Vector3(lx, 0.22, 0.40), 0.022, WOOD)
 		_box(0.22 * s, 0.83, 0.445, 0.26, 0.018, 0.012, BRASS)
 		_rod(Vector3(0.43 * s, 1.052, -0.455), Vector3(0.43 * s, 1.125, -0.455), 0.013, BRASS, 0.015)
@@ -752,7 +752,7 @@ func _detail_bookcase() -> void:
 		_box(s * 0.335, 0.911, 0.420, 0.135, 0.038, 0.044, WOOD)
 		_rod(Vector3(s * 0.392, 0.838, 0.422), Vector3(s * 0.292, 0.906, 0.422), 0.012, BRASS)
 		for sz: float in sides:
-			_rod(Vector3(s * 0.435, 0.0, sz * 0.4), Vector3(s * 0.435, 0.055, sz * 0.4), 0.046, BRASS, 0.048, 8)
+			_rod(Vector3(s * 0.435, 0.002, sz * 0.4), Vector3(s * 0.435, 0.055, sz * 0.4), 0.046, BRASS, 0.048, 8)
 	for i: int in range(rows):
 		var ry: float = 0.212 + step * float(i) + rail_lift
 		_rod(Vector3(-0.41, ry, 0.398), Vector3(0.41, ry, 0.398), 0.005, BRASS)
@@ -925,8 +925,9 @@ func _detail_kettle() -> void:
 		_rod(Vector3(s * 0.275, 0.518, -0.056), Vector3(s * 0.275, 0.518, 0.056), 0.010, IRON, -1.0, 6)
 		var p6: Vector3 = Vector3(s * 0.28 * cos(PI * 6.0 / 16.0), 0.42 + 0.55 * sin(PI * 6.0 / 16.0), 0.0)
 		var p7: Vector3 = Vector3(s * 0.28 * cos(PI * 7.0 / 16.0), 0.42 + 0.55 * sin(PI * 7.0 / 16.0), 0.0)
-		_rod(p6.lerp(p7, 0.45), p7, 0.035, BRASS, -1.0, 8)
-		_rod(p7, Vector3(0.0, 0.97, 0.0), 0.030, CREAM.darkened(0.32), -1.0, 8)
+		var top_pt: Vector3 = Vector3(0.0, 0.97, 0.0)
+		_rod(p6.lerp(p7, 0.45), p6.lerp(p7, 0.96), 0.035, BRASS, -1.0, 8)
+		_rod(p7.lerp(top_pt, 0.04), p7.lerp(top_pt, 0.96), 0.030, CREAM.darkened(0.32), -1.0, 8)
 	_rod(Vector3(0.0, 0.692, 0.0), Vector3(0.0, 0.720, 0.0), 0.058, BRASS, 0.042, 10)
 	_rod(Vector3(0.0, 0.718, 0.0), Vector3(0.0, 0.748, 0.0), 0.040, JADE, 0.062, 10)
 	_rod(Vector3(0.0, 0.748, 0.0), Vector3(0.0, 0.782, 0.0), 0.062, JADE, 0.026, 10)

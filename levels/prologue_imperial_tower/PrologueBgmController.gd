@@ -112,12 +112,15 @@ func _exit_tree() -> void:
 	for player in _players:
 		if is_instance_valid(player):
 			player.stop()
+	_players.clear()
 	_player_node = null
+	_audio_active = false
 
 
 func set_player_node(node: Node3D, snap_gains: bool = true) -> void:
 	_player_node = node
 	if is_instance_valid(_player_node):
+		_last_tracked_pos = _player_node.global_position
 		_spine_progress = compute_spine_progress(_player_node.global_position)
 		_target_gains = compute_equal_power_gains(_spine_progress)
 		if snap_gains:

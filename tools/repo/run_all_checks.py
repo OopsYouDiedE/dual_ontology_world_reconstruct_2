@@ -695,15 +695,18 @@ def main(argv: list[str] | None = None) -> int:
                 if s.name in SEQUENTIAL_TESTS or s.name.startswith("interaction_gallery_")
             ]
             par_scripts = [s for s in godot_scripts if s not in seq_scripts]
+            def _run_seq() -> list[CheckResult]:
+                return [_run_one_godot(s) for s in seq_scripts]
             par_results: dict[Path, CheckResult] = {}
             with ThreadPoolExecutor(max_workers=jobs) as pool:
+                seq_fut = pool.submit(_run_seq) if seq_scripts else None
                 fut_map = {pool.submit(_run_one_godot, s): s for s in par_scripts}
                 for fut in as_completed(fut_map):
                     par_results[fut_map[fut]] = fut.result()
+                seq_results = seq_fut.result() if seq_fut else []
             for s in par_scripts:
                 results.append(par_results[s])
-            for s in seq_scripts:
-                results.append(_run_one_godot(s))
+            results.extend(seq_results)
 
     total_s = time.monotonic() - t0
     json_path: Path | None = None

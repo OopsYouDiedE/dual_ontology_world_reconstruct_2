@@ -24,6 +24,8 @@ const FALLBACKS := {
 }
 const LID_FOLLOW_START_DEG := -25.0
 const LID_FOLLOW_FULL_DEG := -50.0
+const BLINK_SHAPES := ["blink_l", "blink_r"]
+const LID_SHAPES := ["eye_look_down_lid_l", "eye_look_down_lid_r"]
 
 var blink_enabled := true
 var lid_follow_enabled := true
@@ -40,6 +42,7 @@ var _blink_double := false
 var _lid := 0.0
 var _applied := {}        # shape -> last written value
 var _current := &"neutral"
+var _out := {}
 var _rng := RandomNumberGenerator.new()
 
 func bind(body: Node) -> void:
@@ -129,15 +132,15 @@ func update(delta: float) -> void:
 	_lid = lerpf(_lid, lid_want, 1.0 - exp(-12.0 * delta))
 	if _lid < 0.001:
 		_lid = 0.0
-	var out := {}
+	_out.clear()
 	for shape in _expr:
-		out[shape] = float(_expr[shape].value)
-	for s in ["blink_l", "blink_r"]:
-		out[s] = maxf(float(out.get(s, 0.0)), _blink)
-	for s in ["eye_look_down_lid_l", "eye_look_down_lid_r"]:
-		out[s] = maxf(float(out.get(s, 0.0)), _lid)
-	for shape in out:
-		_write(shape, out[shape])
+		_out[shape] = float(_expr[shape].value)
+	for s in BLINK_SHAPES:
+		_out[s] = maxf(float(_out.get(s, 0.0)), _blink)
+	for s in LID_SHAPES:
+		_out[s] = maxf(float(_out.get(s, 0.0)), _lid)
+	for shape in _out:
+		_write(shape, _out[shape])
 
 func _update_blink(delta: float) -> void:
 	if _blink_t < 0.0:

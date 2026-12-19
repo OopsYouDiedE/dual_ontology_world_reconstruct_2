@@ -221,7 +221,7 @@ func _ready() -> void:
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
 	_rebuild_chair()
-	if not Engine.is_editor_hint() and enable_procedural_audio:
+	if not Engine.is_editor_hint() and DisplayServer.get_name() != "headless" and enable_procedural_audio:
 		_setup_procedural_audio()
 
 
@@ -1087,9 +1087,11 @@ func _setup_procedural_audio() -> void:
 		return
 	_roll_audio_player = AudioStreamPlayer3D.new()
 	_roll_audio_player.name = "CasterRollAudio"
+	_roll_audio_player.bus = &"Sfx" if AudioServer.get_bus_index(&"Sfx") != -1 else &"Master"
 	_roll_audio_player.position = Vector3(0.0, 0.04, 0.0)
 	_roll_audio_player.unit_size = 3.5
 	_roll_audio_player.max_distance = 14.0
+	_roll_audio_player.max_db = 0.0
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = 22050.0
 	gen.buffer_length = 0.12

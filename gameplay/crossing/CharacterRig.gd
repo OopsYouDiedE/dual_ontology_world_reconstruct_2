@@ -98,7 +98,9 @@ func teardown() -> void:
 		if n != null and is_instance_valid(n):
 			if n == correctives:
 				correctives.clear_weights()
-			n.get_parent().remove_child(n)
+			var parent: Node = n.get_parent()
+			if parent != null:
+				parent.remove_child(n)
 			n.free()
 	foot_plan = null; foot_ik = null; foot_limit = null; foot_align = null
 	twist = null; springs = null; spring_guard = null; correctives = null
@@ -158,9 +160,9 @@ func reset_springs() -> void:
 func update(delta: float, locomotion_speed: float) -> void:
 	if not _twist_ratios.is_empty():
 		_apply_twist_ratios()
-	if foot_plan != null:
+	if is_instance_valid(foot_plan):
 		foot_plan.locomotion_speed = locomotion_speed
-	if springs == null or owner == null or not owner.is_inside_tree() or delta <= 0.0:
+	if not is_instance_valid(springs) or not is_instance_valid(owner) or not owner.is_inside_tree() or delta <= 0.0001:
 		return
 	var pos := owner.global_position
 	if not _have_pos:
@@ -270,7 +272,7 @@ func _build_twist() -> void:
 
 ## The disperser resolves its joint lists lazily; custom ratios are applied once they exist.
 func _apply_twist_ratios() -> void:
-	if twist == null or _twist_ratios.is_empty():
+	if not is_instance_valid(twist) or _twist_ratios.is_empty():
 		return
 	for i in _twist_ratios.size():
 		if twist.get_joint_count(i) < 2:
@@ -424,7 +426,10 @@ func _add_capsule(col: Dictionary) -> void:
 		var r := CorrectiveDriver._vec(col.rotation_deg, Vector3.ZERO)
 		cap.rotation_offset = Quaternion.from_euler(r * (PI / 180.0))
 	elif not dir.is_equal_approx(Vector3.UP):
-		cap.rotation_offset = Quaternion(Vector3.UP, dir)
+		if dir.dot(Vector3.UP) < -0.999:
+			cap.rotation_offset = Quaternion(Vector3.RIGHT, PI)
+		else:
+			cap.rotation_offset = Quaternion(Vector3.UP, dir)
 	spring_colliders.append(cap)
 
 ## hem_* / braid_* chains: a root is a prefixed bone whose parent is not prefixed; the chain

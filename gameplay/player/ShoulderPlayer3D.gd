@@ -172,6 +172,7 @@ var _stand_shape: CapsuleShape3D
 var _stand_query: PhysicsShapeQueryParameters3D
 var _ray_query: PhysicsRayQueryParameters3D
 var _ray_result: PhysicsIntersectRayResult3D
+var _self_exclude: Array[RID] = []
 var _blend_from := Transform3D.IDENTITY
 var _blend_from_fov := camera_feel.ots_fov
 var _blend_t := 1.0
@@ -2792,14 +2793,18 @@ func _lantern_read_target(from: Transform3D) -> Transform3D:
 func _sweep(a: Vector3, b: Vector3) -> float:
 	if not is_inside_tree() or a.is_equal_approx(b):
 		return 1.0
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return 1.0
 	_sweep_query.transform = Transform3D(Basis.IDENTITY, a)
 	_sweep_query.motion = b - a
 	_sweep_query.collision_mask = camera_collision_mask
-	var excl: Array[RID] = [get_rid()]
+	_self_exclude.clear()
+	_self_exclude.append(get_rid())
 	if is_instance_valid(riding_ball):
-		excl.append(riding_ball.get_rid())
-	_sweep_query.exclude = excl
-	var hit := get_world_3d().direct_space_state.cast_motion(_sweep_query)
+		_self_exclude.append(riding_ball.get_rid())
+	_sweep_query.exclude = _self_exclude
+	var hit := world.direct_space_state.cast_motion(_sweep_query)
 	return hit[0] if not hit.is_empty() else 1.0
 
 
@@ -2807,14 +2812,18 @@ func _sweep(a: Vector3, b: Vector3) -> float:
 func _tight_target(pivot: Vector3) -> float:
 	if not is_inside_tree():
 		return 0.0
-	var space := get_world_3d().direct_space_state
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return 0.0
+	var space := world.direct_space_state
 	var right := Basis(Vector3.UP, yaw).x
 	var total := 0.0
 	_ray_query.collision_mask = camera_collision_mask
-	var excl: Array[RID] = [get_rid()]
+	_self_exclude.clear()
+	_self_exclude.append(get_rid())
 	if is_instance_valid(riding_ball):
-		excl.append(riding_ball.get_rid())
-	_ray_query.exclude = excl
+		_self_exclude.append(riding_ball.get_rid())
+	_ray_query.exclude = _self_exclude
 	for s in [1.0, -1.0]:
 		_ray_query.from = pivot
 		_ray_query.to = pivot + right * s * camera_feel.tight_clearance

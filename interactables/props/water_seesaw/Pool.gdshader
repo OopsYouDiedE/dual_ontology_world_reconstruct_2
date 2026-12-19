@@ -125,7 +125,8 @@ void fragment() {
 	float rim_foam = 1.0 - smoothstep(0.01, 0.08, edge);
 	float foam = clamp(max(rim_foam, v_foam + plunge_flash * 0.16 * v_ripple_energy), 0.0, 1.0);
 
-	float fresnel = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+	float om = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float fresnel = om * om * om;
 	vec3 deep_col = vec3(0.015, 0.25, 0.35);
 	vec3 shallow_col = vec3(0.075, 0.44, 0.55);
 	vec3 water_col = mix(deep_col, shallow_col, fresnel * 0.62);

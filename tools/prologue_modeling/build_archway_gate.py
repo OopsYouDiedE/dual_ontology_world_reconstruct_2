@@ -477,7 +477,7 @@ def build_archway_gate() -> None:
     mat_brick = make_pbr_material("Mat_RedBrick", "#944333", roughness=0.88, metallic=0.0)
     mat_mortar = make_pbr_material("Mat_WeatheredMortar", "#686158", roughness=0.92, metallic=0.0)
     mat_slate = make_pbr_material("Mat_DarkSlate", "#2D343B", roughness=0.70, metallic=0.05)
-    mat_tile = make_pbr_material("Mat_RoofTile", "#33414D", roughness=0.72, metallic=0.05)
+    mat_tile = mat_slate  # consolidated 72-tri roof tile -> Mat_DarkSlate (-1 DC)
     mat_copper = make_pbr_material("Mat_OxidizedCopper", "#4C7A72", roughness=0.48, metallic=0.38)
     mat_timber = make_pbr_material("Mat_DarkTimber", "#4A2E1E", roughness=0.78, metallic=0.0)
     mat_iron = make_pbr_material("Mat_WroughtIron", "#2B2E33", roughness=0.40, metallic=0.78)

@@ -581,7 +581,7 @@ def build_tiger_stove(bm: bmesh.types.BMesh, m: dict[str, int]) -> None:
 
     # 1. Brick plinth & lower masonry base
     add_box_g(bm, (sx, sy + 0.04, sz), (sw + 0.06, 0.08, sd + 0.06), m["granite_cool"])
-    add_box_g(bm, (sx, sy + 0.27, sz), (sw, 0.38, sd), m["stove_brick"])
+    add_box_g(bm, (sx, sy + 0.27, sz), (sw, 0.38, sd), m["granite_cool"])
 
     # 2. Upper riveted galvanized tin jacket
     add_box_g(bm, (sx, sy + 0.64, sz), (sw + 0.016, 0.36, sd + 0.016), m["galv_tin"])

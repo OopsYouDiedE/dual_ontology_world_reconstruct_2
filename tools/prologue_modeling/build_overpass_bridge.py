@@ -141,13 +141,13 @@ def create_materials() -> dict[str, bpy.types.Material]:
         "wire": cast_iron,
         "stone": stone,
         "sandstone": stone,
-        "dark_stone": dark_stone,
+        "stone": dark_stone,
         "collider": dark_stone,
-        "white_stone": white_stone,
+        "stone": white_stone,
         "cedar_dark": cedar_dark,
         "cedar_warm": cedar_warm,
         "roof_tile": roof_tile,
-        "roof_ridge": roof_ridge,
+        "roof_tile": roof_ridge,
         "brass": brass,
         "lantern_glow": lantern_glow,
         "ceramic": ceramic,
@@ -527,7 +527,7 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
             # Through-web vertical stiffener rib + outer T-flange face
             mb.add_deck_prism(xs - 0.018, xs + 0.018, yc - 0.125, yc + 0.125, WEB_BOT_DZ, WEB_TOP_DZ, "steel")
             ya2, yb2 = sorted((yc + sign * 0.115, yc + sign * 0.132))
-            mb.add_deck_prism(xs - 0.042, xs + 0.042, ya2, yb2, WEB_BOT_DZ, WEB_TOP_DZ, "steel")
+            mb.add_deck_prism(xs - 0.042, xs + 0.042, ya2, yb2, WEB_BOT_DZ + 0.002, WEB_TOP_DZ - 0.002, "steel")
 
             # Outer face rivets along vertical stiffener (2 rivets per station)
             for dz_r in (WEB_BOT_DZ + 0.04, WEB_TOP_DZ - 0.04):
@@ -580,8 +580,8 @@ def build_plate_girders_and_bracing(mb: MeshBuilder) -> None:
         z1 = deck_z(x1) - 0.365
         zm = deck_z(xm) - 0.365
 
-        p_sw = Vector((x0 + 0.10, -1.52, z0))
-        p_ne = Vector((x1 - 0.10, +1.52, z1))
+        p_sw = Vector((x0 + 0.10, -1.52, z0 + 0.022))
+        p_ne = Vector((x1 - 0.10, +1.52, z1 + 0.022))
         p_nw = Vector((x0 + 0.10, +1.52, z0))
         p_se = Vector((x1 - 0.10, -1.52, z1))
         mb.add_beam_3d(p_sw, p_ne, 0.075, 0.045, "steel")
@@ -618,7 +618,7 @@ def build_abutments_and_bearings(mb: MeshBuilder) -> None:
         mb.add_box(
             Vector((0.5 * (xa + xb), 0.0, z_seat_top - 0.14)),
             Vector((xb - xa + 0.16, 4.30, 0.28)),
-            "white_stone",
+            "stone",
         )
         # Upper ashlar shaft (4 stepped courses)
         shaft_h = (z_seat_top - 0.28) - (z_bot + 0.65)
@@ -628,7 +628,7 @@ def build_abutments_and_bearings(mb: MeshBuilder) -> None:
             zc0 = z_bot + 0.65 + c * ch
             zc_mid = zc0 + 0.5 * ch
             taper = (n_courses - 1 - c) * 0.06
-            mat_k = "stone" if c % 2 == 0 else "dark_stone"
+            mat_k = "stone" if c % 2 == 0 else "stone"
             mb.add_box(
                 Vector((0.5 * (xa + xb), 0.0, zc_mid)),
                 Vector((xb - xa + taper, 4.10 + taper * 2.0, ch - 0.015)),
@@ -638,7 +638,7 @@ def build_abutments_and_bearings(mb: MeshBuilder) -> None:
         mb.add_box(
             Vector((0.5 * (xa + xb), 0.0, z_bot + 0.325)),
             Vector((xb - xa + 0.40, 4.60, 0.65)),
-            "dark_stone",
+            "stone",
         )
 
         # Backwall behind bridge end (below deck)
@@ -694,10 +694,10 @@ def build_deck(mb: MeshBuilder) -> None:
     x_min, x_max = -HALF_SPAN, HALF_SPAN
 
     # Structural under-deck base slab (between girders, dz = -0.14 .. -0.02)
-    mb.add_deck_prism(x_min, x_max, -HALF_CLEAR_W, HALF_CLEAR_W, -0.14, -0.02, "dark_stone")
+    mb.add_deck_prism(x_min, x_max, -HALF_CLEAR_W, HALF_CLEAR_W, -0.14, -0.02, "stone")
 
     # Continuous sandstone bed + 30 grooved anti-slip sandstone flagstones (1.0m pitch)
-    mb.add_deck_prism(x_min, x_max, -0.65, +0.65, -0.02, +0.004, "dark_stone", cap_bottom=False)
+    mb.add_deck_prism(x_min, x_max, -0.65, +0.65, -0.02, +0.004, "stone", cap_bottom=False)
     num_slabs = 20
     slab_len = 30.0 / num_slabs
     for i in range(num_slabs):
@@ -711,7 +711,7 @@ def build_deck(mb: MeshBuilder) -> None:
     # Border curb strips flanking the sandstone strip
     for sy in (-1.0, 1.0):
         ya, yb = sorted((sy * 0.65, sy * 0.72))
-        mb.add_deck_prism(x_min, x_max, ya, yb, -0.02, +0.008, "white_stone", cap_bottom=False)
+        mb.add_deck_prism(x_min, x_max, ya, yb, -0.02, +0.008, "stone", cap_bottom=False)
 
     # Timber plank flanks (|Y| = 0.72 .. 1.44, sloping down at 2% cross-fall to gutter at |Y| = 1.44..1.51)
     plank_edges = [0.72, 0.865, 1.01, 1.155, 1.30, 1.44]
@@ -863,20 +863,20 @@ def build_roofed_section(mb: MeshBuilder, x_start: float, x_end: float) -> None:
 
         # Continuous glazed eave drip-tile fascia strip along flying eave tip
         ya_e, yb_e = sorted((sy * 2.66, sy * 2.74))
-        mb.add_deck_prism(roof_x0, roof_x1, ya_e, yb_e, 2.98, 3.07, "roof_ridge")
+        mb.add_deck_prism(roof_x0, roof_x1, ya_e, yb_e, 2.98, 3.07, "roof_tile")
 
         # Gable-end upturned flying-eave corner horns (翘角) & bargeboards
         for xg, dx_s in ((roof_x0, -1.0), (roof_x1, +1.0)):
             zg = deck_z(xg)
-            mb.add_beam_3d(Vector((xg, sy * 2.48, zg + 2.98)), Vector((xg + dx_s * 0.28, sy * 2.86, zg + 3.24)), 0.10, 0.09, "roof_ridge")
+            mb.add_beam_3d(Vector((xg, sy * 2.48, zg + 2.98)), Vector((xg + dx_s * 0.28, sy * 2.86, zg + 3.24)), 0.10, 0.09, "roof_tile")
             mb.add_beam_3d(Vector((xg, 0.0, zg + 4.18)), Vector((xg, sy * 2.66, zg + 3.03)), 0.09, 0.14, "cedar_dark")
 
     # Sculpted ceramic ridge beam (正脊) + curled ridge finials (鸱吻)
-    mb.add_deck_prism(roof_x0 - 0.08, roof_x1 + 0.08, -0.10, +0.10, 4.14, 4.30, "roof_ridge")
+    mb.add_deck_prism(roof_x0 - 0.08, roof_x1 + 0.08, -0.10, +0.10, 4.14, 4.30, "roof_tile")
     mb.add_deck_prism(roof_x0 - 0.04, roof_x1 + 0.04, -0.06, +0.06, 4.30, 4.36, "brass")
     for xg, dx_s in ((roof_x0, -1.0), (roof_x1, +1.0)):
         zg = deck_z(xg)
-        mb.add_box(Vector((xg + dx_s * 0.06, 0.0, zg + 4.44)), Vector((0.20, 0.14, 0.28)), "roof_ridge")
+        mb.add_box(Vector((xg + dx_s * 0.06, 0.0, zg + 4.44)), Vector((0.20, 0.14, 0.28)), "roof_tile")
         mb.add_box(Vector((xg + dx_s * 0.14, 0.0, zg + 4.56)), Vector((0.14, 0.10, 0.16)), "brass")
 
     # Traditional Bridge Plaques (匾额) at both gable ends
@@ -1078,7 +1078,7 @@ def build_insulators_and_catenary(mb: MeshBuilder) -> None:
             )
             # Glazed ceramic double-shed petticoat insulator (6-sided)
             mb.add_frustum((xs, yi), zs + ins_dz - 0.01, zs + ins_dz + 0.025, 0.042, 0.042, 0.030, 0.030, 5, "ceramic")
-            mb.add_frustum((xs, yi), zs + ins_dz + 0.025, zs + ins_dz + 0.062, 0.036, 0.036, 0.020, 0.020, 5, "ceramic")
+            mb.add_frustum((xs, yi), zs + ins_dz + 0.022, zs + ins_dz + 0.062, 0.036, 0.036, 0.020, 0.020, 5, "ceramic")
             anchor_pts.append(Vector((xs, yi, zs + ins_dz + 0.042)))
 
         # Continuous sagging catenary wire connecting all 11 insulator pairs (4 segments per 3m bay)

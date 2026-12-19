@@ -977,7 +977,7 @@ func cycle_main_hand() -> bool:
 	if is_hands_locked_for_activity():
 		return false
 	var current := _right_hand.get_item_in_slot(0)
-	if _strap == null or (_strap.is_empty() and not _strap.can_accept_item(current)):
+	if _strap == null or _strap.max_items <= 0 or (_strap.is_empty() and not _strap.can_accept_item(current)):
 		return swap_hands()
 	var vacant := -1
 	for offset in range(1, _strap.max_items + 1):
@@ -1886,13 +1886,15 @@ func deserialize_state(data: Dictionary) -> void:
 		_pocket.deserialize_sparse(data["pocket"] as Dictionary)
 	if data.has("strap") and data["strap"] is Dictionary:
 		var sdata: Dictionary = data["strap"]
-		equip_container(CONTAINER_STRAP, sdata.get("source_item", {}) as Dictionary)
-		if _strap != null and sdata.has("storage"):
+		var s_src: Variant = sdata.get("source_item", {})
+		equip_container(CONTAINER_STRAP, s_src as Dictionary if s_src is Dictionary else {})
+		if _strap != null and sdata.has("storage") and sdata["storage"] is Dictionary:
 			_strap.deserialize_sparse(sdata["storage"] as Dictionary)
 	if data.has("bag") and data["bag"] is Dictionary:
 		var bdata: Dictionary = data["bag"]
-		equip_container(CONTAINER_BAG, bdata.get("source_item", {}) as Dictionary)
-		if _bag != null and bdata.has("storage"):
+		var b_src: Variant = bdata.get("source_item", {})
+		equip_container(CONTAINER_BAG, b_src as Dictionary if b_src is Dictionary else {})
+		if _bag != null and bdata.has("storage") and bdata["storage"] is Dictionary:
 			_bag.deserialize_sparse(bdata["storage"] as Dictionary)
 	if data.has("stowed_before_carry") and data["stowed_before_carry"] is Array:
 		var seen_uids: Dictionary = {}

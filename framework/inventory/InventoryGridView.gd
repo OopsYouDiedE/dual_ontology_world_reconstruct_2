@@ -38,6 +38,8 @@ var _drag_preview_pos: Vector2i = Vector2i.ZERO
 var _drag_preview_size: Vector2i = Vector2i.ONE
 var _drag_preview_state: int = 0 # 0 = invalid, 1 = valid empty, 2 = valid swap
 var _shake_tween: Tween = null
+var _shake_base_x: float = 0.0
+var _empty_cell_box: StyleBoxFlat = null
 
 
 func setup(inv: _SlotInventory, container: _Container, font: Font, cell_px: float = 44.0, gap_px: float = 2.0) -> void:
@@ -164,7 +166,6 @@ func refresh_drag_preview(data: Dictionary) -> void:
 	if not _drag_preview_active or _container == null or not is_visible_in_tree():
 		return
 	_can_drop_data(_last_drag_local_pos, data)
-	queue_redraw()
 
 
 func _get_drag_data(at_position: Vector2) -> Variant:
@@ -212,7 +213,7 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 
 	# Sync drag preview rotation if changed via R mid-drag
 	var pnode: Variant = d.get("preview_node", null)
-	if pnode != null and is_instance_valid(pnode) and pnode.has_method("sync_rotation"):
+	if pnode != null and is_instance_valid(pnode) and pnode.has_method("sync_rotation") and pnode.get("rotated") != rotated:
 		pnode.call("sync_rotation", rotated, _cell_px, _gap_px)
 
 	_last_drag_local_pos = at_position
@@ -220,25 +221,16 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	_drag_preview_pos = cell
 	_drag_preview_size = sz
 
-	if not _container.can_accept_item(item):
-		_drag_preview_state = 0
-		queue_redraw()
-		return false
-
-	if _container.can_place_at(item, cell, rotated, ignore_uid):
-		_drag_preview_state = 1
-		queue_redraw()
-		return true
-
-	var overlaps := _container.get_overlapping_uids(item, cell, rotated, ignore_uid)
-	if overlaps.size() == 1 and not _container.is_locked(overlaps[0]):
-		_drag_preview_state = 2
-		queue_redraw()
-		return true
-
-	_drag_preview_state = 0
+	var state := 0
+	var src: _Container = d.get("source_container", null) as _Container
+	var uid := str(d.get("uid", ""))
+	if is_instance_valid(_inventory) and src != null and not uid.is_empty():
+		state = _inventory.can_drop_or_swap(src, uid, _container, cell, rotated)
+	elif _container.can_accept_item(item) and _container.can_place_at(item, cell, rotated, ignore_uid):
+		state = 1
+	_drag_preview_state = state
 	queue_redraw()
-	return false
+	return state > 0
 
 
 func _drop_data(at_position: Vector2, data: Variant) -> void:
@@ -275,7 +267,9 @@ func _trigger_refusal_shake() -> void:
 		return
 	if _shake_tween != null and _shake_tween.is_valid():
 		_shake_tween.kill()
-	var base_x := position.x
+	else:
+		_shake_base_x = position.x
+	var base_x := _shake_base_x
 	_shake_tween = create_tween()
 	_shake_tween.tween_property(self, "position:x", base_x - 4.0, 0.04)
 	_shake_tween.tween_property(self, "position:x", base_x + 4.0, 0.05)
@@ -294,10 +288,12 @@ func _draw() -> void:
 	var grid_w_px := float(cols) * _cell_px + float(maxi(0, cols - 1)) * _gap_px + 4.0
 	var grid_h_px := float(rows) * _cell_px + float(maxi(0, rows - 1)) * _gap_px + 4.0
 	draw_rect(Rect2(Vector2.ZERO, Vector2(grid_w_px, grid_h_px)), Palette.well, true)
+	if _empty_cell_box == null:
+		_empty_cell_box = Palette.box(Palette.raised, Vector2.ZERO, 4)
 	for y: int in range(rows):
 		for x: int in range(cols):
 			var r := _rect_for_grid(Vector2i(x, y), Vector2i.ONE)
-			draw_style_box(Palette.box(Palette.raised, Vector2.ZERO, 4), r)
+			draw_style_box(_empty_cell_box, r)
 			draw_circle(r.get_center(), 1.5, Palette.line)
 
 	# 2. Occupied item footprints: icon-first silhouettes, zero text inside cells

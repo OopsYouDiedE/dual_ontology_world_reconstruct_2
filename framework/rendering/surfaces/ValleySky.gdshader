@@ -32,8 +32,8 @@ void sky() {
 		}
 		float edge = smoothstep(0.562,0.576,shape);
 		float billow = smoothstep(0.63,0.68,shape + 0.038 * h);
-		vec3 cloud = mix(vec3(0.65,0.77,1.08),vec3(2.55,2.08,1.63),billow);
-		cloud += vec3(1.7,1.35,0.75) * (1.0 - smoothstep(0.57,0.596,shape));
+		vec3 cloud = mix(vec3(0.65,0.77,1.08),vec3(1.35,1.18,1.02),billow);
+		cloud += vec3(0.55,0.45,0.28) * (1.0 - smoothstep(0.568,0.610,shape));
 		if (night) {
 			vec2 stars = stars_all;
 			vec2 cell = floor(stars);

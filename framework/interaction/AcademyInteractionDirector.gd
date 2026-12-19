@@ -51,6 +51,7 @@ var _node_by_group_id: Dictionary = {}
 ## Last view handed to the presenter; teammates read it for their pointed orders.
 var _view: Dictionary = {}
 var _occlusion_cache: Dictionary = {}
+var _ray_query := PhysicsRayQueryParameters3D.new()
 var _pending_occlusion_checks: Array[Dictionary] = []
 
 func register_provider(provider_name: String, provider: Callable) -> void:
@@ -101,6 +102,8 @@ func _refresh_occlusion_cache_physics() -> void:
 	if _pending_occlusion_checks.is_empty():
 		return
 	if not is_instance_valid(_view.get("camera")):
+		_pending_occlusion_checks.clear()
+		_occlusion_cache.clear()
 		return
 	var cam := _view.camera as Camera3D
 	if not is_instance_valid(cam) or not cam.is_inside_tree() or cam.get_world_3d() == null:
@@ -271,11 +274,14 @@ func _is_point_occluded(space: PhysicsDirectSpaceState3D, from: Vector3, target_
 	return _ray_blocked(space, from, lifted, exclude)
 
 func _ray_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(from, to, occlusion_collision_mask, exclude)
-	q.collide_with_areas = false
-	q.collide_with_bodies = true
-	q.hit_from_inside = false
-	var hit: Dictionary = space.intersect_ray(q)
+	_ray_query.from = from
+	_ray_query.to = to
+	_ray_query.collision_mask = occlusion_collision_mask
+	_ray_query.exclude = exclude
+	_ray_query.collide_with_areas = false
+	_ray_query.collide_with_bodies = true
+	_ray_query.hit_from_inside = false
+	var hit: Dictionary = space.intersect_ray(_ray_query)
 	if hit.is_empty():
 		return false
 	var hit_pos: Vector3 = hit.get("position", to)
@@ -330,6 +336,8 @@ func _scene_interactables() -> Array:
 	return out
 
 func _on_interactable(node: Node, hotspot_id: String, action_id: String, dialogue_id: String) -> void:
+	if not is_instance_valid(node):
+		return
 	if not dialogue_id.is_empty():
 		dialogue_requested.emit(dialogue_id)
 	action_requested.emit(action_id, {

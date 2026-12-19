@@ -430,8 +430,8 @@ def build_back_alley_baokan() -> None:
     mat_teal_dark = mat_teal
     mat_moss = mat_teal
 
-    mat_roof_tile = make_pbr_material("Mat_SlateRoofTile", "#33414D", roughness=0.72, metallic=0.05)
-    mat_enamel_blue = make_pbr_material("Mat_EnamelBlue", "#173454", roughness=0.22, metallic=0.30)
+    mat_roof_tile = mat_sandstone_c  # consolidated 84-tri slate tile (-1 DC)
+    mat_enamel_blue = mat_teal  # consolidated 12-tri enamel blue sign (-1 DC)
 
     mat_porcelain = make_pbr_material("Mat_WhitePorcelainEnamel", "#F3F0E9", roughness=0.18, metallic=0.05)
     mat_enamel_white = mat_porcelain

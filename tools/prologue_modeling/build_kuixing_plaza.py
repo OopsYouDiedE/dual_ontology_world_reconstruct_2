@@ -499,7 +499,7 @@ def build_leg1_floor(mb: GodotMeshBuilder) -> None:
 
     # Longitudinal brass divider strips
     for z_strip in (-46.10, -45.35, -42.65, -41.90):
-        mb.add_top_quad(16.0, 32.0, 12.000, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
+        mb.add_top_quad(16.0, 32.0, 12.0005, z_strip - 0.015, z_strip + 0.015, "BrassTrim")
 
     # Transverse brass divider strips every 2.0m
     for i in range(9):
@@ -540,15 +540,17 @@ def build_fanlight(mb: GodotMeshBuilder, cx: float, y_spring: float, z_in: float
         for i in range(segs):
             a0 = math.pi * i / segs
             a1 = math.pi * (i + 1) / segs
-            p0 = (cx + ring_r * math.cos(a0), y_spring + ring_r * math.sin(a0), z_mid)
-            p1 = (cx + ring_r * math.cos(a1), y_spring + ring_r * math.sin(a1), z_mid)
+            z_off = 0.002 if (i % 2 == 0) else -0.002
+            p0 = (cx + ring_r * math.cos(a0), y_spring + ring_r * math.sin(a0), z_mid + z_off)
+            p1 = (cx + ring_r * math.cos(a1), y_spring + ring_r * math.sin(a1), z_mid + z_off)
             mb.add_bar(p0, p1, thick, "WroughtIron")
 
     # 7 radial cast-iron spoke mullions
     for i in range(1, 8):
         a = math.pi * i / 8.0
-        p0 = (cx, y_spring + 0.03, z_mid)
-        p1 = (cx + r * math.cos(a), y_spring + r * math.sin(a), z_mid)
+        z_sp = z_mid + (0.004 if (i % 2 == 0) else -0.004)
+        p0 = (cx, y_spring + 0.03, z_sp)
+        p1 = (cx + r * math.cos(a), y_spring + r * math.sin(a), z_sp)
         mb.add_bar(p0, p1, 0.032, "WroughtIron")
 
     # Cast-iron hub boss
@@ -605,7 +607,7 @@ def build_leg1_walls_and_bays(mb: GodotMeshBuilder) -> None:
                 # Open S4->S5 South Entry Portal: X in [16.0, 18.40], Y in [12.00, 15.80] (3.80m headroom)
                 mb.add_box(18.40, bx1, 13.06, 15.80, z_lo, z_hi, "RedBrick")
                 mb.add_box(18.35, 18.75, 12.00, 15.80, z_lo - 0.06, z_hi + 0.06, "WhiteGranite")
-                mb.add_box(16.00, bx1, 15.79, 17.35, z_lo, z_hi, "RedBrick")
+                mb.add_box(16.00, bx1, 15.802, 17.35, z_lo, z_hi, "RedBrick")
                 mb.add_box(16.00, bx1, 15.72, 15.96, z_lo - 0.06, z_hi + 0.06, "WhiteGranite")
                 mb.add_box(16.00, bx1, 16.45, 16.65, z_lo - 0.03, z_hi + 0.03, "WhiteGranite")
                 # Portal threshold paving extension toward S4
@@ -621,7 +623,7 @@ def build_leg1_walls_and_bays(mb: GodotMeshBuilder) -> None:
 
             build_fanlight(mb, bcx, 14.30, z_hi if side < 0 else z_lo, z_lo if side < 0 else z_hi, r=r_fan)
 
-            mb.add_box(bx0, bx1, 15.79, 17.35, z_lo, z_hi, "RedBrick")
+            mb.add_box(bx0, bx1, 15.802, 17.35, z_lo, z_hi, "RedBrick")
             mb.add_box(bx0, bx1, 16.45, 16.65, z_lo - 0.03, z_hi + 0.03, "WhiteGranite")
 
         # Top exterior frieze & teal-copper cornice strictly X in [15.80, 32.00]
@@ -820,7 +822,7 @@ def build_lower_story_facade_face(
                 mb.add_box(bc - hw, bc + hw, wy0, wy1, z_w0, z_w1, win_mat)
                 # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
                 mb.add_box(bc - 0.038, bc + 0.038, wy0, wy1, z_m0, z_m1, "WroughtIron")
-                mb.add_box(bc - hw, bc + hw, wy_mid - 0.038, wy_mid + 0.038, z_m0, z_m1, "WroughtIron")
+                mb.add_box(bc - hw, bc + hw, wy_mid - 0.038, wy_mid + 0.038, z_m0 + 0.003, z_m1 - 0.003, "WroughtIron")
                 # Recessed stone sill + molded lintel
                 mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy0 - 0.13, wy0, z_s0, z_s1, "WhiteGranite")
                 mb.add_box(bc - hw - 0.12, bc + hw + 0.12, wy1, wy1 + 0.15, z_s0, z_s1, "WhiteGranite")
@@ -834,7 +836,7 @@ def build_lower_story_facade_face(
                 mb.add_box(x_w0, x_w1, wy0, wy1, bc - hw, bc + hw, win_mat)
                 # Wrought-iron central vertical mullion + horizontal transom (4-pane casement)
                 mb.add_box(x_m0, x_m1, wy0, wy1, bc - 0.038, bc + 0.038, "WroughtIron")
-                mb.add_box(x_m0, x_m1, wy_mid - 0.038, wy_mid + 0.038, bc - hw, bc + hw, "WroughtIron")
+                mb.add_box(x_m0 + 0.003, x_m1 - 0.003, wy_mid - 0.038, wy_mid + 0.038, bc - hw, bc + hw, "WroughtIron")
                 # Recessed stone sill + molded lintel
                 mb.add_box(x_s0, x_s1, wy0 - 0.13, wy0, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")
                 mb.add_box(x_s0, x_s1, wy1, wy1 + 0.15, bc - hw - 0.12, bc + hw + 0.12, "WhiteGranite")

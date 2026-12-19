@@ -169,6 +169,16 @@ static func top_level_entries(root: String) -> Dictionary:
 	return out
 
 
+## Fast 512-byte prefix check so ignored multi-MB blobs are never read in full.
+static func has_ignore_header(abs_file: String, head_bytes := 512) -> bool:
+	var f := FileAccess.open(abs_file, FileAccess.READ)
+	if f == null:
+		return false
+	var buf := f.get_buffer(head_bytes)
+	f.close()
+	return not buf.is_empty() and buf.get_string_from_ascii().contains(IGNORE_FILE)
+
+
 ## UTF-8 text of a file, or null for binary / undecodable content.
 static func read_text(abs_file: String) -> Variant:
 	var bytes := FileAccess.get_file_as_bytes(abs_file)
@@ -205,6 +215,16 @@ static func scan_refs(rel: String, text: String, top_level := {}) -> Array:
 	if text.contains(IGNORE_FILE):
 		return refs
 	var ext := rel.get_extension().to_lower()
+	if not text.contains("/") and not (ext in LINK_EXTS or ext in SCRIPT_EXTS):
+		return refs
+	if text.length() > 262144 and (ext == "js" or ext == "json"):
+		var kept_lines := PackedStringArray()
+		for ln in text.split("\n"):
+			if ln.length() > 512 and not ln.contains("res://") and not ln.contains(" "):
+				kept_lines.append("")
+			else:
+				kept_lines.append(ln)
+		text = "\n".join(kept_lines)
 	var line_starts := PackedInt32Array([0])
 	var nl := text.find("\n")
 	while nl >= 0:
@@ -614,7 +634,10 @@ static func check(root: String, allow: PackedStringArray = [], skip: PackedStrin
 	for rel in files:
 		if not is_text_file(rel) or rel in skip:
 			continue
-		var loaded: Variant = read_text(abs_path(root, rel))
+		var abs_f := abs_path(root, rel)
+		if has_ignore_header(abs_f):
+			continue
+		var loaded: Variant = read_text(abs_f)
 		if loaded == null:
 			continue
 		var text: String = loaded

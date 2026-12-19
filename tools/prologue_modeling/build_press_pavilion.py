@@ -115,7 +115,7 @@ def create_palette():
         "walnut_dark": make_mat("Mat_WalnutTimber", "#4A2E1E", roughness=0.60, metallic=0.0),
         "walnut_warm": make_mat("Mat_WalnutPanelLight", "#6B442A", roughness=0.56, metallic=0.0),
         "copper_teal": make_mat("Mat_CopperTealRoof", "#45736B", roughness=0.42, metallic=0.58),
-        "copper_trim": make_mat("Mat_CopperTealTrim", "#2E524C", roughness=0.38, metallic=0.64),
+        "copper_trim": (copper_trim := make_mat("Mat_CopperTealTrim", "#2E524C", roughness=0.38, metallic=0.64)),
         "brass": make_mat("Mat_GildedBrass", "#CBA45C", roughness=0.24, metallic=0.90),
         "warm_glass": make_mat(
             "Mat_WarmInteriorGlass",
@@ -125,7 +125,7 @@ def create_palette():
             emission_hex="#FFDA93",
             emission_strength=2.8,
         ),
-        "vitrine_felt": make_mat("Mat_VitrineFelt", "#263B36", roughness=0.86, metallic=0.0),
+        "vitrine_felt": copper_trim,  # consolidated 36-tri vitrine felt (-1 DC)
         "newsprint": make_mat("Mat_NewsprintPaper", "#DFD4BE", roughness=0.88, metallic=0.0),
         "press_red": make_mat("Mat_PressAccentRed", "#B54334", roughness=0.72, metallic=0.0),
     }

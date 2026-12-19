@@ -85,7 +85,8 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if not _hovered:
 			_hovered = true
-			slot_hovered.emit(_container, _get_placement())
+			if _container != null:
+				slot_hovered.emit(_container, _get_placement())
 			queue_redraw()
 		return
 	if event is InputEventMouseButton:
@@ -98,7 +99,7 @@ func _gui_input(event: InputEvent) -> void:
 						slot_double_clicked.emit(_container, dp, _slot_id, _slot_index)
 						accept_event()
 						return
-				if mb.ctrl_pressed and _inventory != null and _container != null:
+				if mb.ctrl_pressed and is_instance_valid(_inventory) and _container != null:
 					var p := _get_placement()
 					if not p.is_empty():
 						var moved := _inventory.quick_transfer(_container, str(p["uid"]))
@@ -134,7 +135,10 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	if _container == null:
 		return null
 	var p := _get_placement()
-	if p.is_empty() or bool(p.get("locked", false)):
+	if p.is_empty():
+		return null
+	if bool(p.get("locked", false)):
+		interaction_feedback.emit(&"invalid")
 		return null
 	var item: Dictionary = p["item"]
 	var preview := _make_icon_preview(item)
@@ -221,7 +225,7 @@ func _draw() -> void:
 	draw_style_box(Palette.box(fill, Vector2.ZERO, 6, border), r)
 	if occupied:
 		_Glyphs.draw_item_glyph(self, r.grow(-6.0), item, _tier, false)
-	else:
+	elif _font != null:
 		draw_string(_font, Vector2(0, r.size.y / 2.0 + 5), "空", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Palette.muted)
 	if _hotkey_num > 0 and _font != null:
 		var pip := Rect2(Vector2(3.0, 3.0), Vector2(13.0, 13.0))

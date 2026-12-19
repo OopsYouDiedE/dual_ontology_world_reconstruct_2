@@ -73,13 +73,16 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 	environment.ambient_light_sky_contribution = 0.15
 	environment.adjustment_saturation = 1.30
 	environment.adjustment_contrast = 1.12
-	environment.tonemap_exposure = 1.28
+	environment.tonemap_exposure = 1.12
 	environment.fog_sky_affect = 0.04
 	environment.volumetric_fog_density = 0.00085
 	if night:
-		lamp_count = mini(points.size(),MAX_LAMPS)
-		lamp_feet = points.duplicate()
-		lamp_feet.resize(MAX_LAMPS)
+		if not points.is_empty():
+			if points.size() > MAX_LAMPS:
+				push_warning("[CityGouache] %d lamp bounce points truncated to MAX_LAMPS=%d" % [points.size(), MAX_LAMPS])
+			lamp_count = mini(points.size(), MAX_LAMPS)
+			lamp_feet = points.duplicate()
+			lamp_feet.resize(MAX_LAMPS)
 		var moon := level.get_node("KeySun") as DirectionalLight3D
 		moon.light_color = Color("82aef8")
 		moon.light_energy = 0.68
@@ -122,9 +125,23 @@ func apply(level: Node3D, environment: Environment, at_night := false, points :=
 			node.material_override = material(node.material_override)
 		else:
 			for i in node.mesh.get_surface_count():
-				node.set_surface_override_material(i, material(node.get_active_material(i)))
+				var active := node.get_active_material(i)
+				if active != null:
+					node.set_surface_override_material(i, material(active))
 	for node: MultiMeshInstance3D in level.get_node("UrbanBotanicalProps").find_children("*", "MultiMeshInstance3D", false, false):
-		var mesh := node.multimesh.mesh.duplicate() as Mesh
-		for i in mesh.get_surface_count():
-			mesh.surface_set_material(i, material(mesh.surface_get_material(i)))
-		node.multimesh.mesh = mesh
+		if node.multimesh == null or node.multimesh.mesh == null:
+			continue
+		var src_mesh := node.multimesh.mesh
+		var changed := false
+		var mapped: Array[Material] = []
+		for i in src_mesh.get_surface_count():
+			var orig := src_mesh.surface_get_material(i)
+			var next := material(orig)
+			mapped.append(next)
+			if next != orig:
+				changed = true
+		if changed:
+			var mesh := src_mesh.duplicate() as Mesh
+			for i in mapped.size():
+				mesh.surface_set_material(i, mapped[i])
+			node.multimesh.mesh = mesh

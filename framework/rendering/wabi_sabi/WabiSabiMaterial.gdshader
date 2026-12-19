@@ -82,11 +82,14 @@ vec2 ws_triplanar_uv(vec3 wp, vec3 wn) {
 void vertex() {
 	vec4 wp = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	world_pos = wp.xyz;
-	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	vec3 wn = MODEL_NORMAL_MATRIX * NORMAL;
+	float wn_len = length(wn);
+	world_normal = wn_len > 1e-4 ? wn / wn_len : vec3(0.0, 1.0, 0.0);
 }
 
 void fragment() {
-	vec3 n_w = normalize(world_normal);
+	float n_len = length(world_normal);
+	vec3 n_w = n_len > 1e-4 ? world_normal / n_len : vec3(0.0, 1.0, 0.0);
 	vec2 tri_uv = ws_triplanar_uv(world_pos, n_w);
 	float verticality = 1.0 - abs(n_w.y);
 	float upward = clamp(n_w.y, 0.0, 1.0);

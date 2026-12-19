@@ -202,6 +202,8 @@ func _play(cue: int, point: Vector3, db: float, pitch := 1.0) -> void:
 	var idx: int = _voice_cursor[cue] % pool.size()
 	_voice_cursor[cue] = (idx + 1) % pool.size()
 	var speaker: AudioStreamPlayer3D = pool[idx]
+	if not is_instance_valid(speaker):
+		return
 	speaker.global_position = point
 	speaker.volume_db = db
 	speaker.pitch_scale = clampf(pitch, 0.65, 1.65)

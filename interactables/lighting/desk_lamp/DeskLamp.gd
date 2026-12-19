@@ -97,6 +97,8 @@ var _bulb_mat: StandardMaterial3D
 var _shade_inner_mat: StandardMaterial3D
 var _green_glass_mat: StandardMaterial3D
 var _own_rids: Array[RID] = []
+var _scan_exclude: Array[RID] = []
+var _ray_query := PhysicsRayQueryParameters3D.new()
 var _lit_targets: Dictionary = {}
 var _scan_accum: float = 0.0
 var _pending_rescans: int = 0
@@ -375,11 +377,13 @@ func force_rescan() -> void:
 				continue
 
 			# Raycast occlusion check
-			var exclude_rids: Array[RID] = _own_rids.duplicate()
-			_collect_collision_rids(target, exclude_rids)
-			var query := PhysicsRayQueryParameters3D.create(origin, target_pos, occlusion_mask)
-			query.exclude = exclude_rids
-			var hit := space_state.intersect_ray(query)
+			_scan_exclude.assign(_own_rids)
+			_collect_collision_rids(target, _scan_exclude)
+			_ray_query.from = origin
+			_ray_query.to = target_pos
+			_ray_query.collision_mask = occlusion_mask
+			_ray_query.exclude = _scan_exclude
+			var hit := space_state.intersect_ray(_ray_query)
 			if not hit.is_empty():
 				continue
 

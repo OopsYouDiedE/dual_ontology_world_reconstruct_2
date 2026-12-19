@@ -10,7 +10,10 @@ func _init() -> void:
 
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, finish: int, tint: Color) -> void:
-	var n := (d-a).cross(b-a).normalized()
+	var cross := (d - a).cross(b - a)
+	if cross.length_squared() < 1e-8:
+		return
+	var n := cross.normalized()
 	var bays := maxf(1, roundf(a.distance_to(b) / 2.15))
 	var rows := maxf(1, roundf(a.distance_to(d) / 3.1))
 	var points := [a,b,c,d]
@@ -40,6 +43,7 @@ func volume(base: Vector3, size: Vector2, height: float, finish: int, tint: Colo
 
 func house(base: Vector3, footprint: Vector2, floors: int, style: int) -> void:
 	houses += 1
+	style = clampi(style, 0, 3)
 	var wall: Color = [Color("ac654d"),Color("dbb987"),Color("8c6660"),Color("aec2b7")][style]
 	var tile: Color = [Color("355d65"),Color("3b455c"),Color("65435a"),Color("346063")][style]
 	var eave := base + Vector3.UP * (floors * 3.1)
